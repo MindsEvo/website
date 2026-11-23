@@ -1,0 +1,26 @@
+{
+  "id": "at_白马现蹄_L1-001",
+  "title": "白马现蹄",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 1,
+    "h": 0,
+    "R": 1,
+    "r": 2,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "3a1a3/R3k4/3Nb4/9/6b2/9/4p4/4B4/4Arr2/3AK1B2 b - - 0 1"
+}

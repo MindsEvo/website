@@ -1,0 +1,26 @@
+{
+  "id": "at_闷杀_L1-002",
+  "title": "闷杀",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 2,
+    "R": 0,
+    "r": 0,
+    "C": 2,
+    "c": 1,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "2cakn3/4aCC2/9/6n2/9/9/9/9/9/4K4 w - - 0 1"
+}

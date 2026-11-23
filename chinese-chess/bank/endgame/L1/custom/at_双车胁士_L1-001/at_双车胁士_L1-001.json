@@ -1,0 +1,26 @@
+{
+  "id": "at_双车胁士_L1-001",
+  "title": "双车胁士",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 0,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "C1bak4/3RaR3/4b1n2/9/9/9/4r4/9/4A1p1r/4KA3 w - - 0 1"
+}

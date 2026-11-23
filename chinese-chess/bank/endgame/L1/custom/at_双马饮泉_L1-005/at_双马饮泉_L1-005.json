@@ -1,0 +1,26 @@
+{
+  "id": "at_双马饮泉_L1-005",
+  "title": "双马饮泉",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 5,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 1,
+    "e": 1,
+    "H": 2,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 1,
+    "P": 0,
+    "p": 3
+  },
+  "fen": "4kab2/1N2a1N2/9/9/9/9/9/4Bp3/3p3p1/5K2c b - - 0 1"
+}

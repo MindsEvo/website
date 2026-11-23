@@ -367,7 +367,7 @@ test('persists classifications on custom and original puzzles without changing m
       const input = {
         classifications: [
           { family: 'tactics', group: '空间控制战术', category: '困毙' },
-          { family: 'attacking', group: '双子协同', category: '重炮' }
+          { family: 'attacking', group: '炮类', category: '重炮' }
         ],
         lessonSections: ['observation']
       };
@@ -436,7 +436,7 @@ test('manages extensible classifications and protects associated puzzle links', 
     assert.equal(renamedItem.classifications[0].category, '车马炮帅多子协同');
     await savePuzzleClassification({
       id: saved.id,
-      classifications: [{ family: 'attacking', group: '组合进攻', category: '大刀剜心' }],
+      classifications: [{ family: 'attacking', group: '车类', category: '大刀剜心' }],
       lessonSections: ['observation']
     }, { bankRoot });
     await updateClassificationCatalog({

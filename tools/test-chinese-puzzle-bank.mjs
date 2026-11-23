@@ -35,8 +35,8 @@ test('attack classifications render in teaching group and method alongside exist
   try {
     const original = { id: 'at_重炮_L1-001', title: '重炮' };
     const item = { id: 'eg_新棋_L2-001', title: '新棋', classifications: [
-      { family: 'attacking', group: '双子协同', category: '重炮' },
-      { family: 'attacking', group: '双子协同', category: '马后炮' }
+      { family: 'attacking', group: '炮类', category: '重炮' },
+      { family: 'attacking', group: '炮类', category: '马后炮' }
     ] };
     const source = { key: 'attacking/L1/cannon', family: 'attacking', level: 'L1', items: [original] };
     const custom = { key: 'endgame/L2/custom', family: 'endgame', level: 'L2', items: [item] };
@@ -45,7 +45,7 @@ test('attack classifications render in teaching group and method alongside exist
     renderPuzzleBank(container, { categories: [source, custom] }, '', '', (category, puzzle) => { selected = [category, puzzle]; });
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const family = find(container, '攻杀基因');
-    const group = find(family, '双子协同');
+    const group = find(family, '炮类');
     const cannon = find(group, '重炮');
     const horse = find(group, '马后炮');
     assert.ok(cannon && horse);

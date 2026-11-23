@@ -1,0 +1,26 @@
+{
+  "id": "at_铁门栓_L1-002",
+  "title": "铁门栓",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 1,
+    "c": 0,
+    "P": 1,
+    "p": 1
+  },
+  "fen": "3ak1P2/4a4/4b4/4C4/9/9/9/3p5/5K3/9 w - - 0 1"
+}

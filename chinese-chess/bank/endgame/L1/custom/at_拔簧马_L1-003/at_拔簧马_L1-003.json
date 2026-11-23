@@ -1,0 +1,26 @@
+{
+  "id": "at_拔簧马_L1-003",
+  "title": "拔簧马",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 1,
+    "e": 2,
+    "H": 1,
+    "h": 1,
+    "R": 1,
+    "r": 0,
+    "C": 1,
+    "c": 1,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "2bk5/1NR1a4/4b3c/4C4/9/5n3/9/9/4p4/5KB2 w - - 0 1"
+}

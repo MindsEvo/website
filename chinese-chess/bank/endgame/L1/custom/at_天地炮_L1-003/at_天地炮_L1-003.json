@@ -1,0 +1,26 @@
+{
+  "id": "at_天地炮_L1-003",
+  "title": "天地炮",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 1,
+    "p": 2
+  },
+  "fen": "3rkabC1/4a4/b3c4/n8/2p6/2P2R3/9/Bp2C4/4A4/c3KAB2 w - - 0 1"
+}

@@ -262,7 +262,21 @@
           "pgn": [
             "attacking/L1/horse/pgn/at_钓鱼马_L1-001.pgn"
           ],
-          "originalId": "at_HRA2E-RAE_L1-001"
+          "originalId": "at_HRA2E-RAE_L1-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "钓鱼马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "钓鱼马",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": []
         },
         {
           "id": "at_拔簧马_L1-002",
@@ -739,7 +753,7 @@
           "classifications": [
             {
               "family": "attacking",
-              "group": "组合进攻",
+              "group": "车类",
               "category": "大刀剜心"
             }
           ],
@@ -783,7 +797,7 @@
           "classifications": [
             {
               "family": "attacking",
-              "group": "组合进攻",
+              "group": "车类",
               "category": "大刀剜心"
             }
           ],
@@ -827,7 +841,7 @@
           "classifications": [
             {
               "family": "attacking",
-              "group": "组合进攻",
+              "group": "车类",
               "category": "大刀剜心"
             }
           ],

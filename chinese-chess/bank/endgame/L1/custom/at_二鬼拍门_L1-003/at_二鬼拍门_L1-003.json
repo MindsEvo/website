@@ -1,0 +1,26 @@
+{
+  "id": "at_二鬼拍门_L1-003",
+  "title": "二鬼拍门",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 0,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 2,
+    "p": 2
+  },
+  "fen": "4ka3/3P1P3/4b4/9/9/9/9/9/3p2p2/4K4 w - - 0 1"
+}

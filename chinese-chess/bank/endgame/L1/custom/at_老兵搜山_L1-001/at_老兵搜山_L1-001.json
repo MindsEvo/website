@@ -1,0 +1,26 @@
+{
+  "id": "at_老兵搜山_L1-001",
+  "title": "老兵搜山",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 2,
+    "e": 0,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "4P1N2/5k3/9/9/9/6B2/9/4B4/9/4K4 b - - 0 1"
+}

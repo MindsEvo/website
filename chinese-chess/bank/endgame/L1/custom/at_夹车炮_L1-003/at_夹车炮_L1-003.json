@@ -1,0 +1,26 @@
+{
+  "id": "at_夹车炮_L1-003",
+  "title": "夹车炮",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 2,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 1,
+    "p": 3
+  },
+  "fen": "C2k1a3/1RC6/2nc1a3/9/2b5p/P8/2p4n1/4B4/2p1A2r1/4KAB1c w - - 0 1"
+}

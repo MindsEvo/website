@@ -1,0 +1,26 @@
+{
+  "id": "at_三子归边_L1-001",
+  "title": "三子归边",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 0,
+    "E": 0,
+    "e": 0,
+    "H": 1,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 2,
+    "P": 0,
+    "p": 4
+  },
+  "fen": "7cC/3Rk4/2n6/2N6/9/9/1cp1p4/5A3/1p1K5/r1p6 b - - 0 1"
+}

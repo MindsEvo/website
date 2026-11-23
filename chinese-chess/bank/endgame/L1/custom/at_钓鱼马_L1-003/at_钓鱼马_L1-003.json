@@ -1,0 +1,26 @@
+{
+  "id": "at_钓鱼马_L1-003",
+  "title": "钓鱼马",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 1,
+    "E": 0,
+    "e": 1,
+    "H": 1,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3ak4/9/4b1N2/r8/9/9/8R/2n6/9/4KA3 w - - 0 1"
+}

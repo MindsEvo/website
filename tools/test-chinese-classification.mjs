@@ -8,7 +8,7 @@ import { selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-p
 
 const classifications = [
   { family: 'tactics', group: '空间控制战术', category: '困毙' },
-  { family: 'attacking', group: '双子协同', category: '重炮' }
+  { family: 'attacking', group: '炮类', category: '重炮' }
 ];
 const extendedGroups = {
   ...CLASSIFICATION_GROUPS,

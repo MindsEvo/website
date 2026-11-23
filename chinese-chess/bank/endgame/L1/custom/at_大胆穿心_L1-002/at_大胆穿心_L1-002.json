@@ -1,0 +1,26 @@
+{
+  "id": "at_大胆穿心_L1-002",
+  "title": "大胆穿心",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 0,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 1,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "2b2k3/2R2R3/c3b2r1/4C4/9/9/9/9/1r7/3AK4 b - - 0 1"
+}

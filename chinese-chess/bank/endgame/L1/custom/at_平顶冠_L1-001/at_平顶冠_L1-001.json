@@ -1,0 +1,26 @@
+{
+  "id": "at_平顶冠_L1-001",
+  "title": "平顶冠",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 1,
+    "C": 1,
+    "c": 2,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3aka3/3R1R3/9/9/9/4C4/4c4/7c1/1r7/3AKA3 w - - 0 1"
+}

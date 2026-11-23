@@ -1,0 +1,26 @@
+{
+  "id": "at_臣压君_L1-001",
+  "title": "臣压君",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 1,
+    "E": 2,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 2,
+    "C": 1,
+    "c": 1,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "1Cbak4/3Rn4/4b4/9/9/9/4cr1r1/4B4/4A4/2BAK4 w - - 0 1"
+}

@@ -21,7 +21,7 @@ test('shows group and subcategory names for all linked classifications', () => {
 test('uses inferred classification or clearly marks an unclassified match', () => {
   const category = { family: 'attacking', label: '车炮杀法' };
   assert.equal(formatPuzzleClassification(category, {}, () => ({
-    family: 'attacking', group: '双子协同', category: '马后炮'
-  }), families), '基本攻杀：双子协同 → 马后炮');
+    family: 'attacking', group: '炮类', category: '马后炮'
+  }), families), '基本攻杀：炮类 → 马后炮');
   assert.equal(formatPuzzleClassification(category, {}, () => null, families), '基本攻杀：未分类');
 });

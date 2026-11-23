@@ -1,0 +1,26 @@
+{
+  "id": "at_空头炮_L1-004",
+  "title": "空头炮",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 4,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 1,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "2b1ka3/9/9/7C1/5Rn2/4C4/4c4/6c2/2r6/2BAKAB2 w - - 0 1"
+}

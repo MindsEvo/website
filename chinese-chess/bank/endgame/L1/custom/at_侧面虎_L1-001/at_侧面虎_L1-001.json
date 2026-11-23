@@ -1,0 +1,26 @@
+{
+  "id": "at_侧面虎_L1-001",
+  "title": "侧面虎",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 1,
+    "h": 0,
+    "R": 1,
+    "r": 0,
+    "C": 0,
+    "c": 1,
+    "P": 3,
+    "p": 4
+  },
+  "fen": "1R3a3/4a4/3kb4/p1N1p3p/6p2/2P6/P3c3P/4B4/4A4/2BAK4 w - - 0 1"
+}

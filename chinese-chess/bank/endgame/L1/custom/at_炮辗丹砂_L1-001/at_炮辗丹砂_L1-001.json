@@ -1,0 +1,26 @@
+{
+  "id": "at_炮辗丹砂_L1-001",
+  "title": "炮辗丹砂",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 1,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 1,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "1CC2a3/4k2Rc/b3b4/9/9/9/9/6n2/2r2p3/3AKA3 b - - 0 1"
+}
