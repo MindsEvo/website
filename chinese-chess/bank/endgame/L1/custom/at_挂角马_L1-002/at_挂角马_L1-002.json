@@ -1,0 +1,26 @@
+{
+  "id": "at_挂角马_L1-002",
+  "title": "挂角马",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "4ka3/2P1a4/9/7N1/9/9/9/1r7/9/3AK1A2 w - - 0 1"
+}

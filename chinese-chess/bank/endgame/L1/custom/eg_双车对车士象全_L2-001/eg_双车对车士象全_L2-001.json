@@ -1,0 +1,26 @@
+{
+  "id": "eg_双车对车士象全_L2-001",
+  "title": "双车对车士象全",
+  "type": "endgame",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "2b1ka3/4a4/r3b4/9/9/3R1R3/9/9/9/4K4 w - - 0 1"
+}

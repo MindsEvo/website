@@ -59,6 +59,84 @@ test('updating a saved position invalidates its old solution and explanation fil
   });
 });
 
+test('changing a custom puzzle identity moves its records and preserves materials and board changes', async () => {
+  await withBank(async bankRoot => {
+    const oldId = 'eg_单车胜马双士_L1-001';
+    const newId = 'eg_单车胜马双士_L2-001';
+    const classification = {
+      classifications: [{ family: 'endgame', group: '兵卒', category: '单兵对王' }],
+      lessonSections: ['practice']
+    };
+    await persistCustomPuzzle({ id: oldId, title: '单车胜马双士', fen: INITIAL_FEN }, { bankRoot });
+    await savePuzzleMaterial({ id: oldId, kind: 'solution', version: 1, text: '1. 炮二平五' }, { bankRoot });
+    await savePuzzleMaterial({ id: oldId, kind: 'explanation', version: 1, text: '原解说。' }, { bankRoot });
+    const input = {
+      id: newId, title: '单车胜马双士', fen: UPDATED_FEN, updateCustomId: oldId,
+      expectedTitle: '单车胜马双士', expectedFen: INITIAL_FEN, ...classification
+    };
+    const manifestFile = path.join(bankRoot, 'manifest.json');
+    const before = await fs.readFile(manifestFile, 'utf8');
+    await assert.rejects(() => persistCustomPuzzle({ ...input, expectedTitle: '过期' }, { bankRoot }), /名称已变化/);
+    await assert.rejects(() => persistCustomPuzzle({ ...input, expectedFen: UPDATED_FEN }, { bankRoot }), /局面已变化/);
+    assert.equal(await fs.readFile(manifestFile, 'utf8'), before);
+    const rename = fs.rename;
+    let injectedFailure = false;
+    fs.rename = async (from, to) => {
+      if (to === manifestFile && !injectedFailure) {
+        injectedFailure = true;
+        throw new Error('injected manifest write failure');
+      }
+      return rename(from, to);
+    };
+    try {
+      await assert.rejects(() => persistCustomPuzzle(input, { bankRoot }), /injected manifest write failure/);
+    } finally {
+      fs.rename = rename;
+    }
+    assert.equal(injectedFailure, true);
+    assert.equal(await fs.readFile(manifestFile, 'utf8'), before);
+    assert.equal(await fs.readFile(path.join(bankRoot, 'custom', oldId, `${oldId}.fen`), 'utf8'), `${INITIAL_FEN}\n`);
+    await assert.rejects(() => fs.access(path.join(bankRoot, 'custom', newId)), { code: 'ENOENT' });
+    const result = await persistCustomPuzzle(input, { bankRoot });
+    assert.equal(result.previousId, oldId);
+    assert.equal(result.warning, '');
+    assert.deepEqual(result.item.previousIds, [oldId]);
+    assert.deepEqual(result.item.classifications, classification.classifications);
+    assert.deepEqual(result.item.lessonSections, ['practice']);
+    assert.equal(await fs.readFile(path.join(bankRoot, result.item.fen), 'utf8'), `${UPDATED_FEN}\n`);
+    assert.equal(await fs.readFile(path.join(bankRoot, result.item.solutions[0]), 'utf8'), '1. 炮二平五\n# END\n');
+    assert.equal(await fs.readFile(path.join(bankRoot, result.item.explanations[0]), 'utf8'), '原解说。\n');
+    const metadata = JSON.parse(await fs.readFile(path.join(bankRoot, result.item.metadata), 'utf8'));
+    assert.equal(metadata.id, newId);
+    assert.equal(metadata.difficulty, 'L2');
+    assert.equal(metadata.fen, UPDATED_FEN);
+    const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8'));
+    assert.deepEqual(manifest.categories.find(category => category.key === 'custom').items.map(item => item.id), [newId]);
+    await assert.rejects(() => fs.access(path.join(bankRoot, 'custom', oldId)), { code: 'ENOENT' });
+  });
+});
+
+test('custom identity updates reject collisions and unconfirmed duplicate positions without changing the source', async () => {
+  await withBank(async bankRoot => {
+    const oldId = 'eg_原棋局_L1-001';
+    const newId = 'eg_原棋局_L2-001';
+    await persistCustomPuzzle({ id: oldId, title: '原棋局', fen: INITIAL_FEN }, { bankRoot });
+    await persistCustomPuzzle({ id: 'eg_其他棋局_L1-001', title: '其他棋局', fen: UPDATED_FEN }, { bankRoot });
+    const input = {
+      id: newId, title: '原棋局', fen: UPDATED_FEN, updateCustomId: oldId,
+      expectedTitle: '原棋局', expectedFen: INITIAL_FEN,
+      classifications: [{ family: 'endgame', group: '兵卒', category: '单兵对王' }],
+      lessonSections: ['practice']
+    };
+    await assert.rejects(() => persistCustomPuzzle(input, { bankRoot }), /未确认的相同局面/);
+    await fs.mkdir(path.join(bankRoot, 'custom', newId));
+    await assert.rejects(() => persistCustomPuzzle({ ...input, confirmedDuplicateIds: ['eg_其他棋局_L1-001'] }, { bankRoot }), /目录已存在/);
+    assert.equal(await fs.readFile(path.join(bankRoot, 'custom', oldId, `${oldId}.fen`), 'utf8'), `${INITIAL_FEN}\n`);
+    const manifest = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'));
+    assert.deepEqual(manifest.categories.find(category => category.key === 'custom').items.map(item => item.id), [oldId, 'eg_其他棋局_L1-001']);
+  });
+});
+
 test('source puzzles support position, name and level updates while preserving materials and ID history', async () => {
   await withBank(async bankRoot => {
     const bank = path.resolve(bankRoot, '../..');

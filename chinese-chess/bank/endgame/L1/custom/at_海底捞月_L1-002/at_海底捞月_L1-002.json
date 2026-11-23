@@ -1,0 +1,26 @@
+{
+  "id": "at_海底捞月_L1-002",
+  "title": "海底捞月",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "1P2R4/3k5/9/9/9/3r5/9/9/9/4K4 w - - 0 1"
+}

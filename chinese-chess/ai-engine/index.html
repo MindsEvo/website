@@ -71,7 +71,7 @@
               <input id="engineMoveOverhead" name="moveOverhead" type="number" min="0" max="5000" step="10" required />
             </label>
           </div>
-          <p class="settings-note">默认：2 线程、512 MB Hash、最多 30 层或 10 秒、1 条主变化。搜索达到深度上限会提前结束；提升资源会增加 CPU 和内存占用。</p>
+          <p class="settings-note">默认：4 线程、512 MB Hash、最多 30 层或 5 秒、1 条主变化。搜索达到深度上限会提前结束；提升资源会增加 CPU 和内存占用。</p>
           <div class="form-actions">
             <button class="primary-button" type="submit">保存为系统最高设置</button>
             <button class="secondary-button" id="resetEngineSettings" type="button">恢复推荐默认值</button>
@@ -117,7 +117,7 @@
       <li><strong>着法预留：</strong>为引擎着法耗时估算预留的毫秒数，避免用时接近上限时超时；通常保持推荐值即可。</li>
     </ul>
     <h3>保存与测试</h3>
-    <p>点击“保存为系统最高设置”后，后续新搜索会读取新配置；已经开始的搜索不会中途改变。推荐默认值为 2 线程、512 MB Hash、最多 30 层或 10 秒、1 条主变化。</p>
+    <p>点击“保存为系统最高设置”后，后续新搜索会读取新配置；已经开始的搜索不会中途改变。推荐默认值为 4 线程、512 MB Hash、最多 30 层或 5 秒、1 条主变化。已有的保存设置不会自动改变，可点击“恢复推荐默认值”启用新默认值。</p>
     <p>右侧可检测 Pikafish 与 NNUE 是否可用，也可输入 Xiangqi FEN 并实际搜索来观察最佳着法、搜索深度、耗时和主变化。中国象棋目前没有接入残局表库，因此残局分析同样依赖引擎搜索。</p>
     <form method="dialog"><button class="primary-button" type="submit">知道了</button></form>
   </dialog>

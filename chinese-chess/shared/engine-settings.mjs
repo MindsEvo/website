@@ -1,10 +1,10 @@
 export const ENGINE_SETTINGS_KEY = 'mindsevo.chinese-chess.engine-settings.v1';
 
 export const DEFAULT_ENGINE_SETTINGS = Object.freeze({
-  threads: 2,
+  threads: 4,
   hash: 512,
   depth: 30,
-  movetime: 10000,
+  movetime: 5000,
   multiPv: 1,
   moveOverhead: 100
 });

@@ -1,0 +1,26 @@
+{
+  "id": "tac_帅捉双_L1-001",
+  "title": "帅捉双",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 1,
+    "E": 1,
+    "e": 1,
+    "H": 1,
+    "h": 1,
+    "R": 0,
+    "r": 0,
+    "C": 1,
+    "c": 1,
+    "P": 1,
+    "p": 1
+  },
+  "fen": "4k4/5c3/4ba3/1n4p2/9/9/1N6P/4B4/9/3AK2C1 b - - 0 1"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "at_送佛归殿_L1-001",
+  "title": "送佛归殿",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 0,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "5abr1/4n4/3kb4/3P5/9/9/9/9/9/3K5 w - - 0 1"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "at_白脸将_L1-002",
+  "title": "白脸将",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "1R1ak4/9/4P4/9/9/9/9/9/9/4K4 w - - 0 1"
+}

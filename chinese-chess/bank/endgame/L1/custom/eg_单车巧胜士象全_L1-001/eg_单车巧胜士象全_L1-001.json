@@ -1,0 +1,26 @@
+{
+  "id": "eg_单车巧胜士象全_L1-001",
+  "title": "单车巧胜士象全",
+  "type": "endgame",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "4ka3/4a4/b7b/9/9/1R7/9/9/9/3K5 w - - 0 1"
+}

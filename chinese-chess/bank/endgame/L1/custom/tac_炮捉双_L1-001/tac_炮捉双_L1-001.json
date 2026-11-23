@@ -1,0 +1,26 @@
+{
+  "id": "tac_炮捉双_L1-001",
+  "title": "炮捉双",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 2,
+    "p": 2
+  },
+  "fen": "2bak4/4aR3/4b4/2p3pC1/9/2P6/r7P/4B4/4A4/2BAK4 b - - 0 1"
+}

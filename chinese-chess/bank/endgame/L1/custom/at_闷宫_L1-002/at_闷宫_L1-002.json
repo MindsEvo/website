@@ -1,0 +1,26 @@
+{
+  "id": "at_闷宫_L1-002",
+  "title": "闷宫",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 2,
+    "E": 1,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 2,
+    "C": 1,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "4ka3/4aR3/4b4/6C2/9/9/6P2/4B4/1r2Ar3/4K4 w - - 0 1"
+}

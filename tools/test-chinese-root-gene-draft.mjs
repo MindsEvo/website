@@ -149,6 +149,61 @@ test('saving a manual puzzle keeps the game, selection, history and redo stack i
   assert.equal(context.boardRenders, 0);
 });
 
+test('changing a custom puzzle level updates its identity while preserving board and editors', async () => {
+  const { context, writes } = createEditor();
+  const oldId = 'eg_测试记录_L1-001';
+  const newId = 'eg_测试记录_L2-001';
+  const oldSolution = `endgame/L1/custom/${oldId}/${oldId}-001.txt`;
+  const oldExplanation = `endgame/L1/custom/${oldId}/${oldId}_exp-001.txt`;
+  context.materialPuzzle = { id: oldId, title: '测试记录', solutions: [oldSolution], explanations: [oldExplanation] };
+  context.selectedSavedId = oldId;
+  context.selectedPuzzleId = oldId;
+  context.materialFen = core.toFen(context.game);
+  context.loadedMaterialFiles.solution = oldSolution;
+  context.loadedMaterialFiles.explanation = oldExplanation;
+  context.geneLevel.value = 'L2';
+  context.nextPuzzleId = async () => newId;
+  context.solutionText.value = '保留棋谱';
+  context.explanationText.value = '保留解说';
+  context.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    writes.push({ url, body });
+    return Response.json({ id: newId, item: { title: body.title,
+      solutions: [`custom/${newId}/${newId}-001.txt`],
+      explanations: [`custom/${newId}/${newId}_exp-001.txt`] } });
+  };
+  const game = context.game;
+  await context.savePuzzleWhileBusy();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].body.updateCustomId, oldId);
+  assert.equal(writes[0].body.id, newId);
+  assert.equal(writes[0].body.expectedFen, core.toFen(game));
+  assert.equal(context.selectedSavedId, newId);
+  assert.equal(context.selectedPuzzleId, newId);
+  assert.equal(context.loadedMaterialFiles.solution, `endgame/L1/custom/${newId}/${newId}-001.txt`);
+  assert.equal(context.loadedMaterialFiles.explanation, `endgame/L1/custom/${newId}/${newId}_exp-001.txt`);
+  assert.equal(context.game, game);
+  assert.equal(context.boardRenders, 0);
+  assert.equal(context.solutionText.value, '保留棋谱');
+  assert.equal(context.explanationText.value, '保留解说');
+  assert.match(context.statusText.textContent, /已更新/);
+});
+
+test('cancelling a custom puzzle identity update leaves the original selection unchanged', async () => {
+  const { context, writes } = createEditor();
+  context.materialPuzzle = { id: 'eg_测试记录_L1-001', title: '测试记录' };
+  context.selectedSavedId = context.materialPuzzle.id;
+  context.selectedPuzzleId = context.materialPuzzle.id;
+  context.materialFen = core.toFen(context.game);
+  context.geneLevel.value = 'L2';
+  context.nextPuzzleId = async () => 'eg_测试记录_L2-001';
+  context.window.confirm = () => false;
+  await context.savePuzzleWhileBusy();
+  assert.equal(writes.length, 0);
+  assert.equal(context.selectedSavedId, 'eg_测试记录_L1-001');
+  assert.equal(context.selectedPuzzleId, 'eg_测试记录_L1-001');
+});
+
 for (const action of ['add-group', 'add-category', 'rename-group', 'rename-category', 'delete-group', 'delete-category']) {
   test(`${action} preserves the current board, game history and editor contents`, async () => {
     const { context } = createEditor();

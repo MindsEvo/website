@@ -714,8 +714,6 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       && selectedSavedId.includes(`_${geneLevel.value}-`)
       && (!name.id || name.id === selectedSavedId);
     if (!sameCustom && !/^[\p{L}\p{N}]+$/u.test(title)) throw new Error('新棋局名称只能包含文字和数字。');
-    if (selectedSavedId && !sameCustom
-      && !window.confirm('名称、类型或级别已更改，将另存为新棋局，原棋局保持不变。确定继续吗？')) return;
     const id = sameCustom ? selectedSavedId : name.id || await nextPuzzleId(title);
     if (!sameCustom && bankManifest.categories.some(category => category.items.some(item => item.id === id))) {
       throw new Error(`编号 ${id} 已存在，请更换序号或载入原棋局。`);
@@ -723,24 +721,37 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
     if (sameCustom && position.fen !== materialFen
       && (materialPuzzle.solutions?.length || materialPuzzle.explanations?.length)
       && !window.confirm('修改局面会删除此手工棋局的旧棋谱和解说，请先备份。确定继续吗？')) return;
-    const matches = await checkPositionDuplicates(position.fen, selectedSavedId === id ? id : '', currentBoardFen);
+    const matches = await checkPositionDuplicates(position.fen, selectedSavedId || '', currentBoardFen);
     if (validateBoard().fen !== currentBoardFen || geneName.value.trim() !== nameInput) {
       throw new Error('局面或名称在检查期间发生变化，请重新保存。');
     }
     if (matches.some(match => match.exact)
       && !window.confirm('题库中已有相同局面。请先查看匹配结果；确定仍要保存吗？')) return;
     confirmedDuplicateIds = matches.filter(match => match.exact).map(match => match.item.id);
+    const updatingIdentity = Boolean(selectedSavedId && !sameCustom);
+    if (updatingIdentity
+      && !window.confirm(`将 ${selectedSavedId} 更新为 ${id}，旧编号将从题库移除，棋谱和解说保留。${position.fen !== materialFen ? '\n局面已改变，请检查旧棋谱和解说是否仍然适用。' : ''}\n确定继续吗？`)) return;
     setStatus('正在保存到中国象棋题库…', 'ready');
     const response = await fetch('http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, title, fen: position.fen, updateExisting: Boolean(sameCustom), confirmedDuplicateIds, ...classification })
+      body: JSON.stringify({
+        id, title, fen: position.fen, updateExisting: Boolean(sameCustom), confirmedDuplicateIds, ...classification,
+        ...(updatingIdentity ? { updateCustomId: selectedSavedId, expectedTitle: materialPuzzle.title, expectedFen: materialFen } : {})
+      })
     });
     const result = await readServiceResponse(response, '保存棋局失败');
+    const previousMaterial = materialPuzzle;
     selectedSavedId = result.id;
     selectedPuzzleId = result.id;
     materialPuzzle = { ...result.item, id: result.id, rootGene: 'manual' };
     for (const key of ['solutions', 'explanations']) materialPuzzle[key] = (result.item[key] || []).map(file => `endgame/L1/${file}`);
+    if (updatingIdentity) {
+      for (const [kind, key] of [['solution', 'solutions'], ['explanation', 'explanations']]) {
+        const index = previousMaterial[key]?.indexOf(loadedMaterialFiles[kind]) ?? -1;
+        if (index >= 0) loadedMaterialFiles[kind] = materialPuzzle[key][index];
+      }
+    }
     materialFen = position.fen;
     resetFen = position.fen;
     stopRecording();
@@ -754,7 +765,7 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       setStatus(`已保存 ${result.id}，但目录刷新失败，请刷新页面。`, 'warning');
       return true;
     }
-    setStatus(`已保存：${result.id} · 已按分类和级别加入专题。`, 'success');
+    setStatus(result.warning || `已${updatingIdentity ? '更新' : '保存'}：${result.id} · 已按分类和级别加入专题。`, result.warning ? 'warning' : 'success');
     return true;
   } catch (error) {
     setStatus(`未保存：${error.message || '无法连接本地题库服务。'}`, 'error');

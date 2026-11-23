@@ -1,0 +1,26 @@
+{
+  "id": "eg_双马胜士象全_L2-001",
+  "title": "双马胜士象全",
+  "type": "endgame",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 0,
+    "e": 0,
+    "H": 2,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "9/5k3/3N1aN2/9/9/9/9/9/4K4/9 b - - 0 1"
+}

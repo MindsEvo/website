@@ -1,0 +1,26 @@
+{
+  "id": "at_打倒剜心_L1-001",
+  "title": "打倒剜心",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 2,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "4R1b2/3Rak3/9/9/9/2B6/9/4B4/1r3r3/4K4 w - - 0 1"
+}

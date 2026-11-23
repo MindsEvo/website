@@ -159,7 +159,21 @@
           "explanations": [
             "horse/eg_单马平单象_L1-001/eg_单马平单象_L1-001_exp-1.txt"
           ],
-          "originalId": "eg_H-E_L1-001"
+          "originalId": "eg_H-E_L1-001",
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对象"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "单马平单象",
+          "type": "endgame",
+          "difficulty": "L1",
+          "previousIds": []
         },
         {
           "id": "eg_单马胜光将_L1-001",
@@ -240,7 +254,7 @@
           ]
         },
         {
-          "id": "eg_三兵胜士象全_L1-001",
+          "id": "eg_三兵胜士象全_L2-001",
           "title": "三兵胜士象全",
           "fen": "pawn/eg_三兵胜士象全_L1-001/eg_三兵胜士象全_L1-001.fen",
           "metadata": "pawn/eg_三兵胜士象全_L1-001/eg_三兵胜士象全_L1-001.json",
@@ -260,12 +274,14 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "label": "三兵胜士象全",
           "type": "endgame",
-          "difficulty": "L1",
-          "previousIds": []
+          "difficulty": "L2",
+          "previousIds": [
+            "eg_三兵胜士象全_L1-001"
+          ]
         }
       ]
     },
@@ -2657,6 +2673,1291 @@
           "solutions": [],
           "explanations": [],
           "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "兵卒",
+              "category": "三高兵"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_三高兵胜马双士_L2-001",
+          "title": "三高兵胜马双士",
+          "label": "三高兵胜马双士",
+          "fen": "custom/eg_三高兵胜马双士_L2-001/eg_三高兵胜马双士_L2-001.fen",
+          "metadata": "custom/eg_三高兵胜马双士_L2-001/eg_三高兵胜马双士_L2-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "兵卒",
+              "category": "三高兵"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_三高兵胜单马双士_L2-001",
+          "title": "三高兵胜单马双士",
+          "label": "三高兵胜单马双士",
+          "fen": "custom/eg_三高兵胜单马双士_L2-001/eg_三高兵胜单马双士_L2-001.fen",
+          "metadata": "custom/eg_三高兵胜单马双士_L2-001/eg_三高兵胜单马双士_L2-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "兵卒",
+              "category": "三高兵"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_三高兵对单马双士_L2-001",
+          "title": "三高兵对单马双士",
+          "label": "三高兵对单马双士",
+          "fen": "custom/eg_三高兵对单马双士_L2-001/eg_三高兵对单马双士_L2-001.fen",
+          "metadata": "custom/eg_三高兵对单马双士_L2-001/eg_三高兵对单马双士_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_三高兵对单马双士_L2-001/eg_三高兵对单马双士_L2-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "兵卒",
+              "category": "三高兵"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_三高兵胜单炮双象_L1-001",
+          "title": "三高兵胜单炮双象",
+          "label": "三高兵胜单炮双象",
+          "fen": "custom/eg_三高兵胜单炮双象_L1-001/eg_三高兵胜单炮双象_L1-001.fen",
+          "metadata": "custom/eg_三高兵胜单炮双象_L1-001/eg_三高兵胜单炮双象_L1-001.json",
+          "solutions": [
+            "custom/eg_三高兵胜单炮双象_L1-001/三高兵胜单炮双象-001.txt"
+          ],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对象"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_单马巧胜单象_L1-001",
+          "title": "单马巧胜单象",
+          "label": "单马巧胜单象",
+          "fen": "custom/eg_单马巧胜单象_L1-001/eg_单马巧胜单象_L1-001.fen",
+          "metadata": "custom/eg_单马巧胜单象_L1-001/eg_单马巧胜单象_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对卒"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_单马例平过单河卒_L1-001",
+          "title": "单马例平过单河卒",
+          "label": "单马例平过单河卒",
+          "fen": "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001.fen",
+          "metadata": "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对卒"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_双马胜士象全_L1-001",
+          "title": "双马胜士象全",
+          "label": "双马胜士象全",
+          "fen": "custom/eg_双马胜士象全_L1-001/eg_双马胜士象全_L1-001.fen",
+          "metadata": "custom/eg_双马胜士象全_L1-001/eg_双马胜士象全_L1-001.json",
+          "solutions": [
+            "custom/eg_双马胜士象全_L1-001/eg_双马胜士象全_L1-001-001.txt"
+          ],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对卒"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_双马胜士象全_L2-001",
+          "title": "双马胜士象全",
+          "label": "双马胜士象全",
+          "fen": "custom/eg_双马胜士象全_L2-001/eg_双马胜士象全_L2-001.fen",
+          "metadata": "custom/eg_双马胜士象全_L2-001/eg_双马胜士象全_L2-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "炮",
+              "category": "炮对象"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_双炮无法取胜双象_L1-001",
+          "title": "双炮无法取胜双象",
+          "label": "双炮无法取胜双象",
+          "fen": "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001.fen",
+          "metadata": "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "炮",
+              "category": "士象全"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_双炮胜士象全_L1-001",
+          "title": "双炮胜士象全",
+          "label": "双炮胜士象全",
+          "fen": "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001.fen",
+          "metadata": "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "车",
+              "category": "单车杀王"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_单车胜缺一象_L1-001",
+          "title": "单车胜缺一象",
+          "label": "单车胜缺一象",
+          "fen": "custom/eg_单车胜缺一象_L1-001/eg_单车胜缺一象_L1-001.fen",
+          "metadata": "custom/eg_单车胜缺一象_L1-001/eg_单车胜缺一象_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "车",
+              "category": "单车杀王"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_单车巧胜士象全_L1-001",
+          "title": "单车巧胜士象全",
+          "label": "单车巧胜士象全",
+          "fen": "custom/eg_单车巧胜士象全_L1-001/eg_单车巧胜士象全_L1-001.fen",
+          "metadata": "custom/eg_单车巧胜士象全_L1-001/eg_单车巧胜士象全_L1-001.json",
+          "solutions": [
+            "custom/eg_单车巧胜士象全_L1-001/单车巧胜士象全-001.txt"
+          ],
+          "explanations": [
+            "custom/eg_单车巧胜士象全_L1-001/eg_单车巧胜士象全_L1-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "车",
+              "category": "单车杀王"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_单车胜马双士_L2-002",
+          "title": "单车胜马双士",
+          "label": "单车胜马双士",
+          "fen": "custom/eg_单车胜马双士_L2-002/eg_单车胜马双士_L2-002.fen",
+          "metadata": "custom/eg_单车胜马双士_L2-002/eg_单车胜马双士_L2-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "车",
+              "category": "单车杀王"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "eg_单车对马双象_L1-001",
+          "title": "单车对马双象",
+          "label": "单车对马双象",
+          "fen": "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001.fen",
+          "metadata": "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "组合",
+              "category": "复杂残局"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_双车对车士象全_L2-001",
+          "title": "双车对车士象全",
+          "label": "双车对车士象全",
+          "fen": "custom/eg_双车对车士象全_L2-001/eg_双车对车士象全_L2-001.fen",
+          "metadata": "custom/eg_双车对车士象全_L2-001/eg_双车对车士象全_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_双车对车士象全_L2-001/eg_双车对车士象全_L2-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "组合",
+              "category": "复杂残局"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_单车对马炮_L3-001",
+          "title": "单车对马炮",
+          "label": "单车对马炮",
+          "fen": "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001.fen",
+          "metadata": "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "previousIds": [
+            "eg_单车对马炮_L2-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "组合",
+              "category": "马兵"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_马兵例和士象全_L2-001",
+          "title": "马兵例和士象全",
+          "label": "马兵例和士象全",
+          "fen": "custom/eg_马兵例和士象全_L2-001/eg_马兵例和士象全_L2-001.fen",
+          "metadata": "custom/eg_马兵例和士象全_L2-001/eg_马兵例和士象全_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_马兵例和士象全_L2-001/eg_马兵例和士象全_L2-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "组合",
+              "category": "车炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_车炮对单车_L2-001",
+          "title": "车炮对单车",
+          "label": "车炮对单车",
+          "fen": "custom/eg_车炮对单车_L2-001/eg_车炮对单车_L2-001.fen",
+          "metadata": "custom/eg_车炮对单车_L2-001/eg_车炮对单车_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_车炮对单车_L2-001/eg_车炮对单车_L2-001_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "组合",
+              "category": "车炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "eg_车炮对单车_L2-002",
+          "title": "车炮对单车",
+          "label": "车炮对单车",
+          "fen": "custom/eg_车炮对单车_L2-002/eg_车炮对单车_L2-002.fen",
+          "metadata": "custom/eg_车炮对单车_L2-002/eg_车炮对单车_L2-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/eg_车炮对单车_L2-002/eg_车炮对单车_L2-002_exp-001.txt"
+          ],
+          "type": "endgame",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车捉双_L1-001",
+          "title": "车捉双",
+          "label": "车捉双",
+          "fen": "custom/tac_车捉双_L1-001/tac_车捉双_L1-001.fen",
+          "metadata": "custom/tac_车捉双_L1-001/tac_车捉双_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_车捉双_L1-001/tac_车捉双_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮捉双_L1-001",
+          "title": "炮捉双",
+          "label": "炮捉双",
+          "fen": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.fen",
+          "metadata": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_兵捉双_L1-001",
+          "title": "兵捉双",
+          "label": "兵捉双",
+          "fen": "custom/tac_兵捉双_L1-001/tac_兵捉双_L1-001.fen",
+          "metadata": "custom/tac_兵捉双_L1-001/tac_兵捉双_L1-001.json",
+          "solutions": [
+            "custom/tac_兵捉双_L1-001/tac_兵捉双_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_兵捉双_L1-001/tac_兵捉双_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_士捉双_L1-001",
+          "title": "士捉双",
+          "label": "士捉双",
+          "fen": "custom/tac_士捉双_L1-001/tac_士捉双_L1-001.fen",
+          "metadata": "custom/tac_士捉双_L1-001/tac_士捉双_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_象捉双_L1-001",
+          "title": "象捉双",
+          "label": "象捉双",
+          "fen": "custom/tac_象捉双_L1-001/tac_象捉双_L1-001.fen",
+          "metadata": "custom/tac_象捉双_L1-001/tac_象捉双_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_帅捉双_L1-001",
+          "title": "帅捉双",
+          "label": "帅捉双",
+          "fen": "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001.fen",
+          "metadata": "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动战术",
+              "category": "抽将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车炮抽杀_L1-001",
+          "title": "车炮抽杀",
+          "label": "车炮抽杀",
+          "fen": "custom/tac_车炮抽杀_L1-001/tac_车炮抽杀_L1-001.fen",
+          "metadata": "custom/tac_车炮抽杀_L1-001/tac_车炮抽杀_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "直接将杀",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_白脸将_L1-001",
+          "title": "白脸将",
+          "label": "白脸将",
+          "fen": "custom/at_白脸将_L1-001/at_白脸将_L1-001.fen",
+          "metadata": "custom/at_白脸将_L1-001/at_白脸将_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "直接将杀",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_白脸将_L1-002",
+          "title": "白脸将",
+          "label": "白脸将",
+          "fen": "custom/at_白脸将_L1-002/at_白脸将_L1-002.fen",
+          "metadata": "custom/at_白脸将_L1-002/at_白脸将_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "海底捞月"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_海底捞月_L1-001",
+          "title": "海底捞月",
+          "label": "海底捞月",
+          "fen": "custom/at_海底捞月_L1-001/at_海底捞月_L1-001.fen",
+          "metadata": "custom/at_海底捞月_L1-001/at_海底捞月_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "海底捞月"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_海底捞月_L1-002",
+          "title": "海底捞月",
+          "label": "海底捞月",
+          "fen": "custom/at_海底捞月_L1-002/at_海底捞月_L1-002.fen",
+          "metadata": "custom/at_海底捞月_L1-002/at_海底捞月_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "双车错"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_双车错_L1-002",
+          "title": "双车错",
+          "label": "双车错",
+          "fen": "custom/at_双车错_L1-002/at_双车错_L1-002.fen",
+          "metadata": "custom/at_双车错_L1-002/at_双车错_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "双车错"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_长短车_L1-001",
+          "title": "长短车",
+          "label": "长短车",
+          "fen": "custom/at_长短车_L1-001/at_长短车_L1-001.fen",
+          "metadata": "custom/at_长短车_L1-001/at_长短车_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "卧槽马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_卧槽马_L1-001",
+          "title": "卧槽马",
+          "label": "卧槽马",
+          "fen": "custom/at_卧槽马_L1-001/at_卧槽马_L1-001.fen",
+          "metadata": "custom/at_卧槽马_L1-001/at_卧槽马_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "卧槽马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_卧槽马_L1-002",
+          "title": "卧槽马",
+          "label": "卧槽马",
+          "fen": "custom/at_卧槽马_L1-002/at_卧槽马_L1-002.fen",
+          "metadata": "custom/at_卧槽马_L1-002/at_卧槽马_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "挂角马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_挂角马_L1-002",
+          "title": "挂角马",
+          "label": "挂角马",
+          "fen": "custom/at_挂角马_L1-002/at_挂角马_L1-002.fen",
+          "metadata": "custom/at_挂角马_L1-002/at_挂角马_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "挂角马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_挂角马_L1-003",
+          "title": "挂角马",
+          "label": "挂角马",
+          "fen": "custom/at_挂角马_L1-003/at_挂角马_L1-003.fen",
+          "metadata": "custom/at_挂角马_L1-003/at_挂角马_L1-003.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "钓鱼马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_钓鱼马_L1-002",
+          "title": "钓鱼马",
+          "label": "钓鱼马",
+          "fen": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.fen",
+          "metadata": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "高钓马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_高钓马_L1-001",
+          "title": "高钓马",
+          "label": "高钓马",
+          "fen": "custom/at_高钓马_L1-001/at_高钓马_L1-001.fen",
+          "metadata": "custom/at_高钓马_L1-001/at_高钓马_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_高钓马_L1-001/at_高钓马_L1-001_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "拔簧马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_拨簧马_L1-001",
+          "title": "拨簧马",
+          "label": "拨簧马",
+          "fen": "custom/at_拨簧马_L1-001/at_拨簧马_L1-001.fen",
+          "metadata": "custom/at_拨簧马_L1-001/at_拨簧马_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "单兵种与位置杀法",
+              "category": "拔簧马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_拨簧马_L1-002",
+          "title": "拨簧马",
+          "label": "拨簧马",
+          "fen": "custom/at_拨簧马_L1-002/at_拨簧马_L1-002.fen",
+          "metadata": "custom/at_拨簧马_L1-002/at_拨簧马_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "双马饮泉"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_双马饮泉_L1-003",
+          "title": "双马饮泉",
+          "label": "双马饮泉",
+          "fen": "custom/at_双马饮泉_L1-003/at_双马饮泉_L1-003.fen",
+          "metadata": "custom/at_双马饮泉_L1-003/at_双马饮泉_L1-003.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "双马饮泉"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_双马饮泉_L1-004",
+          "title": "双马饮泉",
+          "label": "双马饮泉",
+          "fen": "custom/at_双马饮泉_L1-004/at_双马饮泉_L1-004.fen",
+          "metadata": "custom/at_双马饮泉_L1-004/at_双马饮泉_L1-004.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "大刀剜心"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_打倒剜心_L1-001",
+          "title": "打倒剜心",
+          "label": "打倒剜心",
+          "fen": "custom/at_打倒剜心_L1-001/at_打倒剜心_L1-001.fen",
+          "metadata": "custom/at_打倒剜心_L1-001/at_打倒剜心_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "马后炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_马后炮_L1-002",
+          "title": "马后炮",
+          "label": "马后炮",
+          "fen": "custom/at_马后炮_L1-002/at_马后炮_L1-002.fen",
+          "metadata": "custom/at_马后炮_L1-002/at_马后炮_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "重炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_重跑_L1-001",
+          "title": "重跑",
+          "label": "重跑",
+          "fen": "custom/at_重跑_L1-001/at_重跑_L1-001.fen",
+          "metadata": "custom/at_重跑_L1-001/at_重跑_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_重跑_L1-001/at_重跑_L1-001_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "天地炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_天地炮_L1-002",
+          "title": "天地炮",
+          "label": "天地炮",
+          "fen": "custom/at_天地炮_L1-002/at_天地炮_L1-002.fen",
+          "metadata": "custom/at_天地炮_L1-002/at_天地炮_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_天地炮_L1-002/at_天地炮_L1-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "双子协同",
+              "category": "夹车炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_夹车炮_L1-002",
+          "title": "夹车炮",
+          "label": "夹车炮",
+          "fen": "custom/at_夹车炮_L1-002/at_夹车炮_L1-002.fen",
+          "metadata": "custom/at_夹车炮_L1-002/at_夹车炮_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "直接将杀",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_空头炮_L1-003",
+          "title": "空头炮",
+          "label": "空头炮",
+          "fen": "custom/at_空头炮_L1-003/at_空头炮_L1-003.fen",
+          "metadata": "custom/at_空头炮_L1-003/at_空头炮_L1-003.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_空头炮_L1-003/at_空头炮_L1-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "直接将杀",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_空头跑_L1-001",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L1-001/at_空头跑_L1-001.fen",
+          "metadata": "custom/at_空头跑_L1-001/at_空头跑_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "直接将杀",
+              "category": "闷宫杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_闷宫_L1-002",
+          "title": "闷宫",
+          "label": "闷宫",
+          "fen": "custom/at_闷宫_L1-002/at_闷宫_L1-002.fen",
+          "metadata": "custom/at_闷宫_L1-002/at_闷宫_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "二鬼拍门"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_二鬼拍门_L1-002",
+          "title": "二鬼拍门",
+          "label": "二鬼拍门",
+          "fen": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.fen",
+          "metadata": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "连续推进与残局攻杀",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_送佛归殿_L1-001",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L1-001/at_送佛归殿_L1-001.fen",
+          "metadata": "custom/at_送佛归殿_L1-001/at_送佛归殿_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "连续推进与残局攻杀",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_送佛归殿_L1-002",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002.fen",
+          "metadata": "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "铁门栓"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_铁门栓_L1-001",
+          "title": "铁门栓",
+          "label": "铁门栓",
+          "fen": "custom/at_铁门栓_L1-001/at_铁门栓_L1-001.fen",
+          "metadata": "custom/at_铁门栓_L1-001/at_铁门栓_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/at_铁门栓_L1-001/铁门栓_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "闷杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_闷杀_L1-001",
+          "title": "闷杀",
+          "label": "闷杀",
+          "fen": "custom/at_闷杀_L1-001/at_闷杀_L1-001.fen",
+          "metadata": "custom/at_闷杀_L1-001/at_闷杀_L1-001.json",
+          "solutions": [
+            "custom/at_闷杀_L1-001/at_闷杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_闷杀_L1-001/at_闷杀_L1-001_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "组合进攻",
+              "category": "炮碾丹砂"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "at_炮碾丹砂_L1-001",
+          "title": "炮碾丹砂",
+          "label": "炮碾丹砂",
+          "fen": "custom/at_炮碾丹砂_L1-001/at_炮碾丹砂_L1-001.fen",
+          "metadata": "custom/at_炮碾丹砂_L1-001/at_炮碾丹砂_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
         }

@@ -62,9 +62,10 @@ before searching. The browser's shared Xiangqi engine settings are stored under
 `mindsevo.chinese-chess.engine-settings.v1`; the AI engine settings page edits
 the system maximum, while human-vs-AI and each AI-vs-AI side may select a lower
 depth/time profile. Academy, endgame, and root-gene searches always use the
-shared maximum. The recommended ceiling is 2 threads, 512 MB Hash, depth 30,
-10 seconds, and one principal variation; actual searches may finish earlier
-when the depth limit is reached.
+shared maximum. The recommended ceiling is 4 threads, 512 MB Hash, depth 30,
+5 seconds, and one principal variation; actual searches may finish earlier
+when the depth limit is reached. Existing saved settings are not overwritten;
+use the settings page's restore-defaults button to adopt the recommendation.
 
 Pikafish NNUE is loaded from its configured file. No Xiangqi endgame tablebase
 is currently integrated; do not confuse this with the Syzygy tablebase probe

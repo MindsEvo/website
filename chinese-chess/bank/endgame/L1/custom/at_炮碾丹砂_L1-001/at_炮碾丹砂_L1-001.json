@@ -1,0 +1,26 @@
+{
+  "id": "at_炮碾丹砂_L1-001",
+  "title": "炮碾丹砂",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 0,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 0,
+    "C": 2,
+    "c": 0,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "4k2CC/7R1/b3b4/9/9/9/9/6n2/5p3/3AKA3 b - - 0 1"
+}

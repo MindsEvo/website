@@ -1300,7 +1300,21 @@
           "pgn": [
             "endgame/L1/horse/pgn/eg_单马平单象_L1-001.pgn"
           ],
-          "originalId": "eg_H-E_L1-001"
+          "originalId": "eg_H-E_L1-001",
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "马",
+              "category": "马对象"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "单马平单象",
+          "type": "endgame",
+          "difficulty": "L1",
+          "previousIds": []
         },
         {
           "id": "eg_单马胜光将_L1-001",
@@ -1396,7 +1410,7 @@
           ]
         },
         {
-          "id": "eg_三兵胜士象全_L1-001",
+          "id": "eg_三兵胜士象全_L2-001",
           "title": "三兵胜士象全",
           "fen": "endgame/L1/pawn/fen/eg_三兵胜士象全_L1-001.fen",
           "metadata": "endgame/L1/pawn/json/eg_三兵胜士象全_L1-001.json",
@@ -1420,12 +1434,14 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "label": "三兵胜士象全",
           "type": "endgame",
-          "difficulty": "L1",
-          "previousIds": []
+          "difficulty": "L2",
+          "previousIds": [
+            "eg_三兵胜士象全_L1-001"
+          ]
         }
       ]
     },

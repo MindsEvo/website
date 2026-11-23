@@ -1,0 +1,26 @@
+{
+  "id": "at_拨簧马_L1-002",
+  "title": "拨簧马",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 2,
+    "E": 1,
+    "e": 0,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 1,
+    "C": 0,
+    "c": 1,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "3ak4/4aPN2/4c4/9/9/9/9/4B4/1r2A4/5K3 w - - 0 1"
+}

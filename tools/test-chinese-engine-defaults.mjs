@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import {
   DEFAULT_ENGINE_SETTINGS,
   ENGINE_SETTINGS_KEY,
@@ -19,9 +20,28 @@ function createStorage() {
 
 test('system defaults use a high Xiangqi search ceiling', () => {
   assert.deepEqual(DEFAULT_ENGINE_SETTINGS, {
-    threads: 2, hash: 512, depth: 30, movetime: 10000, multiPv: 1, moveOverhead: 100
+    threads: 4, hash: 512, depth: 30, movetime: 5000, multiPv: 1, moveOverhead: 100
   });
   assert.deepEqual(loadEngineSettings(createStorage()), DEFAULT_ENGINE_SETTINGS);
+});
+
+test('server defaults match the browser defaults for both sides', () => {
+  const require = createRequire(import.meta.url);
+  const engine = require('../server/src/pikafishService.js');
+  assert.deepEqual(engine.configurePikafishSides(), {
+    red: DEFAULT_ENGINE_SETTINGS,
+    black: DEFAULT_ENGINE_SETTINGS
+  });
+});
+
+test('existing saved settings remain unchanged when defaults change', () => {
+  const storage = createStorage();
+  const previous = {
+    threads: 2, hash: 512, depth: 30, movetime: 10000, multiPv: 1, moveOverhead: 100
+  };
+  storage.setItem(ENGINE_SETTINGS_KEY, JSON.stringify(previous));
+  assert.deepEqual(loadEngineSettings(storage), previous);
+  assert.deepEqual(getPlayEngineSettings('high', storage), previous);
 });
 
 test('global settings persist and are used unchanged by the strongest play level', () => {
@@ -90,6 +110,7 @@ test('AI engine settings page provides editable global settings and engine diagn
   assert.match(script, /engineHelpButton[\s\S]*helpDialog\.showModal\(\)/);
   assert.match(html, /id="testFen"/);
   assert.match(html, /id="testEngine"/);
+  assert.match(html, /默认：4 线程、512 MB Hash、最多 30 层或 5 秒/);
   assert.match(script, /saveEngineSettings/);
   assert.match(script, /api\/v1\/chinese-chess\/engine\/ai-ai\/move/);
   assert.match(script, /api\/v1\/chinese-chess\/engine\/health/);

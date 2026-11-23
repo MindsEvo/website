@@ -1,0 +1,26 @@
+{
+  "id": "eg_三高兵胜单炮双象_L1-001",
+  "title": "三高兵胜单炮双象",
+  "type": "endgame",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 1,
+    "P": 3,
+    "p": 0
+  },
+  "fen": "2b1k1b2/9/9/3PP1P2/9/9/4c4/9/9/4K4 w - - 0 1"
+}

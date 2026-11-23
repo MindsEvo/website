@@ -71,8 +71,8 @@ class PikafishService {
     this.stderr = '';
     this.queue = Promise.resolve();
     this.configBySide = {
-      red: { threads: 2, hash: 512, depth: 30, movetime: 10000, multiPv: 1, moveOverhead: 100 },
-      black: { threads: 2, hash: 512, depth: 30, movetime: 10000, multiPv: 1, moveOverhead: 100 }
+      red: { threads: 4, hash: 512, depth: 30, movetime: 5000, multiPv: 1, moveOverhead: 100 },
+      black: { threads: 4, hash: 512, depth: 30, movetime: 5000, multiPv: 1, moveOverhead: 100 }
     };
   }
 

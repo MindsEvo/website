@@ -1,0 +1,26 @@
+{
+  "id": "eg_马兵例和士象全_L2-001",
+  "title": "马兵例和士象全",
+  "type": "endgame",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 2,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "2b1ka3/4a4/4b4/9/4P4/9/4N4/9/9/4K4 w - - 0 1"
+}

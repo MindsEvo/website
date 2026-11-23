@@ -1,0 +1,26 @@
+{
+  "id": "eg_双炮胜士象全_L1-001",
+  "title": "双炮胜士象全",
+  "type": "endgame",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 2,
+    "E": 0,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 2,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "2b1ka3/4a4/4b4/9/9/9/2C3C2/9/4A4/4K4 w - - 0 1"
+}

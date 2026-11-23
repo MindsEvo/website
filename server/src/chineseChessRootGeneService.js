@@ -580,9 +580,107 @@ async function updateSourcePuzzle(input, root) {
   return { id, title, fen, item, source: true };
 }
 
+async function updateCustomPuzzleIdentity(input, root) {
+  const oldId = validateId(input.updateCustomId);
+  const id = validateId(input.id);
+  if (id === oldId) throw httpError(400, "新编号必须与原编号不同。");
+  const [, prefix, , level, sequence] = id.match(CUSTOM_ID_RE);
+  const title = String(input.title || "").trim();
+  if (!title || title.length > 80) throw httpError(400, "棋局名称不能为空，且不能超过 80 个字符。");
+  const { fen, counts } = parseFen(input.fen);
+  const classification = await validateClassificationInput(input, root);
+  if (classification.classifications[0].family !== CUSTOM_TYPES[prefix]) {
+    throw httpError(400, "主分类类型必须与手工棋局编号一致。");
+  }
+  const { file: manifestFile, data: manifest } = await readManifest(root);
+  const category = manifest.categories.find(entry => entry.key === "custom");
+  const matches = (category?.items || []).filter(item => item.id === oldId);
+  if (matches.length !== 1) throw httpError(matches.length ? 409 : 404, "原手工棋局不存在或编号不唯一，请重新载入。");
+  const previous = matches[0];
+  if (previous.title !== input.expectedTitle) throw httpError(409, "原棋局名称已变化，请重新载入。");
+  const bankRoot = path.resolve(root, "../..");
+  const main = JSON.parse(await fs.readFile(path.join(bankRoot, "manifest.json"), "utf8"));
+  const entries = [...main.categories, ...manifest.categories].flatMap(entry => entry.items);
+  if (entries.some(item => reservedPuzzleIds(item).includes(id))) throw httpError(409, "新编号已被使用或保留用于追溯。");
+
+  const source = path.join(root, "custom", oldId);
+  const destination = path.join(root, "custom", id);
+  const mapFile = relative => {
+    const prefix = `custom/${oldId}/`;
+    if (typeof relative !== "string" || !relative.startsWith(prefix)) throw httpError(409, "原棋局材料路径异常，请先检查题库。");
+    const name = relative.slice(prefix.length);
+    if (!name || name.includes("/") || name.includes("\\") || name === "." || name === "..") {
+      throw httpError(409, "原棋局材料路径异常，请先检查题库。");
+    }
+    return `custom/${id}/${name.startsWith(oldId) ? id + name.slice(oldId.length) : name}`;
+  };
+  for (const relative of [previous.fen, previous.metadata, ...(previous.solutions || []), ...(previous.explanations || []), ...(previous.pgn || [])]) {
+    mapFile(relative);
+    await fs.access(path.join(root, relative));
+  }
+  const { parseFen: parseBoard } = await import("../../chinese-chess/core.mjs");
+  const boardKey = value => {
+    const position = parseBoard(value);
+    return JSON.stringify([position.board, position.turn]);
+  };
+  const oldFen = await fs.readFile(path.join(root, previous.fen), "utf8");
+  if (boardKey(oldFen) !== boardKey(input.expectedFen)) throw httpError(409, "原棋局局面已变化，请重新载入。");
+  const duplicates = (await findExactDuplicates(fen, root, manifest)).filter(match => match !== oldId);
+  const confirmed = Array.isArray(input.confirmedDuplicateIds) ? input.confirmedDuplicateIds : [];
+  if (duplicates.some(match => !confirmed.includes(match))) throw httpError(409, "发现未确认的相同局面，请重新检查后保存。");
+  const previousIds = [...new Set([...(previous.previousIds || []), oldId])];
+  const item = { ...previous, ...classification, id, title, label: title, type: CUSTOM_TYPES[prefix], difficulty: level, previousIds };
+  for (const key of ["fen", "metadata"]) item[key] = mapFile(previous[key]);
+  for (const key of ["solutions", "explanations", "pgn"]) {
+    if (previous[key]) item[key] = previous[key].map(mapFile);
+  }
+  delete item.namingPending;
+  delete item.classificationPending;
+  const metadata = JSON.parse(await fs.readFile(path.join(root, previous.metadata), "utf8"));
+  Object.assign(metadata, { id, title, type: CUSTOM_TYPES[prefix], difficulty: level, sequence: Number(sequence), firstMover: fen.split(/\s+/)[1], pieces: counts, fen, previousIds });
+  delete metadata.namingPending;
+  delete metadata.classificationPending;
+  try {
+    await fs.mkdir(destination);
+  } catch (error) {
+    if (error.code === "EEXIST") throw httpError(409, "新编号的材料目录已存在，未覆盖；请使用其他序号。");
+    throw error;
+  }
+  const backup = path.join(root, "custom", `.moving-${crypto.randomUUID()}`);
+  let sourceMoved = false;
+  try {
+    for (const entry of await fs.readdir(source, { withFileTypes: true })) {
+      const newName = entry.name.startsWith(oldId) ? id + entry.name.slice(oldId.length) : entry.name;
+      await fs.cp(path.join(source, entry.name), path.join(destination, newName), { recursive: true, errorOnExist: true, force: false });
+    }
+    await writeAtomic(path.join(root, item.fen), `${fen}\n`);
+    await writeAtomic(path.join(root, item.metadata), `${JSON.stringify(metadata, null, 2)}\n`);
+    await fs.rename(source, backup);
+    sourceMoved = true;
+    category.items[category.items.indexOf(previous)] = item;
+    await writeAtomic(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  } catch (error) {
+    try {
+      if (sourceMoved) await fs.rename(backup, source);
+      await fs.rm(destination, { recursive: true, force: true });
+    } catch (rollbackError) {
+      throw httpError(500, `${error.message}；恢复原棋局失败：${rollbackError.message}`);
+    }
+    throw error;
+  }
+  let warning = "";
+  try {
+    await fs.rm(backup, { recursive: true, force: true });
+  } catch (error) {
+    warning = `棋局已更新，但旧材料备份清理失败（${backup}）：${error.message}`;
+  }
+  return { id, title, fen, item, previousId: oldId, warning };
+}
+
 async function persistCustomPuzzle(input, options = {}) {
   const root = options.bankRoot || DEFAULT_BANK_ROOT;
   if (input.updateSourceId) return updateSourcePuzzle(input, root);
+  if (input.updateCustomId) return updateCustomPuzzleIdentity(input, root);
   const id = validateId(input.id);
   const [, prefix, , level] = id.match(CUSTOM_ID_RE);
   const title = String(input.title || "").trim();
