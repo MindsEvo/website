@@ -1,0 +1,26 @@
+{
+  "id": "tac_吸引_L1-002",
+  "title": "吸引",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 1,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 1,
+    "P": 2,
+    "p": 2
+  },
+  "fen": "3R2b2/9/3k1a3/p7p/4P4/2B1C4/P8/3A5/4K4/c4rB2 w - - 0 1"
+}

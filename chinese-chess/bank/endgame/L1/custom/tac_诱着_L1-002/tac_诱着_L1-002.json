@@ -1,0 +1,26 @@
+{
+  "id": "tac_诱着_L1-002",
+  "title": "诱着",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 1,
+    "e": 2,
+    "H": 1,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 1,
+    "P": 3,
+    "p": 3
+  },
+  "fen": "r1bak3r/4a4/n1c1b1n2/p3p3p/6P2/1R7/P3P4/6C1N/3RA4/1C2KAB2 w - - 0 1"
+}

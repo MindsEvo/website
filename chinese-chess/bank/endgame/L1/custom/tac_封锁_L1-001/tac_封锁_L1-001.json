@@ -1,0 +1,26 @@
+{
+  "id": "tac_封锁_L1-001",
+  "title": "封锁",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 0,
+    "C": 1,
+    "c": 1,
+    "P": 1,
+    "p": 2
+  },
+  "fen": "3ak2C1/4a1P2/9/9/9/9/9/9/2p2p3/c3K4 w - - 0 1"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "tac_兑子_L1-001",
+  "title": "兑子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 2,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 4,
+    "p": 3
+  },
+  "fen": "1r2kab2/3Ra4/4b4/4C1c1p/pnp2n2c/4PN3/P1P5P/N7B/4C4/2BAKA3 w - - 0 1"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "tac_接力_L1-001",
+  "title": "接力",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 0,
+    "E": 0,
+    "e": 0,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 2,
+    "C": 1,
+    "c": 1,
+    "P": 1,
+    "p": 2
+  },
+  "fen": "5k3/4P4/5c3/9/5N3/9/9/3p5/3p5/1rrAKC3 w - - 0 1"
+}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { CLASSIFICATION_GROUPS, validClassification } from '../chinese-chess/academy/classification.mjs';
 import { ATTACKING_GROUPS, selectAttackingPuzzles } from '../chinese-chess/academy/attacking/attacking-catalog.mjs';
 import { selectTacticsPuzzles } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
@@ -7,7 +8,7 @@ import { OPENING_GROUPS, OPENING_SUBGROUPS, selectOpeningPuzzles } from '../chin
 import { selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-puzzle-levels.mjs';
 
 const classifications = [
-  { family: 'tactics', group: '空间控制战术', category: '困毙' },
+  { family: 'tactics', group: '牵制与线路控制', category: '困子' },
   { family: 'attacking', group: '炮类', category: '重炮' }
 ];
 const extendedGroups = {
@@ -17,16 +18,27 @@ const extendedGroups = {
 assert.ok(classifications.every(classification => validClassification(classification, extendedGroups)));
 assert.ok(classifications.every(classification => validClassification(classification)));
 assert.equal(validClassification({ family: 'tactics', group: '自定义', category: '测试分类' }), false);
-assert.equal(validClassification({ family: 'tactics', group: '错误', category: '困毙' }), false);
+assert.equal(validClassification({ family: 'tactics', group: '错误', category: '困子' }), false);
 const puzzle = { id: 'eg_test_L2-001', title: '测试', classifications, lessonSections: ['observation'] };
 const manifest = { categories: [{ family: 'endgame', key: 'endgame/L2/cannon', items: [puzzle] }] };
-assert.deepEqual(selectTacticsPuzzles(manifest, '困毙'), [puzzle]);
+assert.deepEqual(selectTacticsPuzzles(manifest, '困子'), [puzzle]);
 assert.deepEqual(selectAttackingPuzzles(manifest, '重炮'), [puzzle]);
 assert.deepEqual(selectTacticsPuzzles(manifest, '弃子'), []);
 assert.deepEqual(selectCoursePuzzlesForSection([puzzle], 'observation'), []);
 assert.deepEqual(selectCoursePuzzlesForSection([puzzle], 'practice'), [puzzle]);
 
 assert.deepEqual(CLASSIFICATION_GROUPS.attacking, ATTACKING_GROUPS);
+const manualManifest = JSON.parse(await readFile(new URL('../chinese-chess/bank/endgame/L1/manifest.json', import.meta.url), 'utf8'));
+const manualTactics = manualManifest.categories.flatMap(category => category.items)
+  .filter(item => item.type === 'tactics');
+for (const item of manualTactics) {
+  for (const entry of item.classifications || []) {
+    if (entry.family === 'tactics') assert.ok(validClassification(entry), `${item.id}: ${entry.group} → ${entry.category}`);
+  }
+}
+const unresolvedStalemate = manualTactics.find(item => item.id === 'tac_精彩的困毙_L1-001');
+assert.equal(unresolvedStalemate.classificationPending, true);
+assert.equal(unresolvedStalemate.classifications, undefined);
 for (const [group, methods] of Object.entries(ATTACKING_GROUPS)) {
   for (const method of methods) {
     const classification = { family: 'attacking', group, category: method };

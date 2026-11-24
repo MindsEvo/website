@@ -12,10 +12,10 @@ const families = {
 test('shows group and subcategory names for all linked classifications', () => {
   const item = { classifications: [
     { family: 'endgame', group: '炮', category: '双炮杀王' },
-    { family: 'tactics', group: '空间控制战术', category: '困毙' }
+    { family: 'tactics', group: '牵制与线路控制', category: '困子' }
   ] };
   assert.equal(formatPuzzleClassification({}, item, () => null, families),
-    '残局基础：炮 → 双炮杀王；基本战术：空间控制战术 → 困毙');
+    '残局基础：炮 → 双炮杀王；基本战术：牵制与线路控制 → 困子');
 });
 
 test('uses inferred classification or clearly marks an unclassified match', () => {

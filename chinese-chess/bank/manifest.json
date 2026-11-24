@@ -3182,7 +3182,8 @@
           "previousId": "eg_待定双炮对马双士_L2-001",
           "lessonSections": [
             "observation"
-          ]
+          ],
+          "classificationPending": true
         }
       ]
     }

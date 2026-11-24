@@ -1,0 +1,26 @@
+{
+  "id": "tac_弃子_L2-001",
+  "title": "弃子",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 2,
+    "P": 3,
+    "p": 2
+  },
+  "fen": "r3ka1r1/4a4/2n1b4/p3P1R1p/2b3c2/9/P3N1ncP/1C2C1N2/3R5/2BAKAB2 w - - 0 1"
+}

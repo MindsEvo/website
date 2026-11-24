@@ -1,0 +1,26 @@
+{
+  "id": "tac_引离_L1-002",
+  "title": "引离",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 0,
+    "c": 1,
+    "P": 3,
+    "p": 3
+  },
+  "fen": "1R3abr1/3ka4/2R6/p7p/4p2n1/9/P3P1r1P/4B4/4Ac3/2BAK4 w - - 0 1"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "tac_捉双战术_L1-001",
+  "title": "捉双战术",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 2,
+    "P": 2,
+    "p": 1
+  },
+  "fen": "r3kab2/4a4/4bc2n/R8/c8/2P1C3p/1R2P2r1/2N1B1N2/4A4/2BAK4 w - - 0 1"
+}

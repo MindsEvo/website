@@ -6,19 +6,23 @@ import { TACTICS_GROUPS, TACTICS_CATEGORIES } from '../chinese-chess/academy/tac
 
 const bank = new URL('../chinese-chess/bank/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', bank), 'utf8'));
-assert.equal(Object.keys(TACTICS_GROUPS).length, 7);
+const classificationCatalog = JSON.parse(await readFile(new URL('classifications.json', bank), 'utf8'));
+assert.deepEqual(classificationCatalog.groups.tactics, TACTICS_GROUPS);
+assert.equal(Object.keys(TACTICS_GROUPS).length, 6);
 const tactics = Object.values(TACTICS_GROUPS).flat();
-assert.equal(tactics.length, 28);
-assert.equal(new Set(tactics).size, 28);
+assert.equal(tactics.length, 27);
+assert.equal(new Set(tactics).size, 27);
 for (const tactic of Object.keys(TACTICS_CATEGORIES)) assert.ok(tactics.includes(tactic));
-const names = Object.values(TACTICS_CATEGORIES).flat();
-assert.equal(names.length, 17);
-assert.equal(new Set(names).size, 17);
+const sourceCategories = Object.values(TACTICS_CATEGORIES).flat();
+assert.equal(new Set(sourceCategories).size, sourceCategories.length);
 let count = 0;
 let placeholders = 0;
-for (const name of names) {
-  const category = manifest.categories.find(category => category.key === `tactics/${name}`);
-  assert.ok(category?.items.length, `${name} has indexed puzzles`);
+for (const category of manifest.categories.filter(category => category.family === 'tactics')) {
+  const sourceCategory = category.key.split('/').at(-1);
+  assert.ok(category.items.length, `${sourceCategory} has indexed puzzles`);
+  if (!sourceCategories.includes(sourceCategory)) {
+    assert.ok(category.items.every(puzzle => puzzle.classificationPending), `${sourceCategory} remains explicitly pending`);
+  }
   for (const puzzle of category.items) {
     const fen = await readFile(new URL(puzzle.fen, bank), 'utf8');
     assert.equal(createGameFromFen(fen).board.length, 10);
@@ -34,4 +38,4 @@ for (const name of names) {
 }
 assert.equal(count, 55);
 assert.equal(notationContent('// 1. 车一平二 将5退1\n# END'), '');
-console.log(`Validated 7 groups, 28 tactics, 17 source categories, ${count} positions and ${placeholders} explicitly unfilled solution files.`);
+console.log(`Validated 6 groups, 27 tactics, ${sourceCategories.length} mapped source categories, ${count} positions and ${placeholders} explicitly unfilled solution files.`);

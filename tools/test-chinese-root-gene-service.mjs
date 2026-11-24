@@ -366,7 +366,7 @@ test('persists classifications on custom and original puzzles without changing m
       await fs.writeFile(path.join(bank, 'original.json'), JSON.stringify({ classificationPending: true }));
       const input = {
         classifications: [
-          { family: 'tactics', group: '空间控制战术', category: '困毙' },
+          { family: 'tactics', group: '牵制与线路控制', category: '困子' },
           { family: 'attacking', group: '炮类', category: '重炮' }
         ],
         lessonSections: ['observation']
@@ -402,7 +402,7 @@ test('persists classifications on custom and original puzzles without changing m
       assert.deepEqual(savedCustom.classifications, input.classifications.slice(0, 2));
       assert.equal(savedCustom.classificationPending, undefined);
       assert.equal(JSON.parse(await fs.readFile(customMetadataFile, 'utf8')).classificationPending, undefined);
-      await assert.rejects(() => savePuzzleClassification({ id: 'original', ...input, classifications: [{ family: 'tactics', group: '错误', category: '困毙' }] }, { bankRoot }), /有效/);
+      await assert.rejects(() => savePuzzleClassification({ id: 'original', ...input, classifications: [{ family: 'tactics', group: '错误', category: '困子' }] }, { bankRoot }), /有效/);
       await assert.rejects(() => savePuzzleClassification({ id: 'original', ...input, lessonSections: [] }, { bankRoot }), /展示入口/);
       await assert.rejects(() => savePuzzleClassification({ id: 'missing', ...input }, { bankRoot }), /不存在/);
     });
@@ -517,7 +517,7 @@ test('persists Chinese-named positions and rejects IDs already in the main bank'
       ] }] }));
       const input = {
         id, title: '新棋局', fen: INITIAL_FEN, replaceId: old, expectedTitle: '旧原题',
-        classifications: [{ family: 'tactics', group: '空间控制战术', category: '困毙' }], lessonSections: ['practice']
+        classifications: [{ family: 'tactics', group: '牵制与线路控制', category: '困子' }], lessonSections: ['practice']
       };
       await replacePuzzle(input, { bankRoot });
       const item = JSON.parse(await fs.readFile(mainFile, 'utf8')).categories[0].items[0];

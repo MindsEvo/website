@@ -1,0 +1,26 @@
+{
+  "id": "tac_背后将军抽子_L1-001",
+  "title": "背后将军抽子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 2,
+    "P": 2,
+    "p": 2
+  },
+  "fen": "1b1k5/4a1r2/3ac4/4p3p/4c4/2R6/4P3P/1C7/4A4/2BK1AB2 w - - 0 1"
+}

@@ -540,8 +540,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -562,8 +562,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -584,8 +584,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -606,13 +606,13 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             },
             {
               "family": "tactics",
-              "group": "特殊战术组合",
-              "category": "借炮使马"
+              "group": "子力调动与攻守转换",
+              "category": "借力"
             }
           ],
           "lessonSections": [
@@ -680,13 +680,13 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子吸引"
+              "group": "引离与诱导",
+              "category": "吸引"
             },
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
@@ -707,8 +707,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
@@ -729,8 +729,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
@@ -751,8 +751,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -795,8 +795,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             },
             {
               "family": "endgame",
@@ -893,7 +893,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
+              "group": "弃子与兑子",
               "category": "弃子"
             }
           ],
@@ -915,8 +915,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -1047,7 +1047,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
+              "group": "弃子与兑子",
               "category": "弃子"
             }
           ],
@@ -1066,13 +1066,6 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "空间控制战术",
-              "category": "困毙"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -1085,7 +1078,8 @@
           "explanations": [],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
           "classifications": [
@@ -1487,7 +1481,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "谋子类战术",
+              "group": "得子与双重攻击",
               "category": "借杀得子"
             }
           ],
@@ -1641,7 +1635,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "谋子类战术",
+              "group": "得子与双重攻击",
               "category": "借将得子"
             }
           ],
@@ -1685,8 +1679,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -1773,8 +1767,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -1927,8 +1921,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "特殊战术组合",
-              "category": "腾挪闪身"
+              "group": "子力调动与攻守转换",
+              "category": "腾挪"
             }
           ],
           "lessonSections": [
@@ -2037,8 +2031,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
@@ -2059,8 +2053,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "特殊战术组合",
-              "category": "腾挪闪身"
+              "group": "子力调动与攻守转换",
+              "category": "腾挪"
             }
           ],
           "lessonSections": [
@@ -2147,8 +2141,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子突破"
+              "group": "弃子与兑子",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
@@ -2367,8 +2361,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -2411,8 +2405,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子类战术",
-              "category": "弃子引离"
+              "group": "引离与诱导",
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -2433,7 +2427,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "谋子类战术",
+              "group": "得子与双重攻击",
               "category": "借将得子"
             }
           ],
@@ -3125,7 +3119,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3149,7 +3143,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3173,7 +3167,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3199,7 +3193,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3221,7 +3215,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3243,7 +3237,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
+              "group": "得子与双重攻击",
               "category": "捉双"
             }
           ],
@@ -3267,8 +3261,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动战术",
-              "category": "抽将"
+              "group": "闪击与强制手段",
+              "category": "闪将"
             }
           ],
           "lessonSections": [
@@ -4720,6 +4714,1097 @@
             "custom/at_困毙_L1-001/at_困毙_L1-001_exp-001.txt"
           ],
           "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_双子捉双_L2-001",
+          "title": "双子捉双",
+          "label": "双子捉双",
+          "fen": "custom/tac_双子捉双_L2-001/tac_双子捉双_L2-001.fen",
+          "metadata": "custom/tac_双子捉双_L2-001/tac_双子捉双_L2-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_捉双战术_L1-001",
+          "title": "捉双战术",
+          "label": "捉双战术",
+          "fen": "custom/tac_捉双战术_L1-001/tac_捉双战术_L1-001.fen",
+          "metadata": "custom/tac_捉双战术_L1-001/tac_捉双战术_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_引离_L1-001",
+          "title": "引离",
+          "label": "引离",
+          "fen": "custom/tac_引离_L1-001/tac_引离_L1-001.fen",
+          "metadata": "custom/tac_引离_L1-001/tac_引离_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_引离_L1-002",
+          "title": "引离",
+          "label": "引离",
+          "fen": "custom/tac_引离_L1-002/tac_引离_L1-002.fen",
+          "metadata": "custom/tac_引离_L1-002/tac_引离_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_吸引_L1-001",
+          "title": "吸引",
+          "label": "吸引",
+          "fen": "custom/tac_吸引_L1-001/tac_吸引_L1-001.fen",
+          "metadata": "custom/tac_吸引_L1-001/tac_吸引_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_吸引_L1-002",
+          "title": "吸引",
+          "label": "吸引",
+          "fen": "custom/tac_吸引_L1-002/tac_吸引_L1-002.fen",
+          "metadata": "custom/tac_吸引_L1-002/tac_吸引_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "借力"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借力_L1-001",
+          "title": "借力",
+          "label": "借力",
+          "fen": "custom/tac_借力_L1-001/tac_借力_L1-001.fen",
+          "metadata": "custom/tac_借力_L1-001/tac_借力_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "借力"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_接力_L1-001",
+          "title": "接力",
+          "label": "接力",
+          "fen": "custom/tac_接力_L1-001/tac_接力_L1-001.fen",
+          "metadata": "custom/tac_接力_L1-001/tac_接力_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_接力_L1-001/tac_接力_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "双重威胁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_双重威胁_L1-001",
+          "title": "双重威胁",
+          "label": "双重威胁",
+          "fen": "custom/tac_双重威胁_L1-001/tac_双重威胁_L1-001.fen",
+          "metadata": "custom/tac_双重威胁_L1-001/tac_双重威胁_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_双重威胁_L1-001/tac_双重威胁_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "双重威胁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_双重威胁_L1-002",
+          "title": "双重威胁",
+          "label": "双重威胁",
+          "fen": "custom/tac_双重威胁_L1-002/tac_双重威胁_L1-002.fen",
+          "metadata": "custom/tac_双重威胁_L1-002/tac_双重威胁_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_双重威胁_L1-002/tac_双重威胁_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "闪击与强制手段",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_闪击_L1-001",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L1-001/tac_闪击_L1-001.fen",
+          "metadata": "custom/tac_闪击_L1-001/tac_闪击_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_闪击_L1-001/tac_闪击_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "闪击与强制手段",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_闪击_L2-001",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L2-001/tac_闪击_L2-001.fen",
+          "metadata": "custom/tac_闪击_L2-001/tac_闪击_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_闪击_L2-001/闪击_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "闪击与强制手段",
+              "category": "抽吃"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_背后将军抽子_L1-001",
+          "title": "背后将军抽子",
+          "label": "背后将军抽子",
+          "fen": "custom/tac_背后将军抽子_L1-001/tac_背后将军抽子_L1-001.fen",
+          "metadata": "custom/tac_背后将军抽子_L1-001/tac_背后将军抽子_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_串打_L1-001",
+          "title": "串打",
+          "label": "串打",
+          "fen": "custom/tac_串打_L1-001/tac_串打_L1-001.fen",
+          "metadata": "custom/tac_串打_L1-001/tac_串打_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_串打_L1-001/tac_串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_串打_L1-002",
+          "title": "串打",
+          "label": "串打",
+          "fen": "custom/tac_串打_L1-002/tac_串打_L1-002.fen",
+          "metadata": "custom/tac_串打_L1-002/tac_串打_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_串打_L1-002/tac_串打_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "弃子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_弃子_L1-001",
+          "title": "弃子",
+          "label": "弃子",
+          "fen": "custom/tac_弃子_L1-001/tac_弃子_L1-001.fen",
+          "metadata": "custom/tac_弃子_L1-001/tac_弃子_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_弃子_L1-001/tac_弃子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "弃子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_弃子_L2-001",
+          "title": "弃子",
+          "label": "弃子",
+          "fen": "custom/tac_弃子_L2-001/tac_弃子_L2-001.fen",
+          "metadata": "custom/tac_弃子_L2-001/tac_弃子_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_弃子_L2-001/tac_弃子_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_先弃后取_L1-001",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.fen",
+          "metadata": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_先弃后取_L1-002",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.fen",
+          "metadata": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_牵制_L1-001",
+          "title": "牵制",
+          "label": "牵制",
+          "fen": "custom/tac_牵制_L1-001/tac_牵制_L1-001.fen",
+          "metadata": "custom/tac_牵制_L1-001/tac_牵制_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_牵制_L1-001/tac_牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_牵制_L1-002",
+          "title": "牵制",
+          "label": "牵制",
+          "fen": "custom/tac_牵制_L1-002/tac_牵制_L1-002.fen",
+          "metadata": "custom/tac_牵制_L1-002/tac_牵制_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_牵制_L1-002/tac_牵制_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_迂回_L1-001",
+          "title": "迂回",
+          "label": "迂回",
+          "fen": "custom/tac_迂回_L1-001/tac_迂回_L1-001.fen",
+          "metadata": "custom/tac_迂回_L1-001/tac_迂回_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_迂回_L1-001/tac_迂回_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_迂回_L1-002",
+          "title": "迂回",
+          "label": "迂回",
+          "fen": "custom/tac_迂回_L1-002/tac_迂回_L1-002.fen",
+          "metadata": "custom/tac_迂回_L1-002/tac_迂回_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_迂回_L1-002/tac_迂回_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "兑子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_兑子_L1-001",
+          "title": "兑子",
+          "label": "兑子",
+          "fen": "custom/tac_兑子_L1-001/tac_兑子_L1-001.fen",
+          "metadata": "custom/tac_兑子_L1-001/tac_兑子_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_兑子_L1-001/tac_兑子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "弃子与兑子",
+              "category": "兑子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_兑子_L1-002",
+          "title": "兑子",
+          "label": "兑子",
+          "fen": "custom/tac_兑子_L1-002/tac_兑子_L1-002.fen",
+          "metadata": "custom/tac_兑子_L1-002/tac_兑子_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_兑子_L1-002/tac_兑子_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "闪击与强制手段",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_顿挫_L1-001",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-001/tac_顿挫_L1-001.fen",
+          "metadata": "custom/tac_顿挫_L1-001/tac_顿挫_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_顿挫_L1-001/tac_顿挫_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "闪击与强制手段",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_顿挫_L2-001",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L2-001/tac_顿挫_L2-001.fen",
+          "metadata": "custom/tac_顿挫_L2-001/tac_顿挫_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_顿挫_L2-001/tac_顿挫_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_顿挫_L1-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "堵塞"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_堵塞_L1-001",
+          "title": "堵塞",
+          "label": "堵塞",
+          "fen": "custom/tac_堵塞_L1-001/tac_堵塞_L1-001.fen",
+          "metadata": "custom/tac_堵塞_L1-001/tac_堵塞_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_堵塞_L1-001/tac_堵塞_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "堵塞"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_堵塞_L1-002",
+          "title": "堵塞",
+          "label": "堵塞",
+          "fen": "custom/tac_堵塞_L1-002/tac_堵塞_L1-002.fen",
+          "metadata": "custom/tac_堵塞_L1-002/tac_堵塞_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_堵塞_L1-002/tac_堵塞_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_拦截_L1-001",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L1-001/tac_拦截_L1-001.fen",
+          "metadata": "custom/tac_拦截_L1-001/tac_拦截_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_拦截_L1-001/tac_拦截_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_拦截_L1-002",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L1-002/tac_拦截_L1-002.fen",
+          "metadata": "custom/tac_拦截_L1-002/tac_拦截_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_拦截_L1-002/tac_拦截_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_腾挪_L1-001",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-001/tac_腾挪_L1-001.fen",
+          "metadata": "custom/tac_腾挪_L1-001/tac_腾挪_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_腾挪_L1-001/tac_腾挪_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_腾挪_L1-002",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.fen",
+          "metadata": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_腾挪_L1-002/tac_腾挪_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "封锁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_封锁_L1-001",
+          "title": "封锁",
+          "label": "封锁",
+          "fen": "custom/tac_封锁_L1-001/tac_封锁_L1-001.fen",
+          "metadata": "custom/tac_封锁_L1-001/tac_封锁_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_封锁_L1-001/tac_封锁_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "封锁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_封锁_L1-002",
+          "title": "封锁",
+          "label": "封锁",
+          "fen": "custom/tac_封锁_L1-002/tac_封锁_L1-002.fen",
+          "metadata": "custom/tac_封锁_L1-002/tac_封锁_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_封锁_L1-002/tac_封锁_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "等着"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_等着_L1-001",
+          "title": "等着",
+          "label": "等着",
+          "fen": "custom/tac_等着_L1-001/tac_等着_L1-001.fen",
+          "metadata": "custom/tac_等着_L1-001/tac_等着_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_等着_L1-001/tac_等着_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "等着"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_等着_L1-002",
+          "title": "等着",
+          "label": "等着",
+          "fen": "custom/tac_等着_L1-002/tac_等着_L1-002.fen",
+          "metadata": "custom/tac_等着_L1-002/tac_等着_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_等着_L1-002/tac_等着_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_困子_L1-001",
+          "title": "困子",
+          "label": "困子",
+          "fen": "custom/tac_困子_L1-001/tac_困子_L1-001.fen",
+          "metadata": "custom/tac_困子_L1-001/tac_困子_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_困子_L1-001/tac_困子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_困子_L1-002",
+          "title": "困子",
+          "label": "困子",
+          "fen": "custom/tac_困子_L1-002/tac_困子_L1-002.fen",
+          "metadata": "custom/tac_困子_L1-002/tac_困子_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_困子_L1-002/tac_困子_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "牵制与线路控制",
+              "category": "困毙"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_困毙_L1-001",
+          "title": "困毙",
+          "label": "困毙",
+          "fen": "custom/tac_困毙_L1-001/tac_困毙_L1-001.fen",
+          "metadata": "custom/tac_困毙_L1-001/tac_困毙_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_困毙_L1-001/tac_困毙_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_解将还将_L1-001",
+          "title": "解将还将",
+          "label": "解将还将",
+          "fen": "custom/tac_解将还将_L1-001/tac_解将还将_L1-001.fen",
+          "metadata": "custom/tac_解将还将_L1-001/tac_解将还将_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_解将还将_L1-001/tac_解将还将_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_解将还将_L1-002",
+          "title": "解将还将",
+          "label": "解将还将",
+          "fen": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.fen",
+          "metadata": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_解将还将_L1-002/tac_解将还将_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_解杀还杀_L1-001",
+          "title": "解杀还杀",
+          "label": "解杀还杀",
+          "fen": "custom/tac_解杀还杀_L1-001/tac_解杀还杀_L1-001.fen",
+          "metadata": "custom/tac_解杀还杀_L1-001/tac_解杀还杀_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_解杀还杀_L1-001/tac_解杀还杀_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "子力调动与攻守转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_解杀还杀_L1-002",
+          "title": "解杀还杀",
+          "label": "解杀还杀",
+          "fen": "custom/tac_解杀还杀_L1-002/tac_解杀还杀_L1-002.fen",
+          "metadata": "custom/tac_解杀还杀_L1-002/tac_解杀还杀_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_解杀还杀_L1-002/tac_解杀还杀_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "诱着"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_诱着_L1-001",
+          "title": "诱着",
+          "label": "诱着",
+          "fen": "custom/tac_诱着_L1-001/tac_诱着_L1-001.fen",
+          "metadata": "custom/tac_诱着_L1-001/tac_诱着_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_诱着_L1-001/tac_诱着_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "引离与诱导",
+              "category": "诱着"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_诱着_L1-002",
+          "title": "诱着",
+          "label": "诱着",
+          "fen": "custom/tac_诱着_L1-002/tac_诱着_L1-002.fen",
+          "metadata": "custom/tac_诱着_L1-002/tac_诱着_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_诱着_L1-002/tac_诱着_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
         }

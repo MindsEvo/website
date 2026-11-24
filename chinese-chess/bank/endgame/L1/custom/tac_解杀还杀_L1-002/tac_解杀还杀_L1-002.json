@@ -1,0 +1,26 @@
+{
+  "id": "tac_解杀还杀_L1-002",
+  "title": "解杀还杀",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 1,
+    "e": 0,
+    "H": 1,
+    "h": 0,
+    "R": 2,
+    "r": 0,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 2
+  },
+  "fen": "4k4/3P2N2/9/9/9/9/8R/4B4/4pR1p1/5K3 w - - 0 1"
+}
