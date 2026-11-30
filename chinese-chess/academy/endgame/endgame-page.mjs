@@ -566,7 +566,15 @@ async function loadVariant(index) {
       status.textContent = `已载入：${puzzle.title} · ${puzzle.id}；暂无正式解法棋谱。`;
       return;
     }
-    playback = buildNotationPlayback(selectedFen, solution);
+    try {
+      playback = buildNotationPlayback(selectedFen, solution);
+    } catch (error) {
+      const annotation = course?.annotations?.[puzzle.id];
+      if (!annotation?.previewNotation) throw error;
+      playback = buildNotationPlayback(selectedFen, annotation.previewNotation);
+      playback.warning = annotation.previewWarning;
+      document.getElementById('endgameExplanation').textContent = annotation.previewWarning;
+    }
     const notation = document.getElementById('endgameNotation');
     notation.replaceChildren();
     const startsRed = parseFen(selectedFen).turn === RED;
@@ -627,6 +635,7 @@ function showStep(value, speak = false) {
   panel.controls.undo.disabled = step === 0;
   panel.controls.redo.disabled = step === playback.moves.length;
   status.textContent = `${selectedPuzzle.title} · ${selectedPuzzle.id.slice(-3)} · ${step}/${playback.moves.length} 着${step ? `：${playback.moves[step - 1].notation}` : '，可单步或自动播放'}`;
+  if (playback.warning) status.textContent += ` · ${playback.warning}`;
   const feedback = getLessonMoveFeedback(game);
   if (feedback.text) status.textContent += ` · ${feedback.text}`;
   if (speak && step > previousStep) announceMove(playback.moves[step - 1].notation);

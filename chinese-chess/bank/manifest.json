@@ -1986,6 +1986,32 @@
       ]
     },
     {
+      "key": "opening/classic/fairypawn",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "仙人指路",
+      "items": [
+        {
+          "id": "oc_仙人指路对兵局_L1-001",
+          "title": "仙人指路对兵局（教学示例）",
+          "fen": "opening/classic/fairypawn/fen/oc_仙人指路对兵局_L1-001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_仙人指路对兵局_L1-001.json",
+          "solutions": [
+            "opening/classic/fairypawn/solutions/oc_仙人指路对兵局_L1-001-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fairypawn/explanation/oc_仙人指路对兵局_L1-001_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "兵类", "category": "仙人指路" }
+          ],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
       "key": "opening/classic/zhongpao",
       "family": "opening",
       "familyLabel": "布局基因",
