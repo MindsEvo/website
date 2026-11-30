@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_飞相双马调度_L1-004",
+  "displayInfo": { "chineseName": "子力发展与协调：飞相对左过宫炮（胡荣华对于幼华，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "胡荣华", "black": "于幼华", "result": "1-0",
+    "event": "2000年全国象棋个人锦标赛", "date": "2000-11",
+    "openingCode": "A30", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=73"
+  },
+  "boardData": { "fenFile": "oc_飞相双马调度_L1-004.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_中炮平炮兑车控线_L1-005",
+  "displayInfo": { "chineseName": "中央控制与空间：中炮平炮兑车（王嘉良对陈启明，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "王嘉良", "black": "陈启明", "result": "1/2-1/2",
+    "event": "1993年全国象棋团体锦标赛", "date": "1993-05-02",
+    "openingCode": "C41", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=9785"
+  },
+  "boardData": { "fenFile": "oc_中炮平炮兑车控线_L1-005.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

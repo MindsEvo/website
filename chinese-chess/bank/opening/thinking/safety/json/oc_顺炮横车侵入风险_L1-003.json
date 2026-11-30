@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_顺炮横车侵入风险_L1-003",
+  "displayInfo": { "chineseName": "安全与风险：顺炮横车侵入（武立军对谭才文，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "武立军", "black": "谭才文", "result": "0-1",
+    "event": "2003年全国象棋团体锦标赛", "date": "2003-04",
+    "openingCode": "D21", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=2598"
+  },
+  "boardData": { "fenFile": "oc_顺炮横车侵入风险_L1-003.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_顺炮先仕稳先_L1-007",
+  "displayInfo": { "chineseName": "主动与先手：顺炮先上仕（胡荣华对许银川，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "胡荣华", "black": "许银川", "result": "1/2-1/2",
+    "event": "第24届五羊杯全国象棋冠军邀请赛第3轮", "date": "2004-01-01",
+    "openingCode": "D21", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=3957"
+  },
+  "boardData": { "fenFile": "oc_顺炮先仕稳先_L1-007.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

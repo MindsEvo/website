@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_飞相过宫炮控线_L1-004",
+  "displayInfo": { "chineseName": "中央控制与空间：飞相对左过宫炮（胡荣华对宗永生，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "胡荣华", "black": "宗永生", "result": "1-0",
+    "event": "2000年全国象棋个人锦标赛", "date": "2000-11",
+    "openingCode": "A30", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=74"
+  },
+  "boardData": { "fenFile": "oc_飞相过宫炮控线_L1-004.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

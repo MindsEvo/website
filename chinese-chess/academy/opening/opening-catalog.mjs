@@ -42,7 +42,7 @@ export const OPENING_ROOTS = [
   { id: 'cc.opening.central.singlehorse', name: '中炮对单提马', knowledge: '认识单提马阵形与中炮的攻防关系。', puzzles: [] },
   { id: 'cc.opening.first.horse', name: '起马局（正马）', knowledge: '先出正马，观察对方应着再转换阵形。', puzzles: [] },
   { id: 'cc.opening.first.edgehorse', name: '边马局（偏马）', knowledge: '从边路出马，比较正马与边马的活动空间。', puzzles: [] },
-  { id: 'cc.opening.first.fairypawn', name: '仙人指路', knowledge: '兵三进一或兵七进一，试探对方布局。', puzzles: ['oc_仙人指路对兵局_L1-001'] },
+  { id: 'cc.opening.first.fairypawn', name: '仙人指路', knowledge: '兵三进一或兵七进一，试探对方布局。', puzzles: ['oc_仙人指路对飞象_L1-001'] },
   { id: 'cc.opening.first.edgepawn', name: '九尾龟', knowledge: '兵一进一或兵九进一，观察边路空间。', puzzles: [] },
   { id: 'cc.opening.first.elephant', name: '飞相局（正相）', knowledge: '先飞相，稳固阵形并保持布局弹性。', puzzles: [] },
   { id: 'cc.opening.first.cornercannon', name: '转角炮', knowledge: '按本课程列项观察相三进五与炮二平三的组合；具体定式和名称待棋谱核实。', puzzles: [] },

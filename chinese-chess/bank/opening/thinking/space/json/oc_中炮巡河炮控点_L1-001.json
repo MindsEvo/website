@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_中炮巡河炮控点_L1-001",
+  "displayInfo": { "chineseName": "中央控制与空间：中炮巡河炮（吕钦对李来群，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "吕钦", "black": "李来群", "result": "1/2-1/2",
+    "event": "第14届五羊杯全国象棋冠军邀请赛", "date": "1993-12-24",
+    "openingCode": "C12", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=9946"
+  },
+  "boardData": { "fenFile": "oc_中炮巡河炮控点_L1-001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

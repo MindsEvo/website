@@ -1993,15 +1993,15 @@
       "label": "仙人指路",
       "items": [
         {
-          "id": "oc_仙人指路对兵局_L1-001",
-          "title": "仙人指路对兵局（教学示例）",
-          "fen": "opening/classic/fairypawn/fen/oc_仙人指路对兵局_L1-001.fen",
-          "metadata": "opening/classic/fairypawn/json/oc_仙人指路对兵局_L1-001.json",
+          "id": "oc_仙人指路对飞象_L1-001",
+          "title": "仙人指路对飞象：洪智胜朱琮思（2007，开局节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_仙人指路对飞象_L1-001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_仙人指路对飞象_L1-001.json",
           "solutions": [
-            "opening/classic/fairypawn/solutions/oc_仙人指路对兵局_L1-001-1.txt"
+            "opening/classic/fairypawn/solutions/oc_仙人指路对飞象_L1-001-1.txt"
           ],
           "explanations": [
-            "opening/classic/fairypawn/explanation/oc_仙人指路对兵局_L1-001_exp.txt"
+            "opening/classic/fairypawn/explanation/oc_仙人指路对飞象_L1-001_exp.txt"
           ],
           "pgn": [],
           "classifications": [
@@ -2079,6 +2079,365 @@
           "originalTitle": "oc_zhongpao_L1-200",
           "namingPending": true,
           "classificationPending": true
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/initiative",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "主动权与先手意识",
+      "items": [
+        {
+          "id": "oc_顺炮巡河车争先_L1-004",
+          "title": "顺炮巡河车：唐丹对金海英（实战节选）",
+          "fen": "opening/thinking/initiative/fen/oc_顺炮巡河车争先_L1-004.fen",
+          "metadata": "opening/thinking/initiative/json/oc_顺炮巡河车争先_L1-004.json",
+          "solutions": ["opening/thinking/initiative/solutions/oc_顺炮巡河车争先_L1-004-1.txt"],
+          "explanations": [], "pgn": [],
+          "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "主动权与先手意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮过河车争先_L1-005",
+          "title": "顺炮过河车：苗利明对王斌（实战节选）",
+          "fen": "opening/thinking/initiative/fen/oc_顺炮过河车争先_L1-005.fen",
+          "metadata": "opening/thinking/initiative/json/oc_顺炮过河车争先_L1-005.json",
+          "solutions": ["opening/thinking/initiative/solutions/oc_顺炮过河车争先_L1-005-1.txt"],
+          "explanations": [], "pgn": [],
+          "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "主动权与先手意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮进七兵争先_L1-006",
+          "title": "顺炮进七兵：阎文清对许银川（实战节选）",
+          "fen": "opening/thinking/initiative/fen/oc_顺炮进七兵争先_L1-006.fen",
+          "metadata": "opening/thinking/initiative/json/oc_顺炮进七兵争先_L1-006.json",
+          "solutions": ["opening/thinking/initiative/solutions/oc_顺炮进七兵争先_L1-006-1.txt"],
+          "explanations": [], "pgn": [],
+          "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "主动权与先手意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮先仕稳先_L1-007",
+          "title": "顺炮先上仕：胡荣华对许银川（实战节选）",
+          "fen": "opening/thinking/initiative/fen/oc_顺炮先仕稳先_L1-007.fen",
+          "metadata": "opening/thinking/initiative/json/oc_顺炮先仕稳先_L1-007.json",
+          "solutions": ["opening/thinking/initiative/solutions/oc_顺炮先仕稳先_L1-007-1.txt"],
+          "explanations": [], "pgn": [],
+          "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "主动权与先手意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮左边马争先_L1-008",
+          "title": "顺炮左边马：李智平对赵国荣（实战节选）",
+          "fen": "opening/thinking/initiative/fen/oc_顺炮左边马争先_L1-008.fen",
+          "metadata": "opening/thinking/initiative/json/oc_顺炮左边马争先_L1-008.json",
+          "solutions": ["opening/thinking/initiative/solutions/oc_顺炮左边马争先_L1-008-1.txt"],
+          "explanations": [], "pgn": [],
+          "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "主动权与先手意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/space",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "中央控制与空间意识",
+      "items": [
+        {
+          "id": "oc_中炮巡河炮控点_L1-001",
+          "title": "中炮巡河炮：吕钦对李来群（实战节选）",
+          "fen": "opening/thinking/space/fen/oc_中炮巡河炮控点_L1-001.fen",
+          "metadata": "opening/thinking/space/json/oc_中炮巡河炮控点_L1-001.json",
+          "solutions": ["opening/thinking/space/solutions/oc_中炮巡河炮控点_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中央控制与空间意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_屏风马两头蛇争地_L1-002",
+          "title": "屏风马两头蛇：许银川对刘殿中（实战节选）",
+          "fen": "opening/thinking/space/fen/oc_屏风马两头蛇争地_L1-002.fen",
+          "metadata": "opening/thinking/space/json/oc_屏风马两头蛇争地_L1-002.json",
+          "solutions": ["opening/thinking/space/solutions/oc_屏风马两头蛇争地_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中央控制与空间意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_仙人指路侧翼空间_L1-003",
+          "title": "仙人指路对飞象：胡荣华对宋国强（实战节选）",
+          "fen": "opening/thinking/space/fen/oc_仙人指路侧翼空间_L1-003.fen",
+          "metadata": "opening/thinking/space/json/oc_仙人指路侧翼空间_L1-003.json",
+          "solutions": ["opening/thinking/space/solutions/oc_仙人指路侧翼空间_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中央控制与空间意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_飞相过宫炮控线_L1-004",
+          "title": "飞相对左过宫炮：胡荣华对宗永生（实战节选）",
+          "fen": "opening/thinking/space/fen/oc_飞相过宫炮控线_L1-004.fen",
+          "metadata": "opening/thinking/space/json/oc_飞相过宫炮控线_L1-004.json",
+          "solutions": ["opening/thinking/space/solutions/oc_飞相过宫炮控线_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中央控制与空间意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_中炮平炮兑车控线_L1-005",
+          "title": "中炮平炮兑车：王嘉良对陈启明（实战节选）",
+          "fen": "opening/thinking/space/fen/oc_中炮平炮兑车控线_L1-005.fen",
+          "metadata": "opening/thinking/space/json/oc_中炮平炮兑车控线_L1-005.json",
+          "solutions": ["opening/thinking/space/solutions/oc_中炮平炮兑车控线_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中央控制与空间意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/coordination",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "子力发展与协调",
+      "items": [
+        {
+          "id": "oc_巡河炮双马协同_L1-001",
+          "title": "中炮巡河炮：吕钦对洪智（实战节选）",
+          "fen": "opening/thinking/coordination/fen/oc_巡河炮双马协同_L1-001.fen",
+          "metadata": "opening/thinking/coordination/json/oc_巡河炮双马协同_L1-001.json",
+          "solutions": ["opening/thinking/coordination/solutions/oc_巡河炮双马协同_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "子力发展与协调", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_屏风马联动_L1-002",
+          "title": "屏风马两头蛇：赵国荣对王跃飞（实战节选）",
+          "fen": "opening/thinking/coordination/fen/oc_屏风马联动_L1-002.fen",
+          "metadata": "opening/thinking/coordination/json/oc_屏风马联动_L1-002.json",
+          "solutions": ["opening/thinking/coordination/solutions/oc_屏风马联动_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "子力发展与协调", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_仙人指路车炮配合_L1-003",
+          "title": "仙人指路对飞象：陶汉明对蒋川（实战节选）",
+          "fen": "opening/thinking/coordination/fen/oc_仙人指路车炮配合_L1-003.fen",
+          "metadata": "opening/thinking/coordination/json/oc_仙人指路车炮配合_L1-003.json",
+          "solutions": ["opening/thinking/coordination/solutions/oc_仙人指路车炮配合_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "子力发展与协调", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_飞相双马调度_L1-004",
+          "title": "飞相对左过宫炮：胡荣华对于幼华（实战节选）",
+          "fen": "opening/thinking/coordination/fen/oc_飞相双马调度_L1-004.fen",
+          "metadata": "opening/thinking/coordination/json/oc_飞相双马调度_L1-004.json",
+          "solutions": ["opening/thinking/coordination/solutions/oc_飞相双马调度_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "子力发展与协调", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮出子协同_L1-005",
+          "title": "顺炮直车对横车：阎文清对胡荣华（实战节选）",
+          "fen": "opening/thinking/coordination/fen/oc_顺炮出子协同_L1-005.fen",
+          "metadata": "opening/thinking/coordination/json/oc_顺炮出子协同_L1-005.json",
+          "solutions": ["opening/thinking/coordination/solutions/oc_顺炮出子协同_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "子力发展与协调", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/structure",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "结构与布局意识",
+      "items": [
+        {
+          "id": "oc_左三步虎阵形_L1-001",
+          "title": "中炮对左三步虎：吕钦对李群（实战节选）",
+          "fen": "opening/thinking/structure/fen/oc_左三步虎阵形_L1-001.fen",
+          "metadata": "opening/thinking/structure/json/oc_左三步虎阵形_L1-001.json",
+          "solutions": ["opening/thinking/structure/solutions/oc_左三步虎阵形_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "结构与布局意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_反宫马五六炮阵形_L1-002",
+          "title": "五六炮对反宫马：吕钦对张江（实战节选）",
+          "fen": "opening/thinking/structure/fen/oc_反宫马五六炮阵形_L1-002.fen",
+          "metadata": "opening/thinking/structure/json/oc_反宫马五六炮阵形_L1-002.json",
+          "solutions": ["opening/thinking/structure/solutions/oc_反宫马五六炮阵形_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "结构与布局意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_屏风马五六炮阵形_L1-003",
+          "title": "五六炮对屏风马：胡荣华对谢岿（实战节选）",
+          "fen": "opening/thinking/structure/fen/oc_屏风马五六炮阵形_L1-003.fen",
+          "metadata": "opening/thinking/structure/json/oc_屏风马五六炮阵形_L1-003.json",
+          "solutions": ["opening/thinking/structure/solutions/oc_屏风马五六炮阵形_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "结构与布局意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_飞相过宫炮阵形_L1-004",
+          "title": "飞相对左过宫炮：柳大华对许银川（实战节选）",
+          "fen": "opening/thinking/structure/fen/oc_飞相过宫炮阵形_L1-004.fen",
+          "metadata": "opening/thinking/structure/json/oc_飞相过宫炮阵形_L1-004.json",
+          "solutions": ["opening/thinking/structure/solutions/oc_飞相过宫炮阵形_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "结构与布局意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_仙人指路飞象阵形_L1-005",
+          "title": "仙人指路对飞象：陶汉明对朱琮思（实战节选）",
+          "fen": "opening/thinking/structure/fen/oc_仙人指路飞象阵形_L1-005.fen",
+          "metadata": "opening/thinking/structure/json/oc_仙人指路飞象阵形_L1-005.json",
+          "solutions": ["opening/thinking/structure/solutions/oc_仙人指路飞象阵形_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "结构与布局意识", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/safety",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "安全与风险控制",
+      "items": [
+        {
+          "id": "oc_巡河炮攻守风险_L1-001",
+          "title": "中炮巡河炮：许银川对徐天红（实战节选）",
+          "fen": "opening/thinking/safety/fen/oc_巡河炮攻守风险_L1-001.fen",
+          "metadata": "opening/thinking/safety/json/oc_巡河炮攻守风险_L1-001.json",
+          "solutions": ["opening/thinking/safety/solutions/oc_巡河炮攻守风险_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "安全与风险控制", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_反宫马防守风险_L1-002",
+          "title": "五六炮对反宫马：景学义对陈寒峰（实战节选）",
+          "fen": "opening/thinking/safety/fen/oc_反宫马防守风险_L1-002.fen",
+          "metadata": "opening/thinking/safety/json/oc_反宫马防守风险_L1-002.json",
+          "solutions": ["opening/thinking/safety/solutions/oc_反宫马防守风险_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "安全与风险控制", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮横车侵入风险_L1-003",
+          "title": "顺炮直车对横车：武立军对谭才文（实战节选）",
+          "fen": "opening/thinking/safety/fen/oc_顺炮横车侵入风险_L1-003.fen",
+          "metadata": "opening/thinking/safety/json/oc_顺炮横车侵入风险_L1-003.json",
+          "solutions": ["opening/thinking/safety/solutions/oc_顺炮横车侵入风险_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "安全与风险控制", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_飞相车马风险_L1-004",
+          "title": "飞相对左过宫炮：黄海林对郝继超（实战节选）",
+          "fen": "opening/thinking/safety/fen/oc_飞相车马风险_L1-004.fen",
+          "metadata": "opening/thinking/safety/json/oc_飞相车马风险_L1-004.json",
+          "solutions": ["opening/thinking/safety/solutions/oc_飞相车马风险_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "安全与风险控制", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_仙人指路中兵风险_L1-005",
+          "title": "仙人指路对飞象：洪智对程吉俊（实战节选）",
+          "fen": "opening/thinking/safety/fen/oc_仙人指路中兵风险_L1-005.fen",
+          "metadata": "opening/thinking/safety/json/oc_仙人指路中兵风险_L1-005.json",
+          "solutions": ["opening/thinking/safety/solutions/oc_仙人指路中兵风险_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "安全与风险控制", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        }
+      ]
+    },
+    {
+      "key": "opening/thinking/efficiency",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "L1",
+      "label": "效率与价值判断",
+      "items": [
+        {
+          "id": "oc_顺炮中兵时机_L1-001",
+          "title": "顺炮中兵争时：柏春林对刘智（实战节选）",
+          "fen": "opening/thinking/efficiency/fen/oc_顺炮中兵时机_L1-001.fen",
+          "metadata": "opening/thinking/efficiency/json/oc_顺炮中兵时机_L1-001.json",
+          "solutions": ["opening/thinking/efficiency/solutions/oc_顺炮中兵时机_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "效率与价值判断", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮边炮价值_L1-002",
+          "title": "顺炮边炮取舍：柏春林对王建春（实战节选）",
+          "fen": "opening/thinking/efficiency/fen/oc_顺炮边炮价值_L1-002.fen",
+          "metadata": "opening/thinking/efficiency/json/oc_顺炮边炮价值_L1-002.json",
+          "solutions": ["opening/thinking/efficiency/solutions/oc_顺炮边炮价值_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "效率与价值判断", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_仙人指路兵车效率_L1-003",
+          "title": "仙人指路兵车效率：洪智对朱琮思（实战节选）",
+          "fen": "opening/thinking/efficiency/fen/oc_仙人指路兵车效率_L1-003.fen",
+          "metadata": "opening/thinking/efficiency/json/oc_仙人指路兵车效率_L1-003.json",
+          "solutions": ["opening/thinking/efficiency/solutions/oc_仙人指路兵车效率_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "效率与价值判断", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_中炮兑子取舍_L1-004",
+          "title": "中炮兑子与车线：王嘉良对陈启明（实战节选）",
+          "fen": "opening/thinking/efficiency/fen/oc_中炮兑子取舍_L1-004.fen",
+          "metadata": "opening/thinking/efficiency/json/oc_中炮兑子取舍_L1-004.json",
+          "solutions": ["opening/thinking/efficiency/solutions/oc_中炮兑子取舍_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "效率与价值判断", "category": "基础思维" }],
+          "lessonSections": ["practice"]
+        },
+        {
+          "id": "oc_顺炮过河车代价_L1-005",
+          "title": "顺炮过河车代价：苗利明对王斌（实战节选）",
+          "fen": "opening/thinking/efficiency/fen/oc_顺炮过河车代价_L1-005.fen",
+          "metadata": "opening/thinking/efficiency/json/oc_顺炮过河车代价_L1-005.json",
+          "solutions": ["opening/thinking/efficiency/solutions/oc_顺炮过河车代价_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "效率与价值判断", "category": "基础思维" }],
+          "lessonSections": ["practice"]
         }
       ]
     },

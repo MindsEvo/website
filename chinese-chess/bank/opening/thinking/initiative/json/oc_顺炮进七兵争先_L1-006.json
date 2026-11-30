@@ -1,0 +1,11 @@
+{
+  "geneId": "oc_顺炮进七兵争先_L1-006",
+  "displayInfo": { "chineseName": "主动与先手：顺炮进七兵（阎文清对许银川，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "阎文清", "black": "许银川", "result": "0-1",
+    "openingCode": "D27", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=4082"
+  },
+  "boardData": { "fenFile": "oc_顺炮进七兵争先_L1-006.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

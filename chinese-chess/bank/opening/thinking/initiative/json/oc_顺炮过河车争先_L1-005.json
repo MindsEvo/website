@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_顺炮过河车争先_L1-005",
+  "displayInfo": { "chineseName": "主动与先手：顺炮过河车（苗利明对王斌，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "event": "2007年七斗星杯全国象棋甲级联赛", "date": "2007-11-07",
+    "red": "苗利明", "black": "王斌", "result": "0-1",
+    "openingCode": "D24", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=7403"
+  },
+  "boardData": { "fenFile": "oc_顺炮过河车争先_L1-005.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_左三步虎阵形_L1-001",
+  "displayInfo": { "chineseName": "结构与布局：中炮对左三步虎（吕钦对李群，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "吕钦", "black": "李群", "result": "1/2-1/2",
+    "event": "2003年全国象棋甲级联赛第7轮", "date": "2003-10-22",
+    "openingCode": "B20", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=2042"
+  },
+  "boardData": { "fenFile": "oc_左三步虎阵形_L1-001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

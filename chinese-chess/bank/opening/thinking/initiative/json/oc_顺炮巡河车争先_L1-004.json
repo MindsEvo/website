@@ -1,0 +1,11 @@
+{
+  "geneId": "oc_顺炮巡河车争先_L1-004",
+  "displayInfo": { "chineseName": "主动与先手：顺炮巡河车（唐丹对金海英，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "唐丹", "black": "金海英", "result": "1-0",
+    "openingCode": "D23", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=6951"
+  },
+  "boardData": { "fenFile": "oc_顺炮巡河车争先_L1-004.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

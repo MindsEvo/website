@@ -305,6 +305,33 @@ function closeMenus(except) {
   }
 }
 
+function appendOpeningMoveArrow(board, move, tone) {
+  if (!move || !['threat', 'defense'].includes(tone)) return;
+  const dx = move.to.col - move.from.col;
+  const dy = move.to.row - move.from.row;
+  const length = Math.hypot(dx, dy);
+  if (!length) return;
+  const ux = dx / length;
+  const uy = dy / length;
+  const start = { x: move.from.col + ux * .28, y: move.from.row + uy * .28 };
+  const tip = { x: move.to.col - ux * .28, y: move.to.row - uy * .28 };
+  const base = { x: tip.x - ux * .24, y: tip.y - uy * .24 };
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElementNS(svgNS, 'svg');
+  overlay.setAttribute('class', `opening-move-arrow opening-move-arrow-${tone}`);
+  overlay.setAttribute('viewBox', '0 0 8 9');
+  overlay.setAttribute('preserveAspectRatio', 'none');
+  overlay.setAttribute('aria-hidden', 'true');
+  const shaft = document.createElementNS(svgNS, 'line');
+  for (const [name, value] of Object.entries({ x1: start.x, y1: start.y, x2: base.x, y2: base.y })) {
+    shaft.setAttribute(name, String(value));
+  }
+  const head = document.createElementNS(svgNS, 'polygon');
+  head.setAttribute('points', `${tip.x},${tip.y} ${base.x - uy * .13},${base.y + ux * .13} ${base.x + uy * .13},${base.y - ux * .13}`);
+  overlay.append(shaft, head);
+  board.append(overlay);
+}
+
 function renderBoard() {
   const board = document.getElementById('teachingBoard');
   const position = displayedBoard;
@@ -312,7 +339,10 @@ function renderBoard() {
   const finished = live && isTerminalGameStatus(feedback.state);
   const annotation = !live && playback && course?.annotations?.[selectedPuzzle?.id];
   const move = annotation && step ? playback.moves[step - 1] : null;
-  const focusSquares = annotation?.focus?.[step] || [];
+  const focusSquares = [...(annotation?.focus?.[step] || [])];
+  if (annotation?.highlightMoves && move && !focusSquares.some(([row, col]) => row === move.to.row && col === move.to.col)) {
+    focusSquares.push([move.to.row, move.to.col]);
+  }
   const note = document.getElementById('openingPlaybackNote');
   if (note) {
     const explanation = annotation && (step ? annotation.moves[step - 1] : annotation.intro);
@@ -324,6 +354,7 @@ function renderBoard() {
     }
   }
   board.replaceChildren(createStandardBoardArtwork());
+  appendOpeningMoveArrow(board, move, annotation?.arrows?.[step]);
   for (let row = 0; row < position.length; row += 1) {
     for (let col = 0; col < position[row].length; col += 1) {
       const piece = position[row][col];
@@ -515,7 +546,7 @@ async function loadPuzzle(puzzle, practice = false) {
       button.classList.toggle('selected', button.dataset.puzzleId === puzzle.id);
     });
     closeMenus();
-    if (practice) {
+    if (practice && !puzzle.demonstration) {
       variantSelect.hidden = true;
       document.getElementById('endgameNotation').textContent = '操作练习：请先独立思考，在棋盘上尝试走法。';
       document.getElementById('endgameExplanation').textContent = '可通过控制面板切换双人、人机或 AI-AI 模式。';

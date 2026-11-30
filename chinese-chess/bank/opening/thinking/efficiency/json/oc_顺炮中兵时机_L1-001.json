@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_顺炮中兵时机_L1-001",
+  "displayInfo": { "chineseName": "效率与价值：顺炮中兵时机（柏春林对刘智，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "柏春林", "black": "刘智", "result": "1-0",
+    "event": "2005年全国象棋团体赛男子组", "date": "2005-04-17",
+    "openingCode": "D22", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=5118"
+  },
+  "boardData": { "fenFile": "oc_顺炮中兵时机_L1-001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

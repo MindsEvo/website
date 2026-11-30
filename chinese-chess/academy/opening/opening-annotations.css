@@ -1,4 +1,6 @@
 .opening-playback-note {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -8,8 +10,12 @@
   margin-bottom: 10px;
   padding: 10px 14px;
   border-left: 4px solid #e4ba57;
+  border-top: 1px solid #598178;
+  border-right: 1px solid #598178;
+  border-bottom: 1px solid #598178;
   border-radius: 4px;
   background: #173e38;
+  box-shadow: 0 6px 18px #102c2540;
   color: #f6f9f5;
   font-size: 13px;
   line-height: 1.55;
@@ -41,3 +47,21 @@
   line-height: 1;
   pointer-events: none;
 }
+.opening-move-arrow {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.opening-move-arrow-threat { color: #c52d28; }
+.opening-move-arrow-defense { color: #007a68; }
+.opening-move-arrow line {
+  stroke: currentColor;
+  stroke-width: .09;
+  stroke-linecap: round;
+  paint-order: stroke;
+}
+.opening-move-arrow polygon { fill: currentColor; }

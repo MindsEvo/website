@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_顺炮出子协同_L1-005",
+  "displayInfo": { "chineseName": "子力发展与协调：顺炮直车对横车（阎文清对胡荣华，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "阎文清", "black": "胡荣华", "result": "0-1",
+    "event": "1992年全国象棋个人锦标赛", "date": "1992-10-23",
+    "openingCode": "D21", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=8836"
+  },
+  "boardData": { "fenFile": "oc_顺炮出子协同_L1-005.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

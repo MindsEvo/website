@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_飞相车马风险_L1-004",
+  "displayInfo": { "chineseName": "安全与风险：飞相车马攻守（黄海林对郝继超，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "黄海林", "black": "郝继超", "result": "0-1",
+    "event": "2007年七斗星杯全国象棋甲级联赛", "date": "2007-11-07",
+    "openingCode": "A30", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=7398"
+  },
+  "boardData": { "fenFile": "oc_飞相车马风险_L1-004.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,23 @@
+{
+  "geneId": "oc_仙人指路对飞象_L1-001",
+  "displayInfo": {
+    "chineseName": "仙人指路对飞象：洪智胜朱琮思（2007，开局节选）"
+  },
+  "metadata": {
+    "difficulty": "L1",
+    "type": "opening",
+    "verified": true,
+    "event": "2007年伊泰杯全国象棋个人锦标赛男子组",
+    "date": "2007-09-04",
+    "red": "洪智",
+    "black": "朱琮思",
+    "result": "1-0",
+    "openingCode": "E01",
+    "excerptRounds": 17,
+    "source": "https://www.xqbase.com/xqbase/?gameid=6588"
+  },
+  "boardData": {
+    "fenFile": "oc_仙人指路对飞象_L1-001.fen",
+    "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_屏风马两头蛇争地_L1-002",
+  "displayInfo": { "chineseName": "中央控制与空间：屏风马两头蛇（许银川对刘殿中，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "许银川", "black": "刘殿中", "result": "1/2-1/2",
+    "event": "1993年全国象棋团体锦标赛", "date": "1993-04-23",
+    "openingCode": "C21", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=9307"
+  },
+  "boardData": { "fenFile": "oc_屏风马两头蛇争地_L1-002.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_巡河炮双马协同_L1-001",
+  "displayInfo": { "chineseName": "子力发展与协调：中炮巡河炮（吕钦对洪智，实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "吕钦", "black": "洪智", "result": "1/2-1/2",
+    "event": "1998年全国象棋团体锦标赛", "date": "1998-04-01",
+    "openingCode": "C12", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=11434"
+  },
+  "boardData": { "fenFile": "oc_巡河炮双马协同_L1-001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}
