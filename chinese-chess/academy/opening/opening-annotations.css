@@ -58,6 +58,8 @@
 }
 .opening-move-arrow-threat { color: #c52d28; }
 .opening-move-arrow-defense { color: #007a68; }
+.opening-move-arrow-plan { color: #976500; }
+.opening-move-arrow-control { color: #00869b; }
 .opening-move-arrow line {
   stroke: currentColor;
   stroke-width: .09;
@@ -65,3 +67,6 @@
   paint-order: stroke;
 }
 .opening-move-arrow polygon { fill: currentColor; }
+.opening-concept-arrow line { stroke-width: .075; }
+.opening-move-arrow-plan line { stroke-dasharray: .17 .12; }
+.opening-move-arrow-control line { stroke-dasharray: .12 .11; }

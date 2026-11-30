@@ -1,3 +1,5 @@
+import { OPENING_THINKING_CONCEPTS } from './opening-thinking-concepts.mjs';
+
 // Move indexes are one-based plies; focus squares use board row/column coordinates.
 export const OPENING_ANNOTATIONS = {
   'oc_顺炮中兵时机_L1-001': {
@@ -11,26 +13,41 @@ export const OPENING_ANNOTATIONS = {
       '黑马8进7，及时出正马，为中炮和横车提供支援。',
       '红马八进九，左马走边路，减少与中线子力的拥挤，代价是远离中央。',
       '黑马2进3，另一马进入中腹，发展效率体现在双马互相呼应。',
-      '红炮八平七，左炮换到七路，把火力投向另一翼而不急于强攻。',
+      '红炮八平七，左炮移开后让出了边马马腿：红边马现在能够保护七路兵，一步改善炮位与防守联系。',
       '黑车1平2，车顺着炮线活动，准备在二路与红方争先。',
       '红车九平八，左车出动与黑车相对，双方开始比较车线控制的价值。',
       '黑炮2进4，炮迅速前出，主动获得空间，也需要衡量深入后的接应。',
-      '红车二进六，右车过河抢横线；车位积极，但另一侧可能缺少回防。',
+      '红车二进六，过河车一面瞄准黑方七路卒，一面控制通向黑方底线的开放纵线；这是攻击目标与线路控制的区别。',
       '黑卒5进1，抢先改变中卒位置，让红中炮和中兵的关系发生变化。',
-      '红车二平三，车横移攻击侧翼；过河车以一着获得新的控制目标。',
+      '红车二平三，车吃掉七路卒，紧接着又沿纵线威胁黑马，一步产生双重收益。',
       '黑马7进5，马转向中路，侧翼受压时用中腹活动换取局面弹性。',
-      '红兵五进一，红方开始用中兵争空间；挺兵时机必须和车炮行动配套。',
+      '红兵五进一，中兵直接威胁前方黑中卒；目标虽然明确，仍须计算黑中炮的后续反击。',
       '黑车9平4，黑横车转肋道，以位置转换应对红方中路计划。',
-      '红兵五进一，中兵连续推进，争到前沿位置，也改变了中线的子力关系。',
+      '红兵五进一吃黑中卒，但注意黑中炮与红兵之间隔着一匹黑马：炮可隔马还击。',
       '黑炮5进2，中炮前移，针对中路变化及时投入火力。',
       '红仕四进五，红补仕保护帅位，是对两翼前出所付风险的补偿。',
-      '黑车4进6，黑横车深入红方阵地，说明效率不能只计算自己进了几步。',
+      '黑车4进6，黑车深入红阵，两侧恰好都是红炮；一车同时攻击两炮，展现调车的实际价值。',
       '红炮七进四，七路炮前压，为红方进攻加入第二条路线。',
       '黑象3进5，补象稳中；比较双方前出子力与后方安全的总价值。'
     ],
     highlightMoves: true,
-    focus: { 14: [[4, 4]], 17: [[5, 4]], 19: [[4, 4]], 20: [[4, 4]], 22: [[9, 4]] },
-    arrows: { 12: 'threat', 13: 'threat', 14: 'threat', 15: 'threat', 16: 'defense', 17: 'threat', 18: 'threat', 19: 'threat', 20: 'threat', 21: 'defense', 22: 'threat', 24: 'defense' }
+    showMoveArrows: false,
+    focus: { 9: [[6, 2]], 13: [[3, 6]], 14: [[4, 4]], 15: [[2, 6]], 17: [[4, 4]], 19: [[3, 4]], 20: [[4, 4]], 22: [[7, 2], [7, 4]] },
+    arrows: { 12: 'threat', 13: 'threat', 14: 'threat', 15: 'threat', 16: 'defense', 17: 'threat', 18: 'threat', 19: 'threat', 20: 'threat', 21: 'defense', 22: 'threat', 24: 'defense' },
+    conceptArrows: {
+      9: [{ from: [7, 0], to: [6, 2], tone: 'defense' }],
+      13: [
+        { from: [3, 7], to: [3, 6], tone: 'threat' },
+        { from: [3, 7], to: [0, 7], tone: 'control' }
+      ],
+      15: [{ from: [3, 6], to: [2, 6], tone: 'threat' }],
+      17: [{ from: [5, 4], to: [4, 4], tone: 'threat' }],
+      19: [{ from: [2, 4], to: [4, 4], tone: 'threat' }],
+      22: [
+        { from: [7, 3], to: [7, 2], tone: 'threat' },
+        { from: [7, 3], to: [7, 4], tone: 'threat' }
+      ]
+    }
   },
   'oc_顺炮边炮价值_L1-002': {
     intro: '2005年全国象棋团体赛柏春林执红对王建春，顺炮直车对横车（D22）。演示实战前12回合：观察边马、七路炮和两车争线，比较连续走同一子与发展其他子的机会成本。',
@@ -1080,3 +1097,19 @@ export const OPENING_ANNOTATIONS = {
     }
   }
 };
+
+for (const [id, concepts] of Object.entries(OPENING_THINKING_CONCEPTS)) {
+  const annotation = OPENING_ANNOTATIONS[id];
+  if (!annotation) throw new Error(`Missing Opening Thinking annotation: ${id}`);
+  annotation.conceptArrows = concepts;
+  annotation.highlightMoves = true;
+  annotation.showMoveArrows = false;
+  annotation.focus ??= {};
+  for (const [step, arrows] of Object.entries(concepts)) {
+    const squares = annotation.focus[step] || [];
+    for (const { to } of arrows) {
+      if (!squares.some(([row, col]) => row === to[0] && col === to[1])) squares.push(to);
+    }
+    annotation.focus[step] = squares;
+  }
+}

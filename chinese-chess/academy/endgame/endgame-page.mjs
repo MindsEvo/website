@@ -305,20 +305,20 @@ function closeMenus(except) {
   }
 }
 
-function appendOpeningMoveArrow(board, move, tone) {
-  if (!move || !['threat', 'defense'].includes(tone)) return;
-  const dx = move.to.col - move.from.col;
-  const dy = move.to.row - move.from.row;
+function appendOpeningArrow(board, from, to, tone, concept = false) {
+  if (!from || !to || !['threat', 'defense', 'plan', 'control'].includes(tone)) return;
+  const dx = to.col - from.col;
+  const dy = to.row - from.row;
   const length = Math.hypot(dx, dy);
   if (!length) return;
   const ux = dx / length;
   const uy = dy / length;
-  const start = { x: move.from.col + ux * .28, y: move.from.row + uy * .28 };
-  const tip = { x: move.to.col - ux * .28, y: move.to.row - uy * .28 };
+  const start = { x: from.col + ux * .28, y: from.row + uy * .28 };
+  const tip = { x: to.col - ux * .28, y: to.row - uy * .28 };
   const base = { x: tip.x - ux * .24, y: tip.y - uy * .24 };
   const svgNS = 'http://www.w3.org/2000/svg';
   const overlay = document.createElementNS(svgNS, 'svg');
-  overlay.setAttribute('class', `opening-move-arrow opening-move-arrow-${tone}`);
+  overlay.setAttribute('class', `opening-move-arrow opening-move-arrow-${tone}${concept ? ' opening-concept-arrow' : ''}`);
   overlay.setAttribute('viewBox', '0 0 8 9');
   overlay.setAttribute('preserveAspectRatio', 'none');
   overlay.setAttribute('aria-hidden', 'true');
@@ -354,7 +354,14 @@ function renderBoard() {
     }
   }
   board.replaceChildren(createStandardBoardArtwork());
-  appendOpeningMoveArrow(board, move, annotation?.arrows?.[step]);
+  const conceptArrows = annotation?.conceptArrows?.[step] || [];
+  if (conceptArrows.length) {
+    for (const { from, to, tone } of conceptArrows) {
+      appendOpeningArrow(board, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }, tone, true);
+    }
+  } else if (annotation?.showMoveArrows !== false) {
+    appendOpeningArrow(board, move?.from, move?.to, annotation?.arrows?.[step]);
+  }
   for (let row = 0; row < position.length; row += 1) {
     for (let col = 0; col < position[row].length; col += 1) {
       const piece = position[row][col];
