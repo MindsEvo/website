@@ -1,0 +1,43 @@
+.opening-playback-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+  height: 112px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-left: 4px solid #e4ba57;
+  border-radius: 4px;
+  background: #173e38;
+  color: #f6f9f5;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-y: auto;
+}
+.opening-playback-note[hidden] { display: none; }
+.opening-playback-note strong { color: #f0cc7d; font-size: 13px; }
+@media (max-width: 600px) {
+  .opening-playback-note { height: 150px; }
+}
+.opening-annotated-move .xiangqi-piece-face { box-shadow: 0 0 0 3px #1a9c83; }
+.opening-focus-square .xiangqi-piece-face { box-shadow: 0 0 0 3px #e4b447; }
+.opening-focus-square::before { background: #f4cf624d; }
+.opening-focus-marker {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #1b675a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}

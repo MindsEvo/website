@@ -1,4 +1,5 @@
 import { initEndgamePage } from '../endgame/endgame-page.mjs';
+import { OPENING_ANNOTATIONS } from './opening-annotations.mjs';
 import {
   OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_THINKING_GROUPS, OPENING_ROOTS, OPENING_CATEGORIES,
   selectOpeningPuzzles
@@ -17,6 +18,7 @@ initEndgamePage({
   categories: OPENING_CATEGORIES,
   roots: Object.fromEntries(OPENING_ROOTS.map(root => [root.name, root.id])),
   selectPuzzles: selectOpeningPuzzles,
+  annotations: OPENING_ANNOTATIONS,
   label: '开局',
   audience: {
     student: '开局知识按炮、马、相、兵认识经典布局；开局思维围绕六大维度练习选择和判断，重在理解每一步的目的。',

@@ -310,6 +310,19 @@ function renderBoard() {
   const position = displayedBoard;
   const feedback = getLessonMoveFeedback(game);
   const finished = live && isTerminalGameStatus(feedback.state);
+  const annotation = !live && playback && course?.annotations?.[selectedPuzzle?.id];
+  const move = annotation && step ? playback.moves[step - 1] : null;
+  const focusSquares = annotation?.focus?.[step] || [];
+  const note = document.getElementById('openingPlaybackNote');
+  if (note) {
+    const explanation = annotation && (step ? annotation.moves[step - 1] : annotation.intro);
+    note.hidden = !explanation;
+    if (explanation) {
+      document.getElementById('openingPlaybackMove').textContent = step
+        ? `第 ${Math.ceil(step / 2)} 回合 · ${move.notation}` : '开局观察';
+      document.getElementById('openingPlaybackText').textContent = explanation;
+    }
+  }
   board.replaceChildren(createStandardBoardArtwork());
   for (let row = 0; row < position.length; row += 1) {
     for (let col = 0; col < position[row].length; col += 1) {
@@ -338,6 +351,18 @@ function renderBoard() {
         appendStandardPositionMark(square, row, col);
       }
       if (piece) square.append(createStandardPieceElement(piece, getPieceLabel(piece)));
+      if (annotation) {
+        if (move?.to.row === row && move.to.col === col) square.classList.add('opening-annotated-move');
+        if (focusSquares.some(point => point[0] === row && point[1] === col)) {
+          square.classList.add('opening-focus-square');
+          square.setAttribute('aria-label', `${square.getAttribute('aria-label')}，讲解重点`);
+          const marker = document.createElement('span');
+          marker.className = 'opening-focus-marker';
+          marker.textContent = '!';
+          marker.setAttribute('aria-hidden', 'true');
+          square.append(marker);
+        }
+      }
       if (selectedSquare?.row === row && selectedSquare?.col === col) square.classList.add('endgame-selected');
       if (legalTargets.some(target => target.row === row && target.col === col)) square.classList.add('endgame-target');
       square.disabled = !live || finished || engineThinking || mode === 'ai-ai' || (mode === 'human-ai' && game.turn !== humanSide);
@@ -640,6 +665,8 @@ function cancelEngine() {
 function switchMode(value) {
   stopPlayback();
   cancelEngine();
+  const note = document.getElementById('openingPlaybackNote');
+  if (note) note.hidden = true;
   mode = value;
   live = true;
   selectedSquare = null;

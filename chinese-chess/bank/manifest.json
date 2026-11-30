@@ -2025,7 +2025,7 @@
         },
         {
           "id": "oc_待定中炮对屏风马棋局_L1-003",
-          "title": "待定中炮对屏风马棋局",
+          "title": "中炮对屏风马棋局",
           "fen": "opening/classic/zhongpao/fen/oc_待定中炮对屏风马棋局_L1-003.fen",
           "metadata": "opening/classic/zhongpao/json/oc_待定中炮对屏风马棋局_L1-003.json",
           "solutions": [
@@ -2039,7 +2039,7 @@
           ],
           "originalId": "oc_zhongpao_L1-003",
           "originalTitle": "oc_zhongpao_L1-003",
-          "namingPending": true
+          "namingPending": false
         },
         {
           "id": "oc_待定棋局_L1-200",

@@ -1,7 +1,7 @@
 {
   "geneId": "oc_待定中炮对屏风马棋局_L1-003",
   "displayInfo": {
-    "chineseName": "待定中炮对屏风马棋局",
+    "chineseName": "中炮对屏风马棋局",
     "originalName": "oc_zhongpao_L1-003"
   },
   "metadata": {
@@ -16,5 +16,5 @@
     "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
   },
   "originalId": "oc_zhongpao_L1-003",
-  "namingPending": true
+  "namingPending": false
 }
