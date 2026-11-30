@@ -162,7 +162,18 @@ export function initEndgamePage(config) {
   fetchClassificationGroups().then(groups => {
     const family = config?.classificationFamily || 'endgame';
     activeClassificationGroups = groups[family] || CLASSIFICATION_GROUPS[family];
-    if (config) course = { ...config, groups: activeClassificationGroups };
+    if (config) {
+      course = { ...config, groups: activeClassificationGroups };
+      if (config.sectionGroups) {
+        course.sectionGroups = Object.fromEntries(Object.entries(config.sectionGroups).map(([section, templates]) => [
+          section, Object.fromEntries(Object.entries(templates).map(([group, types]) => {
+            const known = new Set(types.flatMap(type => config.sectionSubgroups?.[section]?.[type] || [type]));
+            const additions = (activeClassificationGroups[group] || []).filter(name => !known.has(name));
+            return [group, [...types, ...additions.filter(name => !types.includes(name))]];
+          }))
+        ]));
+      }
+    }
     for (const row of document.querySelectorAll('.endgame-menus')) row.replaceChildren();
     menus.length = 0;
     for (const row of document.querySelectorAll('.endgame-menus')) renderMenus(row);
@@ -175,7 +186,8 @@ export function initEndgamePage(config) {
 function renderMenus(row) {
   row.replaceChildren();
   const section = row.dataset.section;
-  for (const [piece, types] of Object.entries(course?.groups || course?.categories || activeClassificationGroups || ENDGAME_TYPES)) {
+  const groups = course?.sectionGroups?.[section] || course?.groups || course?.categories || activeClassificationGroups || ENDGAME_TYPES;
+  for (const [piece, types] of Object.entries(groups)) {
     if (section === 'quiz' && ((!course && piece === '待定') || piece === course?.pendingGroup)) continue;
     const menu = document.createElement('details');
     menu.className = 'endgame-menu';
@@ -237,7 +249,7 @@ function renderMenus(row) {
 
 function renderCourseOptions(options, types, section, groupName) {
   for (const type of types) {
-    const children = course.subgroups?.[type];
+    const children = (course.sectionSubgroups?.[section] || course.subgroups)?.[type];
     const submenu = document.createElement('details');
     submenu.className = `endgame-puzzle-submenu ${children ? 'course-category-submenu' : 'tactics-submenu'}`;
     if (course.roots?.[type]) submenu.dataset.rootGeneId = course.roots[type];
@@ -254,6 +266,16 @@ function renderCourseOptions(options, types, section, groupName) {
       };
       submenu.addEventListener('toggle', () => { if (submenu.open) loadOptions(); });
       submenu.addEventListener('pointerenter', loadOptions);
+    } else if (section === 'quiz' && course.sectionGroups?.quiz) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '问答题目待录入';
+      button.addEventListener('click', () => {
+        document.getElementById('endgameQuestionList').textContent = `${groupName}：问答题目待录入`;
+        document.getElementById('endgameAnswerArea').textContent = '此思维维度暂未录入问答题目。';
+        status.textContent = `${groupName}：问答题目待录入`;
+      });
+      content.append(button);
     }
     submenu.append(heading);
     submenu.append(content);
@@ -344,7 +366,7 @@ async function loadCoursePuzzles(list, piece, section, groupName) {
       const items = course.selectPuzzles
         ? course.selectPuzzles(manifest, piece, groupName)
         : categories.flatMap(category => category.items);
-      entries = selectCoursePuzzlesForSection(items, section)
+      entries = (course.filterSectionPuzzles || selectCoursePuzzlesForSection)(items, section)
         .map(puzzle => ({ puzzle, category: null }));
     } else {
       const families = { 车: 'rook', 马: 'horse', 炮: 'cannon', 兵卒: 'pawn' };

@@ -1,6 +1,6 @@
 import { ATTACKING_GROUPS } from './attacking/attacking-catalog.mjs';
 import { TACTICS_GROUPS } from './tactics/tactics-catalog.mjs';
-import { OPENING_GROUPS, OPENING_SUBGROUPS } from './opening/opening-catalog.mjs';
+import { OPENING_KNOWLEDGE_CATEGORIES, OPENING_THINKING_GROUPS } from './opening/opening-catalog.mjs';
 
 export const ENDGAME_GROUPS = {
   车: ['单车杀王', '车马杀王', '车炮杀王'],
@@ -14,8 +14,7 @@ export const CLASSIFICATION_GROUPS = {
   endgame: ENDGAME_GROUPS,
   attacking: ATTACKING_GROUPS,
   tactics: TACTICS_GROUPS,
-  opening: Object.fromEntries(Object.entries(OPENING_GROUPS).map(([group, subgroups]) =>
-    [group, subgroups.flatMap(subgroup => OPENING_SUBGROUPS[subgroup] || [subgroup])]))
+  opening: { ...OPENING_KNOWLEDGE_CATEGORIES, ...OPENING_THINKING_GROUPS }
 };
 
 export function validClassification(value, groups = CLASSIFICATION_GROUPS) {

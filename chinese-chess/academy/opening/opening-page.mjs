@@ -1,6 +1,6 @@
 import { initEndgamePage } from '../endgame/endgame-page.mjs';
 import {
-  OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_ROOTS, OPENING_CATEGORIES,
+  OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_THINKING_GROUPS, OPENING_ROOTS, OPENING_CATEGORIES,
   selectOpeningPuzzles
 } from './opening-catalog.mjs';
 
@@ -8,12 +8,18 @@ initEndgamePage({
   classificationFamily: 'opening',
   groups: OPENING_GROUPS,
   subgroups: OPENING_SUBGROUPS,
+  sectionGroups: { observation: OPENING_GROUPS, practice: OPENING_THINKING_GROUPS, quiz: OPENING_THINKING_GROUPS },
+  sectionSubgroups: { observation: OPENING_SUBGROUPS },
+  filterSectionPuzzles: (items, section) => items.filter(item => {
+    const thinking = item.classifications?.some(entry => entry.family === 'opening' && entry.group in OPENING_THINKING_GROUPS);
+    return section === 'practice' ? thinking : section === 'observation' && !thinking;
+  }),
   categories: OPENING_CATEGORIES,
   roots: Object.fromEntries(OPENING_ROOTS.map(root => [root.name, root.id])),
   selectPuzzles: selectOpeningPuzzles,
   label: '开局',
   audience: {
-    student: '从先手主流、后手应对和冷门特色三个方向认识开局。观察出子、争先与阵形，说明每一步的目的，而不是只背棋谱。',
-    parent: '课程保留12大类、25型。屏风马、反宫马、顺炮、列手炮分别呈现，不混用名称。动态观察保留原题库资料；未核实的定式和缺失题目明确标注。操作练习和问答练习后续单独接入。'
+    student: '开局知识按炮、马、相、兵认识经典布局；开局思维围绕六大维度练习选择和判断，重在理解每一步的目的。',
+    parent: '开局知识库沿用传统分类，开局思维与问答练习按照六大思维维度组织。课程不以棋谱步数衡量学习难度，强调思考而非记忆。'
   }
 });

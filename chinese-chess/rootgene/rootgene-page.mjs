@@ -21,6 +21,7 @@ import { fetchClassificationGroups, mutateClassificationCatalog } from '../share
 import { selectAttackingPuzzles } from '../academy/attacking/attacking-catalog.mjs';
 import { selectTacticsPuzzles } from '../academy/tactics/tactics-catalog.mjs';
 import { selectOpeningPuzzles } from '../academy/opening/opening-catalog.mjs';
+import { OPENING_KNOWLEDGE_CATEGORIES, OPENING_THINKING_GROUPS } from '../academy/opening/opening-catalog.mjs';
 import { parsePuzzleName } from './puzzle-name.mjs';
 import { readServiceResponse } from './service-response.mjs';
 import { formatPuzzleClassification } from './classification-label.mjs';
@@ -147,7 +148,7 @@ geneType.addEventListener('change', () => {
   populateGroups();
 });
 geneLevel.addEventListener('change', changeGeneSelection);
-geneGroup.addEventListener('change', populateCategories);
+geneGroup.addEventListener('change', () => { populateCategories(); updateNameFormat(); });
 bankSearch.addEventListener('input', renderDirectory);
 for (const [id, action] of [
   ['addClassificationGroup', 'add-group'],
@@ -168,7 +169,11 @@ refreshClassificationGroups().catch(error => setStatus(`分类目录载入失败
 
 function populateGroups(selected = '') {
   geneGroup.replaceChildren(new Option('请选择组分类', ''));
-  for (const group of Object.keys(classificationGroups[geneType.value] || {})) geneGroup.add(new Option(group, group));
+  for (const group of Object.keys(classificationGroups[geneType.value] || {})) {
+    if (geneType.value === 'opening' && !(group in OPENING_KNOWLEDGE_CATEGORIES)
+      && !(group in OPENING_THINKING_GROUPS) && group !== selected) continue;
+    geneGroup.add(new Option(group, group));
+  }
   geneGroup.value = selected;
   populateCategories();
 }
@@ -203,7 +208,9 @@ function selectedClassification() {
   if (!validClassification(primary, classificationGroups)) throw new Error('请选择主分类的组分类和子分类。');
   const related = [...relatedCategories.selectedOptions].map(option => JSON.parse(option.value))
     .filter(entry => JSON.stringify(entry) !== JSON.stringify(primary));
-  const lessonSections = [geneLevel.value === 'L1' ? 'observation' : 'practice'];
+  const lessonSections = [geneType.value === 'opening'
+    ? (geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation')
+    : (geneLevel.value === 'L1' ? 'observation' : 'practice')];
   return { classifications: [primary, ...related], lessonSections };
 }
 
@@ -865,7 +872,10 @@ function renderPalette() {
 }
 
 function updateNameFormat() {
-  document.getElementById('nameFormat').textContent = `编号：${TYPES[geneType.value].prefix}_名称_${geneLevel.value}-序号；${geneLevel.value === 'L1' ? '动态观察' : '操作练习'}`;
+  const sectionLabel = geneType.value === 'opening'
+    ? (geneGroup.value in OPENING_THINKING_GROUPS ? '开局思维' : '开局知识库')
+    : (geneLevel.value === 'L1' ? '动态观察' : '操作练习');
+  document.getElementById('nameFormat').textContent = `编号：${TYPES[geneType.value].prefix}_名称_${geneLevel.value}-序号；${sectionLabel}`;
 }
 
 function changeGeneSelection() {

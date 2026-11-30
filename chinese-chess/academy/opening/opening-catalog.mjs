@@ -1,25 +1,40 @@
 import { explicitClassificationMatches } from '../classification-match.mjs';
 
 export const OPENING_GROUPS = {
-  先手主流开局: ['中炮类', '马类开局', '兵类开局', '相类开局'],
-  后手应对体系: ['屏风马体系', '反宫马体系', '顺炮体系', '列手炮体系'],
-  冷门特色开局: ['过宫炮', '士角炮', '鸳鸯炮', '龟背炮']
+  炮类: ['中炮', '顺炮', '列炮', '五六炮', '五七炮', '士角炮', '过宫炮', '鸳鸯炮', '龟背炮'],
+  马类: ['屏风马', '反宫马', '起马局', '单提马', '边马'],
+  象类: ['飞相局'],
+  兵类: ['仙人指路', '对兵局', '九尾龟']
 };
 
 export const OPENING_SUBGROUPS = {
-  中炮类: ['中炮对屏风马', '中炮对反宫马', '中炮对单提马'],
-  马类开局: ['起马局（正马）', '边马局（偏马）'],
-  兵类开局: ['仙人指路', '九尾龟'],
-  相类开局: ['飞相局（正相）', '转角炮'],
-  屏风马体系: ['屏风马对中炮', '屏风马对飞相'],
-  反宫马体系: ['反宫马对中炮', '反宫马对起马'],
-  顺炮体系: ['顺炮直车对横车', '顺炮横车对直车'],
-  列手炮体系: ['大列手炮', '小列手炮'],
+  中炮: ['中炮对屏风马', '中炮对反宫马', '中炮对单提马'],
+  顺炮: ['顺炮直车对横车', '顺炮横车对直车'],
+  列炮: ['大列手炮', '小列手炮'],
+  屏风马: ['屏风马对中炮', '屏风马对飞相'],
+  反宫马: ['反宫马对中炮', '反宫马对起马'],
+  起马局: ['起马局（正马）'],
+  边马: ['边马局（偏马）'],
+  飞相局: ['飞相局（正相）', '转角炮'],
   过宫炮: ['过宫炮对中炮', '过宫炮对起马'],
   士角炮: ['士角炮对中炮', '士角炮对飞相'],
   鸳鸯炮: ['鸳鸯炮对中炮', '鸳鸯炮对仙人指路'],
   龟背炮: ['龟背炮对中炮', '龟背炮对起马']
 };
+
+export const OPENING_THINKING_GROUPS = {
+  '主动权与先手意识': ['基础思维'],
+  '中央控制与空间意识': ['基础思维'],
+  '子力发展与协调': ['基础思维'],
+  '结构与布局意识': ['基础思维'],
+  '安全与风险控制': ['基础思维'],
+  '效率与价值判断': ['基础思维']
+};
+
+export const OPENING_KNOWLEDGE_CATEGORIES = Object.fromEntries(
+  Object.entries(OPENING_GROUPS).map(([group, types]) =>
+    [group, types.flatMap(type => OPENING_SUBGROUPS[type] || [type])])
+);
 
 export const OPENING_ROOTS = [
   { id: 'cc.opening.central.screen', name: '中炮对屏风马', knowledge: '中炮进攻与双马稳健防守；屏风马不是顺炮。', puzzles: ['oc_待定中炮对屏风马棋局_L1-003'] },
@@ -57,14 +72,12 @@ export function selectOpeningPuzzles(manifest, name, groupName) {
     ?? (family === 'opening' && (puzzle.namingPending || puzzle.classificationPending))).map(entry => entry.puzzle);
   const root = OPENING_ROOTS.find(root => root.name === name);
   const explicitlyMatches = puzzle => puzzle.classifications?.some(entry => entry.family === 'opening'
-    && entry.category === name && (!groupName || entry.group === groupName));
+    && entry.category === name && (root || !groupName || entry.group === groupName));
   if (!root) return items.filter(({ puzzle }) => explicitlyMatches(puzzle))
     .map(entry => entry.puzzle);
   for (const id of root.puzzles) {
     if (!items.some(({ puzzle }) => puzzle.id === id || puzzle.previousIds?.includes(id))) throw new Error(`题库缺少开局棋局：${id}`);
   }
-  return items.filter(({ puzzle, family }) => (groupName
-    ? explicitlyMatches(puzzle)
-    : explicitClassificationMatches(puzzle, 'opening', name))
-    ?? (family === 'opening' && root.puzzles.some(id => puzzle.id === id || puzzle.previousIds?.includes(id)))).map(entry => entry.puzzle);
+  return items.filter(({ puzzle, family }) => explicitlyMatches(puzzle) ||
+    (family === 'opening' && root.puzzles.some(id => puzzle.id === id || puzzle.previousIds?.includes(id)))).map(entry => entry.puzzle);
 }
