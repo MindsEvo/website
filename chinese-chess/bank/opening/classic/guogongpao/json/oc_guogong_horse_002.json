@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_guogong_horse_002",
+  "displayInfo": { "chineseName": "过宫炮对起马：陈寒峰对蒋全胜（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "陈寒峰", "black": "蒋全胜", "openingCode": "A61", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=4815" },
+  "boardData": { "fenFile": "oc_guogong_horse_002.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

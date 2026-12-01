@@ -2008,6 +2008,67 @@
             { "family": "opening", "group": "兵类", "category": "仙人指路" }
           ],
           "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_仙人指路车炮配合经典_L1-002",
+          "title": "仙人指路对飞象：陶汉明胜蒋川（2002，开局节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_仙人指路车炮配合经典_L1-002.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_仙人指路车炮配合经典_L1-002.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_仙人指路车炮配合经典_L1-002-1.txt"],
+          "explanations": [],
+          "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_仙人指路侧翼空间经典_L1-003",
+          "title": "仙人指路对飞象：胡荣华和宋国强（2003，开局节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_仙人指路侧翼空间经典_L1-003.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_仙人指路侧翼空间经典_L1-003.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_仙人指路侧翼空间经典_L1-003-1.txt"],
+          "explanations": [],
+          "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/duibing",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "对兵局",
+      "items": [
+        {
+          "id": "oc_duibing_wang_shang_001",
+          "title": "对兵局：王跃飞胜尚威（2005，实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_wang_shang_001.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_wang_shang_001.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_wang_shang_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_xie_zhang_002",
+          "title": "对兵局：谢靖胜张江（2006，实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_xie_zhang_002.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_xie_zhang_002.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_xie_zhang_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_zhu_tao_003",
+          "title": "对兵局：朱琮思胜陶汉明（2007，实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_zhu_tao_003.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_zhu_tao_003.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_zhu_tao_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "lessonSections": ["observation"]
         }
       ]
     },
@@ -2068,6 +2129,116 @@
           "namingPending": false
         },
         {
+          "id": "oc_中炮屏风马五六炮_L1-004",
+          "title": "中炮对屏风马：胡荣华对谢岿（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮屏风马五六炮_L1-004.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮屏风马五六炮_L1-004.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮屏风马五六炮_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对屏风马" }, { "family": "opening", "group": "五六炮", "category": "五六炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮屏风马兑车_L1-005",
+          "title": "中炮对屏风马：王嘉良对陈启明（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮屏风马兑车_L1-005.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮屏风马兑车_L1-005.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮屏风马兑车_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮反宫马五六炮_L1-006",
+          "title": "中炮对反宫马：吕钦对张江（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮反宫马五六炮_L1-006.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮反宫马五六炮_L1-006.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮反宫马五六炮_L1-006-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对反宫马" }, { "family": "opening", "group": "五六炮", "category": "五六炮对反宫马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮反宫马防线_L1-007",
+          "title": "中炮对反宫马：景学义对陈寒峰（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮反宫马防线_L1-007.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮反宫马防线_L1-007.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮反宫马防线_L1-007-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对反宫马" }, { "family": "opening", "group": "五六炮", "category": "五六炮对反宫马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮单提马炮车争先_L1-008",
+          "title": "中炮对单提马：汪洋对陶汉明（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮单提马炮车争先_L1-008.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮单提马炮车争先_L1-008.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮单提马炮车争先_L1-008-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对单提马" }, { "family": "opening", "group": "单提马", "category": "单提马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮单提马横车进退_L1-009",
+          "title": "中炮对单提马：柳大华对陶汉明（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮单提马横车进退_L1-009.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮单提马横车进退_L1-009.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮单提马横车进退_L1-009-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对单提马" }, { "family": "opening", "group": "单提马", "category": "单提马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮反宫马双车争线_L1-010",
+          "title": "中炮对反宫马：郑乃东对刘殿中（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮反宫马双车争线_L1-010.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮反宫马双车争线_L1-010.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮反宫马双车争线_L1-010-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对反宫马" }, { "family": "opening", "group": "五六炮", "category": "五六炮对反宫马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮单提马横车进攻_L1-011",
+          "title": "中炮对单提马：苗利明对陈寒峰（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮单提马横车进攻_L1-011.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮单提马横车进攻_L1-011.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮单提马横车进攻_L1-011-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对单提马" }, { "family": "opening", "group": "单提马", "category": "单提马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮盘头马中兵跃马_L1-012",
+          "title": "中炮盘头马思路：孙勇征对黄勇（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮盘头马中兵跃马_L1-012.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮盘头马中兵跃马_L1-012.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮盘头马中兵跃马_L1-012-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮盘头马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮盘头马中路协同_L1-013",
+          "title": "中炮盘头马思路：李淑英对高懿屏（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮盘头马中路协同_L1-013.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮盘头马中路协同_L1-013.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮盘头马中路协同_L1-013-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮盘头马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮盘头马车马呼应_L1-014",
+          "title": "中炮盘头马思路：赵国荣对王跃飞（实战节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮盘头马车马呼应_L1-014.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮盘头马车马呼应_L1-014.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮盘头马车马呼应_L1-014-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮盘头马" }],
+          "lessonSections": ["observation"]
+        },
+        {
           "id": "oc_待定棋局_L1-200",
           "title": "待定棋局",
           "fen": "opening/classic/zhongpao/fen/oc_待定棋局_L1-200.fen",
@@ -2079,6 +2250,713 @@
           "originalTitle": "oc_zhongpao_L1-200",
           "namingPending": true,
           "classificationPending": true
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/shunpao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "顺炮",
+      "items": [
+        {
+          "id": "oc_顺炮直车先仕_L1-001",
+          "title": "顺炮直车对横车：胡荣华对许银川（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮直车先仕_L1-001.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮直车先仕_L1-001.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮直车先仕_L1-001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮直车对横车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_顺炮直车边马_L1-002",
+          "title": "顺炮直车对横车：李智平对赵国荣（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮直车边马_L1-002.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮直车边马_L1-002.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮直车边马_L1-002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮直车对横车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_顺炮直车过河_L1-003",
+          "title": "顺炮直车对横车：苗利明对王斌（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮直车过河_L1-003.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮直车过河_L1-003.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮直车过河_L1-003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮直车对横车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_顺炮横车肋道_L1-004",
+          "title": "顺炮横车对直车：孙启忠对胡荣华（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮横车肋道_L1-004.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮横车肋道_L1-004.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮横车肋道_L1-004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮横车对直车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_顺炮横车争线_L1-005",
+          "title": "顺炮横车对直车：罗忠才对于幼华（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮横车争线_L1-005.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮横车争线_L1-005.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮横车争线_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮横车对直车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_顺炮横车冲七兵_L1-006",
+          "title": "顺炮横车对直车：梅娜对励娴（实战节选）",
+          "fen": "opening/classic/shunpao/fen/oc_顺炮横车冲七兵_L1-006.fen",
+          "metadata": "opening/classic/shunpao/json/oc_顺炮横车冲七兵_L1-006.json",
+          "solutions": ["opening/classic/shunpao/solutions/oc_顺炮横车冲七兵_L1-006-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "顺炮", "category": "顺炮横车对直车" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/liepao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "列炮",
+      "items": [
+        {
+          "id": "oc_liepao_large_001",
+          "title": "大列手炮：许银川对金松（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_large_001.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_large_001.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_large_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "大列手炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_liepao_large_002",
+          "title": "大列手炮：沈鹏对金松（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_large_002.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_large_002.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_large_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "大列手炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_liepao_large_003",
+          "title": "大列手炮：林宏敏对余兵（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_large_003.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_large_003.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_large_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "大列手炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_liepao_small_001",
+          "title": "小列手炮：阎文清对陈孝堃（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_small_001.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_small_001.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_small_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "小列手炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_liepao_small_002",
+          "title": "小列手炮：孙勇征对金松（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_small_002.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_small_002.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_small_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "小列手炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_liepao_small_003",
+          "title": "小列手炮：洪智对苗永鹏（实战节选）",
+          "fen": "opening/classic/liepao/fen/oc_liepao_small_003.fen",
+          "metadata": "opening/classic/liepao/json/oc_liepao_small_003.json",
+          "solutions": ["opening/classic/liepao/solutions/oc_liepao_small_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "列炮", "category": "小列手炮" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/wuliupao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "五六炮",
+      "items": [
+        {
+          "id": "oc_wuliupao_screen_001",
+          "title": "五六炮对屏风马：金波对宋国强（实战节选）",
+          "fen": "opening/classic/wuliupao/fen/oc_wuliupao_screen_001.fen",
+          "metadata": "opening/classic/wuliupao/json/oc_wuliupao_screen_001.json",
+          "solutions": ["opening/classic/wuliupao/solutions/oc_wuliupao_screen_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五六炮", "category": "五六炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuliupao_screen_002",
+          "title": "五六炮对屏风马：万春林对尚威（实战节选）",
+          "fen": "opening/classic/wuliupao/fen/oc_wuliupao_screen_002.fen",
+          "metadata": "opening/classic/wuliupao/json/oc_wuliupao_screen_002.json",
+          "solutions": ["opening/classic/wuliupao/solutions/oc_wuliupao_screen_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五六炮", "category": "五六炮对屏风马" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/wuqipao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "五七炮",
+      "items": [
+        {
+          "id": "oc_wuqipao_basic_001",
+          "title": "五七炮对屏风马：柳大华对张晓平（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_basic_001.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_basic_001.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_basic_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuqipao_basic_002",
+          "title": "五七炮对屏风马：胡荣华对熊学元（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_basic_002.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_basic_002.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_basic_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuqipao_basic_003",
+          "title": "五七炮对屏风马：黄海林对庄玉庭（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_basic_003.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_basic_003.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_basic_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuqipao_rook_001",
+          "title": "五七炮对屏风马黑右直车：刘君对尤颖钦（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_rook_001.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_rook_001.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_rook_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马黑右直车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuqipao_rook_002",
+          "title": "五七炮对屏风马黑右直车：赵力对党斐（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_rook_002.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_rook_002.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_rook_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马黑右直车" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_wuqipao_rook_003",
+          "title": "五七炮对屏风马黑右直车：赵力对王晟强（实战节选）",
+          "fen": "opening/classic/wuqipao/fen/oc_wuqipao_rook_003.fen",
+          "metadata": "opening/classic/wuqipao/json/oc_wuqipao_rook_003.json",
+          "solutions": ["opening/classic/wuqipao/solutions/oc_wuqipao_rook_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "五七炮", "category": "五七炮对屏风马黑右直车" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/shijiaopao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "士角炮",
+      "items": [
+        {
+          "id": "oc_shijiao_central_001",
+          "title": "士角炮对中炮：董波对曾文静（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_central_001.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_central_001.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_shijiao_central_002",
+          "title": "士角炮对中炮：郑乃东对董旭彬（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_central_002.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_central_002.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_shijiao_central_003",
+          "title": "士角炮对中炮：郑乃东对王晓华（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_central_003.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_central_003.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_shijiao_elephant_001",
+          "title": "士角炮对飞相：董旭彬对金松（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_elephant_001.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_elephant_001.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_elephant_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_shijiao_elephant_002",
+          "title": "士角炮对飞相：葛维蒲对尚威（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_elephant_002.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_elephant_002.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_elephant_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_shijiao_elephant_003",
+          "title": "士角炮对飞相：金波对王斌（实战节选）",
+          "fen": "opening/classic/shijiaopao/fen/oc_shijiao_elephant_003.fen",
+          "metadata": "opening/classic/shijiaopao/json/oc_shijiao_elephant_003.json",
+          "solutions": ["opening/classic/shijiaopao/solutions/oc_shijiao_elephant_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "士角炮", "category": "士角炮对飞相" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/yuanyangpao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "鸳鸯炮",
+      "items": [
+        {
+          "id": "oc_yuanyang_central_001",
+          "title": "鸳鸯炮对中炮：蒋川对苗永鹏（实战节选）",
+          "fen": "opening/classic/yuanyangpao/fen/oc_yuanyang_central_001.fen",
+          "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_001.json",
+          "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_yuanyang_central_002",
+          "title": "鸳鸯炮对中炮：孙树成对黄世清（实战节选）",
+          "fen": "opening/classic/yuanyangpao/fen/oc_yuanyang_central_002.fen",
+          "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_002.json",
+          "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_yuanyang_central_003",
+          "title": "鸳鸯炮对中炮：许文学对李永（实战节选）",
+          "fen": "opening/classic/yuanyangpao/fen/oc_yuanyang_central_003.fen",
+          "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_003.json",
+          "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/guibeipao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "龟背炮",
+      "items": [
+        {
+          "id": "oc_guibei_central_001",
+          "title": "龟背炮对中炮：赵寅对欧阳琦琳（实战节选）",
+          "fen": "opening/classic/guibeipao/fen/oc_guibei_central_001.fen",
+          "metadata": "opening/classic/guibeipao/json/oc_guibei_central_001.json",
+          "solutions": ["opening/classic/guibeipao/solutions/oc_guibei_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "龟背炮", "category": "龟背炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guibei_central_002",
+          "title": "龟背炮对中炮：黄景贤对朱锡实（实战节选）",
+          "fen": "opening/classic/guibeipao/fen/oc_guibei_central_002.fen",
+          "metadata": "opening/classic/guibeipao/json/oc_guibei_central_002.json",
+          "solutions": ["opening/classic/guibeipao/solutions/oc_guibei_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "龟背炮", "category": "龟背炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guibei_central_003",
+          "title": "龟背炮对中炮：廖二平对黄勇（实战节选）",
+          "fen": "opening/classic/guibeipao/fen/oc_guibei_central_003.fen",
+          "metadata": "opening/classic/guibeipao/json/oc_guibei_central_003.json",
+          "solutions": ["opening/classic/guibeipao/solutions/oc_guibei_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "龟背炮", "category": "龟背炮对中炮" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/pingfengma",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "屏风马",
+      "items": [
+        {
+          "id": "oc_pingfeng_central_001",
+          "title": "屏风马对中炮：孙寿华对蒋志梁（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_central_001.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_central_001.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_pingfeng_central_002",
+          "title": "屏风马对中炮：陈寒峰对柳大华（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_central_002.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_central_002.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_pingfeng_central_003",
+          "title": "屏风马对中炮：卜凤波对苗永鹏（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_central_003.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_central_003.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_pingfeng_elephant_001",
+          "title": "屏风马对飞相：赵庆阁对焦明理（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_elephant_001.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_elephant_001.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_elephant_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_pingfeng_elephant_002",
+          "title": "屏风马对飞相：于幼华对廖二平（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_elephant_002.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_elephant_002.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_elephant_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_pingfeng_elephant_003",
+          "title": "屏风马对飞相：张江对胡庆阳（实战节选）",
+          "fen": "opening/classic/pingfengma/fen/oc_pingfeng_elephant_003.fen",
+          "metadata": "opening/classic/pingfengma/json/oc_pingfeng_elephant_003.json",
+          "solutions": ["opening/classic/pingfengma/solutions/oc_pingfeng_elephant_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "屏风马", "category": "屏风马对飞相" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/qimaju",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "起马局",
+      "items": [
+        {
+          "id": "oc_qima_orthodox_001",
+          "title": "起马局：陈寒峰对谢靖（实战节选）",
+          "fen": "opening/classic/qimaju/fen/oc_qima_orthodox_001.fen",
+          "metadata": "opening/classic/qimaju/json/oc_qima_orthodox_001.json",
+          "solutions": ["opening/classic/qimaju/solutions/oc_qima_orthodox_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "起马局", "category": "起马局（正马）" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_qima_orthodox_002",
+          "title": "起马局：陈启明对谢靖（实战节选）",
+          "fen": "opening/classic/qimaju/fen/oc_qima_orthodox_002.fen",
+          "metadata": "opening/classic/qimaju/json/oc_qima_orthodox_002.json",
+          "solutions": ["opening/classic/qimaju/solutions/oc_qima_orthodox_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "起马局", "category": "起马局（正马）" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_qima_orthodox_003",
+          "title": "起马局：张惠民对郑一泓（实战节选）",
+          "fen": "opening/classic/qimaju/fen/oc_qima_orthodox_003.fen",
+          "metadata": "opening/classic/qimaju/json/oc_qima_orthodox_003.json",
+          "solutions": ["opening/classic/qimaju/solutions/oc_qima_orthodox_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "起马局", "category": "起马局（正马）" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/bianma",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "边马",
+      "items": [
+        {
+          "id": "oc_bianma_001",
+          "title": "边马局：胡荣华对柳大华（实战节选）",
+          "fen": "opening/classic/bianma/fen/oc_bianma_001.fen",
+          "metadata": "opening/classic/bianma/json/oc_bianma_001.json",
+          "solutions": ["opening/classic/bianma/solutions/oc_bianma_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "边马", "category": "边马局（偏马）" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_bianma_002",
+          "title": "边马局：李来群对陈信安（实战节选）",
+          "fen": "opening/classic/bianma/fen/oc_bianma_002.fen",
+          "metadata": "opening/classic/bianma/json/oc_bianma_002.json",
+          "solutions": ["opening/classic/bianma/solutions/oc_bianma_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "边马", "category": "边马局（偏马）" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_bianma_003",
+          "title": "边马局：刘殿中对张学潮（实战节选）",
+          "fen": "opening/classic/bianma/fen/oc_bianma_003.fen",
+          "metadata": "opening/classic/bianma/json/oc_bianma_003.json",
+          "solutions": ["opening/classic/bianma/solutions/oc_bianma_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "边马", "category": "边马局（偏马）" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/feixiang",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "飞象局",
+      "items": [
+        {
+          "id": "oc_feixiang_001",
+          "title": "飞象局：柳大华对胡荣华（实战节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_001.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_001.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_002",
+          "title": "飞象局：许银川对宗永生（实战节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_002.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_002.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_003",
+          "title": "飞象局：张惠民对李望祥（实战节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_003.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_003.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/fangongma",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "反宫马",
+      "items": [
+        {
+          "id": "oc_fangong_central_001",
+          "title": "反宫马对中炮：申鹏对谢靖（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_central_001.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_central_001.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fangong_central_002",
+          "title": "反宫马对中炮：王贵福对林诗秋（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_central_002.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_central_002.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fangong_central_003",
+          "title": "反宫马对中炮：柳大华对黄仕清（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_central_003.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_central_003.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fangong_horse_001",
+          "title": "反宫马对起马：张影富对杨剑（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_horse_001.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_horse_001.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_horse_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对起马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fangong_horse_002",
+          "title": "反宫马对起马：郑一泓对金波（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_horse_002.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_horse_002.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_horse_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对起马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fangong_horse_003",
+          "title": "反宫马对起马：李望祥对徐天红（实战节选）",
+          "fen": "opening/classic/fangongma/fen/oc_fangong_horse_003.fen",
+          "metadata": "opening/classic/fangongma/json/oc_fangong_horse_003.json",
+          "solutions": ["opening/classic/fangongma/solutions/oc_fangong_horse_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "反宫马", "category": "反宫马对起马" }],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "key": "opening/classic/guogongpao",
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "过宫炮",
+      "items": [
+        {
+          "id": "oc_guogong_central_001",
+          "title": "过宫炮对中炮：张梅对赵寅（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_central_001.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_central_001.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_central_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guogong_central_002",
+          "title": "过宫炮对中炮：冯明光对谢靖（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_central_002.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_central_002.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_central_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guogong_central_003",
+          "title": "过宫炮对中炮：陶汉明对金波（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_central_003.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_central_003.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_central_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guogong_horse_001",
+          "title": "过宫炮对起马：廖二平对张强（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_horse_001.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_horse_001.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_horse_001-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对起马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guogong_horse_002",
+          "title": "过宫炮对起马：陈寒峰对蒋全胜（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_horse_002.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_horse_002.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_horse_002-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对起马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_guogong_horse_003",
+          "title": "过宫炮对起马：张申宏对吕道明（实战节选）",
+          "fen": "opening/classic/guogongpao/fen/oc_guogong_horse_003.fen",
+          "metadata": "opening/classic/guogongpao/json/oc_guogong_horse_003.json",
+          "solutions": ["opening/classic/guogongpao/solutions/oc_guogong_horse_003-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "过宫炮", "category": "过宫炮对起马" }],
+          "lessonSections": ["observation"]
         }
       ]
     },

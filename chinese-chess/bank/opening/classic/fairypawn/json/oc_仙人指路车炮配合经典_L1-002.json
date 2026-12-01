@@ -1,0 +1,15 @@
+{
+  "geneId": "oc_仙人指路车炮配合经典_L1-002",
+  "displayInfo": { "chineseName": "仙人指路对飞象：陶汉明胜蒋川（2002，开局节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "陶汉明", "black": "蒋川", "result": "1-0",
+    "event": "2002年全国象棋个人锦标赛第9轮", "date": "2002-11-10",
+    "openingCode": "E01", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=1184"
+  },
+  "boardData": {
+    "fenFile": "oc_仙人指路车炮配合经典_L1-002.fen",
+    "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_中炮单提马横车进攻_L1-011",
+  "displayInfo": { "chineseName": "中炮对单提马：苗利明对陈寒峰（实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "苗利明", "black": "陈寒峰", "result": "1/2-1/2",
+    "event": "2004年全国象棋甲级联赛第1轮", "date": "2004-05-19",
+    "openingCode": "B10", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=3034"
+  },
+  "boardData": { "fenFile": "oc_中炮单提马横车进攻_L1-011.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_duibing_wang_shang_001",
+  "displayInfo": { "chineseName": "对兵局：王跃飞胜尚威（2005，开局12回合节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "王跃飞", "black": "尚威", "result": "1-0",
+    "event": "2005年启新高尔夫杯全国象棋甲级联赛", "date": "2005-06-08",
+    "openingCode": "E40", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=4526"
+  },
+  "boardData": { "fenFile": "oc_duibing_wang_shang_001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

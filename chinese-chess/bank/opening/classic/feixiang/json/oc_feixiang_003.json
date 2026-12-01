@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_feixiang_003",
+  "displayInfo": { "chineseName": "飞象局：张惠民对李望祥（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "张惠民", "black": "李望祥", "event": "1990年全国象棋个人锦标赛", "date": "1990-10-14", "openingCode": "A13", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=8223" },
+  "boardData": { "fenFile": "oc_feixiang_003.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

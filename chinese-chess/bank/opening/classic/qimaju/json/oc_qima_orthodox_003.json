@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_qima_orthodox_003",
+  "displayInfo": { "chineseName": "起马局：张惠民对郑一泓（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "张惠民", "black": "郑一泓", "openingCode": "A40", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=11318" },
+  "boardData": { "fenFile": "oc_qima_orthodox_003.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

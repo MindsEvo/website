@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_shijiao_elephant_001",
+  "displayInfo": { "chineseName": "士角炮对飞相：董旭彬对金松（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "董旭彬", "black": "金松", "openingCode": "A20", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=1223" },
+  "boardData": { "fenFile": "oc_shijiao_elephant_001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

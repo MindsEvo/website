@@ -1,12 +1,88 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { OPENING_ANNOTATIONS } from '../chinese-chess/academy/opening/opening-annotations.mjs';
+import { OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_THINKING_GROUPS, selectOpeningPuzzles } from '../chinese-chess/academy/opening/opening-catalog.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
+
+function assertAcyclicSubgroups(type, ancestors = new Set()) {
+  assert.ok(!ancestors.has(type), `Recursive opening menu: ${[...ancestors, type].join(' -> ')}`);
+  const children = OPENING_SUBGROUPS[type];
+  if (!children) return;
+  const nextAncestors = new Set([...ancestors, type]);
+  for (const child of children) assertAcyclicSubgroups(child, nextAncestors);
+}
+
+for (const types of Object.values(OPENING_GROUPS)) {
+  for (const type of types) assertAcyclicSubgroups(type);
+}
 
 const bank = new URL('../chinese-chess/bank/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', bank), 'utf8'));
-const groups = Object.values(manifest).filter(Array.isArray).flat()
+const fairyPawnIds = ['oc_仙人指路对飞象_L1-001', 'oc_仙人指路车炮配合经典_L1-002', 'oc_仙人指路侧翼空间经典_L1-003'];
+const fairyPawnItems = selectOpeningPuzzles(manifest, '仙人指路');
+assert.deepEqual(fairyPawnItems.map(item => item.id).sort(), [...fairyPawnIds].sort(), 'Fairy Pawn lessons must contain three historical games');
+for (const item of fairyPawnItems) {
+  const thinking = item.classifications?.some(entry => entry.family === 'opening' && entry.group in OPENING_THINKING_GROUPS);
+  assert.ok(!thinking, `Fairy Pawn lesson hidden by Knowledge Base section filter: ${item.id}`);
+  assert.ok(item.lessonSections?.includes('observation'), `Fairy Pawn lesson missing Knowledge Base section: ${item.id}`);
+}
+for (const id of fairyPawnIds) {
+  const annotation = OPENING_ANNOTATIONS[id];
+  assert.ok(annotation?.moves.length >= 24, `Missing Fairy Pawn move-by-move explanations: ${id}`);
+  assert.ok(annotation.highlightMoves, `Missing Fairy Pawn highlights: ${id}`);
+  assert.ok(Object.keys(annotation.conceptArrows || {}).length >= 2, `Missing Fairy Pawn strategy diagrams: ${id}`);
+}
+const thinkingGroups = Object.values(manifest).filter(Array.isArray).flat()
   .filter(group => group.key?.startsWith('opening/thinking/'));
+const fiveSixItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '五六炮'));
+assert.equal(fiveSixItems.length, 6, 'Five-Six Cannon lesson count changed');
+const fiveSevenItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '五七炮'));
+assert.equal(fiveSevenItems.length, 6, 'Five-Seven Cannon lesson count changed');
+const advisorCornerItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '士角炮'));
+assert.equal(advisorCornerItems.length, 6, 'Advisor-Corner Cannon lesson count changed');
+const palaceCannonItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '过宫炮'));
+assert.equal(palaceCannonItems.length, 6, 'Palace-Crossing Cannon lesson count changed');
+const mandarinDuckItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '鸳鸯炮'));
+assert.equal(mandarinDuckItems.length, 3, 'Mandarin Duck Cannon lesson count changed');
+const turtleBackItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '龟背炮'));
+assert.equal(turtleBackItems.length, 3, 'Turtle-Back Cannon lesson count changed');
+const screenHorseItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '屏风马'));
+assert.equal(screenHorseItems.length, 6, 'Screen Horse lesson count changed');
+const counterPalaceHorseItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '反宫马'));
+assert.equal(counterPalaceHorseItems.length, 6, 'Counter-Palace Horse lesson count changed');
+const startingHorseItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '起马局'));
+assert.equal(startingHorseItems.length, 3, 'Starting Knight lesson count changed');
+const singleHorseItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '单提马'));
+assert.equal(singleHorseItems.length, 3, 'Single-Horse Defense lesson count changed');
+const edgeHorseItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '边马'));
+assert.equal(edgeHorseItems.length, 3, 'Edge Horse lesson count changed');
+const flyingElephantItems = manifest.categories.filter(category => category.family === 'opening')
+  .flatMap(category => category.items)
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '飞象局'));
+assert.equal(flyingElephantItems.length, 3, 'Flying Elephant lesson count changed');
+const groups = [...thinkingGroups, { items: fiveSixItems }, { items: fiveSevenItems }, { items: advisorCornerItems }, { items: palaceCannonItems }, { items: mandarinDuckItems }, { items: turtleBackItems }, { items: screenHorseItems }, { items: counterPalaceHorseItems }, { items: startingHorseItems }, { items: singleHorseItems }, { items: edgeHorseItems }, { items: flyingElephantItems }];
 const errors = [];
 let games = 0;
 let arrowsChecked = 0;
@@ -86,7 +162,29 @@ for (const group of groups) {
     }
   }
 }
-assert.equal(games, 30, 'Opening Thinking course count changed');
+for (const item of fairyPawnItems) {
+  const annotation = OPENING_ANNOTATIONS[item.id];
+  const score = await readFile(new URL(item.solutions[0], bank), 'utf8');
+  const fen = await readFile(new URL(item.fen, bank), 'utf8');
+  const metadata = JSON.parse(await readFile(new URL(item.metadata, bank), 'utf8'));
+  assert.equal(metadata.geneId, item.id, `Fairy Pawn metadata mismatch: ${item.id}`);
+  const playback = buildNotationPlayback(fen, score);
+  assert.equal(playback.moves.length, annotation.moves.length, `Fairy Pawn explanation count mismatch: ${item.id}`);
+  assert.equal(playback.moves.length, metadata.metadata.excerptRounds * 2, `Fairy Pawn recorded rounds mismatch: ${item.id}`);
+  for (const [step, arrows] of Object.entries(annotation.conceptArrows || {})) {
+    const board = playback.positions[Number(step)];
+    if (!board) {
+      errors.push(`${item.id}, step ${step}: invalid step`);
+      continue;
+    }
+    for (const arrow of arrows) {
+      arrowsChecked += 1;
+      const issue = arrowError(board, arrow);
+      if (issue) errors.push(`${item.id}, step ${step}, ${arrow.tone} ${arrow.from} -> ${arrow.to}: ${issue}`);
+    }
+  }
+}
+assert.equal(games, 84, 'Opening Thinking and opening knowledge course count changed');
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;

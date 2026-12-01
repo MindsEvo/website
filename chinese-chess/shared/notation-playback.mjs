@@ -2,7 +2,7 @@ import { createGameFromFen, getLegalMoves, makeMove, RED } from '../core.mjs';
 
 const NUMBERS = '一二三四五六七八九';
 const PIECES = { 车: 'R', 馬: 'H', 马: 'H', 炮: 'C', 兵: 'P', 卒: 'P', 帅: 'K', 将: 'K', 仕: 'A', 士: 'A', 相: 'E', 象: 'E' };
-const MOVE_PATTERN = /(?:[前后]车|[车馬马炮兵卒帅将仕士相象][一二三四五六七八九1-9])[进退平][一二三四五六七八九1-9]/g;
+const MOVE_PATTERN = /(?:[前后][车炮]|[车馬马炮兵卒帅将仕士相象][一二三四五六七八九1-9])[进退平][一二三四五六七八九1-9]/g;
 const number = text => NUMBERS.includes(text) ? NUMBERS.indexOf(text) + 1 : Number(text);
 
 export function notationContent(text) {

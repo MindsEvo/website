@@ -1,0 +1,12 @@
+{
+  "geneId": "oc_中炮屏风马五六炮_L1-004",
+  "displayInfo": { "chineseName": "中炮对屏风马：胡荣华对谢岿（实战节选）" },
+  "metadata": {
+    "difficulty": "L1", "type": "opening", "verified": true,
+    "red": "胡荣华", "black": "谢岿", "result": "1-0",
+    "event": "2006年全国象棋个人锦标赛男子组", "date": "2006-11-17",
+    "openingCode": "C50", "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=5423"
+  },
+  "boardData": { "fenFile": "oc_中炮屏风马五六炮_L1-004.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

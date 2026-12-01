@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_wuqipao_rook_002",
+  "displayInfo": { "chineseName": "五七炮对屏风马黑右直车：赵力对党斐（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "赵力", "black": "党斐", "openingCode": "C62", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=7554" },
+  "boardData": { "fenFile": "oc_wuqipao_rook_002.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

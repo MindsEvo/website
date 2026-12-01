@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_顺炮直车边马_L1-002",
+  "displayInfo": { "chineseName": "顺炮直车对横车：李智平对赵国荣（实战节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "李智平", "black": "赵国荣", "result": "1-0", "event": "2002年全国象棋团体锦标赛", "date": "2002-03", "openingCode": "D22", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=1380" },
+  "boardData": { "fenFile": "oc_顺炮直车边马_L1-002.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

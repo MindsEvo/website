@@ -1,7 +1,9 @@
 import { OPENING_THINKING_CONCEPTS } from './opening-thinking-concepts.mjs';
+import { OPENING_KNOWLEDGE_ANNOTATIONS } from './opening-knowledge-annotations.mjs';
 
 // Move indexes are one-based plies; focus squares use board row/column coordinates.
 export const OPENING_ANNOTATIONS = {
+  ...OPENING_KNOWLEDGE_ANNOTATIONS,
   'oc_顺炮中兵时机_L1-001': {
     intro: '2005年全国象棋团体赛柏春林执红对刘智，顺炮直车对横车（D22）。演示实战前12回合：比较车炮进攻和中兵推进所花的步数，以及每步能换来的实际控制。',
     moves: [
@@ -423,7 +425,11 @@ export const OPENING_ANNOTATIONS = {
       '黑马进三，继续活跃子力。回看车炮马发展次序的差别。'
     ],
     highlightMoves: true,
-    focus: { 1: [[5, 6]], 7: [[9, 7], [7, 5]], 13: [[3, 6], [5, 6]], 15: [[9, 1]], 21: [[5, 1]] }
+    focus: { 1: [[5, 6]], 7: [[9, 7], [7, 5]], 13: [[3, 6], [5, 6]], 15: [[9, 1]], 21: [[5, 1]] },
+    conceptArrows: {
+      1: [{ from: [5, 6], to: [4, 6], tone: 'control' }],
+      7: [{ from: [9, 7], to: [5, 7], tone: 'control' }]
+    }
   },
   'oc_飞相双马调度_L1-004': {
     intro: '2000年全国个人锦标赛胡荣华先胜于幼华，飞相对左过宫炮（ECCO A30）。演示原谱前12回合。特别观察边马回撤应对车的深入，以及左马、横车如何接续出动；实战着法与教学讲解分别呈现。',
@@ -575,7 +581,14 @@ export const OPENING_ANNOTATIONS = {
       '红炮平一，再次转换炮的控制方向。',
       '黑车进二，继续争线。节选到此，观察空间优势如何随车炮路线改变。'
     ],
-    focus: {}
+    highlightMoves: true,
+    showMoveArrows: false,
+    focus: {},
+    conceptArrows: {
+      1: [{ from: [5, 2], to: [4, 2], tone: 'control' }],
+      7: [{ from: [9, 1], to: [5, 1], tone: 'control' }],
+      17: [{ from: [0, 1], to: [0, 3], tone: 'threat' }]
+    }
   },
   'oc_飞相过宫炮控线_L1-004': {
     intro: '2000年全国象棋个人锦标赛胡荣华先胜宗永生，飞相对左过宫炮（ECCO A30）。演示原谱前12回合，观察不架中炮时如何以象、兵、车的协调争夺中腹和车线；原谱着法与教学分析分开记录。',
@@ -825,6 +838,7 @@ export const OPENING_ANNOTATIONS = {
       '红方车九平七，车从边路转入七路，参与攻防转换。',
       '黑方车8平7，深入的黑车横向施压。开局节选到此，后续实战请查看来源棋谱。'
     ],
+    highlightMoves: true,
     focus: {
       1: [[5, 2]],
       2: [[2, 4]],
@@ -841,6 +855,12 @@ export const OPENING_ANNOTATIONS = {
       31: [[7, 0]],
       32: [[8, 7]],
       34: [[8, 6]]
+    },
+    showMoveArrows: false,
+    conceptArrows: {
+      1: [{ from: [5, 2], to: [4, 2], tone: 'control' }],
+      7: [{ from: [7, 4], to: [3, 4], tone: 'threat' }],
+      17: [{ from: [1, 3], to: [0, 3], tone: 'threat' }]
     }
   },
   'oc_弃车十三招_L1-002': {
@@ -1112,4 +1132,12 @@ for (const [id, concepts] of Object.entries(OPENING_THINKING_CONCEPTS)) {
     }
     annotation.focus[step] = squares;
   }
+}
+
+// The classic lessons reuse verified game scores and their move-synchronized analysis.
+for (const [classicId, sourceId] of [
+  ['oc_仙人指路车炮配合经典_L1-002', 'oc_仙人指路车炮配合_L1-003'],
+  ['oc_仙人指路侧翼空间经典_L1-003', 'oc_仙人指路侧翼空间_L1-003']
+]) {
+  OPENING_ANNOTATIONS[classicId] = { ...OPENING_ANNOTATIONS[sourceId] };
 }
