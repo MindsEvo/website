@@ -673,7 +673,16 @@ function showStep(value, speak = false) {
     button.classList.toggle('current', index === step - 1);
     button.setAttribute('aria-current', index === step - 1 ? 'step' : 'false');
   });
-  buttons[step - 1]?.scrollIntoView({ block: 'nearest' });
+  const currentMoveButton = buttons[step - 1];
+  if (currentMoveButton && course?.classificationFamily === 'opening') {
+    const notation = document.getElementById('endgameNotation');
+    const listBounds = notation.getBoundingClientRect();
+    const moveBounds = currentMoveButton.getBoundingClientRect();
+    if (moveBounds.top < listBounds.top) notation.scrollTop -= listBounds.top - moveBounds.top;
+    else if (moveBounds.bottom > listBounds.bottom) notation.scrollTop += moveBounds.bottom - listBounds.bottom;
+  } else {
+    currentMoveButton?.scrollIntoView({ block: 'nearest' });
+  }
   panel.controls.undo.disabled = step === 0;
   panel.controls.redo.disabled = step === playback.moves.length;
   status.textContent = `${selectedPuzzle.title} · ${selectedPuzzle.id.slice(-3)} · ${step}/${playback.moves.length} 着${step ? `：${playback.moves[step - 1].notation}` : '，可单步或自动播放'}`;

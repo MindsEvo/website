@@ -1,12 +1,12 @@
 import { explicitClassificationMatches } from '../classification-match.mjs';
 
 export const OPENING_GROUPS = {
-  特色开局: [],
-  冷门开局: [],
   炮类: ['中炮', '顺炮', '列炮', '五六炮', '五七炮', '士角炮', '过宫炮', '鸳鸯炮', '龟背炮'],
   马类: ['屏风马', '反宫马', '起马局', '单提马', '边马'],
   象类: ['飞象局'],
-  兵类: ['仙人指路', '对兵局', '九尾龟']
+  兵类: ['仙人指路', '对兵局', '九尾龟'],
+  特色: [],
+  冷门: []
 };
 
 export const OPENING_SUBGROUPS = {

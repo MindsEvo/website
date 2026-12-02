@@ -5807,6 +5807,32 @@
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "opening",
+              "group": "特色",
+              "category": "铁滑车"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "oc_铁滑车_L1-001",
+          "title": "铁滑车",
+          "label": "铁滑车",
+          "fen": "custom/oc_铁滑车_L1-001/oc_铁滑车_L1-001.fen",
+          "metadata": "custom/oc_铁滑车_L1-001/oc_铁滑车_L1-001.json",
+          "solutions": [
+            "custom/oc_铁滑车_L1-001/oc_铁滑车_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/oc_铁滑车_L1-001/oc_铁滑车_L1-001_exp-001.txt"
+          ],
+          "type": "opening",
+          "difficulty": "L1",
+          "rootGene": "manual"
         }
       ]
     }
