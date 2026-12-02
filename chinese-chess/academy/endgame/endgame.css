@@ -42,6 +42,10 @@
 .endgame-display-only .board-course-section:has(.endgame-menu:focus-within),
 .endgame-display-only .board-course-section:has(.endgame-menu[open]) { position: relative; z-index: 50; }
 .endgame-menus { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; position: relative; z-index: 20; }
+.opening-page .endgame-observation .endgame-menus { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .opening-page .endgame-observation .endgame-menus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .endgame-menu { position: relative; min-width: 0; }
 .endgame-menu > summary {
   display: flex;

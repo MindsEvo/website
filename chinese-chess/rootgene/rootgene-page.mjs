@@ -169,7 +169,13 @@ refreshClassificationGroups().catch(error => setStatus(`分类目录载入失败
 
 function populateGroups(selected = '') {
   geneGroup.replaceChildren(new Option('请选择组分类', ''));
-  for (const group of Object.keys(classificationGroups[geneType.value] || {})) {
+  const names = Object.keys(classificationGroups[geneType.value] || {});
+  if (geneType.value === 'opening') {
+    for (const name of Object.keys(OPENING_KNOWLEDGE_CATEGORIES)) {
+      if (!names.includes(name)) names.push(name);
+    }
+  }
+  for (const group of names) {
     if (geneType.value === 'opening' && !(group in OPENING_KNOWLEDGE_CATEGORIES)
       && !(group in OPENING_THINKING_GROUPS) && group !== selected) continue;
     geneGroup.add(new Option(group, group));

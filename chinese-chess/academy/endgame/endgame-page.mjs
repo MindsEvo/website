@@ -197,7 +197,11 @@ function renderMenus(row) {
     const options = document.createElement('div');
     options.className = 'endgame-menu-options';
     if (course?.groups && piece !== course.pendingGroup) {
-      renderCourseOptions(options, types, section, piece);
+      if (course.classificationFamily === 'opening' && !types.length) {
+        options.textContent = '该系列暂无开局';
+      } else {
+        renderCourseOptions(options, types, section, piece);
+      }
     } else if (['observation', 'practice'].includes(section)
       && (course || ['车', '马', '炮', '兵卒', '组合', '待定'].includes(piece))) {
       options.textContent = '载入棋局中…';
