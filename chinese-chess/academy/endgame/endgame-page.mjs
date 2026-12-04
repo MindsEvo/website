@@ -168,7 +168,10 @@ export function initEndgamePage(config) {
         course.sectionGroups = Object.fromEntries(Object.entries(config.sectionGroups).map(([section, templates]) => [
           section, Object.fromEntries(Object.entries(templates).map(([group, types]) => {
             const known = new Set(types.flatMap(type => config.sectionSubgroups?.[section]?.[type] || [type]));
-            const additions = (activeClassificationGroups[group] || []).filter(name => !known.has(name));
+            const assigned = new Set(Object.values(templates).flatMap(items => items));
+            const additions = (activeClassificationGroups[group] || []).filter(name => !known.has(name)
+              && !assigned.has(name)
+              && !(family === 'opening' && name === '鸳鸯炮对中炮'));
             return [group, [...types, ...additions.filter(name => !types.includes(name))]];
           }))
         ]));

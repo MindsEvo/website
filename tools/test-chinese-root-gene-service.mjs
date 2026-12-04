@@ -42,6 +42,37 @@ test('persists a strictly named custom FEN and lists it in the manifest', async 
   });
 });
 
+test('rejects repeated opening saves but allows updates and differently named openings', async () => {
+  await withBank(async bankRoot => {
+    await updateClassificationCatalog({
+      action: 'add-group', family: 'opening', group: '测试冷门', category: '鸳鸯炮'
+    }, { bankRoot });
+    const classification = {
+      classifications: [{ family: 'opening', group: '测试冷门', category: '鸳鸯炮' }],
+      lessonSections: ['observation']
+    };
+    const first = 'oc_鸳鸯炮_L1-001';
+    await persistCustomPuzzle({ id: first, title: '鸳鸯炮', fen: INITIAL_FEN, ...classification }, { bankRoot });
+    await assert.rejects(() => persistCustomPuzzle({
+      id: 'oc_鸳鸯炮_L1-002', title: '鸳鸯炮', fen: INITIAL_FEN,
+      confirmedDuplicateIds: [first], ...classification
+    }, { bankRoot }), /已存在相同开局.*001/);
+    await persistCustomPuzzle({ id: first, title: '鸳鸯炮', fen: INITIAL_FEN, updateExisting: true, ...classification }, { bankRoot });
+    await persistCustomPuzzle({
+      id: 'oc_其他开局_L1-001', title: '其他开局', fen: INITIAL_FEN,
+      confirmedDuplicateIds: [first], ...classification
+    }, { bankRoot });
+    const localManifest = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'));
+    assert.ok(!localManifest.categories.some(category => category.key === 'custom'), '开局不应写入残局题库');
+    const bankRoot2 = path.resolve(bankRoot, '../..');
+    assert.equal(await fs.readFile(path.join(bankRoot2, 'opening/测试冷门/鸳鸯炮/oc_鸳鸯炮_L1-001.fen'), 'utf8'), `${INITIAL_FEN}\n`);
+    const manifest = JSON.parse(await fs.readFile(path.join(bankRoot2, 'manifest.json'), 'utf8'));
+    const opening = manifest.categories.find(category => category.family === 'opening' && category.label === '测试冷门');
+    assert.ok(opening, '缺少开局分类');
+    assert.equal(opening.items.length, 2);
+  });
+});
+
 test('updating a saved position invalidates its old solution and explanation files', async () => {
   await withBank(async bankRoot => {
     const id = 'eg_CUSTOM_L1-001';

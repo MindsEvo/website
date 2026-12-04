@@ -738,6 +738,14 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
     if (validateBoard().fen !== currentBoardFen || geneName.value.trim() !== nameInput) {
       throw new Error('局面或名称在检查期间发生变化，请重新保存。');
     }
+    if (!sameCustom && classification.classifications[0].family === 'opening') {
+      const primary = classification.classifications[0];
+      const repeated = matches.find(match => match.exact && match.item.title === title
+        && match.item.classifications?.[0]?.family === primary.family
+        && match.item.classifications[0].group === primary.group
+        && match.item.classifications[0].category === primary.category);
+      if (repeated) throw new Error(`开局 ${repeated.item.id} 已存在，请点击下方匹配结果载入后修改。`);
+    }
     if (matches.some(match => match.exact)
       && !window.confirm('题库中已有相同局面。请先查看匹配结果；确定仍要保存吗？')) return;
     confirmedDuplicateIds = matches.filter(match => match.exact).map(match => match.item.id);

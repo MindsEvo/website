@@ -5941,70 +5941,74 @@
             {
               "family": "opening",
               "group": "冷门",
-              "category": "鸳鸯炮"
+              "category": "八卦阵"
             }
           ],
           "lessonSections": [
             "observation"
           ],
-          "id": "oc_鸳鸯炮_L1-001",
-          "title": "鸳鸯炮",
-          "label": "鸳鸯炮",
-          "fen": "custom/oc_鸳鸯炮_L1-001/oc_鸳鸯炮_L1-001.fen",
-          "metadata": "custom/oc_鸳鸯炮_L1-001/oc_鸳鸯炮_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/oc_鸳鸯炮_L1-001/oc_鸳鸯炮_L1-001_exp-001.txt"
-          ],
-          "type": "opening",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "opening",
-              "group": "冷门",
-              "category": "鸳鸯炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "oc_鸳鸯炮_L1-002",
-          "title": "鸳鸯炮",
-          "label": "鸳鸯炮",
-          "fen": "custom/oc_鸳鸯炮_L1-002/oc_鸳鸯炮_L1-002.fen",
-          "metadata": "custom/oc_鸳鸯炮_L1-002/oc_鸳鸯炮_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/oc_鸳鸯炮_L1-002/oc_鸳鸯炮_L1-002_exp-001.txt"
-          ],
-          "type": "opening",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "opening",
-              "group": "冷门",
-              "category": "鸳鸯炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "oc_鸳鸯炮_L1-003",
-          "title": "鸳鸯炮",
-          "label": "鸳鸯炮",
-          "fen": "custom/oc_鸳鸯炮_L1-003/oc_鸳鸯炮_L1-003.fen",
-          "metadata": "custom/oc_鸳鸯炮_L1-003/oc_鸳鸯炮_L1-003.json",
+          "id": "oc_八卦阵_L1-001",
+          "title": "八卦阵",
+          "label": "八卦阵",
+          "fen": "custom/oc_八卦阵_L1-001/oc_八卦阵_L1-001.fen",
+          "metadata": "custom/oc_八卦阵_L1-001/oc_八卦阵_L1-001.json",
           "solutions": [
-            "custom/oc_鸳鸯炮_L1-003/oc_鸳鸯炮_L1-003-001.txt"
+            "custom/oc_八卦阵_L1-001/oc_八卦阵_L1-001-001.txt"
           ],
           "explanations": [
-            "custom/oc_鸳鸯炮_L1-003/oc_鸳鸯炮_L1-003_exp-001.txt"
+            "custom/oc_八卦阵_L1-001/oc_八卦阵_L1-001_exp-001.txt"
+          ],
+          "type": "opening",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "opening",
+              "group": "冷门",
+              "category": "雷公炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "oc_雷公炮_L1-001",
+          "title": "雷公炮",
+          "label": "雷公炮",
+          "fen": "custom/oc_雷公炮_L1-001/oc_雷公炮_L1-001.fen",
+          "metadata": "custom/oc_雷公炮_L1-001/oc_雷公炮_L1-001.json",
+          "solutions": [
+            "custom/oc_雷公炮_L1-001/oc_雷公炮_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/oc_雷公炮_L1-001/oc_雷公炮_L1-001_exp-001.txt"
+          ],
+          "type": "opening",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "opening",
+              "group": "冷门",
+              "category": "御驾亲征"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "oc_御驾亲征_L1-001",
+          "title": "御驾亲征",
+          "label": "御驾亲征",
+          "fen": "custom/oc_御驾亲征_L1-001/oc_御驾亲征_L1-001.fen",
+          "metadata": "custom/oc_御驾亲征_L1-001/oc_御驾亲征_L1-001.json",
+          "solutions": [
+            "custom/oc_御驾亲征_L1-001/oc_御驾亲征_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/oc_御驾亲征_L1-001/oc_御驾亲征_L1-001_exp-001.txt"
           ],
           "type": "opening",
           "difficulty": "L1",

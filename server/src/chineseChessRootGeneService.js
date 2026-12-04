@@ -677,12 +677,87 @@ async function updateCustomPuzzleIdentity(input, root) {
   return { id, title, fen, item, previousId: oldId, warning };
 }
 
+async function persistOpeningPuzzle(input, root) {
+  const id = validateId(input.id);
+  const [, , , level] = id.match(CUSTOM_ID_RE);
+  const sequence = Number(id.match(/(\d{3})$/)[1]);
+  const title = String(input.title || "").trim();
+  if (!title || title.length > 80) throw httpError(400, "棋局名称不能为空，且不能超过 80 个字符。");
+  const { fen, counts } = parseFen(input.fen);
+  const classification = await validateClassificationInput(input, root);
+  const primary = classification.classifications[0];
+  if (primary.family !== "opening") throw httpError(400, "主分类类型必须与手工棋局编号一致。");
+  if (primary.group === "待定" || primary.category === "待定") {
+    throw httpError(400, "开局棋局必须选择具体的组分类与子分类。");
+  }
+  const bankRoot = path.resolve(root, "../..");
+  const manifestFile = path.join(bankRoot, "manifest.json");
+  const manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
+  if (!Array.isArray(manifest.categories)) throw httpError(500, "象棋题库 manifest 格式不正确。");
+  const allItems = () => manifest.categories.flatMap(entry => entry.items || []);
+  const existing = allItems().find(item => item.id === id);
+  if (existing && !input.updateExisting) throw httpError(409, "该编号已存在，请使用下一个三位序号。");
+  if (allItems().some(item => item.id !== id && reservedPuzzleIds(item).includes(id))) {
+    throw httpError(409, "该编号已保留用于追溯，请使用其他序号。");
+  }
+  const confirmed = Array.isArray(input.confirmedDuplicateIds) ? input.confirmedDuplicateIds : [];
+  const duplicates = (await findExactDuplicates(fen, root, { categories: [] }))
+    .filter(match => !(input.updateExisting && match === id));
+  if (!existing) {
+    const repeated = allItems().find(item => duplicates.includes(item.id)
+      && item.title === title
+      && item.classifications?.[0]?.family === primary.family
+      && item.classifications?.[0]?.group === primary.group
+      && item.classifications?.[0]?.category === primary.category);
+    if (repeated) throw httpError(409, `已存在相同开局 ${repeated.id}，请载入已有棋局修改，不要重复新建。`);
+  }
+  if (duplicates.some(match => !confirmed.includes(match))) {
+    throw httpError(409, `发现未确认的相同局面：${duplicates.join("、")}。请重新检查后保存。`);
+  }
+  const base = path.posix.join("opening", primary.group, primary.category);
+  const fenFile = `${base}/${id}.fen`;
+  const metadataFile = `${base}/${id}.json`;
+  const directory = path.join(bankRoot, "opening", primary.group, primary.category);
+  const relativeDir = path.relative(bankRoot, directory);
+  if (relativeDir.startsWith("..") || path.isAbsolute(relativeDir)) throw httpError(400, "无效的题库保存路径。");
+  let category = manifest.categories.find(entry => entry.family === "opening" && entry.label === primary.group);
+  if (!category) {
+    category = { key: `opening/${level}/${primary.group}`, family: "opening", familyLabel: "开局基因", level, label: primary.group, items: [] };
+    manifest.categories.push(category);
+  }
+  const previousIndex = category.items.findIndex(item => item.id === id);
+  const previous = previousIndex >= 0 ? category.items[previousIndex] : null;
+  const metadata = {
+    id, title, type: "opening", difficulty: level, sequence,
+    verified: false, firstMover: fen.split(/\s+/)[1], pieces: counts, fen,
+    classifications: classification.classifications
+  };
+  const item = {
+    ...(previous || {}),
+    id, title, label: title, fen: fenFile, metadata: metadataFile,
+    solutions: previous?.solutions || [], explanations: previous?.explanations || [],
+    classifications: classification.classifications,
+    lessonSections: classification.lessonSections,
+    type: "opening", difficulty: level, rootGene: "manual"
+  };
+  if (previousIndex >= 0) category.items[previousIndex] = item;
+  else category.items.push(item);
+  await fs.mkdir(directory, { recursive: true });
+  await Promise.all([
+    writeAtomic(path.join(bankRoot, fenFile), `${fen}\n`),
+    writeAtomic(path.join(bankRoot, metadataFile), `${JSON.stringify(metadata, null, 2)}\n`)
+  ]);
+  await writeAtomic(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  return { id, title, fen, item, relativePath: `web/chinese-chess/bank/${base}/${id}` };
+}
+
 async function persistCustomPuzzle(input, options = {}) {
   const root = options.bankRoot || DEFAULT_BANK_ROOT;
   if (input.updateSourceId) return updateSourcePuzzle(input, root);
   if (input.updateCustomId) return updateCustomPuzzleIdentity(input, root);
   const id = validateId(input.id);
   const [, prefix, , level] = id.match(CUSTOM_ID_RE);
+  if (CUSTOM_TYPES[prefix] === "opening") return persistOpeningPuzzle(input, root);
   const title = String(input.title || "").trim();
   if (!title || title.length > 80) throw httpError(400, "棋局名称不能为空，且不能超过 80 个字符。");
   const { fen, counts } = parseFen(input.fen);
@@ -705,6 +780,15 @@ async function persistCustomPuzzle(input, options = {}) {
   const confirmed = Array.isArray(input.confirmedDuplicateIds) ? input.confirmedDuplicateIds : [];
   const duplicates = (await findExactDuplicates(fen, root, manifest))
     .filter(match => !(input.updateExisting && match === id));
+  if (existingIndex < 0 && input.classifications?.[0]?.family === 'opening') {
+    const primary = input.classifications[0];
+    const repeated = category.items.find(item => duplicates.includes(item.id)
+      && item.title === title
+      && item.classifications?.[0]?.family === primary.family
+      && item.classifications[0].group === primary.group
+      && item.classifications[0].category === primary.category);
+    if (repeated) throw httpError(409, `已存在相同开局 ${repeated.id}，请载入已有棋局修改，不要重复新建。`);
+  }
   if (duplicates.some(match => !confirmed.includes(match))) {
     throw httpError(409, `发现未确认的相同局面：${duplicates.join("、")}。请重新检查后保存。`);
   }

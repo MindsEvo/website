@@ -52,8 +52,12 @@ const palaceCannonItems = manifest.categories.filter(category => category.family
 assert.equal(palaceCannonItems.length, 6, 'Palace-Crossing Cannon lesson count changed');
 const mandarinDuckItems = manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
-  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '鸳鸯炮'));
-assert.equal(mandarinDuckItems.length, 3, 'Mandarin Duck Cannon lesson count changed');
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '冷门' && entry.category === '鸳鸯炮'));
+assert.deepEqual(mandarinDuckItems.map(item => item.id).sort(), [
+  'oc_yuanyang_central_001', 'oc_yuanyang_central_002', 'oc_yuanyang_central_003', 'oc_鸳鸯炮_L1-003'
+].sort(), 'Mandarin Duck Cannon lessons must stay under Uncommon');
+assert.deepEqual(OPENING_GROUPS['冷门'], ['鸳鸯炮', '铁滑车', '九尾龟']);
+assert.ok(!OPENING_GROUPS['炮类'].includes('鸳鸯炮'), 'Mandarin Duck Cannon must not appear under Cannon');
 const turtleBackItems = manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
   .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '龟背炮'));
@@ -82,7 +86,9 @@ const flyingElephantItems = manifest.categories.filter(category => category.fami
   .flatMap(category => category.items)
   .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '飞象局'));
 assert.equal(flyingElephantItems.length, 3, 'Flying Elephant lesson count changed');
-const groups = [...thinkingGroups, { items: fiveSixItems }, { items: fiveSevenItems }, { items: advisorCornerItems }, { items: palaceCannonItems }, { items: mandarinDuckItems }, { items: turtleBackItems }, { items: screenHorseItems }, { items: counterPalaceHorseItems }, { items: startingHorseItems }, { items: singleHorseItems }, { items: edgeHorseItems }, { items: flyingElephantItems }];
+const annotatedMandarinDuckItems = mandarinDuckItems.filter(item => item.id.startsWith('oc_yuanyang_central_'));
+assert.equal(annotatedMandarinDuckItems.length, 3, 'Historical Mandarin Duck Cannon lessons changed');
+const groups = [...thinkingGroups, { items: fiveSixItems }, { items: fiveSevenItems }, { items: advisorCornerItems }, { items: palaceCannonItems }, { items: annotatedMandarinDuckItems }, { items: turtleBackItems }, { items: screenHorseItems }, { items: counterPalaceHorseItems }, { items: startingHorseItems }, { items: singleHorseItems }, { items: edgeHorseItems }, { items: flyingElephantItems }];
 const errors = [];
 let games = 0;
 let arrowsChecked = 0;

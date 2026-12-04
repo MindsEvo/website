@@ -2572,7 +2572,7 @@
           "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_001.json",
           "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_001-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "classifications": [{ "family": "opening", "group": "冷门", "category": "鸳鸯炮" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2582,7 +2582,7 @@
           "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_002.json",
           "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_002-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "classifications": [{ "family": "opening", "group": "冷门", "category": "鸳鸯炮" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2592,7 +2592,7 @@
           "metadata": "opening/classic/yuanyangpao/json/oc_yuanyang_central_003.json",
           "solutions": ["opening/classic/yuanyangpao/solutions/oc_yuanyang_central_003-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "鸳鸯炮", "category": "鸳鸯炮对中炮" }],
+          "classifications": [{ "family": "opening", "group": "冷门", "category": "鸳鸯炮" }],
           "lessonSections": ["observation"]
         }
       ]
@@ -4447,6 +4447,46 @@
             "observation"
           ],
           "classificationPending": true
+        }
+      ]
+    },
+    {
+      "key": "opening/L1/rare",
+      "family": "opening",
+      "familyLabel": "开局基因",
+      "level": "L1",
+      "label": "冷门",
+      "items": [
+        {
+          "id": "oc_鸳鸯炮_L1-003",
+          "title": "鸳鸯炮",
+          "label": "鸳鸯炮",
+          "fen": "opening/冷门/鸳鸯炮/oc_鸳鸯炮_L1-003.fen",
+          "metadata": "opening/冷门/鸳鸯炮/oc_鸳鸯炮_L1-003.json",
+          "solutions": [
+            "opening/冷门/鸳鸯炮/oc_鸳鸯炮_L1-003-001.txt"
+          ],
+          "explanations": [
+            "opening/冷门/鸳鸯炮/oc_鸳鸯炮_L1-003_exp-001.txt",
+            "opening/冷门/鸳鸯炮/oc_鸳鸯炮_L1-003_exp-002.txt"
+          ],
+          "classifications": [
+            {
+              "family": "opening",
+              "group": "冷门",
+              "category": "鸳鸯炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "type": "opening",
+          "difficulty": "L1",
+          "previousIds": [
+            "oc_鸳鸯炮_L1-001",
+            "oc_鸳鸯炮_L1-002",
+            "oc_鸳鸯炮_L1-004"
+          ]
         }
       ]
     }
