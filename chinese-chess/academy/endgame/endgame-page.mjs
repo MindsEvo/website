@@ -460,7 +460,9 @@ function renderBoard() {
   const position = displayedBoard;
   const feedback = getLessonMoveFeedback(game);
   const finished = live && isTerminalGameStatus(feedback.state);
-  const annotation = !live && playback && course?.annotations?.[selectedPuzzle?.id];
+  const lessonAnnotation = course?.annotations?.[selectedPuzzle?.id];
+  const matchingAnnotation = !lessonAnnotation?.expectedFen || selectedFen?.trim() === lessonAnnotation.expectedFen;
+  const annotation = !live && matchingAnnotation && (playback || lessonAnnotation?.staticPreview) ? lessonAnnotation : null;
   const move = annotation && step ? playback.moves[step - 1] : null;
   const focusSquares = [...(annotation?.focus?.[step] || [])];
   if (annotation?.highlightMoves && move && !focusSquares.some(([row, col]) => row === move.to.row && col === move.to.col)) {
@@ -471,8 +473,8 @@ function renderBoard() {
     const explanation = annotation && (step ? annotation.moves[step - 1] : annotation.intro);
     note.hidden = !explanation;
     if (explanation) {
-      document.getElementById('openingPlaybackMove').textContent = step
-        ? `第 ${Math.ceil(step / 2)} 回合 · ${move.notation}` : '开局观察';
+      document.getElementById('openingPlaybackMove').textContent = step && move
+        ? `第 ${Math.ceil(step / 2)} 回合 · ${move.notation}` : annotation.title || '开局观察';
       document.getElementById('openingPlaybackText').textContent = explanation;
     }
   }
@@ -534,7 +536,7 @@ function renderBoard() {
 }
 
 async function fetchText(file) {
-  const response = await fetch(new URL(file, BANK_URL));
+  const response = await fetch(new URL(file, BANK_URL), { cache: 'no-store' });
   if (!response.ok) throw new Error(`文件载入失败 (${response.status})：${file}`);
   return response.text();
 }
