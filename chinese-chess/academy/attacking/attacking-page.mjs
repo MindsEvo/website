@@ -1,4 +1,5 @@
 import { initEndgamePage } from '../endgame/endgame-page.mjs';
+import { ATTACKING_QUESTIONS } from './attacking-questions.mjs';
 import {
   ATTACKING_GROUPS, ATTACKING_CATEGORIES, ATTACKING_ROOTS,
   selectAttackingPuzzles
@@ -7,6 +8,8 @@ import {
 initEndgamePage({
   classificationFamily: 'attacking',
   groups: ATTACKING_GROUPS,
+  sectionGroups: { quiz: Object.fromEntries(Object.keys(ATTACKING_QUESTIONS).map(group => [group, []])) },
+  quizQuestions: ATTACKING_QUESTIONS,
   categories: ATTACKING_CATEGORIES,
   roots: Object.fromEntries(ATTACKING_ROOTS.map(root => [root.name, root.id])),
   selectPuzzles: selectAttackingPuzzles,

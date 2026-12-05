@@ -17,6 +17,7 @@ import { loadPuzzleBank } from '../../shared/puzzle-bank.mjs';
 import { loadEngineSettings } from '../../shared/engine-settings.mjs';
 import { CLASSIFICATION_GROUPS, ENDGAME_GROUPS } from '../classification.mjs';
 import { fetchClassificationGroups } from '../../shared/classification-catalog.mjs';
+import { ENDGAME_QUESTIONS } from './endgame-questions.mjs';
 
 const ENDGAME_TYPES = ENDGAME_GROUPS;
 const SECTION_LABELS = { observation: '动态观察', practice: '操作练习', quiz: '问答练习' };
@@ -45,6 +46,7 @@ let duelRunning = false;
 let engineTimer;
 const variantSelect = document.getElementById('endgameSolutionVariant');
 let course;
+let quizQuestions;
 let activeClassificationGroups = ENDGAME_GROUPS;
 
 applyBoardStyle();
@@ -52,11 +54,12 @@ onBoardStyleChange(() => {});
 
 export function initEndgamePage(config) {
   course = config;
+  quizQuestions = config?.quizQuestions || (!config ? ENDGAME_QUESTIONS : null);
   activeClassificationGroups = config?.groups || ENDGAME_GROUPS;
   renderBoard();
   for (const row of document.querySelectorAll('.endgame-menus')) renderMenus(row);
-  if (course?.quizQuestions) {
-    const firstGroup = Object.keys(course.quizQuestions)[0];
+  if (quizQuestions) {
+    const firstGroup = Object.keys(quizQuestions)[0];
     if (firstGroup) renderCourseQuiz(firstGroup);
   }
   panel = mountBoardControlPanel(document.getElementById('boardToolbar'), {
@@ -87,8 +90,8 @@ export function initEndgamePage(config) {
         }
         document.querySelectorAll('.endgame-menu input').forEach(input => { input.checked = false; });
         closeMenus();
-        if (course?.quizQuestions) {
-          const firstGroup = Object.keys(course.quizQuestions)[0];
+        if (quizQuestions) {
+          const firstGroup = Object.keys(quizQuestions)[0];
           if (firstGroup) renderCourseQuiz(firstGroup);
         } else {
           document.getElementById('endgameQuestionList').textContent = course ? '问答题目将在后续单独接入' : '请选择残局类别查看问答题';
@@ -176,6 +179,7 @@ export function initEndgamePage(config) {
       if (config.sectionGroups) {
         course.sectionGroups = Object.fromEntries(Object.entries(config.sectionGroups).map(([section, templates]) => [
           section, Object.fromEntries(Object.entries(templates).map(([group, types]) => {
+            if (section === 'quiz' && config.quizQuestions) return [group, types];
             const known = new Set(types.flatMap(type => config.sectionSubgroups?.[section]?.[type] || [type]));
             const assigned = new Set(Object.values(templates).flatMap(items => items));
             const additions = (activeClassificationGroups[group] || []).filter(name => !known.has(name)
@@ -198,7 +202,9 @@ export function initEndgamePage(config) {
 function renderMenus(row) {
   row.replaceChildren();
   const section = row.dataset.section;
-  const groups = course?.sectionGroups?.[section] || course?.groups || course?.categories || activeClassificationGroups || ENDGAME_TYPES;
+  const groups = (section === 'quiz' && quizQuestions)
+    ? Object.fromEntries(Object.keys(quizQuestions).map(group => [group, []]))
+    : course?.sectionGroups?.[section] || course?.groups || course?.categories || activeClassificationGroups || ENDGAME_TYPES;
   for (const [piece, types] of Object.entries(groups)) {
     if (section === 'quiz' && ((!course && piece === '待定') || piece === course?.pendingGroup)) continue;
     const menu = document.createElement('details');
@@ -208,14 +214,14 @@ function renderMenus(row) {
     summary.setAttribute('aria-label', `${SECTION_LABELS[section]}：${piece}`);
     const options = document.createElement('div');
     options.className = 'endgame-menu-options';
-    if (section === 'quiz' && course?.quizQuestions?.[piece]?.length) {
+    if (section === 'quiz' && quizQuestions?.[piece]?.length) {
       const selectGroup = () => {
         renderCourseQuiz(piece);
         closeMenus();
       };
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `查看${course.quizQuestions[piece].length}道题`;
+      button.textContent = `查看${quizQuestions[piece].length}道题`;
       button.addEventListener('click', selectGroup);
       options.append(button);
       summary.addEventListener('click', event => {
@@ -269,7 +275,7 @@ function renderMenus(row) {
       }
     }
     menu.append(summary, options);
-    if (!(section === 'quiz' && course?.quizQuestions?.[piece]?.length)) {
+    if (!(section === 'quiz' && quizQuestions?.[piece]?.length)) {
       summary.addEventListener('click', event => {
         event.preventDefault();
         menu.open = true;
@@ -347,7 +353,7 @@ function renderCourseOptions(options, types, section, groupName) {
 }
 
 function renderCourseQuiz(groupName) {
-  const questions = course?.quizQuestions?.[groupName] || [];
+  const questions = quizQuestions?.[groupName] || [];
   const list = document.getElementById('endgameQuestionList');
   const area = document.getElementById('endgameAnswerArea');
   const answers = new Map();
