@@ -16,3 +16,11 @@ export async function readServiceResponse(response, failureMessage) {
   if (!response.ok) throw new Error(result?.error || `${failureMessage}（HTTP ${response.status}）。`);
   return result;
 }
+
+export function describeLocalServiceError(error) {
+  const message = error?.message || String(error);
+  if (/^(Failed to fetch|NetworkError(?:\b.*)?|Load failed|fetch failed)$/i.test(message.trim())) {
+    return '无法连接本地题库服务（端口 8787）。请运行 VS Code 任务“Start MindsEvo local engine server”后重试。';
+  }
+  return message;
+}

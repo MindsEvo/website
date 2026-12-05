@@ -3131,7 +3131,9 @@
           "label": "车捉双",
           "fen": "custom/tac_车捉双_L1-001/tac_车捉双_L1-001.fen",
           "metadata": "custom/tac_车捉双_L1-001/tac_车捉双_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_车捉双_L1-001/tac_车捉双_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_车捉双_L1-001/tac_车捉双_L1-001_exp-001.txt"
           ],

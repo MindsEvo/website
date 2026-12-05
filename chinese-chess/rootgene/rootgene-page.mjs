@@ -23,7 +23,7 @@ import { selectTacticsPuzzles } from '../academy/tactics/tactics-catalog.mjs';
 import { selectOpeningPuzzles } from '../academy/opening/opening-catalog.mjs';
 import { OPENING_KNOWLEDGE_CATEGORIES, OPENING_THINKING_GROUPS } from '../academy/opening/opening-catalog.mjs';
 import { parsePuzzleName } from './puzzle-name.mjs';
-import { readServiceResponse } from './service-response.mjs';
+import { describeLocalServiceError, readServiceResponse } from './service-response.mjs';
 import { formatPuzzleClassification } from './classification-label.mjs';
 import { loadEngineSettings } from '../shared/engine-settings.mjs';
 
@@ -1403,7 +1403,7 @@ async function saveMaterial(kind) {
     status.textContent = `已保存${label}：${filename}（同名覆盖）。`;
     await loadCustomBank();
   } catch (error) {
-    status.textContent = `保存失败：${error.message}；编辑内容已保留，请重试。`;
+    status.textContent = `保存失败：${describeLocalServiceError(error)}；编辑内容已保留，请确认服务已启动后重试。`;
   } finally {
     button.disabled = false;
     setBusy(false);

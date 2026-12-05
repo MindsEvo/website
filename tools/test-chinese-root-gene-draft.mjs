@@ -6,7 +6,7 @@ import * as core from '../chinese-chess/core.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 import { formatRecordedNotation, formatSolutionNotation } from '../chinese-chess/shared/recorded-notation.mjs';
 import { parsePuzzleName } from '../chinese-chess/rootgene/puzzle-name.mjs';
-import { readServiceResponse } from '../chinese-chess/rootgene/service-response.mjs';
+import { describeLocalServiceError, readServiceResponse } from '../chinese-chess/rootgene/service-response.mjs';
 import { getCoursePuzzleLevel } from '../chinese-chess/academy/course-puzzle-levels.mjs';
 
 const source = await readFile(new URL('../chinese-chess/rootgene/rootgene-page.mjs', import.meta.url), 'utf8');
@@ -30,7 +30,7 @@ function createEditor() {
   };
   const writes = [];
   const context = vm.createContext({
-    ...core, buildNotationPlayback, formatRecordedNotation, formatSolutionNotation, parsePuzzleName, readServiceResponse, getCoursePuzzleLevel,
+    ...core, buildNotationPlayback, formatRecordedNotation, formatSolutionNotation, parsePuzzleName, describeLocalServiceError, readServiceResponse, getCoursePuzzleLevel,
     board: game.board, turn: game.turn, game, gameOriginFen: core.toFen(game),
     materialFen: '', materialPuzzle: null, materialToken: 0,
     draftMaterialFen: '', recordingFen: '', recordingStart: 0, recording: false,
@@ -356,12 +356,12 @@ test('material failure retains the saved starting position and retries only mate
   movePawn(context);
   const fetch = context.fetch;
   context.fetch = async (url, options) => {
-    if (url.endsWith('/material')) throw new Error('test connection failure');
+    if (url.endsWith('/material')) throw new TypeError('Failed to fetch');
     return fetch(url, options);
   };
   await context.saveMaterial('solution');
   assert.equal(writes.length, 1);
-  assert.match(context.solutionStatus.textContent, /保存失败.*编辑内容已保留/);
+  assert.match(context.solutionStatus.textContent, /保存失败.*Start MindsEvo local engine server.*编辑内容已保留/);
   context.fetch = fetch;
   await context.saveMaterial('solution');
   assert.equal(writes.length, 2);
