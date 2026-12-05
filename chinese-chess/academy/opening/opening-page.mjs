@@ -1,5 +1,6 @@
 import { initEndgamePage } from '../endgame/endgame-page.mjs';
 import { OPENING_ANNOTATIONS } from './opening-annotations.mjs';
+import { OPENING_QUESTIONS } from './opening-questions.mjs';
 import {
   OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_THINKING_GROUPS, OPENING_ROOTS, OPENING_CATEGORIES,
   selectOpeningPuzzles
@@ -10,6 +11,7 @@ initEndgamePage({
   groups: OPENING_GROUPS,
   subgroups: OPENING_SUBGROUPS,
   sectionGroups: { observation: OPENING_GROUPS, practice: OPENING_THINKING_GROUPS, quiz: OPENING_THINKING_GROUPS },
+  quizQuestions: OPENING_QUESTIONS,
   sectionSubgroups: { observation: OPENING_SUBGROUPS },
   filterSectionPuzzles: (items, section) => items.filter(item => {
     const thinking = item.classifications?.some(entry => entry.family === 'opening' && entry.group in OPENING_THINKING_GROUPS);

@@ -55,6 +55,10 @@ export function initEndgamePage(config) {
   activeClassificationGroups = config?.groups || ENDGAME_GROUPS;
   renderBoard();
   for (const row of document.querySelectorAll('.endgame-menus')) renderMenus(row);
+  if (course?.quizQuestions) {
+    const firstGroup = Object.keys(course.quizQuestions)[0];
+    if (firstGroup) renderCourseQuiz(firstGroup);
+  }
   panel = mountBoardControlPanel(document.getElementById('boardToolbar'), {
     mode: 'manual',
     onModeChange: switchMode,
@@ -83,8 +87,13 @@ export function initEndgamePage(config) {
         }
         document.querySelectorAll('.endgame-menu input').forEach(input => { input.checked = false; });
         closeMenus();
-        document.getElementById('endgameQuestionList').textContent = course ? '问答题目将在后续单独接入' : '请选择残局类别查看问答题';
-        document.getElementById('endgameAnswerArea').textContent = '请选择问题开始答题';
+        if (course?.quizQuestions) {
+          const firstGroup = Object.keys(course.quizQuestions)[0];
+          if (firstGroup) renderCourseQuiz(firstGroup);
+        } else {
+          document.getElementById('endgameQuestionList').textContent = course ? '问答题目将在后续单独接入' : '请选择残局类别查看问答题';
+          document.getElementById('endgameAnswerArea').textContent = '请选择问题开始答题';
+        }
         status.textContent = course ? `请选择${course.label || '战术'}类别和棋局。` : '请选择残局类别；本页暂未连接题库题目。';
         panel.setSide('red');
         renderBoard();
@@ -199,7 +208,29 @@ function renderMenus(row) {
     summary.setAttribute('aria-label', `${SECTION_LABELS[section]}：${piece}`);
     const options = document.createElement('div');
     options.className = 'endgame-menu-options';
-    if (course?.groups && piece !== course.pendingGroup) {
+    if (section === 'quiz' && course?.quizQuestions?.[piece]?.length) {
+      const selectGroup = () => {
+        renderCourseQuiz(piece);
+        closeMenus();
+      };
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `查看${course.quizQuestions[piece].length}道题`;
+      button.addEventListener('click', selectGroup);
+      options.append(button);
+      summary.addEventListener('click', event => {
+        event.preventDefault();
+        selectGroup();
+      });
+    } else if (section === 'practice' && course?.classificationFamily === 'opening'
+      && course.sectionGroups?.practice?.[piece]?.length) {
+      options.textContent = '载入棋局中…';
+      const loadOptions = () => {
+        if (!options.dataset.loaded) loadCoursePuzzles(options, types[0], section, piece);
+      };
+      menu.addEventListener('toggle', () => { if (menu.open) loadOptions(); });
+      menu.addEventListener('pointerenter', loadOptions);
+    } else if (course?.groups && piece !== course.pendingGroup) {
       if (course.classificationFamily === 'opening' && !types.length) {
         options.textContent = '该系列暂无开局';
       } else {
@@ -238,14 +269,16 @@ function renderMenus(row) {
       }
     }
     menu.append(summary, options);
-    summary.addEventListener('click', event => {
-      event.preventDefault();
-      menu.open = true;
-    });
-    menu.addEventListener('pointerenter', () => {
-      closeMenus(menu);
-      menu.open = true;
-    });
+    if (!(section === 'quiz' && course?.quizQuestions?.[piece]?.length)) {
+      summary.addEventListener('click', event => {
+        event.preventDefault();
+        menu.open = true;
+      });
+      menu.addEventListener('pointerenter', () => {
+        closeMenus(menu);
+        menu.open = true;
+      });
+    }
     menu.addEventListener('toggle', () => {
       if (menu.open) closeMenus(menu);
     });
@@ -273,6 +306,15 @@ function renderCourseOptions(options, types, section, groupName) {
       };
       submenu.addEventListener('toggle', () => { if (submenu.open) loadOptions(); });
       submenu.addEventListener('pointerenter', loadOptions);
+    } else if (section === 'quiz' && course.quizQuestions?.[groupName]?.length) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `开始练习（${course.quizQuestions[groupName].length}题）`;
+      button.addEventListener('click', () => {
+        renderCourseQuiz(groupName);
+        closeMenus();
+      });
+      content.append(button);
     } else if (section === 'quiz' && course.sectionGroups?.quiz) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -302,6 +344,74 @@ function renderCourseOptions(options, types, section, groupName) {
     });
     options.append(submenu);
   }
+}
+
+function renderCourseQuiz(groupName) {
+  const questions = course?.quizQuestions?.[groupName] || [];
+  const list = document.getElementById('endgameQuestionList');
+  const area = document.getElementById('endgameAnswerArea');
+  const answers = new Map();
+  let selectedIndex = 0;
+  list.classList.add('endgame-quiz-questions');
+  area.classList.add('endgame-quiz-answer');
+  status.textContent = `问答练习：${groupName}，共${questions.length}题。`;
+  function showQuestion(index) {
+    selectedIndex = index;
+    const question = questions[index];
+    const selected = answers.get(question.id);
+    area.replaceChildren();
+    const title = document.createElement('h3');
+    title.textContent = `${index + 1}. ${question.text}`;
+    const options = document.createElement('div');
+    options.className = 'endgame-quiz-options';
+    question.options.forEach((option, optionIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = option;
+      if (selected !== undefined) {
+        button.disabled = true;
+        if (optionIndex === question.answer) button.classList.add('correct');
+        else if (optionIndex === selected) button.classList.add('wrong');
+      } else {
+        button.addEventListener('click', () => {
+          answers.set(question.id, optionIndex);
+          showQuestion(index);
+        });
+      }
+      options.append(button);
+    });
+    area.append(title, options);
+    if (selected !== undefined) {
+      const feedback = document.createElement('p');
+      feedback.className = selected === question.answer ? 'endgame-quiz-feedback correct' : 'endgame-quiz-feedback wrong';
+      feedback.textContent = selected === question.answer ? '回答正确' : `回答有误，正确答案：${question.options[question.answer]}`;
+      const explanation = document.createElement('p');
+      explanation.textContent = question.explanation;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'endgame-quiz-retry';
+      retry.textContent = '重新作答';
+      retry.addEventListener('click', () => {
+        answers.delete(question.id);
+        showQuestion(index);
+      });
+      area.append(feedback, explanation, retry);
+    }
+    for (const [i, button] of [...list.querySelectorAll('button')].entries()) {
+      button.classList.toggle('active', i === selectedIndex);
+      button.classList.toggle('answered', answers.has(questions[i].id));
+      button.setAttribute('aria-current', i === selectedIndex ? 'true' : 'false');
+    }
+  }
+  list.replaceChildren();
+  questions.forEach((question, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `第${index + 1}题`;
+    button.addEventListener('click', () => showQuestion(index));
+    list.append(button);
+  });
+  if (questions.length) showQuestion(0);
 }
 
 function closeMenus(except) {
