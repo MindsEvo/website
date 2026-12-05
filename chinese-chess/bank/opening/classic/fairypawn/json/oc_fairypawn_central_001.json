@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_fairypawn_central_001",
+  "displayInfo": { "chineseName": "仙人指路对中炮：万春林胜王跃飞（前12回合）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "万春林", "black": "王跃飞", "result": "1-0", "openingCode": "E03", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=7281" },
+  "boardData": { "fenFile": "oc_fairypawn_central_001.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

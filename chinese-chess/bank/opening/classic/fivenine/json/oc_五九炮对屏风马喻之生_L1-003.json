@@ -1,0 +1,23 @@
+{
+  "geneId": "oc_五九炮对屏风马喻之生_L1-003",
+  "displayInfo": {
+    "chineseName": "五九炮对屏风马：喻之生胜曾东平（1992，开局节选）"
+  },
+  "metadata": {
+    "difficulty": "L1",
+    "type": "opening",
+    "verified": true,
+    "event": "1992年全国象棋团体锦标赛",
+    "date": "1992-05-16",
+    "red": "深圳 喻之生",
+    "black": "四川 曾东平",
+    "result": "1-0",
+    "openingCode": "C99",
+    "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=8988"
+  },
+  "boardData": {
+    "fenFile": "oc_五九炮对屏风马喻之生_L1-003.fen",
+    "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+  }
+}

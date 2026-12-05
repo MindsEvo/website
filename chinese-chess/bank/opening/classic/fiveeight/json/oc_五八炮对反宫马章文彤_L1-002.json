@@ -1,0 +1,23 @@
+{
+  "geneId": "oc_五八炮对反宫马章文彤_L1-002",
+  "displayInfo": {
+    "chineseName": "五八炮对反宫马：章文彤胜张晓霞（2003，开局节选）"
+  },
+  "metadata": {
+    "difficulty": "L1",
+    "type": "opening",
+    "verified": true,
+    "event": "2003年全国象棋团体锦标赛",
+    "date": "2003-04",
+    "red": "四川 章文彤",
+    "black": "火车头 张晓霞",
+    "result": "1-0",
+    "openingCode": "B36",
+    "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=2719"
+  },
+  "boardData": {
+    "fenFile": "oc_五八炮对反宫马章文彤_L1-002.fen",
+    "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+  }
+}

@@ -2005,7 +2005,7 @@
           ],
           "pgn": [],
           "classifications": [
-            { "family": "opening", "group": "兵类", "category": "仙人指路" }
+            { "family": "opening", "group": "兵类", "category": "仙人指路对飞象" }
           ],
           "lessonSections": ["observation"]
         },
@@ -2017,7 +2017,7 @@
           "solutions": ["opening/classic/fairypawn/solutions/oc_仙人指路车炮配合经典_L1-002-1.txt"],
           "explanations": [],
           "pgn": [],
-          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路" }],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对飞象" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2028,7 +2028,127 @@
           "solutions": ["opening/classic/fairypawn/solutions/oc_仙人指路侧翼空间经典_L1-003-1.txt"],
           "explanations": [],
           "pgn": [],
-          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路" }],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对飞象" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_pawncannon_001",
+          "title": "仙人指路对卒底炮：李来群胜柳大华（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_pawncannon_001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_pawncannon_001.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_pawncannon_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对卒底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_pawncannon_002",
+          "title": "仙人指路对卒底炮：孙勇征和谢卓淼（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_pawncannon_002.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_pawncannon_002.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_pawncannon_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对卒底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_pawncannon_003",
+          "title": "仙人指路对卒底炮：吕钦和苗永鹏（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_pawncannon_003.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_pawncannon_003.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_pawncannon_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对卒底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_horse_001",
+          "title": "仙人指路对进马：徐天红负王跃飞（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_horse_001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_horse_001.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_horse_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对进马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_horse_002",
+          "title": "仙人指路对进马：徐天红和胡荣华（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_horse_002.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_horse_002.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_horse_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对进马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_horse_003",
+          "title": "仙人指路对进马：庄玉腾胜陈建国（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_horse_003.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_horse_003.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_horse_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对进马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_central_001",
+          "title": "仙人指路对中炮：万春林胜王跃飞（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_central_001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_central_001.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_central_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_central_002",
+          "title": "仙人指路对中炮：金松和庄玉庭（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_central_002.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_central_002.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_central_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_central_003",
+          "title": "仙人指路对中炮：庄玉庭胜陈寒峰（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_central_003.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_central_003.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_central_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_palace_001",
+          "title": "仙人指路对过宫炮：龚勇超负曹士峰（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_palace_001.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_palace_001.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_palace_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对过宫炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_palace_002",
+          "title": "仙人指路对过宫炮：李家华胜朱贵森（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_palace_002.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_palace_002.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_palace_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对过宫炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_fairypawn_palace_003",
+          "title": "仙人指路对过宫炮：万跃民和喻之青（实战节选）",
+          "fen": "opening/classic/fairypawn/fen/oc_fairypawn_palace_003.fen",
+          "metadata": "opening/classic/fairypawn/json/oc_fairypawn_palace_003.json",
+          "solutions": ["opening/classic/fairypawn/solutions/oc_fairypawn_palace_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "仙人指路对过宫炮" }],
           "lessonSections": ["observation"]
         }
       ]
@@ -2047,7 +2167,7 @@
           "metadata": "opening/classic/duibing/json/oc_duibing_wang_shang_001.json",
           "solutions": ["opening/classic/duibing/solutions/oc_duibing_wang_shang_001-1.txt"],
           "explanations": [], "pgn": [],
-          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转中炮" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2057,7 +2177,7 @@
           "metadata": "opening/classic/duibing/json/oc_duibing_xie_zhang_002.json",
           "solutions": ["opening/classic/duibing/solutions/oc_duibing_xie_zhang_002-1.txt"],
           "explanations": [], "pgn": [],
-          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转中炮" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2067,7 +2187,97 @@
           "metadata": "opening/classic/duibing/json/oc_duibing_zhu_tao_003.json",
           "solutions": ["opening/classic/duibing/solutions/oc_duibing_zhu_tao_003-1.txt"],
           "explanations": [], "pgn": [],
-          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵局" }],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_horse_001",
+          "title": "对兵互进右马：谢靖和金波（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_horse_001.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_horse_001.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_horse_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵互进右马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_horse_002",
+          "title": "对兵互进右马：吕钦负葛维蒲（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_horse_002.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_horse_002.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_horse_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵互进右马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_horse_003",
+          "title": "对兵互进右马：李来群胜李智平（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_horse_003.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_horse_003.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_horse_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵互进右马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_pawncannon_001",
+          "title": "对兵转兵底炮：汪洋胜孙勇征（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_pawncannon_001.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_pawncannon_001.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_pawncannon_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转兵底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_pawncannon_002",
+          "title": "对兵转兵底炮：金松负谢靖（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_pawncannon_002.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_pawncannon_002.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_pawncannon_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转兵底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_pawncannon_003",
+          "title": "对兵转兵底炮：邓颂宏和蒋志梁（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_pawncannon_003.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_pawncannon_003.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_pawncannon_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵转兵底炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_elephant_001",
+          "title": "对兵飞相：张江和聂铁文（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_elephant_001.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_elephant_001.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_elephant_001-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_elephant_002",
+          "title": "对兵飞相：张江胜王斌（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_elephant_002.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_elephant_002.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_elephant_002-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵飞相" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_duibing_elephant_003",
+          "title": "对兵飞相：苗永鹏负苗利明（实战节选）",
+          "fen": "opening/classic/duibing/fen/oc_duibing_elephant_003.fen",
+          "metadata": "opening/classic/duibing/json/oc_duibing_elephant_003.json",
+          "solutions": ["opening/classic/duibing/solutions/oc_duibing_elephant_003-1.txt"],
+          "explanations": [], "pgn": [],
+          "classifications": [{ "family": "opening", "group": "兵类", "category": "对兵飞相" }],
           "lessonSections": ["observation"]
         }
       ]
@@ -2144,6 +2354,16 @@
           "fen": "opening/classic/zhongpao/fen/oc_中炮屏风马兑车_L1-005.fen",
           "metadata": "opening/classic/zhongpao/json/oc_中炮屏风马兑车_L1-005.json",
           "solutions": ["opening/classic/zhongpao/solutions/oc_中炮屏风马兑车_L1-005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对屏风马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_中炮屏风马两头蛇吕钦_L1-015",
+          "title": "中炮对屏风马：吕钦胜于幼华（1992，两头蛇开局节选）",
+          "fen": "opening/classic/zhongpao/fen/oc_中炮屏风马两头蛇吕钦_L1-015.fen",
+          "metadata": "opening/classic/zhongpao/json/oc_中炮屏风马两头蛇吕钦_L1-015.json",
+          "solutions": ["opening/classic/zhongpao/solutions/oc_中炮屏风马两头蛇吕钦_L1-015-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
           "classifications": [{ "family": "opening", "group": "中炮", "category": "中炮对屏风马" }],
           "lessonSections": ["observation"]
@@ -2797,7 +3017,7 @@
           "metadata": "opening/classic/feixiang/json/oc_feixiang_001.json",
           "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_001-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对飞象" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2807,7 +3027,7 @@
           "metadata": "opening/classic/feixiang/json/oc_feixiang_002.json",
           "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_002-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对飞象" }],
           "lessonSections": ["observation"]
         },
         {
@@ -2817,7 +3037,158 @@
           "metadata": "opening/classic/feixiang/json/oc_feixiang_003.json",
           "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_003-1.txt"],
           "explanations": [], "pgn": [], "demonstration": true,
-          "classifications": [{ "family": "opening", "group": "飞象局", "category": "飞象局" }],
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对进马" }],
+          "lessonSections": ["observation"]
+        }
+        ,
+        {
+          "id": "oc_feixiang_004",
+          "title": "飞相对进马：于幼华胜廖二平（1994，进右马节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_004.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_004.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_004-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对进马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_005",
+          "title": "飞相对进马：李冰胜郑新年（2006，进左马节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_005.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_005.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_005-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对进马" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_006",
+          "title": "飞相对飞象：赵国荣胜于幼华（2001，顺相局节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_006.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_006.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_006-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对飞象" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_007",
+          "title": "飞相对中炮：孙勇征胜张晓平（2006，左中炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_007.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_007.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_007-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_008",
+          "title": "飞相对中炮：黄世清胜李艾东（1990，左中炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_008.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_008.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_008-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_009",
+          "title": "飞相对中炮：周熠胜李冉（2003，右中炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_009.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_009.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_009-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对中炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_010",
+          "title": "飞相对士角炮：董旭彬胜金松（2002，左士角炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_010.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_010.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_010-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对士角炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_011",
+          "title": "飞相对士角炮：申鹏胜张晓平（2007，右士角炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_011.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_011.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_011-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对士角炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_012",
+          "title": "飞相对士角炮：葛维蒲对尚威（1999，左士角炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_012.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_012.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_012-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对士角炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_013",
+          "title": "飞相对过宫炮：许银川胜柳大华（1997，左过宫炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_013.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_013.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_013-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对过宫炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_014",
+          "title": "飞相对过宫炮：许银川胜黄世清（1992，右过宫炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_014.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_014.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_014-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对过宫炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_015",
+          "title": "飞相对过宫炮：李来群对才溢（2003，左过宫炮节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_015.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_015.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_015-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对过宫炮" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_016",
+          "title": "飞相对挺卒：金松胜张江（2001，进7卒节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_016.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_016.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_016-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对挺卒" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_017",
+          "title": "飞相对挺卒：崔岩胜郑一泓（1996，进3卒节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_017.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_017.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_017-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对挺卒" }],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_feixiang_018",
+          "title": "飞相对挺卒：俞云涛对黄仕清（2004，进3卒节选）",
+          "fen": "opening/classic/feixiang/fen/oc_feixiang_018.fen",
+          "metadata": "opening/classic/feixiang/json/oc_feixiang_018.json",
+          "solutions": ["opening/classic/feixiang/solutions/oc_feixiang_018-1.txt"],
+          "explanations": [], "pgn": [], "demonstration": true,
+          "classifications": [{ "family": "opening", "group": "象类", "category": "飞相对挺卒" }],
           "lessonSections": ["observation"]
         }
       ]
@@ -4487,6 +4858,124 @@
             "oc_鸳鸯炮_L1-002",
             "oc_鸳鸯炮_L1-004"
           ]
+        }
+      ]
+    },
+    {
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "五八炮",
+      "items": [
+        {
+          "id": "oc_五八炮对反宫马景学义_L1-001",
+          "title": "五八炮对反宫马：景学义胜蒋全胜（2005，开局节选）",
+          "fen": "opening/classic/fiveeight/fen/oc_五八炮对反宫马景学义_L1-001.fen",
+          "metadata": "opening/classic/fiveeight/json/oc_五八炮对反宫马景学义_L1-001.json",
+          "solutions": [
+            "opening/classic/fiveeight/solutions/oc_五八炮对反宫马景学义_L1-001-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fiveeight/explanation/oc_五八炮对反宫马景学义_L1-001_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五八炮" }
+          ],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_五八炮对反宫马章文彤_L1-002",
+          "title": "五八炮对反宫马：章文彤胜张晓霞（2003，开局节选）",
+          "fen": "opening/classic/fiveeight/fen/oc_五八炮对反宫马章文彤_L1-002.fen",
+          "metadata": "opening/classic/fiveeight/json/oc_五八炮对反宫马章文彤_L1-002.json",
+          "solutions": [
+            "opening/classic/fiveeight/solutions/oc_五八炮对反宫马章文彤_L1-002-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fiveeight/explanation/oc_五八炮对反宫马章文彤_L1-002_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五八炮" }
+          ],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_五八炮对反宫马李首谦_L1-003",
+          "title": "五八炮对反宫马：李首谦胜张辉（2003，开局节选）",
+          "fen": "opening/classic/fiveeight/fen/oc_五八炮对反宫马李首谦_L1-003.fen",
+          "metadata": "opening/classic/fiveeight/json/oc_五八炮对反宫马李首谦_L1-003.json",
+          "solutions": [
+            "opening/classic/fiveeight/solutions/oc_五八炮对反宫马李首谦_L1-003-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fiveeight/explanation/oc_五八炮对反宫马李首谦_L1-003_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五八炮" }
+          ],
+          "lessonSections": ["observation"]
+        }
+      ]
+    },
+    {
+      "family": "opening",
+      "familyLabel": "布局基因",
+      "level": "classic",
+      "label": "五九炮",
+      "items": [
+        {
+          "id": "oc_五九炮对屏风马朱琮思_L1-001",
+          "title": "五九炮对屏风马：朱琮思胜赵鑫鑫（2007，开局节选）",
+          "fen": "opening/classic/fivenine/fen/oc_五九炮对屏风马朱琮思_L1-001.fen",
+          "metadata": "opening/classic/fivenine/json/oc_五九炮对屏风马朱琮思_L1-001.json",
+          "solutions": [
+            "opening/classic/fivenine/solutions/oc_五九炮对屏风马朱琮思_L1-001-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fivenine/explanation/oc_五九炮对屏风马朱琮思_L1-001_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五九炮" }
+          ],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_五九炮对屏风马许文学_L1-002",
+          "title": "五九炮对屏风马：许文学胜黄世清（1990，开局节选）",
+          "fen": "opening/classic/fivenine/fen/oc_五九炮对屏风马许文学_L1-002.fen",
+          "metadata": "opening/classic/fivenine/json/oc_五九炮对屏风马许文学_L1-002.json",
+          "solutions": [
+            "opening/classic/fivenine/solutions/oc_五九炮对屏风马许文学_L1-002-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fivenine/explanation/oc_五九炮对屏风马许文学_L1-002_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五九炮" }
+          ],
+          "lessonSections": ["observation"]
+        },
+        {
+          "id": "oc_五九炮对屏风马喻之生_L1-003",
+          "title": "五九炮对屏风马：喻之生胜曾东平（1992，开局节选）",
+          "fen": "opening/classic/fivenine/fen/oc_五九炮对屏风马喻之生_L1-003.fen",
+          "metadata": "opening/classic/fivenine/json/oc_五九炮对屏风马喻之生_L1-003.json",
+          "solutions": [
+            "opening/classic/fivenine/solutions/oc_五九炮对屏风马喻之生_L1-003-1.txt"
+          ],
+          "explanations": [
+            "opening/classic/fivenine/explanation/oc_五九炮对屏风马喻之生_L1-003_exp.txt"
+          ],
+          "pgn": [],
+          "classifications": [
+            { "family": "opening", "group": "炮类", "category": "五九炮" }
+          ],
+          "lessonSections": ["observation"]
         }
       ]
     }

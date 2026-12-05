@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_feixiang_006",
+  "displayInfo": { "chineseName": "飞相对飞象：赵国荣胜于幼华（2001，顺相局节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "火车头 于幼华", "black": "哈尔滨 赵国荣", "event": "2001年全国象棋团体锦标赛", "date": "2001", "openingCode": "A11", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=955" },
+  "boardData": { "fenFile": "oc_feixiang_006.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

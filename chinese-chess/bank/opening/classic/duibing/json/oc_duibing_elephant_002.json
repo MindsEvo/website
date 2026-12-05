@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_duibing_elephant_002",
+  "displayInfo": { "chineseName": "对兵飞相：张江胜王斌（前12回合）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "张江", "black": "王斌", "result": "1-0", "openingCode": "E43", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=3253" },
+  "boardData": { "fenFile": "oc_duibing_elephant_002.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

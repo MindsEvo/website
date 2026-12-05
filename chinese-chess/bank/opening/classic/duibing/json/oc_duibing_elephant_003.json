@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_duibing_elephant_003",
+  "displayInfo": { "chineseName": "对兵飞相：苗永鹏负苗利明（前12回合）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "苗永鹏", "black": "苗利明", "result": "0-1", "openingCode": "E43", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=7192" },
+  "boardData": { "fenFile": "oc_duibing_elephant_003.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

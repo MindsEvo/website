@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_feixiang_010",
+  "displayInfo": { "chineseName": "飞相对士角炮：董旭彬胜金松（2002，左士角炮节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "上海 董旭彬", "black": "沈阳 金松", "event": "2002年全国象棋个人锦标赛", "date": "2002-11-10", "openingCode": "A20", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=1223" },
+  "boardData": { "fenFile": "oc_feixiang_010.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

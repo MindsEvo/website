@@ -1,0 +1,6 @@
+{
+  "geneId": "oc_feixiang_014",
+  "displayInfo": { "chineseName": "飞相对过宫炮：许银川胜黄世清（1992，右过宫炮节选）" },
+  "metadata": { "difficulty": "L1", "type": "opening", "verified": true, "red": "广东 许银川", "black": "广西 黄世清", "event": "1992年全国象棋团体锦标赛", "date": "1992-05-16", "openingCode": "A35", "excerptRounds": 12, "source": "https://www.xqbase.com/xqbase/?gameid=9126" },
+  "boardData": { "fenFile": "oc_feixiang_014.fen", "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1" }
+}

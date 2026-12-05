@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createGame, createGameFromFen, makeMove, toFen, undoMove, redoMove } from '../chinese-chess/core.mjs';
 import { formatRecordedNotation, formatSolutionNotation } from '../chinese-chess/shared/recorded-notation.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
+import { readFileSync } from 'node:fs';
 
 test('recorded pawn, horse, elephant and cannon moves round-trip exactly', () => {
   const game = createGame();
@@ -44,4 +45,14 @@ test('existing per-move notation normalizes to rounds and retains comments', () 
   assert.equal(formatSolutionNotation(fen, text), expected);
   assert.equal(formatSolutionNotation(fen, expected), expected);
   assert.deepEqual(buildNotationPlayback(fen, expected), buildNotationPlayback(fen, text));
+});
+
+test('historical counter-pawn score accepts rear horse notation', () => {
+  const base = new URL('../chinese-chess/bank/opening/classic/duibing/', import.meta.url);
+  const score = readFileSync(new URL('solutions/oc_duibing_elephant_003-1.txt', base), 'utf8');
+  const fen = readFileSync(new URL('fen/oc_duibing_elephant_003.fen', base), 'utf8');
+  const playback = buildNotationPlayback(fen, score);
+  assert.equal(playback.moves.length, 24);
+  assert.equal(playback.moves.at(-1).notation, '后马进9');
+  assert.deepEqual(playback.moves.at(-1).to, { row: 1, col: 8 });
 });

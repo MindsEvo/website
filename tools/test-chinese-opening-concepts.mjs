@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { OPENING_ANNOTATIONS } from '../chinese-chess/academy/opening/opening-annotations.mjs';
-import { OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_THINKING_GROUPS, selectOpeningPuzzles } from '../chinese-chess/academy/opening/opening-catalog.mjs';
+import { OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_ROOTS, OPENING_THINKING_GROUPS, selectOpeningPuzzles } from '../chinese-chess/academy/opening/opening-catalog.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 
 function assertAcyclicSubgroups(type, ancestors = new Set()) {
@@ -18,9 +18,37 @@ for (const types of Object.values(OPENING_GROUPS)) {
 
 const bank = new URL('../chinese-chess/bank/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', bank), 'utf8'));
+const pawnSubgroups = [...OPENING_SUBGROUPS['仙人指路'], ...OPENING_SUBGROUPS['对兵局']];
+assert.equal(pawnSubgroups.length, 10, 'Pawn opening menu must have ten subcategories');
+for (const name of pawnSubgroups) {
+  assert.ok(OPENING_ROOTS.some(root => root.name === name), `Missing pawn opening root: ${name}`);
+}
 const fairyPawnIds = ['oc_仙人指路对飞象_L1-001', 'oc_仙人指路车炮配合经典_L1-002', 'oc_仙人指路侧翼空间经典_L1-003'];
-const fairyPawnItems = selectOpeningPuzzles(manifest, '仙人指路');
+const fairyPawnItems = selectOpeningPuzzles(manifest, '仙人指路对飞象');
 assert.deepEqual(fairyPawnItems.map(item => item.id).sort(), [...fairyPawnIds].sort(), 'Fairy Pawn lessons must contain three historical games');
+const counterPawnIds = ['oc_duibing_wang_shang_001', 'oc_duibing_xie_zhang_002', 'oc_duibing_zhu_tao_003'];
+assert.deepEqual(selectOpeningPuzzles(manifest, '对兵转中炮').map(item => item.id).sort(), counterPawnIds.sort(), 'Counter Pawn to Central Cannon must retain three historical games');
+const counterHorseIds = ['oc_duibing_horse_001', 'oc_duibing_horse_002', 'oc_duibing_horse_003'];
+const counterHorseItems = selectOpeningPuzzles(manifest, '对兵互进右马');
+assert.deepEqual(counterHorseItems.map(item => item.id).sort(), [...counterHorseIds].sort(), 'Counter Pawn mutual Knight lessons must contain three historical games');
+const counterPawnCannonIds = ['oc_duibing_pawncannon_001', 'oc_duibing_pawncannon_002', 'oc_duibing_pawncannon_003'];
+const counterPawnCannonItems = selectOpeningPuzzles(manifest, '对兵转兵底炮');
+assert.deepEqual(counterPawnCannonItems.map(item => item.id).sort(), [...counterPawnCannonIds].sort(), 'Counter Pawn to Pawn-Bottom Cannon lessons must contain three historical games');
+const counterElephantIds = ['oc_duibing_elephant_001', 'oc_duibing_elephant_002', 'oc_duibing_elephant_003'];
+const counterElephantItems = selectOpeningPuzzles(manifest, '对兵飞相');
+assert.deepEqual(counterElephantItems.map(item => item.id).sort(), [...counterElephantIds].sort(), 'Counter Pawn Flying Elephant lessons must contain three historical games');
+const pawnCannonIds = ['oc_fairypawn_pawncannon_001', 'oc_fairypawn_pawncannon_002', 'oc_fairypawn_pawncannon_003'];
+const pawnCannonItems = selectOpeningPuzzles(manifest, '仙人指路对卒底炮');
+assert.deepEqual(pawnCannonItems.map(item => item.id).sort(), [...pawnCannonIds].sort(), 'Pawn-bottom Cannon lessons must contain three historical games');
+const horseIds = ['oc_fairypawn_horse_001', 'oc_fairypawn_horse_002', 'oc_fairypawn_horse_003'];
+const horseItems = selectOpeningPuzzles(manifest, '仙人指路对进马');
+assert.deepEqual(horseItems.map(item => item.id).sort(), [...horseIds].sort(), 'Fairy Pawn against Knight must contain three historical games');
+const centralIds = ['oc_fairypawn_central_001', 'oc_fairypawn_central_002', 'oc_fairypawn_central_003'];
+const centralItems = selectOpeningPuzzles(manifest, '仙人指路对中炮');
+assert.deepEqual(centralItems.map(item => item.id).sort(), [...centralIds].sort(), 'Fairy Pawn against Central Cannon must contain three historical games');
+const palaceIds = ['oc_fairypawn_palace_001', 'oc_fairypawn_palace_002', 'oc_fairypawn_palace_003'];
+const palaceItems = selectOpeningPuzzles(manifest, '仙人指路对过宫炮');
+assert.deepEqual(palaceItems.map(item => item.id).sort(), [...palaceIds].sort(), 'Fairy Pawn against Palace-Crossing Cannon must contain three historical games');
 for (const item of fairyPawnItems) {
   const thinking = item.classifications?.some(entry => entry.family === 'opening' && entry.group in OPENING_THINKING_GROUPS);
   assert.ok(!thinking, `Fairy Pawn lesson hidden by Knowledge Base section filter: ${item.id}`);
@@ -84,8 +112,8 @@ const edgeHorseItems = manifest.categories.filter(category => category.family ==
 assert.equal(edgeHorseItems.length, 3, 'Edge Horse lesson count changed');
 const flyingElephantItems = manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
-  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '飞象局'));
-assert.equal(flyingElephantItems.length, 3, 'Flying Elephant lesson count changed');
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '象类'));
+assert.equal(flyingElephantItems.length, 18, 'Flying Elephant lesson count changed');
 const annotatedMandarinDuckItems = mandarinDuckItems.filter(item => item.id.startsWith('oc_yuanyang_central_'));
 assert.equal(annotatedMandarinDuckItems.length, 3, 'Historical Mandarin Duck Cannon lessons changed');
 const groups = [...thinkingGroups, { items: fiveSixItems }, { items: fiveSevenItems }, { items: advisorCornerItems }, { items: palaceCannonItems }, { items: annotatedMandarinDuckItems }, { items: turtleBackItems }, { items: screenHorseItems }, { items: counterPalaceHorseItems }, { items: startingHorseItems }, { items: singleHorseItems }, { items: edgeHorseItems }, { items: flyingElephantItems }];
@@ -168,7 +196,7 @@ for (const group of groups) {
     }
   }
 }
-for (const item of fairyPawnItems) {
+for (const item of [...fairyPawnItems, ...pawnCannonItems, ...horseItems, ...centralItems, ...palaceItems, ...counterHorseItems, ...counterPawnCannonItems, ...counterElephantItems]) {
   const annotation = OPENING_ANNOTATIONS[item.id];
   const score = await readFile(new URL(item.solutions[0], bank), 'utf8');
   const fen = await readFile(new URL(item.fen, bank), 'utf8');
@@ -177,6 +205,17 @@ for (const item of fairyPawnItems) {
   const playback = buildNotationPlayback(fen, score);
   assert.equal(playback.moves.length, annotation.moves.length, `Fairy Pawn explanation count mismatch: ${item.id}`);
   assert.equal(playback.moves.length, metadata.metadata.excerptRounds * 2, `Fairy Pawn recorded rounds mismatch: ${item.id}`);
+  if ([...pawnCannonIds, ...horseIds, ...centralIds, ...palaceIds, ...counterHorseIds, ...counterPawnCannonIds, ...counterElephantIds].includes(item.id)) {
+    assert.equal(annotation.highlightMoves, true, `Missing Fairy Pawn highlights: ${item.id}`);
+    assert.ok(Object.keys(annotation.focus || {}).length >= 3, `Missing Fairy Pawn focus markers: ${item.id}`);
+    for (const [step, squares] of Object.entries(annotation.focus)) {
+      const board = playback.positions[Number(step)];
+      assert.ok(board, `Invalid focus step ${step}: ${item.id}`);
+      for (const [row, col] of squares) {
+        assert.ok(board[row]?.[col], `Empty focus square ${row},${col} at step ${step}: ${item.id}`);
+      }
+    }
+  }
   for (const [step, arrows] of Object.entries(annotation.conceptArrows || {})) {
     const board = playback.positions[Number(step)];
     if (!board) {
@@ -190,7 +229,7 @@ for (const item of fairyPawnItems) {
     }
   }
 }
-assert.equal(games, 84, 'Opening Thinking and opening knowledge course count changed');
+assert.equal(games, 99, 'Opening Thinking and opening knowledge course count changed');
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;

@@ -1,0 +1,23 @@
+{
+  "geneId": "oc_五八炮对反宫马景学义_L1-001",
+  "displayInfo": {
+    "chineseName": "五八炮对反宫马：景学义胜蒋全胜（2005，开局节选）"
+  },
+  "metadata": {
+    "difficulty": "L1",
+    "type": "opening",
+    "verified": true,
+    "event": "2005年启新高尔夫杯全国象棋甲级联赛",
+    "date": "2005-06-01",
+    "red": "开滦 景学义",
+    "black": "四川 蒋全胜",
+    "result": "1-0",
+    "openingCode": "B36",
+    "excerptRounds": 12,
+    "source": "https://www.xqbase.com/xqbase/?gameid=4509"
+  },
+  "boardData": {
+    "fenFile": "oc_五八炮对反宫马景学义_L1-001.fen",
+    "initialPosition": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+  }
+}
