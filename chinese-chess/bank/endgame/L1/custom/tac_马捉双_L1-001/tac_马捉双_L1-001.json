@@ -1,0 +1,26 @@
+{
+  "id": "tac_马捉双_L1-001",
+  "title": "马捉双",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 1,
+    "h": 0,
+    "R": 0,
+    "r": 2,
+    "C": 0,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "2bakab2/9/3r1r3/9/9/4P4/3N5/9/9/2BAKAB2 w - - 0 1"
+}

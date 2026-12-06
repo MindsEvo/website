@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
+import { BLACK, createGameFromFen, getLegalMoves, makeMove, RED } from '../chinese-chess/core.mjs';
 import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-puzzle-levels.mjs';
-import { TACTICS_CATEGORIES, TACTICS_GROUPS, selectTacticsPuzzles } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
+import { TACTICS_CATEGORIES, TACTICS_GROUPS, selectTacticsPuzzles, selectTacticsPuzzlesForSection } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
 import { notationContent } from '../chinese-chess/shared/notation-playback.mjs';
 
 const bank = new URL('../chinese-chess/bank/', import.meta.url);
@@ -68,4 +69,94 @@ assert.equal(selectTacticsPuzzles({ categories: [
 assert.equal(selectTacticsPuzzles({ categories: [
   { key: 'tactics/qizi', family: 'tactics', items: [{ id: 'test', classificationPending: true }] }
 ] }, '待定').length, 1);
+const customObservation = { id: 'tac_马捉双_L1-001', lessonSections: ['observation'] };
+assert.deepEqual(selectTacticsPuzzlesForSection([customObservation], 'observation'), [customObservation]);
+assert.deepEqual(selectTacticsPuzzlesForSection([customObservation], 'practice'), []);
+const pendingFork = puzzles.find(puzzle => puzzle.id === 'tac_待定捉双棋局_L1-003');
+assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'practice'), [pendingFork]);
+assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'observation'), []);
+const harderPractice = { id: 'tac_进阶捉双_L2-001', lessonSections: ['practice'] };
+const easierPractice = { id: 'tac_简单捉双_L1-001', lessonSections: ['practice'] };
+assert.deepEqual(selectTacticsPuzzlesForSection([harderPractice, easierPractice], 'practice'), [easierPractice, harderPractice]);
+const legacyObservation = { id: 'tac_旧例_L1-001' };
+assert.deepEqual(selectTacticsPuzzlesForSection([legacyObservation], 'observation'), [legacyObservation]);
+const simpleForkOrder = [
+  'tac_车捉双_L1-001',
+  'tac_马捉双_L1-001',
+  'tac_炮捉双_L1-001',
+  'tac_兵捉双_L1-001',
+  'tac_士捉双_L1-001',
+  'tac_象捉双_L1-001',
+  'tac_帅捉双_L1-001'
+];
+const customManifest = JSON.parse(await readFile(
+  new URL('../chinese-chess/bank/endgame/L1/manifest.json', import.meta.url), 'utf8'));
+const horseFork = customManifest.categories.find(category => category.key === 'custom')
+  .items.find(puzzle => puzzle.id === 'tac_马捉双_L1-001');
+const cannonFork = customManifest.categories.find(category => category.key === 'custom')
+  .items.find(puzzle => puzzle.id === 'tac_炮捉双_L1-001');
+const genericFork = customManifest.categories.find(category => category.key === 'custom')
+  .items.find(puzzle => puzzle.id === 'tac_捉双战术_L1-001');
+const doubleFork = customManifest.categories.find(category => category.key === 'custom')
+  .items.find(puzzle => puzzle.id === 'tac_双子捉双_L2-001');
+assert.ok(horseFork);
+assert.ok(genericFork);
+assert.ok(doubleFork);
+assert.deepEqual(selectTacticsPuzzlesForSection([horseFork], 'observation'), [horseFork]);
+assert.deepEqual(selectTacticsPuzzlesForSection([horseFork], 'practice'), []);
+assert.deepEqual(selectTacticsPuzzlesForSection([cannonFork], 'observation'), [cannonFork]);
+assert.deepEqual(selectTacticsPuzzlesForSection([cannonFork], 'practice'), []);
+assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'observation'), []);
+assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'practice'), [genericFork]);
+const forkExamples = customManifest.categories.find(category => category.key === 'custom').items
+  .filter(puzzle => puzzle.classifications?.some(entry => entry.family === 'tactics' && entry.category === '捉双'));
+assert.deepEqual(selectTacticsPuzzlesForSection(forkExamples, 'observation').map(puzzle => puzzle.id), simpleForkOrder);
+assert.deepEqual(selectTacticsPuzzlesForSection(forkExamples, 'practice').map(puzzle => puzzle.id), [
+  'tac_捉双战术_L1-001',
+  'tac_双子捉双_L2-001'
+]);
+assert.deepEqual(selectTacticsPuzzles({ categories: [
+  { key: 'custom', family: 'tactics', items: [horseFork] }
+] }, '捉双'), [horseFork]);
+const rookFork = customManifest.categories.find(category => category.key === 'custom')
+  .items.find(puzzle => puzzle.id === 'tac_车捉双_L1-001');
+assert.deepEqual(selectTacticsPuzzlesForSection([rookFork, horseFork], 'observation'), [rookFork, horseFork]);
+assert.deepEqual(customManifest.categories.find(category => category.key === 'custom').items
+  .filter(puzzle => simpleForkOrder.includes(puzzle.id) && puzzle.lessonSections?.includes('observation'))
+  .map(puzzle => puzzle.id), simpleForkOrder);
+const horseFen = await readFile(new URL(`../chinese-chess/bank/endgame/L1/${horseFork.fen}`, import.meta.url), 'utf8');
+const horseGame = createGameFromFen(horseFen);
+const horseFrom = { row: 6, col: 3 };
+const forkSquare = { row: 4, col: 4 };
+assert.ok(getLegalMoves(horseGame, horseFrom).some(move => move.row === forkSquare.row && move.col === forkSquare.col));
+assert.ok(makeMove(horseGame, horseFrom, forkSquare));
+assert.deepEqual([[2, 3], [2, 5]].map(([row, col]) =>
+  getLegalMoves(horseGame, forkSquare, RED).some(move => move.row === row && move.col === col)), [true, true]);
+const blackCapturesOfForkSquare = Array.from({ length: 10 }, (_, row) =>
+  Array.from({ length: 9 }, (_, col) => getLegalMoves(horseGame, { row, col }))
+    .flat()
+    .filter(move => move.row === forkSquare.row && move.col === forkSquare.col))
+  .flat();
+assert.equal(blackCapturesOfForkSquare.length, 0);
+const horseSolution = await readFile(
+  new URL(`../chinese-chess/bank/endgame/L1/${horseFork.solutions[0]}`, import.meta.url), 'utf8');
+assert.equal(notationContent(horseSolution), '马六进五');
+const cannonFen = await readFile(new URL(`../chinese-chess/bank/endgame/L1/${cannonFork.fen}`, import.meta.url), 'utf8');
+const cannonGame = createGameFromFen(cannonFen);
+const cannonFrom = { row: 6, col: 4 };
+const cannonForkSquare = { row: 4, col: 4 };
+assert.ok(getLegalMoves(cannonGame, cannonFrom)
+  .some(move => move.row === cannonForkSquare.row && move.col === cannonForkSquare.col));
+assert.ok(makeMove(cannonGame, cannonFrom, cannonForkSquare));
+assert.deepEqual([[2, 4], [4, 8]].map(([row, col]) =>
+  getLegalMoves(cannonGame, cannonForkSquare, RED).some(move => move.row === row && move.col === col)), [true, true]);
+const blackCapturesOfCannon = Array.from({ length: 10 }, (_, row) =>
+  Array.from({ length: 9 }, (_, col) => getLegalMoves(cannonGame, { row, col }, BLACK))
+    .flat()
+    .filter(move => move.row === cannonForkSquare.row && move.col === cannonForkSquare.col))
+  .flat();
+assert.equal(blackCapturesOfCannon.length, 0);
+const cannonSolution = await readFile(
+  new URL(`../chinese-chess/bank/endgame/L1/${cannonFork.solutions[0]}`, import.meta.url), 'utf8');
+assert.equal(notationContent(cannonSolution), '炮五进二');
 console.log(`Validated ${puzzles.length} tactics, ${namingPending.length} pending names and preserved category routing.`);

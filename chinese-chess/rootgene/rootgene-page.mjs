@@ -1,5 +1,5 @@
 import { BLACK, RED, createGame, createInitialBoard, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, undoMove, redoMove, parseFen, toFen } from '../core.mjs';
-import { PUZZLE_BANK_BASE, loadPuzzleBank, renderPuzzleBank, pairedExplanation } from '../shared/puzzle-bank.mjs';
+import { PUZZLE_BANK_BASE, loadPuzzleBank, renderPuzzleBank, collapsePuzzleBank, pairedExplanation } from '../shared/puzzle-bank.mjs';
 import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
 import { getLessonMoveFeedback } from '../shared/lesson-move-feedback.mjs';
@@ -397,6 +397,7 @@ function handleBoardClick(event) {
         board[selectedBoardSquare.row][selectedBoardSquare.col] = null;
         board[row][col] = piece;
         selectedBoardSquare = null;
+        collapsePuzzleBank(bankTree);
         markDirty(`${turnName(piece)}${getPieceLabel(piece)}已摆放到第 ${row + 1} 行第 ${col + 1} 路。`);
         renderBoard();
       };
@@ -982,6 +983,7 @@ function handleControl(action) {
     cancelEngine();
     audio.stop();
     const changed = action === 'undo' ? undoMove(game) : redoMove(game);
+    if (changed) collapsePuzzleBank(bankTree);
     clearSelection();
     syncGame();
     renderPlayStatus();
@@ -1018,6 +1020,7 @@ function showNotationStep(step) {
   for (const move of notationPlayback.moves.slice(0, playbackStep)) {
     if (!makeMove(game, move.from, move.to)) throw new Error('棋谱演示着法无法应用。');
   }
+  collapsePuzzleBank(bankTree);
   syncGame();
   renderBoard();
   const notationView = document.getElementById('solutionPlayback');
@@ -1127,6 +1130,7 @@ function handlePlaySquare(point) {
       setStatus('当前着法不合法。', 'warning');
       return;
     }
+    collapsePuzzleBank(bankTree);
     clearSelection();
     syncGame();
     running = true;
@@ -1169,6 +1173,7 @@ async function requestEngineMove() {
     if (token !== engineToken) return;
     if (!response.ok) throw new Error(result.error || `引擎请求失败 (${response.status})`);
     if (!result.move || !makeMove(game, result.move.from, result.move.to)) throw new Error('引擎返回了无法应用的着法。');
+    collapsePuzzleBank(bankTree);
     engineThinking = false;
     clearSelection();
     syncGame();

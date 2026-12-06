@@ -4771,6 +4771,9 @@
       "label": "捉双",
       "items": [
         {
+          "lessonSections": [
+            "practice"
+          ],
           "id": "tac_待定捉双棋局_L1-003",
           "title": "待定捉双棋局",
           "fen": "tactics/zhuoshuang/fen/tac_待定捉双棋局_L1-003.fen",

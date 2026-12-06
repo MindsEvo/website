@@ -217,6 +217,11 @@ export function renderPuzzleBank(container, manifest, query, selectedId, onSelec
     note.textContent = '没有匹配的棋局。';
     container.append(note);
   }
+  collapsePuzzleBank(container);
+}
+
+export function collapsePuzzleBank(container) {
+  for (const branch of container.querySelectorAll('details')) branch.open = false;
 }
 
 export function groupEndgameEntries(categories, classifiedEntries, levelName) {

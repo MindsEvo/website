@@ -25,6 +25,7 @@ function editor(text = '1. 兵九进一 卒一进一') {
     materialFen: core.toFen(game), draftMaterialFen: '',
     notationPlayback: null, playbackSnapshot: null, playbackStep: 0,
     playbackTimer: undefined, running: false, solutionText: { value: text },
+    bankTree: {}, collapsePuzzleBank() {},
     document: {
       getElementById: () => view,
       createElement: tagName => ({

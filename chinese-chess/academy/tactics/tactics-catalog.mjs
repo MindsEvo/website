@@ -1,4 +1,5 @@
 import { explicitClassificationMatches } from '../classification-match.mjs';
+import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../course-puzzle-levels.mjs';
 
 export const TACTICS_GROUPS = {
   得子与双重攻击: ['捉双', '双重威胁', '串打', '借杀得子', '借将得子'],
@@ -34,6 +35,13 @@ export const TACTICS_SOURCE_LABELS = {
   kunzi: '困子', kunbi: '困毙', fengsuo: '封锁', jiesha: '解杀', tengnuo: '腾挪', yuhui: '迂回',
   shuangchongweixie: '双重威胁', duizi: '兑子', qizi: '弃子'
 };
+
+export function selectTacticsPuzzlesForSection(puzzles, section) {
+  const selected = puzzles.filter(puzzle => Array.isArray(puzzle.lessonSections) && puzzle.lessonSections.length
+    ? puzzle.lessonSections.includes(section)
+    : selectCoursePuzzlesForSection([puzzle], section).length > 0);
+  return selected.sort((first, second) => getCoursePuzzleLevel(first).localeCompare(getCoursePuzzleLevel(second)));
+}
 
 export function selectTacticsPuzzles(manifest, name, groupName) {
   const items = manifest.categories.flatMap(category => category.items.map(puzzle => ({ puzzle, family: category.family, category })));

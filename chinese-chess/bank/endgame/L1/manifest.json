@@ -3152,12 +3152,40 @@
           "lessonSections": [
             "observation"
           ],
+          "id": "tac_马捉双_L1-001",
+          "title": "马捉双",
+          "label": "马捉双",
+          "fen": "custom/tac_马捉双_L1-001/tac_马捉双_L1-001.fen",
+          "metadata": "custom/tac_马捉双_L1-001/tac_马捉双_L1-001.json",
+          "solutions": [
+            "custom/tac_马捉双_L1-001/tac_马捉双_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_马捉双_L1-001/tac_马捉双_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "得子与双重攻击",
+              "category": "捉双"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
           "id": "tac_炮捉双_L1-001",
           "title": "炮捉双",
           "label": "炮捉双",
           "fen": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.fen",
           "metadata": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001_exp-001.txt"
           ],
@@ -4750,7 +4778,7 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "id": "tac_捉双战术_L1-001",
           "title": "捉双战术",

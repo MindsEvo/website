@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupEndgameEntries, loadPuzzleBank, pairedExplanation, renderPuzzleBank } from '../chinese-chess/shared/puzzle-bank.mjs';
+import { collapsePuzzleBank, groupEndgameEntries, loadPuzzleBank, pairedExplanation, renderPuzzleBank } from '../chinese-chess/shared/puzzle-bank.mjs';
 
 test('classified endgames join existing level and piece groups without duplicating leaves', () => {
   const cannon = { key: 'endgame/L2/cannon', family: 'endgame', level: 'L2', label: '炮类', items: [{ id: 'eg_旧题_L2-001' }] };
@@ -29,6 +29,11 @@ test('attack classifications render in teaching group and method alongside exist
     setAttribute() {}
     addEventListener(type, handler) { if (type === 'click') this.click = handler; }
     querySelector(selector) { return selector === 'summary' ? this.children.find(child => child.tagName === 'summary') : null; }
+    querySelectorAll(selector) {
+      return selector === 'details'
+        ? this.children.flatMap(child => [...(child.tagName === 'details' ? [child] : []), ...child.querySelectorAll(selector)])
+        : [];
+    }
   }
   const originalDocument = globalThis.document;
   globalThis.document = { createElement: tag => new Element(tag) };
@@ -49,6 +54,12 @@ test('attack classifications render in teaching group and method alongside exist
     const cannon = find(group, '重炮');
     const horse = find(group, '马后炮');
     assert.ok(cannon && horse);
+    const branches = container.querySelectorAll('details');
+    assert.ok(branches.length > 0);
+    assert.ok(branches.every(branch => !branch.open));
+    branches[0].open = true;
+    collapsePuzzleBank(container);
+    assert.ok(branches.every(branch => !branch.open));
     assert.deepEqual(cannon.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [original.id, item.id]);
     assert.equal(horse.children.find(child => child.dataset.puzzleId).dataset.puzzleId, item.id);
     cannon.children.find(child => child.dataset.puzzleId === item.id).click();
@@ -65,6 +76,11 @@ test('classified endgame, tactics and opening use their teaching categories', ()
     setAttribute() {}
     addEventListener() {}
     querySelector(selector) { return selector === 'summary' ? this.children.find(child => child.tagName === 'summary') : null; }
+    querySelectorAll(selector) {
+      return selector === 'details'
+        ? this.children.flatMap(child => [...(child.tagName === 'details' ? [child] : []), ...child.querySelectorAll(selector)])
+        : [];
+    }
   }
   const originalDocument = globalThis.document;
   globalThis.document = { createElement: tag => new Element(tag) };
