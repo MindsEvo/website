@@ -1,5 +1,5 @@
 // Questions test tactical recognition and calculation, not memorized game records.
-export const TACTICS_QUESTIONS = {
+const TACTICS_QUESTIONS_BY_TOPIC = {
   '得子与双重攻击': [
     { id: 'gain-1', text: '己方马下一步可以同时攻击对方车、炮。落马前最应该检查什么？', options: ['只要同时攻击两子就必能得子', '马落点是否安全，对方有没有将军或反捉手段', '先计算两枚棋子的总价值', '只考虑对方车会退到哪里'], answer: 1, explanation: '捉双要确保威胁真实成立。对方若能借将军争先、反捉己方大子，或直接吃掉这匹马，表面上的捉双未必能得子。' },
     { id: 'gain-2', text: '己方炮隔着一枚棋子瞄准对方两枚大子，准备利用串打得子。哪项判断最重要？', options: ['炮线上的炮架、目标排列以及对方能否解开威胁', '只要两子在同一条直线上就一定能连吃', '炮可以不隔子连续吃两个目标', '串打只可能由车完成'], answer: 0, explanation: '炮的攻击依赖炮架，炮架或目标一移动，威胁就可能消失。要把对手的最佳应对算进去，而不是只看当前排布。' },
@@ -30,4 +30,10 @@ export const TACTICS_QUESTIONS = {
     { id: 'transition-2', text: '己方被将军时，发现一步合法应将还能反过来将军。判断“解将还将”时首先需要什么？', options: ['只计算自己将军后的变化', '任何将军都能抵消对方的将军', '先确认这步棋确实解除当前将军，再计算还将效果', '必须先吃掉对方将军的棋子'], answer: 2, explanation: '处于被将状态，第一条件是合法解除将军。若一步兼具应将与反将，就能争得反击节奏；没有解除当前威胁的着法不能成立。' },
     { id: 'transition-3', text: '对手有一步杀棋威胁，己方也看到进攻机会。怎样判断能否“解杀还杀”？', options: ['只要自己也威胁将死，就不用理对方', '必须把所有棋子退回防守', '解杀总是比反击差', '先验证能否及时化解对方杀势，再看反击能否迫使对方转入防守'], answer: 3, explanation: '解杀还杀强调防守与反击的结合。要明确双方杀棋的先后次序；若对方先能将死，自己的威胁再强也来不及。' }
   ]
+};
+
+export const TACTICS_QUESTIONS = {
+  'A类': [...TACTICS_QUESTIONS_BY_TOPIC['得子与双重攻击'], ...TACTICS_QUESTIONS_BY_TOPIC['闪击与强制手段']],
+  'B类': [...TACTICS_QUESTIONS_BY_TOPIC['引离与诱导'], ...TACTICS_QUESTIONS_BY_TOPIC['牵制与线路控制']],
+  'C类': [...TACTICS_QUESTIONS_BY_TOPIC['弃子与兑子'], ...TACTICS_QUESTIONS_BY_TOPIC['子力调动与攻守转换']]
 };

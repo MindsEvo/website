@@ -875,12 +875,14 @@ async function savePuzzleMaterial(input, options = {}) {
   const paths = relativePuzzleFiles(id, version);
   const listName = kind === "solution" ? "solutions" : "explanations";
   const files = item[listName] || (item[listName] = []);
+  const previousFiles = [...files];
+  const isCustomPuzzle = materialRoot === root;
   const filename = input.filename;
   if (filename !== undefined && (typeof filename !== "string"
     || !/^[\p{L}\p{N}][\p{L}\p{N} _()-]*\.txt$/u.test(filename)
     || filename.length > 180)) throw httpError(400, "文件名需为文字、数字、下划线或连接符，并以 .txt 结尾。");
   const existing = filename && files.find(file => path.posix.basename(file) === filename);
-  const directory = path.posix.dirname(files[0] || (materialRoot === root ? paths[kind] : item.fen));
+  const directory = path.posix.dirname(files[0] || (isCustomPuzzle ? paths[kind] : item.fen));
   const relativePath = filename ? existing || `${directory}/${filename}` : paths[kind];
   const fullPath = path.resolve(materialRoot, relativePath);
   if (!fullPath.startsWith(path.resolve(materialRoot) + path.sep)) throw httpError(400, "无效的题库保存路径。");
@@ -892,14 +894,32 @@ async function savePuzzleMaterial(input, options = {}) {
       if (error.code !== "ENOENT") throw error;
     }
   }
-  if (!files.includes(relativePath)) files.push(relativePath);
-  files.sort((left, right) => left.localeCompare(right));
+  item[listName] = [relativePath];
 
   const contents = kind === "solution" && !/^#\s*END\s*$/m.test(text) ? `${text}\n# END\n` : `${text}\n`;
   await writeAtomic(fullPath, contents);
   await writeAtomic(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  const puzzleDirectory = path.resolve(materialRoot, isCustomPuzzle
+    ? `custom/${id}`
+    : path.posix.dirname(relativePath));
+  const referencedFiles = new Set(manifest.categories.flatMap(category => category.items || [])
+    .flatMap(entry => [...(entry.solutions || []), ...(entry.explanations || [])]));
+  const oldFiles = [...new Set(previousFiles.filter(file => file !== relativePath))];
+  const cleanupErrors = [];
+  for (const oldFile of oldFiles) {
+    const oldPath = path.resolve(materialRoot, oldFile);
+    if (!oldPath.startsWith(puzzleDirectory + path.sep)
+      || !oldPath.startsWith(path.resolve(materialRoot) + path.sep)
+      || referencedFiles.has(oldFile)) continue;
+    try {
+      await fs.rm(oldPath, { force: true });
+    } catch (error) {
+      cleanupErrors.push(error.message);
+    }
+  }
+  if (cleanupErrors.length) throw httpError(500, `最新材料已保存，但旧版本清理失败：${cleanupErrors.join("；")}`);
   return { id, kind, version, relativePath,
-    bankRelativePath: materialRoot === root ? `endgame/L1/${relativePath}` : relativePath };
+    bankRelativePath: isCustomPuzzle ? `endgame/L1/${relativePath}` : relativePath };
 }
 
 async function deleteCustomPuzzle(input, options = {}) {

@@ -362,7 +362,7 @@ function renderTacticsGroups(parent, categories, classifiedEntries, selectedId, 
       parent.append(group);
     }
   }
-  appendLegacyUnclassified(parent, selectTacticsPuzzles(manifest, '待定'), categoryByItem, selectedId, onSelect);
+  appendLegacyUnclassified(parent, selectTacticsPuzzles(manifest, '待定'), categoryByItem, selectedId, onSelect, '待定');
 }
 
 function groupsWithClassifications(base, classifiedEntries, family) {
@@ -375,10 +375,10 @@ function groupsWithClassifications(base, classifiedEntries, family) {
   return groups;
 }
 
-function appendLegacyUnclassified(parent, puzzles, categoryByItem, selectedId, onSelect) {
+function appendLegacyUnclassified(parent, puzzles, categoryByItem, selectedId, onSelect, label = '历史未归类（待清理）') {
   const visible = puzzles.filter(item => categoryByItem.has(item.id));
   if (!visible.length) return;
-  const group = branch(`历史未归类（待清理） (${visible.length})`, true, 'tree-level');
+  const group = branch(`${label} (${visible.length})`, true, 'tree-level');
   for (const item of visible) group.append(createPuzzleLeaf(categoryByItem.get(item.id), item, selectedId, onSelect));
   parent.append(group);
 }

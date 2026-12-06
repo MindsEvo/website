@@ -46,8 +46,7 @@
             "cannon/eg_炮士胜双士_L1-001/eg_炮士胜双士_L1-001-1.txt"
           ],
           "explanations": [
-            "cannon/eg_炮士胜双士_L1-001/eg_炮士胜双士_L1-001_exp-1.txt",
-            "cannon/eg_炮士胜双士_L1-001/exp-eg_炮士胜双士_L1-001.txt"
+            "cannon/eg_炮士胜双士_L1-001/eg_炮士胜双士_L1-001_exp-1.txt"
           ],
           "originalId": "eg_CA-2A_L1-001"
         },
@@ -60,8 +59,7 @@
             "cannon/eg_炮士胜单士_L1-001/eg_炮士胜单士_L1-001-1.txt"
           ],
           "explanations": [
-            "cannon/eg_炮士胜单士_L1-001/eg_炮士胜单士_L1-001_exp-1.txt",
-            "cannon/eg_炮士胜单士_L1-001/exp-eg_炮士胜单士_L1-001.txt"
+            "cannon/eg_炮士胜单士_L1-001/eg_炮士胜单士_L1-001_exp-1.txt"
           ],
           "originalId": "eg_CA-A_L1-001"
         },
@@ -85,8 +83,7 @@
             "cannon/eg_炮相平单象_L1-001/eg_炮相平单象_L1-001-1.txt"
           ],
           "explanations": [
-            "cannon/eg_炮相平单象_L1-001/eg_炮相平单象_L1-001_exp-1.txt",
-            "cannon/eg_炮相平单象_L1-001/exp-eg_炮相平单象_L1-001.txt"
+            "cannon/eg_炮相平单象_L1-001/eg_炮相平单象_L1-001_exp-1.txt"
           ],
           "originalId": "eg_CE-E_L1-001"
         },
@@ -181,11 +178,9 @@
           "fen": "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001.fen",
           "metadata": "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001.json",
           "solutions": [
-            "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001-1.txt",
             "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001-2.txt"
           ],
           "explanations": [
-            "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001_exp-1.txt",
             "horse/eg_单马胜光将_L1-001/eg_单马胜光将_L1-001_exp-2.txt"
           ],
           "originalId": "eg_H-K_L1-001"
@@ -205,8 +200,7 @@
             "pawn/eg_单兵平单士_L1-001/eg_单兵平单士_L1-001-1.txt"
           ],
           "explanations": [
-            "pawn/eg_单兵平单士_L1-001/eg_单兵平单士_L1-001_exp-1.txt",
-            "pawn/eg_单兵平单士_L1-001/exp-eg_单兵平单士_L1-001.txt"
+            "pawn/eg_单兵平单士_L1-001/eg_单兵平单士_L1-001_exp-1.txt"
           ],
           "originalId": "eg_P-A_L1-001",
           "classifications": [
@@ -262,8 +256,7 @@
             "pawn/eg_三兵胜士象全_L1-001/eg_三兵胜士象全_L1-001-1.txt"
           ],
           "explanations": [
-            "pawn/eg_三兵胜士象全_L1-001/eg_三兵胜士象全_L1-001_exp-1.txt",
-            "pawn/eg_三兵胜士象全_L1-001/exp-eg_三兵胜士象全_L1-001.txt"
+            "pawn/eg_三兵胜士象全_L1-001/eg_三兵胜士象全_L1-001_exp-1.txt"
           ],
           "originalId": "eg_PPP-2A2E_L1-001",
           "classifications": [
@@ -334,15 +327,9 @@
           "fen": "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001.fen",
           "metadata": "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001.json",
           "solutions": [
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001-1.txt",
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001-2.txt",
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001-3.txt",
             "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001-4.txt"
           ],
           "explanations": [
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001_exp-1.txt",
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001_exp-2.txt",
-            "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001_exp-3.txt",
             "rook/eg_单车杀单士_L1-001/eg_单车杀单士_L1-001_exp-4.txt"
           ],
           "originalId": "eg_R-A_L1-001"
@@ -366,13 +353,9 @@
           "fen": "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001.fen",
           "metadata": "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001.json",
           "solutions": [
-            "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001-1.txt",
-            "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001-2.txt",
             "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001-3.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001_exp-1.txt",
-            "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001_exp-2.txt",
             "rook/eg_单车胜单象_L1-001/eg_单车胜单象_L1-001_exp-3.txt"
           ],
           "originalId": "eg_R-E_L1-001"
@@ -383,11 +366,9 @@
           "fen": "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001.fen",
           "metadata": "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001.json",
           "solutions": [
-            "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001-1.txt",
             "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001-2.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001_exp-1.txt",
             "rook/eg_单车胜光将_L1-001/eg_单车胜光将_L1-001_exp-2.txt"
           ],
           "originalId": "eg_R-K_L1-001"
@@ -398,13 +379,9 @@
           "fen": "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002.fen",
           "metadata": "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002.json",
           "solutions": [
-            "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002-1.txt",
-            "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002-2.txt",
             "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002-3.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002_exp-1.txt",
-            "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002_exp-2.txt",
             "rook/eg_单车胜光将_L1-002/eg_单车胜光将_L1-002_exp-3.txt"
           ],
           "originalId": "eg_R-K_L1-002"
@@ -415,13 +392,9 @@
           "fen": "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003.fen",
           "metadata": "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003.json",
           "solutions": [
-            "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003-1.txt",
-            "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003-2.txt",
             "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003-3.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003_exp-1.txt",
-            "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003_exp-2.txt",
             "rook/eg_单车胜光将_L1-003/eg_单车胜光将_L1-003_exp-3.txt"
           ],
           "originalId": "eg_R-K_L1-003"
@@ -432,11 +405,9 @@
           "fen": "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004.fen",
           "metadata": "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004.json",
           "solutions": [
-            "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004-1.txt",
             "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004-2.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004_exp-1.txt",
             "rook/eg_单车胜光将_L1-004/eg_单车胜光将_L1-004_exp-2.txt"
           ],
           "originalId": "eg_R-K_L1-004"
@@ -447,11 +418,9 @@
           "fen": "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005.fen",
           "metadata": "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005.json",
           "solutions": [
-            "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005-1.txt",
             "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005-2.txt"
           ],
           "explanations": [
-            "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005_exp-1.txt",
             "rook/eg_单车胜光将_L1-005/eg_单车胜光将_L1-005_exp-2.txt"
           ],
           "originalId": "eg_R-K_L1-005"
@@ -540,7 +509,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -562,7 +531,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -584,7 +553,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -606,13 +575,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
-            },
-            {
-              "family": "tactics",
-              "group": "子力调动与攻守转换",
-              "category": "借力"
             }
           ],
           "lessonSections": [
@@ -680,12 +644,12 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "吸引"
             },
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -707,7 +671,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -729,7 +693,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -751,7 +715,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -795,7 +759,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             },
             {
@@ -893,7 +857,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -915,7 +879,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -1047,7 +1011,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -1481,7 +1445,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "借杀得子"
             }
           ],
@@ -1635,7 +1599,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "借将得子"
             }
           ],
@@ -1679,7 +1643,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -1767,7 +1731,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -1921,7 +1885,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "腾挪"
             }
           ],
@@ -2031,7 +1995,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -2053,7 +2017,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "腾挪"
             }
           ],
@@ -2141,7 +2105,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -2361,7 +2325,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -2405,7 +2369,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -2427,7 +2391,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "借将得子"
             }
           ],
@@ -3119,7 +3083,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3145,7 +3109,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3171,7 +3135,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3183,9 +3147,7 @@
           "label": "炮捉双",
           "fen": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.fen",
           "metadata": "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001.json",
-          "solutions": [
-            "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001-001.txt"
-          ],
+          "solutions": [],
           "explanations": [
             "custom/tac_炮捉双_L1-001/tac_炮捉双_L1-001_exp-001.txt"
           ],
@@ -3197,7 +3159,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3223,7 +3185,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3236,7 +3198,9 @@
           "fen": "custom/tac_士捉双_L1-001/tac_士捉双_L1-001.fen",
           "metadata": "custom/tac_士捉双_L1-001/tac_士捉双_L1-001.json",
           "solutions": [],
-          "explanations": [],
+          "explanations": [
+            "custom/tac_士捉双_L1-001/tac_士捉双_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3245,7 +3209,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3257,8 +3221,12 @@
           "label": "象捉双",
           "fen": "custom/tac_象捉双_L1-001/tac_象捉双_L1-001.fen",
           "metadata": "custom/tac_象捉双_L1-001/tac_象捉双_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_象捉双_L1-001/tac_象捉双_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_象捉双_L1-001/tac_象捉双_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3267,7 +3235,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -3279,10 +3247,10 @@
           "label": "帅捉双",
           "fen": "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001.fen",
           "metadata": "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001_exp-001.txt"
+          "solutions": [
+            "custom/tac_帅捉双_L1-001/tac_帅捉双_L1-001-001.txt"
           ],
+          "explanations": [],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3291,7 +3259,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "闪将"
             }
           ],
@@ -4751,7 +4719,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -4773,7 +4741,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
+              "group": "A类",
               "category": "捉双"
             }
           ],
@@ -4795,7 +4763,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -4817,7 +4785,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "引离"
             }
           ],
@@ -4839,7 +4807,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "吸引"
             }
           ],
@@ -4861,7 +4829,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "吸引"
             }
           ],
@@ -4880,13 +4848,6 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "子力调动与攻守转换",
-              "category": "借力"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -4899,16 +4860,10 @@
           "explanations": [],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "子力调动与攻守转换",
-              "category": "借力"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -4923,18 +4878,19 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
-              "category": "双重威胁"
+              "group": "A类",
+              "category": "捉双"
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "id": "tac_双重威胁_L1-001",
           "title": "双重威胁",
@@ -4953,12 +4909,12 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "得子与双重攻击",
-              "category": "双重威胁"
+              "group": "A类",
+              "category": "捉双"
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "id": "tac_双重威胁_L1-002",
           "title": "双重威胁",
@@ -4977,7 +4933,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "闪击"
             }
           ],
@@ -5001,7 +4957,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "闪击"
             }
           ],
@@ -5025,7 +4981,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "抽吃"
             }
           ],
@@ -5044,13 +5000,7 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "得子与双重攻击",
-              "category": "串打"
-            }
-          ],
+          "classificationPending": true,
           "lessonSections": [
             "observation"
           ],
@@ -5068,13 +5018,7 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "得子与双重攻击",
-              "category": "串打"
-            }
-          ],
+          "classificationPending": true,
           "lessonSections": [
             "observation"
           ],
@@ -5095,7 +5039,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -5119,7 +5063,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "弃子"
             }
           ],
@@ -5143,7 +5087,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "先弃后取"
             }
           ],
@@ -5167,7 +5111,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "先弃后取"
             }
           ],
@@ -5191,7 +5135,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "牵制"
             }
           ],
@@ -5215,7 +5159,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "牵制"
             }
           ],
@@ -5239,7 +5183,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "迂回"
             }
           ],
@@ -5263,7 +5207,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "迂回"
             }
           ],
@@ -5287,7 +5231,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "兑子"
             }
           ],
@@ -5311,7 +5255,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "弃子与兑子",
+              "group": "C类",
               "category": "兑子"
             }
           ],
@@ -5335,7 +5279,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "顿挫"
             }
           ],
@@ -5359,7 +5303,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "闪击与强制手段",
+              "group": "A类",
               "category": "顿挫"
             }
           ],
@@ -5386,7 +5330,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "堵塞"
             }
           ],
@@ -5410,7 +5354,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "堵塞"
             }
           ],
@@ -5434,7 +5378,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "拦截"
             }
           ],
@@ -5458,7 +5402,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "拦截"
             }
           ],
@@ -5482,7 +5426,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "腾挪"
             }
           ],
@@ -5506,7 +5450,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "腾挪"
             }
           ],
@@ -5530,7 +5474,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "封锁"
             }
           ],
@@ -5554,7 +5498,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "封锁"
             }
           ],
@@ -5575,13 +5519,6 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "子力调动与攻守转换",
-              "category": "等着"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -5596,16 +5533,10 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "子力调动与攻守转换",
-              "category": "等着"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -5620,13 +5551,14 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "困子"
             }
           ],
@@ -5650,7 +5582,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "牵制与线路控制",
+              "group": "B类",
               "category": "困子"
             }
           ],
@@ -5671,13 +5603,6 @@
           "rootGene": "manual"
         },
         {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "牵制与线路控制",
-              "category": "困毙"
-            }
-          ],
           "lessonSections": [
             "observation"
           ],
@@ -5692,13 +5617,14 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "classificationPending": true
         },
         {
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "解将还将"
             }
           ],
@@ -5722,7 +5648,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "解将还将"
             }
           ],
@@ -5746,7 +5672,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "解杀还杀"
             }
           ],
@@ -5770,7 +5696,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "子力调动与攻守转换",
+              "group": "C类",
               "category": "解杀还杀"
             }
           ],
@@ -5794,7 +5720,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "诱着"
             }
           ],
@@ -5818,7 +5744,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "引离与诱导",
+              "group": "B类",
               "category": "诱着"
             }
           ],

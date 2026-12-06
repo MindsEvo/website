@@ -69,6 +69,33 @@ test('attack classifications render in teaching group and method alongside exist
   } finally { globalThis.document = originalDocument; }
 });
 
+test('tactics with unresolved classifications appear under 待定', () => {
+  class Element {
+    constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
+    append(...children) { this.children.push(...children); }
+    setAttribute() {}
+    addEventListener() {}
+    querySelector(selector) { return selector === 'summary' ? this.children.find(child => child.tagName === 'summary') : null; }
+    querySelectorAll(selector) {
+      return selector === 'details'
+        ? this.children.flatMap(child => [...(child.tagName === 'details' ? [child] : []), ...child.querySelectorAll(selector)])
+        : [];
+    }
+  }
+  const originalDocument = globalThis.document;
+  globalThis.document = { createElement: tag => new Element(tag) };
+  try {
+    const pendingTactic = { id: 'tac_待归类_L1-001', title: '待归类棋局', classificationPending: true };
+    const container = new Element('div');
+    renderPuzzleBank(container, { categories: [
+      { key: 'tactics/L1/custom', family: 'tactics', level: 'L1', items: [pendingTactic] }
+    ] }, '', '', () => {});
+    const family = container.children.find(child => child.querySelector('summary')?.textContent.startsWith('战术基因'));
+    const pending = family.children.find(child => child.querySelector('summary')?.textContent.startsWith('待定'));
+    assert.ok(pending?.children.some(child => child.dataset.puzzleId === pendingTactic.id));
+  } finally { globalThis.document = originalDocument; }
+});
+
 test('classified endgame, tactics and opening use their teaching categories', () => {
   class Element {
     constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
@@ -87,7 +114,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
   try {
     const item = { id: 'eg_新棋_L2-001', title: '新棋', classifications: [
       { family: 'endgame', group: '炮', category: '双炮杀王' },
-      { family: 'tactics', group: '牵制与线路控制', category: '困子' },
+      { family: 'tactics', group: 'B类', category: '困子' },
       { family: 'opening', group: '先手主流开局', category: '中炮对屏风马' }
     ] };
     const pendingTactic = { id: 'tac_待归类_L1-001', title: '待归类棋局', classificationPending: true };
@@ -104,7 +131,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const paths = [
       ['残局基因', 'L2 组合', '炮类', '双炮杀王'],
-      ['战术基因', '牵制与线路控制', '困子'],
+      ['战术基因', 'B类', '困子'],
       ['开局基因', '先手主流开局', '中炮类', '中炮对屏风马']
     ];
     for (const path of paths) {
@@ -112,7 +139,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
       assert.ok(branch?.children.some(child => child.dataset.puzzleId === item.id), path.join(' → '));
     }
     const tactics = find(container, '战术基因');
-    const pending = find(tactics, '历史未归类（待清理）');
+    const pending = find(tactics, '待定');
     assert.ok(pending?.children.some(child => child.dataset.puzzleId === pendingTactic.id));
   } finally { globalThis.document = originalDocument; }
 });

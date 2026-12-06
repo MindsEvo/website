@@ -106,5 +106,6 @@ export function selectOpeningPuzzles(manifest, name, groupName) {
     if (!items.some(({ puzzle }) => puzzle.id === id || puzzle.previousIds?.includes(id))) throw new Error(`题库缺少开局棋局：${id}`);
   }
   return items.filter(({ puzzle, family }) => explicitlyMatches(puzzle) ||
-    (family === 'opening' && root.puzzles.some(id => puzzle.id === id || puzzle.previousIds?.includes(id)))).map(entry => entry.puzzle);
+    (family === 'opening' && !puzzle.classifications?.length
+      && root.puzzles.some(id => puzzle.id === id || puzzle.previousIds?.includes(id)))).map(entry => entry.puzzle);
 }

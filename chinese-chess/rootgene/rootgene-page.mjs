@@ -1259,13 +1259,13 @@ function updateRecording() {
 function updateMaterialVersions() {
   solutionVariant.replaceChildren();
   for (const [index, file] of (materialPuzzle?.solutions || []).entries()) {
-    solutionVariant.append(new Option(`答案 ${file.match(/-(\d{3})\.txt$/)?.[1] || index + 1}`, String(index)));
+    solutionVariant.append(new Option(`答案 ${file.match(/-(\d{1,3})\.txt$/)?.[1] || index + 1}`, String(index)));
   }
   if (!solutionVariant.options.length) solutionVariant.append(new Option('暂无答案', ''));
   for (const kind of ['solution', 'explanation']) {
     const files = materialPuzzle?.[kind === 'solution' ? 'solutions' : 'explanations'] || [];
-    const next = Math.max(0, ...files.map(file => Number(file.match(/(?:-|_exp-)(\d{3})\.txt$/)?.[1] || 1))) + 1;
-    document.getElementById(`${kind}Version`).value = String(next);
+    const latest = Math.max(0, ...files.map(file => Number(file.match(/(?:-|_exp-)(\d{1,3})\.txt$/)?.[1] || 1)));
+    document.getElementById(`${kind}Version`).value = String(Math.max(1, latest));
   }
 }
 
@@ -1285,7 +1285,7 @@ function showMaterialList(kind) {
   for (const [index, file] of files.entries()) {
     const link = document.createElement('a');
     link.href = `${PUZZLE_BANK_BASE}${file}`;
-    link.textContent = `${label} ${file.match(/-(\d{3})\.txt$/)?.[1] || index + 1} · ${file.split('/').at(-1)}`;
+    link.textContent = `${label} ${file.match(/-(\d{1,3})\.txt$/)?.[1] || index + 1} · ${file.split('/').at(-1)}`;
     link.addEventListener('click', async event => {
       event.preventDefault();
       if (puzzle !== materialPuzzle) return;
@@ -1372,7 +1372,7 @@ async function saveMaterial(kind) {
   const label = kind === 'solution' ? '棋谱' : '解说';
   const suggested = loadedMaterialFiles[kind]?.split('/').at(-1)
     || `${materialPuzzle?.id || geneName.value.trim() || '棋局'}${kind === 'explanation' ? '_exp' : ''}-${String(version).padStart(3, '0')}.txt`;
-  const enteredName = window.prompt(`保存${label}：可修改文件名并手工添加编号；同名文件将覆盖。`, suggested);
+  const enteredName = window.prompt(`保存${label}：可修改文件名；所有棋局只保留最新材料，旧版本将删除。`, suggested);
   if (enteredName === null) return;
   const filename = enteredName.trim();
   if (!/^[\p{L}\p{N}][\p{L}\p{N} _()-]*\.txt$/u.test(filename) || filename.length > 180) {
@@ -1396,16 +1396,15 @@ async function saveMaterial(kind) {
     });
     const result = await readServiceResponse(response, '保存材料失败');
     if (token !== materialToken) return;
-    const files = puzzle[kind === 'solution' ? 'solutions' : 'explanations'] ||= [];
+    const listName = kind === 'solution' ? 'solutions' : 'explanations';
     const path = result.bankRelativePath || `endgame/L1/${result.relativePath}`;
-    if (!files.includes(path)) files.push(path);
-    files.sort();
+    puzzle[listName] = [path];
     updateMaterialVersions();
     loadedMaterialFiles[kind] = path;
     if (kind === 'solution' && solutionText.value.trim() === editorText) solutionText.value = text;
     updateBoardControls();
     document.getElementById(`${kind}Version`).value = String(version);
-    status.textContent = `已保存${label}：${filename}（同名覆盖）。`;
+    status.textContent = `已保存${label}：${filename}（旧版本已替换，只保留最新）。`;
     await loadCustomBank();
   } catch (error) {
     status.textContent = `保存失败：${describeLocalServiceError(error)}；编辑内容已保留，请确认服务已启动后重试。`;

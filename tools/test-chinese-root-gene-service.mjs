@@ -297,7 +297,7 @@ test('saves versioned solutions and explanations, and only deletes the custom en
   });
 });
 
-test('named materials overwrite or save as new on both manual and source puzzles', async () => {
+test('all puzzles retain only latest named material and protect shared source files', async () => {
   await withBank(async bankRoot => {
     const bank = path.resolve(bankRoot, '../..');
     const id = 'eg_CUSTOM_L1-001';
@@ -308,27 +308,45 @@ test('named materials overwrite or save as new on both manual and source puzzles
       await savePuzzleMaterial({ id, kind, version: 12, filename, text: 'updated' }, { bankRoot });
       assert.match(await fs.readFile(path.join(bankRoot, first.relativePath), 'utf8'), /updated/);
       await savePuzzleMaterial({ id, kind, version: 13, filename: `${kind}_13.txt`, text: 'new' }, { bankRoot });
+      const item = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'))
+        .categories.find(category => category.key === 'custom').items[0];
+      assert.equal(item[kind === 'solution' ? 'solutions' : 'explanations'].length, 1);
+      await assert.rejects(() => fs.access(path.join(bankRoot, first.relativePath)), { code: 'ENOENT' });
     }
     const custom = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'))
       .categories.find(category => category.key === 'custom').items[0];
-    assert.equal(custom.solutions.length, 2);
-    assert.equal(custom.explanations.length, 2);
+    assert.equal(custom.solutions.length, 1);
+    assert.equal(custom.explanations.length, 1);
     await fs.mkdir(path.join(bank, 'source'), { recursive: true });
     await fs.writeFile(path.join(bank, 'source', 'answer-1.txt'), 'old');
+    await fs.writeFile(path.join(bank, 'source', 'shared.txt'), 'shared');
     await fs.writeFile(path.join(bank, 'manifest.json'), JSON.stringify({ categories: [{
       key: 'endgame/L1/rook', items: [{ id: 'eg_SOURCE_L1-001', fen: 'source/position.fen',
-        solutions: ['source/answer-1.txt'], explanations: [] }]
+        solutions: ['source/answer-1.txt'], explanations: [] },
+      { id: 'eg_SHARED_L1-001', fen: 'source/shared-position.fen',
+        solutions: ['source/shared.txt'], explanations: [] },
+      { id: 'eg_SHARED_L1-002', fen: 'source/shared-position-2.fen',
+        solutions: ['source/shared.txt'], explanations: [] }]
     }] }));
     const result = await savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'solution',
       version: 1, filename: 'answer-1.txt', text: 'corrected' }, { bankRoot });
     assert.equal(result.bankRelativePath, 'source/answer-1.txt');
     assert.match(await fs.readFile(path.join(bank, result.bankRelativePath), 'utf8'), /corrected/);
+    await savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'solution',
+      version: 2, filename: 'answer-2.txt', text: 'new source version' }, { bankRoot });
+    const source = JSON.parse(await fs.readFile(path.join(bank, 'manifest.json'), 'utf8'))
+      .categories[0].items[0];
+    assert.deepEqual(source.solutions, ['source/answer-2.txt']);
+    await assert.rejects(() => fs.access(path.join(bank, 'source', 'answer-1.txt')), { code: 'ENOENT' });
+    await savePuzzleMaterial({ id: 'eg_SHARED_L1-001', kind: 'solution',
+      version: 2, filename: 'shared-2.txt', text: 'updated shared reference' }, { bankRoot });
+    assert.equal(await fs.readFile(path.join(bank, 'source', 'shared.txt'), 'utf8'), 'shared');
     await savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'explanation',
       version: 1, filename: '说明_1.txt', text: '解说' }, { bankRoot });
     await assert.rejects(() => savePuzzleMaterial({ id, kind: 'solution',
       version: 1, filename: '../escape.txt', text: 'bad' }, { bankRoot }), /文件名/);
     await assert.rejects(() => savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'explanation',
-      version: 1, filename: 'answer-1.txt', text: 'bad' }, { bankRoot }), /不属于当前材料列表/);
+      version: 1, filename: 'answer-2.txt', text: 'bad' }, { bankRoot }), /不属于当前材料列表/);
   });
 });
 
@@ -397,7 +415,7 @@ test('persists classifications on custom and original puzzles without changing m
       await fs.writeFile(path.join(bank, 'original.json'), JSON.stringify({ classificationPending: true }));
       const input = {
         classifications: [
-          { family: 'tactics', group: '牵制与线路控制', category: '困子' },
+          { family: 'tactics', group: 'B类', category: '困子' },
           { family: 'attacking', group: '炮类', category: '重炮' }
         ],
         lessonSections: ['observation']
@@ -548,7 +566,7 @@ test('persists Chinese-named positions and rejects IDs already in the main bank'
       ] }] }));
       const input = {
         id, title: '新棋局', fen: INITIAL_FEN, replaceId: old, expectedTitle: '旧原题',
-        classifications: [{ family: 'tactics', group: '牵制与线路控制', category: '困子' }], lessonSections: ['practice']
+        classifications: [{ family: 'tactics', group: 'B类', category: '困子' }], lessonSections: ['practice']
       };
       await replacePuzzle(input, { bankRoot });
       const item = JSON.parse(await fs.readFile(mainFile, 'utf8')).categories[0].items[0];

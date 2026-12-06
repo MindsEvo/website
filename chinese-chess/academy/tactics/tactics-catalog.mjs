@@ -2,17 +2,13 @@ import { explicitClassificationMatches } from '../classification-match.mjs';
 import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../course-puzzle-levels.mjs';
 
 export const TACTICS_GROUPS = {
-  得子与双重攻击: ['捉双', '双重威胁', '串打', '借杀得子', '借将得子'],
-  闪击与强制手段: ['闪击', '闪将', '抽吃', '顿挫'],
-  引离与诱导: ['引离', '吸引', '诱着'],
-  牵制与线路控制: ['牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
-  弃子与兑子: ['弃子', '先弃后取', '兑子'],
-  子力调动与攻守转换: ['借力', '腾挪', '迂回', '等着', '解将还将', '解杀还杀']
+  'A类': ['捉双', '串打', '借杀得子', '借将得子', '闪击', '闪将', '抽吃', '顿挫'],
+  'B类': ['引离', '吸引', '诱着', '牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
+  'C类': ['弃子', '先弃后取', '兑子', '腾挪', '迂回', '解将还将', '解杀还杀']
 };
 
 export const TACTICS_CATEGORIES = {
-  捉双: ['zhuoshuang'],
-  双重威胁: ['shuangchongweixie'],
+  捉双: ['zhuoshuang', 'shuangchongweixie'],
   闪击: ['shanji'],
   闪将: ['shanjiang'],
   顿挫: ['duncuo'],
@@ -32,7 +28,7 @@ export const TACTICS_CATEGORIES = {
 export const TACTICS_SOURCE_LABELS = {
   zhuoshuang: '捉双', shanjiang: '闪将', shanji: '闪击', duncuo: '顿挫',
   qianzhi: '牵制', lanjie: '拦截', yinli: '引离', xiyin: '吸引',
-  kunzi: '困子', kunbi: '困毙', fengsuo: '封锁', jiesha: '解杀', tengnuo: '腾挪', yuhui: '迂回',
+  kunzi: '困子', fengsuo: '封锁', jiesha: '解杀', tengnuo: '腾挪', yuhui: '迂回',
   shuangchongweixie: '双重威胁', duizi: '兑子', qizi: '弃子'
 };
 
