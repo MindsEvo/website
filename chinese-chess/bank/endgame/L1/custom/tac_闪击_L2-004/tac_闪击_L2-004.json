@@ -1,0 +1,26 @@
+{
+  "id": "tac_闪击_L2-004",
+  "title": "闪击",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 4,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 2,
+    "P": 5,
+    "p": 4
+  },
+  "fen": "1r1ak1b1r/nC7/3ab1c1c/p1p5p/3Nn1p2/2P6/P3P1P1P/2N1BC3/4A4/1RBAK2R1 w - - 0 1"
+}

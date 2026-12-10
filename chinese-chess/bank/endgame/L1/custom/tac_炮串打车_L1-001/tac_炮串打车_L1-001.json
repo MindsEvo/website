@@ -1,0 +1,26 @@
+{
+  "id": "tac_炮串打车_L1-001",
+  "title": "炮串打车",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 0,
+    "C": 0,
+    "c": 1,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3ak4/4a4/5c3/9/5R3/9/9/9/9/4KA3 b - - 0 1"
+}

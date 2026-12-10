@@ -1,0 +1,26 @@
+{
+  "id": "tac_马借杀得子_L1-001",
+  "title": "马借杀得子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 1,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 3,
+    "p": 3
+  },
+  "fen": "2baka3/4n4/4b4/prN4Rp/6p2/9/P3P3P/4C4/9/2BAKAB2 w - - 0 1"
+}

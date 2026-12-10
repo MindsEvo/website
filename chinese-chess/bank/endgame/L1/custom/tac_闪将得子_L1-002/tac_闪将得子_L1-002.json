@@ -1,0 +1,29 @@
+{
+  "id": "tac_闪将得子_L1-002",
+  "title": "闪将得子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 2,
+    "P": 3,
+    "p": 4
+  },
+  "fen": "r3kab2/4a4/2n6/p2Rp3p/2b3p2/2N1P4/P4rc1P/4C4/4N4/1RBAKABc1 w - - 0 1",
+  "previousIds": [
+    "tac_闪击_L1-002"
+  ]
+}

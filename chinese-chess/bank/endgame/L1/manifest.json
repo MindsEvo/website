@@ -1450,18 +1450,25 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
-          "id": "tac_借杀某子_L1-001",
+          "id": "tac_借杀某子_L2-001",
           "title": "借杀某子",
           "label": "借杀某子",
-          "fen": "custom/tac_借杀某子_L1-001/tac_借杀某子_L1-001.fen",
-          "metadata": "custom/tac_借杀某子_L1-001/tac_借杀某子_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "fen": "custom/tac_借杀某子_L2-001/tac_借杀某子_L2-001.fen",
+          "metadata": "custom/tac_借杀某子_L2-001/tac_借杀某子_L2-001.json",
+          "solutions": [
+            "custom/tac_借杀某子_L2-001/tac_借杀某子_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀某子_L2-001/tac_借杀某子_L2-001_exp-001.txt"
+          ],
           "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_借杀某子_L1-001"
+          ]
         },
         {
           "classifications": [
@@ -4938,7 +4945,7 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
           "id": "tac_闪击_L1-001",
           "title": "闪击",
@@ -5967,6 +5974,1170 @@
             "custom/oc_御驾亲征_L1-001/oc_御驾亲征_L1-001_exp-001.txt"
           ],
           "type": "opening",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车串打_L1-001",
+          "title": "车串打",
+          "label": "车串打",
+          "fen": "custom/tac_车串打_L1-001/tac_车串打_L1-001.fen",
+          "metadata": "custom/tac_车串打_L1-001/tac_车串打_L1-001.json",
+          "solutions": [
+            "custom/tac_车串打_L1-001/tac_车串打_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_车串打_L1-001/tac_车串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮串打_L1-001",
+          "title": "炮串打",
+          "label": "炮串打",
+          "fen": "custom/tac_炮串打_L1-001/tac_炮串打_L1-001.fen",
+          "metadata": "custom/tac_炮串打_L1-001/tac_炮串打_L1-001.json",
+          "solutions": [
+            "custom/tac_炮串打_L1-001/tac_炮串打_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_炮串打_L1-001/tac_炮串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_将军串打_L1-001",
+          "title": "将军串打",
+          "label": "将军串打",
+          "fen": "custom/tac_将军串打_L1-001/tac_将军串打_L1-001.fen",
+          "metadata": "custom/tac_将军串打_L1-001/tac_将军串打_L1-001.json",
+          "solutions": [
+            "custom/tac_将军串打_L1-001/tac_将军串打_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_将军串打_L1-001/tac_将军串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮串打_L1-002",
+          "title": "炮串打",
+          "label": "炮串打",
+          "fen": "custom/tac_炮串打_L1-002/tac_炮串打_L1-002.fen",
+          "metadata": "custom/tac_炮串打_L1-002/tac_炮串打_L1-002.json",
+          "solutions": [
+            "custom/tac_炮串打_L1-002/炮串打-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_炮串打_L1-002/tac_炮串打_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮串打_L1-003",
+          "title": "炮串打",
+          "label": "炮串打",
+          "fen": "custom/tac_炮串打_L1-003/tac_炮串打_L1-003.fen",
+          "metadata": "custom/tac_炮串打_L1-003/tac_炮串打_L1-003.json",
+          "solutions": [
+            "custom/tac_炮串打_L1-003/tac_炮串打_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_炮串打_L1-003/tac_炮串打_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮串打车_L1-001",
+          "title": "炮串打车",
+          "label": "炮串打车",
+          "fen": "custom/tac_炮串打车_L1-001/tac_炮串打车_L1-001.fen",
+          "metadata": "custom/tac_炮串打车_L1-001/tac_炮串打车_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_串打吃子_L2-001",
+          "title": "串打吃子",
+          "label": "串打吃子",
+          "fen": "custom/tac_串打吃子_L2-001/tac_串打吃子_L2-001.fen",
+          "metadata": "custom/tac_串打吃子_L2-001/tac_串打吃子_L2-001.json",
+          "solutions": [
+            "custom/tac_串打吃子_L2-001/tac_串打吃子_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_串打吃子_L2-001/tac_串打吃子_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_开局串打_L1-001",
+          "title": "开局串打",
+          "label": "开局串打",
+          "fen": "custom/tac_开局串打_L1-001/tac_开局串打_L1-001.fen",
+          "metadata": "custom/tac_开局串打_L1-001/tac_开局串打_L1-001.json",
+          "solutions": [
+            "custom/tac_开局串打_L1-001/tac_开局串打_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_开局串打_L1-001/tac_开局串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车串打_L1-002",
+          "title": "车串打",
+          "label": "车串打",
+          "fen": "custom/tac_车串打_L1-002/tac_车串打_L1-002.fen",
+          "metadata": "custom/tac_车串打_L1-002/tac_车串打_L1-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_连将串打_L1-001",
+          "title": "连将串打",
+          "label": "连将串打",
+          "fen": "custom/tac_连将串打_L1-001/tac_连将串打_L1-001.fen",
+          "metadata": "custom/tac_连将串打_L1-001/tac_连将串打_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_连将串打_L1-001/tac_连将串打_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_连将串打车_L2-001",
+          "title": "连将串打车",
+          "label": "连将串打车",
+          "fen": "custom/tac_连将串打车_L2-001/tac_连将串打车_L2-001.fen",
+          "metadata": "custom/tac_连将串打车_L2-001/tac_连将串打车_L2-001.json",
+          "solutions": [
+            "custom/tac_连将串打车_L2-001/连将串打车-001.txt"
+          ],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_有根炮将军串打_L2-001",
+          "title": "有根炮将军串打",
+          "label": "有根炮将军串打",
+          "fen": "custom/tac_有根炮将军串打_L2-001/tac_有根炮将军串打_L2-001.fen",
+          "metadata": "custom/tac_有根炮将军串打_L2-001/tac_有根炮将军串打_L2-001.json",
+          "solutions": [
+            "custom/tac_有根炮将军串打_L2-001/tac_有根炮将军串打_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_有根炮将军串打_L2-001/tac_有根炮将军串打_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_中局串打_L2-001",
+          "title": "中局串打",
+          "label": "中局串打",
+          "fen": "custom/tac_中局串打_L2-001/tac_中局串打_L2-001.fen",
+          "metadata": "custom/tac_中局串打_L2-001/tac_中局串打_L2-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "串打"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_中局串打_L2-002",
+          "title": "中局串打",
+          "label": "中局串打",
+          "fen": "custom/tac_中局串打_L2-002/tac_中局串打_L2-002.fen",
+          "metadata": "custom/tac_中局串打_L2-002/tac_中局串打_L2-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_中局串打_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得车_L1-001",
+          "title": "借杀得车",
+          "label": "借杀得车",
+          "fen": "custom/tac_借杀得车_L1-001/tac_借杀得车_L1-001.fen",
+          "metadata": "custom/tac_借杀得车_L1-001/tac_借杀得车_L1-001.json",
+          "solutions": [
+            "custom/tac_借杀得车_L1-001/tac_借杀得车_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得车_L1-001/tac_借杀得车_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得车右路_L1-001",
+          "title": "借杀得车右路",
+          "label": "借杀得车右路",
+          "fen": "custom/tac_借杀得车右路_L1-001/tac_借杀得车右路_L1-001.fen",
+          "metadata": "custom/tac_借杀得车右路_L1-001/tac_借杀得车右路_L1-001.json",
+          "solutions": [
+            "custom/tac_借杀得车右路_L1-001/tac_借杀得车右路_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得车右路_L1-001/tac_借杀得车右路_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_闪将得子_L1-001",
+          "title": "闪将得子",
+          "label": "闪将得子",
+          "fen": "custom/tac_闪将得子_L1-001/tac_闪将得子_L1-001.fen",
+          "metadata": "custom/tac_闪将得子_L1-001/tac_闪将得子_L1-001.json",
+          "solutions": [
+            "custom/tac_闪将得子_L1-001/tac_闪将得子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪将得子_L1-001/tac_闪将得子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_马闪露车_L1-001",
+            "tac_经典闪击_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借将得车_L1-001",
+          "title": "借将得车",
+          "label": "借将得车",
+          "fen": "custom/tac_借将得车_L1-001/tac_借将得车_L1-001.fen",
+          "metadata": "custom/tac_借将得车_L1-001/tac_借将得车_L1-001.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_炮闪露车_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_闪将得子_L1-002",
+          "title": "闪将得子",
+          "label": "闪将得子",
+          "fen": "custom/tac_闪将得子_L1-002/tac_闪将得子_L1-002.fen",
+          "metadata": "custom/tac_闪将得子_L1-002/tac_闪将得子_L1-002.json",
+          "solutions": [
+            "custom/tac_闪将得子_L1-002/tac_闪将得子_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪将得子_L1-002/tac_闪将得子_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_闪击_L1-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_精彩闪将得子_L1-001",
+          "title": "精彩闪将得子",
+          "label": "精彩闪将得子",
+          "fen": "custom/tac_精彩闪将得子_L1-001/tac_精彩闪将得子_L1-001.fen",
+          "metadata": "custom/tac_精彩闪将得子_L1-001/tac_精彩闪将得子_L1-001.json",
+          "solutions": [
+            "custom/tac_精彩闪将得子_L1-001/tac_精彩闪将得子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩闪将得子_L1-001/tac_精彩闪将得子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_闪击_L2-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的闪击_L2-001",
+          "title": "精彩的闪击",
+          "label": "精彩的闪击",
+          "fen": "custom/tac_精彩的闪击_L2-001/tac_精彩的闪击_L2-001.fen",
+          "metadata": "custom/tac_精彩的闪击_L2-001/tac_精彩的闪击_L2-001.json",
+          "solutions": [
+            "custom/tac_精彩的闪击_L2-001/tac_精彩的闪击_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的闪击_L2-001/tac_精彩的闪击_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的闪击_L2-003",
+          "title": "精彩的闪击",
+          "label": "精彩的闪击",
+          "fen": "custom/tac_精彩的闪击_L2-003/tac_精彩的闪击_L2-003.fen",
+          "metadata": "custom/tac_精彩的闪击_L2-003/tac_精彩的闪击_L2-003.json",
+          "solutions": [
+            "custom/tac_精彩的闪击_L2-003/tac_精彩的闪击_L2-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的闪击_L2-003/tac_精彩的闪击_L2-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_精彩的闪击_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_闪击_L2-003",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L2-003/tac_闪击_L2-003.fen",
+          "metadata": "custom/tac_闪击_L2-003/tac_闪击_L2-003.json",
+          "solutions": [
+            "custom/tac_闪击_L2-003/tac_闪击_L2-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪击_L2-003/tac_闪击_L2-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_闪击_L1-003",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L1-003/tac_闪击_L1-003.fen",
+          "metadata": "custom/tac_闪击_L1-003/tac_闪击_L1-003.json",
+          "solutions": [
+            "custom/tac_闪击_L1-003/tac_闪击_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪击_L1-003/tac_闪击_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_闪击_L2-004",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L2-004/tac_闪击_L2-004.fen",
+          "metadata": "custom/tac_闪击_L2-004/tac_闪击_L2-004.json",
+          "solutions": [
+            "custom/tac_闪击_L2-004/tac_闪击_L2-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪击_L2-004/tac_闪击_L2-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_精彩的闪击_L1-002",
+          "title": "精彩的闪击",
+          "label": "精彩的闪击",
+          "fen": "custom/tac_精彩的闪击_L1-002/tac_精彩的闪击_L1-002.fen",
+          "metadata": "custom/tac_精彩的闪击_L1-002/tac_精彩的闪击_L1-002.json",
+          "solutions": [
+            "custom/tac_精彩的闪击_L1-002/tac_精彩的闪击_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的闪击_L1-002/tac_精彩的闪击_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的闪击_L2-002",
+          "title": "精彩的闪击",
+          "label": "精彩的闪击",
+          "fen": "custom/tac_精彩的闪击_L2-002/tac_精彩的闪击_L2-002.fen",
+          "metadata": "custom/tac_精彩的闪击_L2-002/tac_精彩的闪击_L2-002.json",
+          "solutions": [
+            "custom/tac_精彩的闪击_L2-002/tac_精彩的闪击_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的闪击_L2-002/tac_精彩的闪击_L2-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_闪击_L1-004",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L1-004/tac_闪击_L1-004.fen",
+          "metadata": "custom/tac_闪击_L1-004/tac_闪击_L1-004.json",
+          "solutions": [
+            "custom/tac_闪击_L1-004/tac_闪击_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪击_L1-004/tac_闪击_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_闪击_L2-005",
+          "title": "闪击",
+          "label": "闪击",
+          "fen": "custom/tac_闪击_L2-005/tac_闪击_L2-005.fen",
+          "metadata": "custom/tac_闪击_L2-005/tac_闪击_L2-005.json",
+          "solutions": [
+            "custom/tac_闪击_L2-005/tac_闪击_L2-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_闪击_L2-005/tac_闪击_L2-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_巧妙的闪击_L1-001",
+          "title": "巧妙的闪击",
+          "label": "巧妙的闪击",
+          "fen": "custom/tac_巧妙的闪击_L1-001/tac_巧妙的闪击_L1-001.fen",
+          "metadata": "custom/tac_巧妙的闪击_L1-001/tac_巧妙的闪击_L1-001.json",
+          "solutions": [
+            "custom/tac_巧妙的闪击_L1-001/tac_巧妙的闪击_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_巧妙的闪击_L1-001/tac_巧妙的闪击_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-001",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-001/tac_借杀得子_L1-001.fen",
+          "metadata": "custom/tac_借杀得子_L1-001/tac_借杀得子_L1-001.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-001/tac_借杀得子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-001/tac_借杀得子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-002",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-002/tac_借杀得子_L1-002.fen",
+          "metadata": "custom/tac_借杀得子_L1-002/tac_借杀得子_L1-002.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-002/tac_借杀得子_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-002/tac_借杀得子_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-003",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-003/tac_借杀得子_L1-003.fen",
+          "metadata": "custom/tac_借杀得子_L1-003/tac_借杀得子_L1-003.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-003/tac_借杀得子_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-003/tac_借杀得子_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-004",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-004/tac_借杀得子_L1-004.fen",
+          "metadata": "custom/tac_借杀得子_L1-004/tac_借杀得子_L1-004.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-004/tac_借杀得子_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-004/tac_借杀得子_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-005",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-005/tac_借杀得子_L1-005.fen",
+          "metadata": "custom/tac_借杀得子_L1-005/tac_借杀得子_L1-005.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-005/tac_借杀得子_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-005/tac_借杀得子_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-006",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-006/tac_借杀得子_L1-006.fen",
+          "metadata": "custom/tac_借杀得子_L1-006/tac_借杀得子_L1-006.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-006/tac_借杀得子_L1-006-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-006/tac_借杀得子_L1-006_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_借杀得子_L1-007",
+          "title": "借杀得子",
+          "label": "借杀得子",
+          "fen": "custom/tac_借杀得子_L1-007/tac_借杀得子_L1-007.fen",
+          "metadata": "custom/tac_借杀得子_L1-007/tac_借杀得子_L1-007.json",
+          "solutions": [
+            "custom/tac_借杀得子_L1-007/tac_借杀得子_L1-007-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_借杀得子_L1-007/tac_借杀得子_L1-007_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_马闪将得子_L1-001",
+          "title": "马闪将得子",
+          "label": "马闪将得子",
+          "fen": "custom/tac_马闪将得子_L1-001/tac_马闪将得子_L1-001.fen",
+          "metadata": "custom/tac_马闪将得子_L1-001/tac_马闪将得子_L1-001.json",
+          "solutions": [
+            "custom/tac_马闪将得子_L1-001/tac_马闪将得子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_马闪将得子_L1-001/tac_马闪将得子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩得借杀得子_L2-001",
+          "title": "精彩得借杀得子",
+          "label": "精彩得借杀得子",
+          "fen": "custom/tac_精彩得借杀得子_L2-001/tac_精彩得借杀得子_L2-001.fen",
+          "metadata": "custom/tac_精彩得借杀得子_L2-001/tac_精彩得借杀得子_L2-001.json",
+          "solutions": [
+            "custom/tac_精彩得借杀得子_L2-001/tac_精彩得借杀得子_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩得借杀得子_L2-001/tac_精彩得借杀得子_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_马借杀得子_L1-001",
+          "title": "马借杀得子",
+          "label": "马借杀得子",
+          "fen": "custom/tac_马借杀得子_L1-001/tac_马借杀得子_L1-001.fen",
+          "metadata": "custom/tac_马借杀得子_L1-001/tac_马借杀得子_L1-001.json",
+          "solutions": [
+            "custom/tac_马借杀得子_L1-001/tac_马借杀得子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_马借杀得子_L1-001/tac_马借杀得子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借杀得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_马借杀得子_L1-002",
+          "title": "马借杀得子",
+          "label": "马借杀得子",
+          "fen": "custom/tac_马借杀得子_L1-002/tac_马借杀得子_L1-002.fen",
+          "metadata": "custom/tac_马借杀得子_L1-002/tac_马借杀得子_L1-002.json",
+          "solutions": [
+            "custom/tac_马借杀得子_L1-002/tac_马借杀得子_L1-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的先弃后取_L2-001",
+          "title": "精彩的先弃后取",
+          "label": "精彩的先弃后取",
+          "fen": "custom/tac_精彩的先弃后取_L2-001/tac_精彩的先弃后取_L2-001.fen",
+          "metadata": "custom/tac_精彩的先弃后取_L2-001/tac_精彩的先弃后取_L2-001.json",
+          "solutions": [
+            "custom/tac_精彩的先弃后取_L2-001/tac_精彩的先弃后取_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的先弃后取_L2-001/tac_精彩的先弃后取_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_精彩的先弃后取_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "借将得子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_兵闪击_L1-001",
+          "title": "兵闪击",
+          "label": "兵闪击",
+          "fen": "custom/tac_兵闪击_L1-001/tac_兵闪击_L1-001.fen",
+          "metadata": "custom/tac_兵闪击_L1-001/tac_兵闪击_L1-001.json",
+          "solutions": [
+            "custom/tac_兵闪击_L1-001/tac_兵闪击_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_兵闪击_L1-001/tac_兵闪击_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_士闪击_L1-001",
+          "title": "士闪击",
+          "label": "士闪击",
+          "fen": "custom/tac_士闪击_L1-001/tac_士闪击_L1-001.fen",
+          "metadata": "custom/tac_士闪击_L1-001/tac_士闪击_L1-001.json",
+          "solutions": [
+            "custom/tac_士闪击_L1-001/tac_士闪击_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_士闪击_L1-001/tac_士闪击_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_象闪击_L1-001",
+          "title": "象闪击",
+          "label": "象闪击",
+          "fen": "custom/tac_象闪击_L1-001/tac_象闪击_L1-001.fen",
+          "metadata": "custom/tac_象闪击_L1-001/tac_象闪击_L1-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_象闪击_L1-001/tac_象闪击_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
         }

@@ -1,0 +1,29 @@
+{
+  "id": "tac_精彩的闪击_L2-003",
+  "title": "精彩的闪击",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 1,
+    "e": 2,
+    "H": 1,
+    "h": 2,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 2,
+    "P": 5,
+    "p": 4
+  },
+  "fen": "2bak1c2/4a4/nc2b4/p1p1p2Np/9/2P3P1P/P3P4/1r3A2n/1C7/1RB1KA3 w - - 0 1",
+  "previousIds": [
+    "tac_精彩的闪击_L1-001"
+  ]
+}

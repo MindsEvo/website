@@ -1,0 +1,26 @@
+{
+  "id": "tac_连将串打车_L2-001",
+  "title": "连将串打车",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 1,
+    "h": 0,
+    "R": 1,
+    "r": 2,
+    "C": 1,
+    "c": 0,
+    "P": 2,
+    "p": 0
+  },
+  "fen": "2ba5/3ka4/4b4/3r5/P8/3r2N2/6P2/R1C1B4/4A4/3AK1B2 w - - 0 1"
+}

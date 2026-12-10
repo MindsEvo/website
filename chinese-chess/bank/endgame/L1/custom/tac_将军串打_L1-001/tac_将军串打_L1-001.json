@@ -1,0 +1,26 @@
+{
+  "id": "tac_将军串打_L1-001",
+  "title": "将军串打",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "4r4/9/4k4/9/9/9/R8/9/9/5K3 w - - 0 1"
+}

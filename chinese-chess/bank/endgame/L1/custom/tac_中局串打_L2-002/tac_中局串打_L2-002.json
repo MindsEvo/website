@@ -1,0 +1,26 @@
+{
+  "id": "tac_中局串打_L2-002",
+  "title": "中局串打",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 0,
+    "C": 0,
+    "c": 1,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3a1k3/4a4/4b1c2/9/9/9/9/4B2R1/4A4/4KAB2 w - - 0 1"
+}

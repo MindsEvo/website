@@ -5971,7 +5971,17 @@
           ],
           "originalId": "ta_shanji_L1-003",
           "originalTitle": "shanji类残局",
-          "namingPending": true
+          "namingPending": true,
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "A类",
+              "category": "闪击"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ]
         }
       ]
     },

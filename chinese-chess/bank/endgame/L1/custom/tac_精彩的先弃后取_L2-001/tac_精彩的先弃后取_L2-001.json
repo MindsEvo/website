@@ -1,0 +1,29 @@
+{
+  "id": "tac_精彩的先弃后取_L2-001",
+  "title": "精彩的先弃后取",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 1,
+    "H": 2,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 1,
+    "P": 4,
+    "p": 4
+  },
+  "fen": "2baka1r1/9/6nc1/p3p3p/1n4p2/1r1N3R1/P3P1P1P/4C1N2/9/R1BAKAB2 w - - 0 1",
+  "previousIds": [
+    "tac_精彩的先弃后取_L1-001"
+  ]
+}

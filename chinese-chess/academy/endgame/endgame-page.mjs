@@ -601,6 +601,7 @@ async function loadCoursePuzzles(list, piece, section, groupName) {
     const ordered = [...groups].sort(([first], [second]) => (
       first === '单车杀王' ? -1 : second === '单车杀王' ? 1 : 0
     ));
+    let displaySequence = 0;
     for (const [title, puzzles] of ordered) {
       const submenu = document.createElement('details');
       submenu.className = 'endgame-puzzle-submenu';
@@ -608,10 +609,13 @@ async function loadCoursePuzzles(list, piece, section, groupName) {
       heading.textContent = title;
       const buttons = document.createElement('div');
       buttons.className = 'endgame-puzzle-list';
-      for (const puzzle of puzzles) {
+      for (const originalPuzzle of puzzles) {
+        const puzzle = course?.classificationFamily === 'tactics' && piece === '闪击' && section === 'practice'
+          ? { ...originalPuzzle, courseDisplaySequence: String(++displaySequence).padStart(3, '0') }
+          : originalPuzzle;
         const button = document.createElement('button');
         button.type = 'button';
-        const sequence = puzzle.id.slice(-3);
+        const sequence = puzzle.courseDisplaySequence ?? puzzle.id.slice(-3);
         button.textContent = `${!course && section === 'practice' ? puzzle.title : title === '单车杀王' ? '车杀光将' : puzzle.title} ${sequence}`;
         button.dataset.puzzleId = puzzle.id;
         button.classList.toggle('selected', selectedPuzzle?.id === puzzle.id);
@@ -806,7 +810,7 @@ function showStep(value, speak = false) {
   }
   panel.controls.undo.disabled = step === 0;
   panel.controls.redo.disabled = step === playback.moves.length;
-  status.textContent = `${selectedPuzzle.title} · ${selectedPuzzle.id.slice(-3)} · ${step}/${playback.moves.length} 着${step ? `：${playback.moves[step - 1].notation}` : '，可单步或自动播放'}`;
+  status.textContent = `${selectedPuzzle.title} · ${selectedPuzzle.courseDisplaySequence ?? selectedPuzzle.id.slice(-3)} · ${step}/${playback.moves.length} 着${step ? `：${playback.moves[step - 1].notation}` : '，可单步或自动播放'}`;
   if (playback.warning) status.textContent += ` · ${playback.warning}`;
   const feedback = getLessonMoveFeedback(game);
   if (feedback.text) status.textContent += ` · ${feedback.text}`;

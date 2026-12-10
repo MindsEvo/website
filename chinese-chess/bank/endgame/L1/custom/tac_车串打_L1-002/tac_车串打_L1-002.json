@@ -1,0 +1,26 @@
+{
+  "id": "tac_车串打_L1-002",
+  "title": "车串打",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 0,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3k5/6R2/1r2b4/4n4/9/9/9/C3B4/4A4/2B1KA3 w - - 0 1"
+}

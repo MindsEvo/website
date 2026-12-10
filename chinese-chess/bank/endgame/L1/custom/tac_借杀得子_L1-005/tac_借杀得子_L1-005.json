@@ -1,0 +1,26 @@
+{
+  "id": "tac_借杀得子_L1-005",
+  "title": "借杀得子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 5,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 2,
+    "P": 4,
+    "p": 4
+  },
+  "fen": "2bak4/2P1a4/4bc3/p3p4/5np2/1r6p/P3P1Prc/2C1B1N2/7CR/1NBAKA1R1 w - - 0 1"
+}

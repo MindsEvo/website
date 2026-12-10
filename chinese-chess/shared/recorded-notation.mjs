@@ -1,5 +1,6 @@
-import { getPieceLabel, parseFen, RED } from '../core.mjs';
-import { buildNotationPlayback, notationContent } from './notation-playback.mjs';
+import { createGameFromFen, makeMove, parseFen, RED } from '../core.mjs';
+import { formatLastMoveNotation } from './move-notation.mjs';
+import { buildNotationPlayback, notationContent, notationMoveCount } from './notation-playback.mjs';
 
 function notationRounds(fen, notations) {
   const rounds = [];
@@ -22,7 +23,7 @@ export function formatSolutionNotation(fen, text) {
   const offset = parseFen(fen).turn === RED ? 0 : 1;
   let moveCount = 0;
   for (const line of text.split(/\r?\n/)) {
-    moveCount += notationContent(line).replace(/\s/g, '').length / 4;
+    moveCount += notationMoveCount(line);
     const comment = line.match(/\/\/.*|#.*/)?.[0];
     if (!comment) continue;
     const round = moveCount ? Math.floor((moveCount - 1 + offset) / 2) : -1;
@@ -36,14 +37,10 @@ export function formatSolutionNotation(fen, text) {
 }
 
 export function formatRecordedNotation(fen, history) {
-  const number = value => '一二三四五六七八九'[value - 1];
-  const file = (turn, col) => turn === RED ? 9 - col : col + 1;
+  const game = createGameFromFen(fen);
   const notations = history.map(move => {
-    const horizontal = move.from.row === move.to.row;
-    const forward = move.turn === RED ? move.to.row < move.from.row : move.to.row > move.from.row;
-    const target = horizontal || ['H', 'A', 'E'].includes(move.piece.toUpperCase())
-      ? file(move.turn, move.to.col) : Math.abs(move.to.row - move.from.row);
-    return `${getPieceLabel(move.piece)}${number(file(move.turn, move.from.col))}${horizontal ? '平' : forward ? '进' : '退'}${number(target)}`;
+    if (!makeMove(game, move.from, move.to)) throw new Error('棋谱与实际走棋不一致，无法保存。');
+    return formatLastMoveNotation(game);
   });
   const text = notationRounds(fen, notations).join('\n');
   if (history.length) {

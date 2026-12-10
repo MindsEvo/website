@@ -1,0 +1,26 @@
+{
+  "id": "tac_象闪击_L1-001",
+  "title": "象闪击",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 1,
+    "e": 2,
+    "H": 1,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 2,
+    "P": 3,
+    "p": 2
+  },
+  "fen": "2bakc3/3Na4/4b4/p7p/2n6/2B1P1r2/P7P/2C6/4A1c2/4KAR2 w - - 0 1"
+}

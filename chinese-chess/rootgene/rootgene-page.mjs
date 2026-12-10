@@ -857,7 +857,9 @@ async function loadSavedPuzzle(category, item) {
     selectedPalettePiece = null;
     renderPalette();
     renderBoard();
-    renderDirectory();
+    bankTree.querySelectorAll('[data-puzzle-id]').forEach(button => {
+      button.classList.toggle('selected', button.dataset.puzzleId === selectedPuzzleId);
+    });
     setStatus(`已载入 ${item.title || item.id}。${!/^L[1-3]$/.test(level) ? '原题未分级；保存时使用左侧所选级别。' : ''}`, 'success');
     updateMaterialVersions();
     await loadMaterials(0);
