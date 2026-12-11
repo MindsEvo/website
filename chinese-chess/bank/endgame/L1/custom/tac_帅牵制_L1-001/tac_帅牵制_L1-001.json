@@ -1,0 +1,26 @@
+{
+  "id": "tac_帅牵制_L1-001",
+  "title": "帅牵制",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 2,
+    "R": 0,
+    "r": 0,
+    "C": 2,
+    "c": 1,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "n8/9/P4k2C/9/9/9/9/9/5ncC1/5K3 w - - 0 1"
+}

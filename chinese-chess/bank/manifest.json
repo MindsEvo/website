@@ -5872,7 +5872,7 @@
           "namingPending": true
         },
         {
-          "id": "tac_待定牵制棋局_L1-002",
+          "id": "tac_待定牵制棋局_L2-001",
           "title": "待定牵制棋局",
           "fen": "tactics/qianzhi/fen/tac_待定牵制棋局_L1-002.fen",
           "metadata": "tactics/qianzhi/json/tac_待定牵制棋局_L1-002.json",
@@ -5887,7 +5887,22 @@
           ],
           "originalId": "ta_qianzhi_L1-002",
           "originalTitle": "qianzhi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "待定牵制棋局",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定牵制棋局_L1-002"
+          ]
         }
       ]
     },

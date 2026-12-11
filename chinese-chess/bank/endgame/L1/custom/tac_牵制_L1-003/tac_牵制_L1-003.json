@@ -1,0 +1,26 @@
+{
+  "id": "tac_牵制_L1-003",
+  "title": "牵制",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 0,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 0,
+    "p": 2
+  },
+  "fen": "3ak4/4a4/7r1/5R3/p7p/9/9/2nA5/3C5/2BAK1B2 w - - 0 1"
+}

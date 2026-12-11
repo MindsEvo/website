@@ -7251,6 +7251,136 @@
           "type": "tactics",
           "difficulty": "L3",
           "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_牵制_L2-001",
+          "title": "牵制",
+          "label": "牵制",
+          "fen": "custom/tac_牵制_L2-001/tac_牵制_L2-001.fen",
+          "metadata": "custom/tac_牵制_L2-001/tac_牵制_L2-001.json",
+          "solutions": [
+            "custom/tac_牵制_L2-001/tac_牵制_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_牵制_L2-001/tac_牵制_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_牵制_L2-002",
+          "title": "牵制",
+          "label": "牵制",
+          "fen": "custom/tac_牵制_L2-002/tac_牵制_L2-002.fen",
+          "metadata": "custom/tac_牵制_L2-002/tac_牵制_L2-002.json",
+          "solutions": [
+            "custom/tac_牵制_L2-002/tac_牵制_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_牵制_L2-002/tac_牵制_L2-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_牵制_L1-003",
+          "title": "牵制",
+          "label": "牵制",
+          "fen": "custom/tac_牵制_L1-003/tac_牵制_L1-003.fen",
+          "metadata": "custom/tac_牵制_L1-003/tac_牵制_L1-003.json",
+          "solutions": [
+            "custom/tac_牵制_L1-003/tac_牵制_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_牵制_L1-003/tac_牵制_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_开局牵制_L1-001",
+          "title": "开局牵制",
+          "label": "开局牵制",
+          "fen": "custom/tac_开局牵制_L1-001/tac_开局牵制_L1-001.fen",
+          "metadata": "custom/tac_开局牵制_L1-001/tac_开局牵制_L1-001.json",
+          "solutions": [
+            "custom/tac_开局牵制_L1-001/tac_开局牵制_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_开局牵制_L1-001/tac_开局牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_帅牵制_L1-001",
+          "title": "帅牵制",
+          "label": "帅牵制",
+          "fen": "custom/tac_帅牵制_L1-001/tac_帅牵制_L1-001.fen",
+          "metadata": "custom/tac_帅牵制_L1-001/tac_帅牵制_L1-001.json",
+          "solutions": [
+            "custom/tac_帅牵制_L1-001/tac_帅牵制_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_帅牵制_L1-001/tac_帅牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
         }
       ]
     }
