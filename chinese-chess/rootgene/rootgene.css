@@ -38,7 +38,9 @@
 #materialListDialog::backdrop { background: #0005; }
 #materialListDialog h2 { margin: 0 0 12px; font-size: 20px; }
 #materialList { display: grid; gap: 10px; max-height: 60vh; overflow: auto; margin-bottom: 16px; }
+.material-list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
 #materialList a { padding: 10px; border: 1px solid #cbd4da; border-radius: 4px; color: #176ca8; overflow-wrap: anywhere; }
+#materialList .material-list-row button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 4px; color: #fff; background: #c7493c; cursor: pointer; }
 #materialListDialog form { text-align: right; }
 #materialListDialog button { min-height: 34px; padding: 0 16px; border: 0; border-radius: 5px; background: #2f98dd; color: #fff; cursor: pointer; }
 .material-panel label, .material-panel p { margin: 0; font-size: 12px; }
@@ -58,9 +60,8 @@
 .gene-select-group > .gene-list-placeholder { flex: 1; }
 .select-line { min-width: 0; display: grid; grid-template-columns: 66px minmax(0, 1fr); align-items: center; color: #5e6f7d; font-size: 12px; }
 .select-line select { width: 100%; min-width: 0; height: 32px; padding: 2px 5px; border: 1px solid #cbd4da; border-radius: 3px; color: #455867; background: #fff; font: inherit; }
-#relatedCategories { width: 100%; min-height: 76px; font: inherit; font-size: 12px; }
 .classification-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-.classification-tools button { min-width: 0; min-height: 28px; padding: 2px; border: 1px solid #cbd4da; border-radius: 3px; color: #435867; background: #f7fafb; font: inherit; font-size: 10px; cursor: pointer; }
+.classification-tools button { min-width: 0; min-height: 28px; padding: 2px; border: 1px solid #cbd4da; border-radius: 3px; color: #435867; background: #f7fafb; font: inherit; font-size: 12px; cursor: pointer; }
 .classification-tools button:hover { border-color: #318bd0; color: #176ca8; background: #edf7ff; }
 .gene-select-group > label, .lesson-sections { color: #5e6f7d; font-size: 12px; }
 #saveClassificationButton { min-height: 32px; border: 1px solid #9bc4e3; border-radius: 4px; background: #edf7ff; color: #176ca8; cursor: pointer; }
@@ -96,18 +97,19 @@
 #positionMatches { margin-top: 6px; color: #526371; font-size: 12px; }
 #positionMatches button { display: block; width: 100%; margin-top: 4px; padding: 5px; border: 1px solid #cbd4da; border-radius: 4px; background: #fff; color: #1762a7; text-align: left; cursor: pointer; }
 .action-save { background: #8c40b8; }
+.action-delete { background: #c7493c; }
 .action-clear { background: #9da5aa; }
 .board-panel { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 27px minmax(0, 1fr) auto; gap: 8px; }
 .board-panel .xiangqi-control-panel { flex-wrap: wrap; }
 .gene-board-wrap { min-height: 0; display: grid; place-items: start; }
 .gene-board { position: relative; width: min(100%, calc((100vh - 190px) * 470 / 552)); max-height: 100%; aspect-ratio: 470 / 552; overflow: hidden; }
-.gene-board .xiangqi-grid-area { top: 8.15%; right: 6.6%; bottom: 8.5%; left: 6.4%; }
+.gene-board .xiangqi-grid-area { z-index: 2; top: 8.15%; right: 6.6%; bottom: 8.5%; left: 6.4%; }
 .gene-board-engraving { position: absolute; z-index: 4; top: 1.3%; right: 0; left: 0; color: rgba(117,77,39,.48); font-family: "SimSun", "Songti SC", serif; font-size: clamp(9px, .9vw, 13px); font-weight: 800; text-align: center; pointer-events: none; }
 .gene-river { position: absolute; z-index: 1; top: 45.2%; right: 0; left: 0; height: 9.25%; display: flex; align-items: center; justify-content: space-around; pointer-events: none; }
 .gene-river strong { color: #68441f; font-family: "SimSun", "Songti SC", serif; font-size: clamp(11px, 1.2vw, 17px); letter-spacing: 2px; white-space: nowrap; }
 .gene-river span { color: rgba(119,87,52,.56); font-family: "SimSun", "Songti SC", serif; font-size: clamp(7px, .7vw, 10px); white-space: nowrap; }
 .gene-side-label { position: absolute; z-index: 4; bottom: 1%; right: 0; left: 0; color: #b52e28; font-family: "SimSun", "Songti SC", serif; font-size: 9px; font-weight: 800; text-align: center; pointer-events: none; }
-.gene-intersection { cursor: crosshair; }
+.gene-intersection { display: grid; place-items: center; cursor: crosshair; }
 .gene-intersection .gene-piece { width: 76%; }
 .gene-intersection.board-piece-selected .gene-piece { outline: 3px solid #1687ed; outline-offset: 3px; }
 .gene-intersection.gene-capture .gene-piece { outline: 3px solid #e6a51a; outline-offset: 2px; }

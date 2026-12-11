@@ -5713,7 +5713,7 @@
       "label": "拦截",
       "items": [
         {
-          "id": "tac_待定拦截棋局_L1-001",
+          "id": "tac_待定拦截棋局_L2-001",
           "title": "待定拦截棋局",
           "fen": "tactics/lanjie/fen/tac_待定拦截棋局_L1-001.fen",
           "metadata": "tactics/lanjie/json/tac_待定拦截棋局_L1-001.json",
@@ -5728,11 +5728,26 @@
           ],
           "originalId": "ta_lanjie_L1-001",
           "originalTitle": "lanjie类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "待定拦截棋局",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定拦截棋局_L1-001"
+          ]
         },
         {
-          "id": "tac_待定拦截棋局_L1-002",
-          "title": "待定拦截棋局",
+          "id": "tac_精彩的拦截_L3-001",
+          "title": "精彩的拦截",
           "fen": "tactics/lanjie/fen/tac_待定拦截棋局_L1-002.fen",
           "metadata": "tactics/lanjie/json/tac_待定拦截棋局_L1-002.json",
           "solutions": [
@@ -5746,11 +5761,26 @@
           ],
           "originalId": "ta_lanjie_L1-002",
           "originalTitle": "lanjie类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "精彩的拦截",
+          "type": "tactics",
+          "difficulty": "L3",
+          "previousIds": [
+            "tac_待定拦截棋局_L1-002"
+          ]
         },
         {
-          "id": "tac_待定拦截棋局_L1-003",
-          "title": "待定拦截棋局",
+          "id": "tac_拦截棋局_L3-001",
+          "title": "拦截棋局",
           "fen": "tactics/lanjie/fen/tac_待定拦截棋局_L1-003.fen",
           "metadata": "tactics/lanjie/json/tac_待定拦截棋局_L1-003.json",
           "solutions": [
@@ -5764,11 +5794,26 @@
           ],
           "originalId": "ta_lanjie_L1-003",
           "originalTitle": "lanjie类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "拦截棋局",
+          "type": "tactics",
+          "difficulty": "L3",
+          "previousIds": [
+            "tac_待定拦截棋局_L1-003"
+          ]
         },
         {
-          "id": "tac_待定拦截棋局_L1-004",
-          "title": "待定拦截棋局",
+          "id": "tac_拦截棋局_L3-002",
+          "title": "拦截棋局",
           "fen": "tactics/lanjie/fen/tac_待定拦截棋局_L1-004.fen",
           "metadata": "tactics/lanjie/json/tac_待定拦截棋局_L1-004.json",
           "solutions": [
@@ -5782,7 +5827,22 @@
           ],
           "originalId": "ta_lanjie_L1-004",
           "originalTitle": "lanjie类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "拦截棋局",
+          "type": "tactics",
+          "difficulty": "L3",
+          "previousIds": [
+            "tac_待定拦截棋局_L1-004"
+          ]
         }
       ]
     },
@@ -5975,8 +6035,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [

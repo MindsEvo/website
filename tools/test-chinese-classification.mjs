@@ -8,7 +8,7 @@ import { OPENING_GROUPS, OPENING_SUBGROUPS, selectOpeningPuzzles } from '../chin
 import { selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-puzzle-levels.mjs';
 
 const classifications = [
-  { family: 'tactics', group: 'B类', category: '困子' },
+  { family: 'tactics', group: '位控与诱导', category: '困子' },
   { family: 'attacking', group: '炮类', category: '重炮' }
 ];
 const extendedGroups = {
@@ -58,10 +58,10 @@ assert.deepEqual(selectTacticsPuzzles({ categories: [
 ] }, '待定'), [pendingTactic]);
 const borrowedSupport = manualTactics.find(item => item.id === 'tac_弃子引离马后炮白脸将_L2-001');
 assert.deepEqual(borrowedSupport.classifications.filter(entry => entry.family === 'tactics')
-  .map(entry => entry.category), ['引离']);
+  .map(entry => entry.category), ['引离与吸引']);
 const doubleThreat = manualTactics.find(item => item.id === 'tac_双重威胁_L1-001');
 assert.deepEqual(doubleThreat.classifications.find(entry => entry.family === 'tactics'),
-  { family: 'tactics', group: 'A类', category: '捉双' });
+  { family: 'tactics', group: '得子', category: '捉双' });
 for (const [group, methods] of Object.entries(ATTACKING_GROUPS)) {
   for (const method of methods) {
     const classification = { family: 'attacking', group, category: method };

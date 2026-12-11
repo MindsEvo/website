@@ -1,11 +1,11 @@
 {
-  "geneId": "tac_待定拦截棋局_L1-003",
+  "geneId": "tac_拦截棋局_L3-001",
   "displayInfo": {
-    "chineseName": "待定拦截棋局",
+    "chineseName": "拦截棋局",
     "originalName": "lanjie类残局"
   },
   "metadata": {
-    "difficulty": "L1",
+    "difficulty": "L3",
     "sequence": 1,
     "verified": false
   },
@@ -86,5 +86,24 @@
     ]
   },
   "originalId": "ta_lanjie_L1-003",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "位控与诱导",
+      "category": "拦截"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "id": "tac_拦截棋局_L3-001",
+  "title": "拦截棋局",
+  "label": "拦截棋局",
+  "type": "tactics",
+  "difficulty": "L3",
+  "previousIds": [
+    "tac_待定拦截棋局_L1-003"
+  ],
+  "fen": "3akarr1/1NC2P2C/9/9/R8/9/6p2/4B4/2n1p4/5K3 w - - 0 1",
+  "firstMover": "w"
 }

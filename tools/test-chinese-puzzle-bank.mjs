@@ -96,6 +96,42 @@ test('tactics with unresolved classifications appear under 待定', () => {
   } finally { globalThis.document = originalDocument; }
 });
 
+test('merged tactics preserve classified and legacy source puzzles in the new groups', () => {
+  class Element {
+    constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
+    append(...children) { this.children.push(...children); }
+    setAttribute() {}
+    addEventListener() {}
+    querySelector(selector) { return selector === 'summary' ? this.children.find(child => child.tagName === 'summary') : null; }
+    querySelectorAll(selector) {
+      return selector === 'details'
+        ? this.children.flatMap(child => [...(child.tagName === 'details' ? [child] : []), ...child.querySelectorAll(selector)])
+        : [];
+    }
+  }
+  const originalDocument = globalThis.document;
+  globalThis.document = { createElement: tag => new Element(tag) };
+  try {
+    const classified = { id: 'tac_测试_L1-001', title: '测试', classifications: [
+      { family: 'tactics', group: '得子', category: '闪击抽吃' }
+    ] };
+    const flash = { id: 'tac_旧闪将_L1-001', title: '旧闪将' };
+    const attraction = { id: 'tac_旧吸引_L1-001', title: '旧吸引' };
+    const container = new Element('div');
+    renderPuzzleBank(container, { categories: [
+      { key: 'tactics/shanjiang', family: 'tactics', items: [flash] },
+      { key: 'tactics/xiyin', family: 'tactics', items: [attraction] },
+      { key: 'tactics/custom', family: 'tactics', items: [classified] }
+    ] }, '', '', () => {});
+    const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
+    const family = find(container, '战术基因');
+    const merged = find(find(family, '得子'), '闪击抽吃');
+    const induced = find(find(family, '位控与诱导'), '引离与吸引');
+    assert.deepEqual(merged.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [flash.id, classified.id]);
+    assert.deepEqual(induced.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [attraction.id]);
+  } finally { globalThis.document = originalDocument; }
+});
+
 test('classified endgame, tactics and opening use their teaching categories', () => {
   class Element {
     constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
@@ -114,7 +150,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
   try {
     const item = { id: 'eg_新棋_L2-001', title: '新棋', classifications: [
       { family: 'endgame', group: '炮', category: '双炮杀王' },
-      { family: 'tactics', group: 'B类', category: '困子' },
+      { family: 'tactics', group: '位控与诱导', category: '困子' },
       { family: 'opening', group: '先手主流开局', category: '中炮对屏风马' }
     ] };
     const pendingTactic = { id: 'tac_待归类_L1-001', title: '待归类棋局', classificationPending: true };
@@ -131,7 +167,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const paths = [
       ['残局基因', 'L2 组合', '炮类', '双炮杀王'],
-      ['战术基因', 'B类', '困子'],
+      ['战术基因', '位控与诱导', '困子'],
       ['开局基因', '先手主流开局', '中炮类', '中炮对屏风马']
     ];
     for (const path of paths) {

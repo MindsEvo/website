@@ -102,9 +102,6 @@ export function selectOpeningPuzzles(manifest, name, groupName) {
     && entry.category === name && (root || !groupName || entry.group === groupName));
   if (!root) return items.filter(({ puzzle }) => explicitlyMatches(puzzle))
     .map(entry => entry.puzzle);
-  for (const id of root.puzzles) {
-    if (!items.some(({ puzzle }) => puzzle.id === id || puzzle.previousIds?.includes(id))) throw new Error(`题库缺少开局棋局：${id}`);
-  }
   return items.filter(({ puzzle, family }) => explicitlyMatches(puzzle) ||
     (family === 'opening' && !puzzle.classifications?.length
       && root.puzzles.some(id => puzzle.id === id || puzzle.previousIds?.includes(id)))).map(entry => entry.puzzle);

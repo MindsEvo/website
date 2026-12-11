@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, createGameFromFen, makeMove, RED, toFen, undoMove, redoMove } from '../chinese-chess/core.mjs';
+import { BLACK, createGame, createGameFromFen, makeMove, RED, toFen, undoMove, redoMove } from '../chinese-chess/core.mjs';
 import { formatRecordedNotation, formatSolutionNotation } from '../chinese-chess/shared/recorded-notation.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 import { readFileSync } from 'node:fs';
@@ -82,6 +82,31 @@ test('recorded notation disambiguates same-file rooks, horses, cannons and pawns
   }
 });
 
+test('black rook, horse, cannon and pawn rear moves round-trip', () => {
+  const cases = [
+    { piece: 'r', front: 3, rear: 1, to: { row: 1, col: 5 }, notation: '后车平六' },
+    { piece: 'h', front: 4, rear: 1, to: { row: 3, col: 5 }, notation: '后马进六' },
+    { piece: 'c', front: 3, rear: 1, to: { row: 1, col: 5 }, notation: '后炮平六' },
+    { piece: 'p', front: 4, rear: 1, to: { row: 2, col: 4 }, notation: '后卒进一' }
+  ];
+  for (const { piece, front, rear, to, notation } of cases) {
+    const board = Array.from({ length: 10 }, () => Array(9).fill(null));
+    board[0][5] = 'k';
+    board[9][3] = 'K';
+    board[front][4] = piece;
+    board[rear][4] = piece;
+    const fen = toFen(createGame({ board, turn: BLACK }));
+    const game = createGameFromFen(fen);
+    const from = { row: rear, col: 4 };
+    assert.ok(makeMove(game, from, to), `${notation} is legal`);
+    const text = formatRecordedNotation(fen, game.history);
+    assert.equal(text, `1. ${notation}`);
+    const playback = buildNotationPlayback(fen, text);
+    assert.deepEqual(playback.moves[0].from, from);
+    assert.deepEqual(playback.moves[0].to, to);
+  }
+});
+
 test('accepts explicit rear-piece notation with or without a source file', () => {
   const fen = '5k3/4h4/9/9/4h4/9/9/9/9/3K5 b - - 0 1';
   const expectedFrom = { row: 1, col: 4 };
@@ -94,6 +119,55 @@ test('accepts explicit rear-piece notation with or without a source file', () =>
     assert.deepEqual(playback.moves[0].from, expectedFrom);
     assert.deepEqual(playback.moves[0].to, expectedTo);
   }
+});
+
+test('front and rear advisors and elephants round-trip for both sides', () => {
+  const cases = [
+    { piece: 'A', turn: RED, front: 7, rear: 9, col: 3, to: { row: 8, col: 4 }, frontMove: '前仕退五', rearMove: '后仕进五' },
+    { piece: 'a', turn: BLACK, front: 2, rear: 0, col: 3, to: { row: 1, col: 4 }, frontMove: '前士退五', rearMove: '后士进五' },
+    { piece: 'E', turn: RED, front: 5, rear: 9, col: 2, to: { row: 7, col: 4 }, frontMove: '前相退五', rearMove: '后相进五' },
+    { piece: 'e', turn: BLACK, front: 4, rear: 0, col: 2, to: { row: 2, col: 4 }, frontMove: '前象退五', rearMove: '后象进五' }
+  ];
+  for (const { piece, turn, front, rear, col, to, frontMove, rearMove } of cases) {
+    const board = Array.from({ length: 10 }, () => Array(9).fill(null));
+    board[0][4] = 'k';
+    board[9][5] = 'K';
+    board[front][col] = piece;
+    board[rear][col] = piece;
+    const fen = toFen(createGame({ board, turn }));
+    for (const [row, notation] of [[front, frontMove], [rear, rearMove]]) {
+      const game = createGameFromFen(fen);
+      const from = { row, col };
+      assert.ok(makeMove(game, from, to), `${notation} is legal`);
+      assert.equal(formatRecordedNotation(fen, game.history), `1. ${notation}`);
+      const playback = buildNotationPlayback(fen, `1. ${notation}`);
+      assert.deepEqual(playback.moves[0].from, from);
+      assert.deepEqual(playback.moves[0].to, to);
+      assert.deepEqual(playback.positions.at(-1), game.board);
+      assert.equal(formatSolutionNotation(fen, `1. ${notation} // 棋谱`), `1. ${notation}\n// 棋谱`);
+    }
+  }
+});
+
+test('a rook check followed by rear advisor interposition records and plays back', () => {
+  const board = Array.from({ length: 10 }, () => Array(9).fill(null));
+  board[0][4] = 'k';
+  board[0][3] = 'a';
+  board[2][3] = 'a';
+  board[6][0] = 'R';
+  board[9][4] = 'K';
+  const fen = toFen(createGame({ board, turn: RED }));
+  const game = createGameFromFen(fen);
+  assert.ok(makeMove(game, { row: 6, col: 0 }, { row: 6, col: 4 }));
+  assert.ok(makeMove(game, { row: 0, col: 3 }, { row: 1, col: 4 }));
+  assert.equal(formatRecordedNotation(fen, game.history), '1. 车九平五 后士进五');
+  for (const text of ['1. 车九平五 后士进五', '1. 车九平五 （后）士4进5', '1. 车九平五 士4进5']) {
+    const playback = buildNotationPlayback(fen, text);
+    assert.deepEqual(playback.moves[1].from, { row: 0, col: 3 });
+    assert.deepEqual(playback.moves[1].to, { row: 1, col: 4 });
+    assert.deepEqual(playback.positions.at(-1), game.board);
+  }
+  assert.throws(() => buildNotationPlayback(fen, '1. 车九平五 后士退五'), /无法确定唯一合法走法/);
 });
 
 test('route-qualified pawn notation selects the intended duplicate file', () => {

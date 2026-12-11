@@ -9,7 +9,7 @@ import { createGame, toFen } from '../chinese-chess/core.mjs';
 const require = createRequire(import.meta.url);
 const {
   persistCustomPuzzle, replacePuzzle, suggestPuzzleId, savePuzzleClassification,
-  savePuzzleMaterial, deleteCustomPuzzle, getClassificationCatalog, updateClassificationCatalog
+  savePuzzleMaterial, deletePuzzleMaterial, deleteCustomPuzzle, deletePuzzle, getClassificationCatalog, updateClassificationCatalog
 } = require('../server/src/chineseChessRootGeneService.js');
 const INITIAL_FEN = 'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR r - - 0 1';
 const UPDATED_FEN = 'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR b - - 0 1';
@@ -297,26 +297,103 @@ test('saves versioned solutions and explanations, and only deletes the custom en
   });
 });
 
-test('all puzzles retain only latest named material and protect shared source files', async () => {
+test('deletes matching records and their unshared files from both manifests', async () => {
+  await withBank(async bankRoot => {
+    const bank = path.resolve(bankRoot, '../..');
+    const id = 'eg_CUSTOM_L1-001';
+    await persistCustomPuzzle({ id, title: '删除测试', fen: INITIAL_FEN }, { bankRoot });
+    const directory = path.join(bankRoot, 'custom', id);
+    await fs.writeFile(path.join(directory, '旧材料.txt'), '旧材料');
+    await fs.mkdir(path.join(bank, 'source'), { recursive: true });
+    await fs.writeFile(path.join(bank, 'source', 'position.fen'), INITIAL_FEN);
+    await fs.writeFile(path.join(bank, 'source', 'shared.txt'), '共用棋谱');
+    await fs.writeFile(path.join(bank, 'source', 'metadata.json'), '{}');
+    await fs.writeFile(path.join(bank, 'manifest.json'), JSON.stringify({ categories: [{ items: [
+      { id, title: '删除测试', fen: 'source/position.fen', metadata: 'source/metadata.json', solutions: ['source/shared.txt'] },
+      { id: 'other', title: '其他棋局', fen: 'source/other.fen', solutions: ['source/shared.txt'] }
+    ] }] }));
+    await assert.rejects(() => deletePuzzle({ id, expectedTitle: '旧名称', expectedFen: INITIAL_FEN }, { bankRoot }), /名称已改变/);
+    await assert.rejects(() => deletePuzzle({ id, expectedTitle: '删除测试', expectedFen: UPDATED_FEN }, { bankRoot }), /局面已改变/);
+    const result = await deletePuzzle({ id, expectedTitle: '删除测试', expectedFen: INITIAL_FEN }, { bankRoot });
+    assert.equal(result.deleted, true);
+    assert.equal(result.sharedFiles, 1);
+    const main = JSON.parse(await fs.readFile(path.join(bank, 'manifest.json'), 'utf8'));
+    const local = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'));
+    assert.deepEqual(main.categories[0].items.map(item => item.id), ['other']);
+    assert.equal(local.categories.find(category => category.key === 'custom').items.length, 0);
+    assert.equal(await fs.readFile(path.join(bank, 'source', 'shared.txt'), 'utf8'), '共用棋谱');
+    for (const file of [path.join(bank, 'source', 'position.fen'), path.join(bank, 'source', 'metadata.json'),
+      path.join(directory, `${id}.fen`), path.join(directory, `${id}.json`), path.join(directory, '旧材料.txt')]) {
+      await assert.rejects(() => fs.access(file), { code: 'ENOENT' });
+    }
+    await assert.rejects(() => fs.access(directory), { code: 'ENOENT' });
+  });
+});
+
+test('restores manifests and files when deletion fails partway through', async () => {
+  await withBank(async bankRoot => {
+    const bank = path.resolve(bankRoot, '../..');
+    const id = 'eg_CUSTOM_L1-001';
+    await persistCustomPuzzle({ id, title: '回滚测试', fen: INITIAL_FEN }, { bankRoot });
+    const manifestFile = path.join(bankRoot, 'manifest.json');
+    const before = await fs.readFile(manifestFile, 'utf8');
+    const directory = path.join(bankRoot, 'custom', id);
+    const unlink = fs.unlink;
+    let calls = 0;
+    fs.unlink = async file => {
+      if (++calls === 2) throw new Error('injected deletion failure');
+      return unlink(file);
+    };
+    try {
+      await assert.rejects(() => deletePuzzle({ id, expectedTitle: '回滚测试', expectedFen: INITIAL_FEN }, { bankRoot }), /injected deletion failure/);
+    } finally {
+      fs.unlink = unlink;
+    }
+    assert.equal(await fs.readFile(manifestFile, 'utf8'), before);
+    assert.equal(await fs.readFile(path.join(directory, `${id}.fen`), 'utf8'), `${INITIAL_FEN}\n`);
+    assert.equal(JSON.parse(await fs.readFile(path.join(directory, `${id}.json`), 'utf8')).id, id);
+    assert.deepEqual(JSON.parse(await fs.readFile(path.join(bank, 'manifest.json'), 'utf8')).categories, []);
+  });
+});
+
+test('opening selection tolerates a deliberately deleted catalog puzzle', async () => {
+  const { selectOpeningPuzzles } = await import('../chinese-chess/academy/opening/opening-catalog.mjs');
+  assert.deepEqual(selectOpeningPuzzles({ categories: [] }, '中炮对屏风马'), []);
+});
+
+test('multiple named materials can be overwritten or deleted independently while shared files remain', async () => {
   await withBank(async bankRoot => {
     const bank = path.resolve(bankRoot, '../..');
     const id = 'eg_CUSTOM_L1-001';
     await persistCustomPuzzle({ id, title: '编辑材料', fen: INITIAL_FEN }, { bankRoot });
     for (const kind of ['solution', 'explanation']) {
       const filename = `${kind}_手工编号12.txt`;
-      const first = await savePuzzleMaterial({ id, kind, version: 12, filename, text: 'first' }, { bankRoot });
-      await savePuzzleMaterial({ id, kind, version: 12, filename, text: 'updated' }, { bankRoot });
+      const first = await savePuzzleMaterial({ id, kind, version: 1, filename, text: 'first' }, { bankRoot });
+      await savePuzzleMaterial({ id, kind, version: 1, filename, text: 'updated' }, { bankRoot });
       assert.match(await fs.readFile(path.join(bankRoot, first.relativePath), 'utf8'), /updated/);
-      await savePuzzleMaterial({ id, kind, version: 13, filename: `${kind}_13.txt`, text: 'new' }, { bankRoot });
+      await savePuzzleMaterial({ id, kind, version: 2, filename: `${kind}_13.txt`, text: 'new' }, { bankRoot });
       const item = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'))
         .categories.find(category => category.key === 'custom').items[0];
-      assert.equal(item[kind === 'solution' ? 'solutions' : 'explanations'].length, 1);
-      await assert.rejects(() => fs.access(path.join(bankRoot, first.relativePath)), { code: 'ENOENT' });
+      assert.equal(item[kind === 'solution' ? 'solutions' : 'explanations'].length, 2);
+      assert.match(await fs.readFile(path.join(bankRoot, first.relativePath), 'utf8'), /updated/);
     }
     const custom = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'))
       .categories.find(category => category.key === 'custom').items[0];
-    assert.equal(custom.solutions.length, 1);
-    assert.equal(custom.explanations.length, 1);
+    assert.equal(custom.solutions.length, 2);
+    assert.equal(custom.explanations.length, 2);
+    const deleted = await deletePuzzleMaterial({
+      id, kind: 'solution', version: 1, expectedCount: 2,
+      expectedPath: `endgame/L1/${custom.solutions[0]}`
+    }, { bankRoot });
+    assert.deepEqual(deleted.files, [`endgame/L1/${custom.solutions[1]}`]);
+    await assert.rejects(() => fs.access(path.join(bankRoot, custom.solutions[0])), { code: 'ENOENT' });
+    const afterDelete = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'))
+      .categories.find(category => category.key === 'custom').items[0];
+    assert.equal(afterDelete.explanations.length, 2);
+    await assert.rejects(() => deletePuzzleMaterial({
+      id, kind: 'solution', version: 1, expectedCount: 2, expectedPath: `endgame/L1/${custom.solutions[0]}`
+    }, { bankRoot }), /已变化/);
+    await assert.rejects(() => savePuzzleMaterial({ id, kind: 'solution', version: 3, text: 'bad' }, { bankRoot }), /已有序号/);
     await fs.mkdir(path.join(bank, 'source'), { recursive: true });
     await fs.writeFile(path.join(bank, 'source', 'answer-1.txt'), 'old');
     await fs.writeFile(path.join(bank, 'source', 'shared.txt'), 'shared');
@@ -336,17 +413,58 @@ test('all puzzles retain only latest named material and protect shared source fi
       version: 2, filename: 'answer-2.txt', text: 'new source version' }, { bankRoot });
     const source = JSON.parse(await fs.readFile(path.join(bank, 'manifest.json'), 'utf8'))
       .categories[0].items[0];
-    assert.deepEqual(source.solutions, ['source/answer-2.txt']);
-    await assert.rejects(() => fs.access(path.join(bank, 'source', 'answer-1.txt')), { code: 'ENOENT' });
+    assert.deepEqual(source.solutions, ['source/answer-1.txt', 'source/answer-2.txt']);
+    assert.match(await fs.readFile(path.join(bank, 'source', 'answer-1.txt'), 'utf8'), /corrected/);
     await savePuzzleMaterial({ id: 'eg_SHARED_L1-001', kind: 'solution',
       version: 2, filename: 'shared-2.txt', text: 'updated shared reference' }, { bankRoot });
+    await assert.rejects(() => savePuzzleMaterial({ id: 'eg_SHARED_L1-001', kind: 'solution',
+      version: 1, filename: 'shared.txt', text: 'must not overwrite shared' }, { bankRoot }), /共用/);
+    const shared = await deletePuzzleMaterial({ id: 'eg_SHARED_L1-001', kind: 'solution',
+      version: 1, expectedCount: 2, expectedPath: 'source/shared.txt' }, { bankRoot });
+    assert.equal(shared.shared, true);
+    assert.deepEqual(shared.files, ['source/shared-2.txt']);
     assert.equal(await fs.readFile(path.join(bank, 'source', 'shared.txt'), 'utf8'), 'shared');
     await savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'explanation',
       version: 1, filename: '说明_1.txt', text: '解说' }, { bankRoot });
     await assert.rejects(() => savePuzzleMaterial({ id, kind: 'solution',
       version: 1, filename: '../escape.txt', text: 'bad' }, { bankRoot }), /文件名/);
     await assert.rejects(() => savePuzzleMaterial({ id: 'eg_SOURCE_L1-001', kind: 'explanation',
-      version: 1, filename: 'answer-2.txt', text: 'bad' }, { bankRoot }), /不属于当前材料列表/);
+      version: 1, filename: 'answer-2.txt', text: 'bad' }, { bankRoot }), /同名文件已存在/);
+  });
+});
+
+test('adding after renumbering avoids filename collisions and failed writes roll back', async () => {
+  await withBank(async bankRoot => {
+    const id = 'eg_CUSTOM_L1-001';
+    await persistCustomPuzzle({ id, title: '材料版本', fen: INITIAL_FEN }, { bankRoot });
+    const first = await savePuzzleMaterial({ id, kind: 'solution', version: 1, text: 'first' }, { bankRoot });
+    const second = await savePuzzleMaterial({ id, kind: 'solution', version: 2, text: 'second' }, { bankRoot });
+    await deletePuzzleMaterial({ id, kind: 'solution', version: 1, expectedCount: 2, expectedPath: first.bankRelativePath }, { bankRoot });
+    const third = await savePuzzleMaterial({ id, kind: 'solution', version: 2, text: 'third' }, { bankRoot });
+    assert.match(third.relativePath, /-003\.txt$/);
+    assert.match(await fs.readFile(path.join(bankRoot, second.relativePath), 'utf8'), /second/);
+    assert.deepEqual(third.files, [second.bankRelativePath, third.bankRelativePath]);
+    const manifestFile = path.join(bankRoot, 'manifest.json');
+    const manifestBefore = await fs.readFile(manifestFile, 'utf8');
+    const rename = fs.rename;
+    let injected = false;
+    fs.rename = async (from, to) => {
+      if (to === manifestFile && !injected) {
+        injected = true;
+        throw new Error('injected material failure');
+      }
+      return rename(from, to);
+    };
+    try {
+      await assert.rejects(() => savePuzzleMaterial({
+        id, kind: 'solution', version: 1, text: 'replacement',
+        expectedCount: 2, expectedPath: second.bankRelativePath
+      }, { bankRoot }), /injected material failure/);
+    } finally {
+      fs.rename = rename;
+    }
+    assert.equal(await fs.readFile(manifestFile, 'utf8'), manifestBefore);
+    assert.match(await fs.readFile(path.join(bankRoot, second.relativePath), 'utf8'), /second/);
   });
 });
 
@@ -415,7 +533,7 @@ test('persists classifications on custom and original puzzles without changing m
       await fs.writeFile(path.join(bank, 'original.json'), JSON.stringify({ classificationPending: true }));
       const input = {
         classifications: [
-          { family: 'tactics', group: 'B类', category: '困子' },
+          { family: 'tactics', group: '位控与诱导', category: '困子' },
           { family: 'attacking', group: '炮类', category: '重炮' }
         ],
         lessonSections: ['observation']
@@ -527,8 +645,8 @@ test('persists Chinese-named positions and rejects IDs already in the main bank'
       const other = 'at_CUSTOM_L2-001';
       const id = 'eg_双炮臣压君_L2-001';
       await persistCustomPuzzle({ id: old, title: '旧棋局', fen: INITIAL_FEN }, { bankRoot });
-      await savePuzzleMaterial({ id: old, kind: 'solution', version: 2, text: '1. 炮二平五' }, { bankRoot });
-      await savePuzzleMaterial({ id: old, kind: 'explanation', version: 2, text: '解说。' }, { bankRoot });
+      await savePuzzleMaterial({ id: old, kind: 'solution', version: 1, text: '1. 炮二平五' }, { bankRoot });
+      await savePuzzleMaterial({ id: old, kind: 'explanation', version: 1, text: '解说。' }, { bankRoot });
       await persistCustomPuzzle({ id: other, title: '另一局', fen: INITIAL_FEN, confirmedDuplicateIds: [old] }, { bankRoot });
       const input = {
         id, title: '双炮臣压君', fen: INITIAL_FEN, replaceId: old, expectedTitle: '旧棋局',
@@ -545,10 +663,10 @@ test('persists Chinese-named positions and rejects IDs already in the main bank'
       assert.deepEqual(items[0].previousIds, [old]);
       assert.match(await fs.readFile(path.join(bankRoot, items[0].solutions[0]), 'utf8'), /炮二平五/);
       assert.match(await fs.readFile(path.join(bankRoot, items[0].explanations[0]), 'utf8'), /解说/);
-      await fs.access(path.join(bankRoot, 'custom', old, `${old}-002.txt`));
+      await fs.access(path.join(bankRoot, 'custom', old, `${old}-001.txt`));
       const metadata = JSON.parse(await fs.readFile(path.join(bankRoot, items[0].metadata), 'utf8'));
       assert.equal(metadata.id, id);
-      await savePuzzleMaterial({ id, kind: 'solution', version: 3, text: '新答案' }, { bankRoot });
+      await savePuzzleMaterial({ id, kind: 'solution', version: 2, text: '新答案' }, { bankRoot });
     });
   });
 
@@ -566,7 +684,7 @@ test('persists Chinese-named positions and rejects IDs already in the main bank'
       ] }] }));
       const input = {
         id, title: '新棋局', fen: INITIAL_FEN, replaceId: old, expectedTitle: '旧原题',
-        classifications: [{ family: 'tactics', group: 'B类', category: '困子' }], lessonSections: ['practice']
+        classifications: [{ family: 'tactics', group: '位控与诱导', category: '困子' }], lessonSections: ['practice']
       };
       await replacePuzzle(input, { bankRoot });
       const item = JSON.parse(await fs.readFile(mainFile, 'utf8')).categories[0].items[0];

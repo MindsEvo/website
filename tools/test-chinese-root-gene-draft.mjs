@@ -10,7 +10,7 @@ import { describeLocalServiceError, readServiceResponse } from '../chinese-chess
 import { getCoursePuzzleLevel } from '../chinese-chess/academy/course-puzzle-levels.mjs';
 
 const source = await readFile(new URL('../chinese-chess/rootgene/rootgene-page.mjs', import.meta.url), 'utf8');
-const functions = ['validateBoard', 'toggleRecording', 'updateRecording', 'savePuzzleWhileBusy', 'saveMaterial', 'manageClassification'];
+const functions = ['validateBoard', 'toggleRecording', 'updateRecording', 'selectedClassification', 'deletePuzzle', 'savePuzzleWhileBusy', 'saveMaterial', 'manageClassification', 'initializePage', 'reloadForPuzzle', 'renderDirectory', 'directoryBranchKey'];
 const implementations = functions.map(name => {
   const start = source.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'));
   assert.notEqual(start, -1, `${name} exists`);
@@ -39,25 +39,23 @@ function createEditor() {
     document: { getElementById: element },
     window: { confirm: () => true, prompt: (message, value) => value },
     loadedMaterialFiles: { solution: '', explanation: '' },
+    savedMaterialContents: { solution: '', explanation: '' },
     audio: { stop() {} },
     TYPES: { endgame: { prefix: 'eg' } },
     geneType: { value: 'endgame' }, geneLevel: { value: 'L1' }, geneName: { value: '测试记录' },
+    geneGroup: { value: '兵卒' }, geneCategory: { value: '单兵对王' },
+    classificationGroups: {}, validClassification: () => true,
     solutionText: element('solutionText'), explanationText: element('explanationText'),
     solutionStatus: element('solutionStatus'), explanationStatus: element('explanationStatus'),
     statusText: element('rootGeneStatus'), recordButton: element('recordButton'),
     boardRenders: 0,
-    flushPendingPlacement() {}, cancelEngine() {}, clearSelection() {},
+    flushPendingPlacement() {}, cancelEngine() {}, clearSelection() {}, updateNameFormat() {},
     exitNotationPlayback() {}, updateBoardControls() {},
     renderBoard() { context.boardRenders += 1; },
     stopRecording() { context.recording = false; },
+    clearPosition() { context.selectedSavedId = ''; context.selectedPuzzleId = ''; context.materialPuzzle = null; },
     setStatus(message) { context.statusText.textContent = message; },
     setBusy(busy) { context.busy = busy; },
-    selectedClassification() {
-      return {
-        classifications: [{ family: 'endgame', group: '兵卒', category: '单兵对王' }],
-        lessonSections: ['observation']
-      };
-    },
     loadCustomBank: async () => true,
     nextPuzzleId: async () => 'eg_测试记录_L1-001',
     checkPositionDuplicates: async (fen, excludeId, expectedBoardFen) => {
@@ -69,8 +67,9 @@ function createEditor() {
     fetch: async (url, options) => {
       const body = JSON.parse(options.body);
       writes.push({ url, body });
-      if (url.endsWith('/material')) {
-        return Response.json({ relativePath: 'custom/material-001.txt' });
+      if (url.endsWith('/materials')) {
+        return Response.json({ relativePath: 'custom/material-001.txt',
+          bankRelativePath: 'endgame/L1/custom/material-001.txt', files: ['endgame/L1/custom/material-001.txt'] });
       }
       return Response.json({ id: body.id, item: { title: body.title, solutions: [], explanations: [] } });
     }
@@ -86,6 +85,197 @@ function movePawn(context) {
   context.board = context.game.board;
   context.turn = context.game.turn;
 }
+
+test('recording continues after the rear advisor blocks a rook check', () => {
+  const { context } = createEditor();
+  const board = Array.from({ length: 10 }, () => Array(9).fill(null));
+  board[0][4] = 'k';
+  board[0][3] = 'a';
+  board[2][3] = 'a';
+  board[6][0] = 'R';
+  board[9][4] = 'K';
+  context.game = core.createGame({ board, turn: core.RED });
+  context.recordingFen = core.toFen(context.game);
+  context.recording = true;
+  assert.ok(core.makeMove(context.game, { row: 6, col: 0 }, { row: 6, col: 4 }));
+  assert.ok(core.makeMove(context.game, { row: 0, col: 3 }, { row: 1, col: 4 }));
+  context.updateRecording();
+  assert.equal(context.recording, true);
+  assert.equal(context.solutionText.value, '1. 车九平五 后士进五');
+  assert.match(context.solutionStatus.textContent, /已记录 2 着/);
+});
+
+test('piece panel remains available during play, recording and loading', () => {
+  const buttons = [{ disabled: false }, { disabled: false }];
+  const square = { disabled: false };
+  const context = vm.createContext({
+    mode: 'ai-ai', recording: true, loadingPuzzle: true, engineThinking: true,
+    boardElement: { querySelectorAll: () => [square] },
+    panel: { controls: { play: {}, undo: {}, redo: {} }, setPlaying() {} },
+    paletteButtons: buttons, firstMoverButton: { disabled: false },
+    document: { querySelectorAll: () => buttons },
+    game: { history: [], redoStack: [] }, solutionText: { value: '' },
+    playbackSnapshot: null, running: false
+  });
+  const start = source.indexOf('function updateBoardControls(');
+  const end = source.indexOf('\nfunction handleBoardClick(', start);
+  vm.runInContext(source.slice(start, end), context);
+  context.updateBoardControls(false);
+  assert.ok(buttons.every(button => !button.disabled));
+  assert.equal(context.firstMoverButton.disabled, false);
+  assert.equal(square.disabled, true);
+});
+
+test('selecting a piece stops play and recording, cancels pending load and preserves the draft', () => {
+  const { context } = createEditor();
+  Object.assign(context, {
+    mode: 'ai-ai', recording: true, loadingPuzzle: true,
+    puzzleLoadToken: 3, materialToken: 5,
+    selectedBoardSquare: { row: 1, col: 1 }, selectedPalettePiece: null,
+    turnName: () => '红方', getPieceLabel: () => '车',
+    renderPalette() {}, cancelPendingPlacement() {},
+    switchMode(value) { context.mode = value; }
+  });
+  context.solutionText.value = '保留的棋谱';
+  const start = source.indexOf('function prepareBoardEditing(');
+  const end = source.indexOf('\nfunction clearPosition(', start);
+  vm.runInContext(source.slice(start, end), context);
+  context.selectPalettePiece({ dataset: { pieceCode: 'R' } });
+  assert.equal(context.mode, 'manual');
+  assert.equal(context.recording, false);
+  assert.equal(context.loadingPuzzle, false);
+  assert.equal(context.puzzleLoadToken, 4);
+  assert.equal(context.materialToken, 6);
+  assert.equal(context.selectedPalettePiece, 'R');
+  assert.equal(context.solutionText.value, '保留的棋谱');
+  assert.match(context.statusText.textContent, /已结束记录/);
+  assert.match(context.solutionStatus.textContent, /棋谱内容已保留/);
+});
+
+test('delete requires a loaded puzzle and confirmation, and clears the editor after success', async () => {
+  const { context, writes } = createEditor();
+  await context.deletePuzzle();
+  assert.match(context.statusText.textContent, /请先从题库目录载入/);
+  const id = 'eg_测试记录_L1-001';
+  context.materialPuzzle = { id, title: '测试记录' };
+  context.selectedPuzzleId = id;
+  context.selectedSavedId = id;
+  context.materialFen = core.toFen(context.game);
+  context.window.confirm = () => false;
+  await context.deletePuzzle();
+  assert.equal(writes.length, 0);
+  context.window.confirm = () => true;
+  context.fetch = async (url, options) => {
+    writes.push({ url, method: options.method, body: JSON.parse(options.body) });
+    return Response.json({ id, deleted: true, deletedFiles: 3, sharedFiles: 1 });
+  };
+  await context.deletePuzzle();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].method, 'DELETE');
+  assert.deepEqual(writes[0].body, { expectedTitle: '测试记录', expectedFen: core.toFen(context.game) });
+  assert.equal(context.selectedPuzzleId, '');
+  assert.equal(context.geneName.value, '');
+  assert.match(context.statusText.textContent, /已删除.*共用文件已保留/);
+});
+
+test('directory refresh preserves manually opened branches and selected puzzle through searches', () => {
+  const { context } = createEditor();
+  const tree = {
+    branches: [],
+    querySelectorAll: () => tree.branches,
+    replaceChildren() { this.branches = []; },
+    contains: branch => tree.branches.includes(branch),
+    closest: () => null
+  };
+  const addBranch = (label, parent) => {
+    const branch = { firstElementChild: { textContent: label }, parentElement: parent, open: false, closest() { return this; } };
+    tree.branches.push(branch);
+    return branch;
+  };
+  context.bankTree = tree;
+  context.bankBranchState = new Map();
+  context.bankSearch = { value: '' };
+  context.selectedPuzzleId = 'selected';
+  context.loadSavedPuzzle = () => {};
+  context.renderPuzzleBank = (container, manifest, query, selectedId) => {
+    context.renderedSelection = selectedId;
+    const family = addBranch('战术', tree);
+    addBranch(`得子 (${query ? 1 : 2})`, family);
+    if (!query) addBranch('位控', family);
+  };
+  context.renderDirectory();
+  assert.ok(tree.branches.every(branch => !branch.open));
+  tree.branches[0].open = true;
+  tree.branches[1].open = true;
+  tree.branches[2].open = true;
+  context.bankSearch.value = '得子';
+  context.renderDirectory();
+  assert.ok(tree.branches.every(branch => branch.open));
+  assert.equal(context.renderedSelection, 'selected');
+  tree.branches[1].open = false;
+  context.bankSearch.value = '';
+  context.renderDirectory();
+  assert.deepEqual(tree.branches.map(branch => branch.open), [true, false, true]);
+});
+
+test('puzzle selection reloads once and restores its directory state and selection', async () => {
+  const { context } = createEditor();
+  const category = { family: 'endgame', key: 'rook', items: [{ id: 'puzzle', title: '棋局' }] };
+  const branch = { open: true };
+  const storage = new Map();
+  context.PUZZLE_RELOAD_KEY = 'reload';
+  context.sessionStorage = {
+    setItem(key, value) { storage.set(key, value); },
+    getItem(key) { return storage.get(key) || null; },
+    removeItem(key) { storage.delete(key); }
+  };
+  context.window.location = { reload() { context.reloadCount = (context.reloadCount || 0) + 1; } };
+  context.bankTree = { querySelectorAll: () => [branch], scrollTop: 125 };
+  context.directoryBranchKey = () => 'branch';
+  context.bankBranchState = new Map();
+  context.bankSearch = { value: '棋局' };
+  context.resetFen = core.toFen(context.game);
+  context.reloadForPuzzle(category, category.items[0]);
+  assert.equal(context.reloadCount, 1);
+  assert.ok(storage.has('reload'));
+
+  context.bankSearch.value = '';
+  context.bankTree.scrollTop = 0;
+  context.bankBranchState.clear();
+  context.bankManifest = { categories: [category] };
+  context.refreshClassificationGroups = async () => {};
+  context.loadSavedPuzzle = async (restoredCategory, item) => { context.restored = [restoredCategory, item]; };
+  await context.initializePage();
+  assert.equal(context.restored[1].id, 'puzzle');
+  assert.equal(context.bankSearch.value, '棋局');
+  assert.equal(context.bankBranchState.get('branch'), true);
+  assert.equal(context.bankTree.scrollTop, 125);
+  assert.equal(context.busy, false);
+  assert.equal(storage.has('reload'), false);
+  context.restored = null;
+  await context.initializePage();
+  assert.equal(context.restored, null);
+});
+
+test('unsaved material requires confirmation before reload and storage failures are visible', () => {
+  const { context } = createEditor();
+  const category = { family: 'endgame', key: 'rook' };
+  const item = { id: 'puzzle', title: '棋局' };
+  context.resetFen = core.toFen(context.game);
+  context.solutionText.value = '未保存的棋谱';
+  context.window.confirm = () => false;
+  context.reloadForPuzzle(category, item);
+  assert.equal(context.statusText.textContent, '');
+  context.window.confirm = () => true;
+  context.bankTree = { querySelectorAll: () => [], scrollTop: 0 };
+  context.bankSearch = { value: '' };
+  context.bankBranchState = new Map();
+  context.PUZZLE_RELOAD_KEY = 'reload';
+  context.sessionStorage = { setItem() { throw new Error('存储不可用'); } };
+  context.reloadForPuzzle(category, item);
+  assert.match(context.statusText.textContent, /无法刷新页面并载入棋局：存储不可用/);
+  assert.equal(context.solutionText.value, '未保存的棋谱');
+});
 
 test('unsaved position records without a name or classification and persists its starting FEN', async () => {
   const { context, writes } = createEditor();
@@ -215,12 +405,10 @@ for (const action of ['add-group', 'add-category', 'rename-group', 'rename-categ
     context.explanationText.value = '保留解说';
     context.geneGroup = { value: '兵卒' };
     context.geneCategory = { value: '单兵对王' };
-    context.relatedCategories = { selectedOptions: [] };
     context.window.prompt = () => '新分类';
     context.mutateClassificationCatalog = async () => ({ endgame: { 兵卒: ['单兵对王', '新分类'], 新分类: ['单兵对王'] } });
     context.populateGroups = () => {};
     context.populateCategories = () => {};
-    context.populateRelatedCategories = () => {};
     await context.manageClassification(action);
     assert.match(context.statusText.textContent, /分类目录已更新/);
     assert.equal(context.game, game);
@@ -232,6 +420,38 @@ for (const action of ['add-group', 'add-category', 'rename-group', 'rename-categ
     assert.equal(context.explanationText.value, '保留解说');
   });
 }
+
+test('saving an existing puzzle preserves its related classifications without duplicating the new primary', async () => {
+  const { context, writes } = createEditor();
+  const primary = { family: 'endgame', group: '兵卒', category: '单兵对王' };
+  const related = { family: 'tactics', group: '得子', category: '捉双' };
+  const other = { family: 'tactics', group: '得子', category: '串打' };
+  const id = 'eg_测试记录_L1-001';
+  context.materialPuzzle = { id, title: '测试记录', classifications: [primary, related, other] };
+  context.selectedSavedId = id;
+  context.selectedPuzzleId = id;
+  context.materialFen = core.toFen(context.game);
+  context.geneType.value = 'tactics';
+  context.geneGroup.value = related.group;
+  context.geneCategory.value = related.category;
+  context.TYPES.tactics = { prefix: 'tac' };
+  context.nextPuzzleId = async () => 'tac_测试记录_L1-001';
+  await context.savePuzzleWhileBusy();
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].body.classifications, [related, other]);
+});
+
+test('a new puzzle does not inherit classifications from an unrelated loaded puzzle', async () => {
+  const { context, writes } = createEditor();
+  context.materialPuzzle = { title: '旧棋局', classifications: [
+    { family: 'endgame', group: '兵卒', category: '单兵对王' },
+    { family: 'tactics', group: '得子', category: '捉双' }
+  ] };
+  await context.savePuzzleWhileBusy();
+  assert.deepEqual(writes[0].body.classifications, [
+    { family: 'endgame', group: '兵卒', category: '单兵对王' }
+  ]);
+});
 
 test('source puzzle can be renamed and re-leveled in place without replacing the board or materials', async () => {
   const { context, writes } = createEditor();
@@ -356,7 +576,7 @@ test('material failure retains the saved starting position and retries only mate
   movePawn(context);
   const fetch = context.fetch;
   context.fetch = async (url, options) => {
-    if (url.endsWith('/material')) throw new TypeError('Failed to fetch');
+    if (url.endsWith('/materials')) throw new TypeError('Failed to fetch');
     return fetch(url, options);
   };
   await context.saveMaterial('solution');
@@ -365,7 +585,7 @@ test('material failure retains the saved starting position and retries only mate
   context.fetch = fetch;
   await context.saveMaterial('solution');
   assert.equal(writes.length, 2);
-  assert.ok(writes[1].url.endsWith('/material'));
+  assert.ok(writes[1].url.endsWith('/materials'));
   assert.equal(context.game.history.length, 1);
 });
 
@@ -410,13 +630,13 @@ test('invalid notation is rejected and source materials can be overwritten direc
   context.explanationText.value = '解说';
   await context.saveMaterial('explanation');
   assert.equal(writes.length, 1);
-  assert.match(writes[0].url, /original\/material$/);
+  assert.match(writes[0].url, /original\/materials$/);
   assert.match(context.explanationStatus.textContent, /已保存解说/);
 });
 
 test('save prompt defaults to the loaded name and permits manual numbering', async () => {
   const { context, writes } = createEditor();
-  context.materialPuzzle = { id: 'original', rootGene: 'source' };
+  context.materialPuzzle = { id: 'original', rootGene: 'source', explanations: ['source/解说_02.txt'] };
   context.materialFen = context.gameOriginFen;
   context.loadedMaterialFiles.explanation = 'source/解说_02.txt';
   context.explanationText.value = '修订解说';
@@ -427,6 +647,23 @@ test('save prompt defaults to the loaded name and permits manual numbering', asy
   await context.saveMaterial('explanation');
   assert.equal(writes.length, 1);
   assert.equal(writes[0].body.filename, '解说_03.txt');
+});
+
+test('selected sequence controls overwrite and new names do not collide after renumbering', async () => {
+  const { context, writes } = createEditor();
+  context.materialPuzzle = { id: 'eg_测试记录_L1-001', explanations: ['custom/eg_测试记录_L1-001_exp-002.txt'] };
+  context.materialFen = context.gameOriginFen;
+  context.explanationText.value = '新解说';
+  context.document.getElementById('explanationVersion').value = '2';
+  context.window.prompt = (message, value) => {
+    assert.equal(value, 'eg_测试记录_L1-001_exp-003.txt');
+    return value;
+  };
+  await context.saveMaterial('explanation');
+  assert.equal(writes[0].body.version, 2);
+  assert.equal(writes[0].body.expectedCount, 1);
+  assert.equal(writes[0].body.expectedPath, '');
+  assert.equal(writes[0].body.filename, 'eg_测试记录_L1-001_exp-003.txt');
 });
 
 test('cancelling the filename prompt does not save and preserves editor contents', async () => {

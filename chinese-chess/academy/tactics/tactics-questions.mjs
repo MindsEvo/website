@@ -33,7 +33,7 @@ const TACTICS_QUESTIONS_BY_TOPIC = {
 };
 
 export const TACTICS_QUESTIONS = {
-  'A类': [...TACTICS_QUESTIONS_BY_TOPIC['得子与双重攻击'], ...TACTICS_QUESTIONS_BY_TOPIC['闪击与强制手段']],
-  'B类': [...TACTICS_QUESTIONS_BY_TOPIC['引离与诱导'], ...TACTICS_QUESTIONS_BY_TOPIC['牵制与线路控制']],
-  'C类': [...TACTICS_QUESTIONS_BY_TOPIC['弃子与兑子'], ...TACTICS_QUESTIONS_BY_TOPIC['子力调动与攻守转换']]
+  '得子': [...TACTICS_QUESTIONS_BY_TOPIC['得子与双重攻击'], ...TACTICS_QUESTIONS_BY_TOPIC['闪击与强制手段']],
+  '位控与诱导': [...TACTICS_QUESTIONS_BY_TOPIC['引离与诱导'], ...TACTICS_QUESTIONS_BY_TOPIC['牵制与线路控制']],
+  '调动与转换': [...TACTICS_QUESTIONS_BY_TOPIC['弃子与兑子'], ...TACTICS_QUESTIONS_BY_TOPIC['子力调动与攻守转换']]
 };

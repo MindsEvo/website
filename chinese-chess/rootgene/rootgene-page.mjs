@@ -1,5 +1,5 @@
 import { BLACK, RED, createGame, createInitialBoard, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, undoMove, redoMove, parseFen, toFen } from '../core.mjs';
-import { PUZZLE_BANK_BASE, loadPuzzleBank, renderPuzzleBank, collapsePuzzleBank, pairedExplanation } from '../shared/puzzle-bank.mjs';
+import { PUZZLE_BANK_BASE, loadPuzzleBank, renderPuzzleBank } from '../shared/puzzle-bank.mjs';
 import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
 import { getLessonMoveFeedback } from '../shared/lesson-move-feedback.mjs';
@@ -40,7 +40,6 @@ const geneType = document.getElementById('geneType');
 const geneLevel = document.getElementById('geneLevel');
 const geneGroup = document.getElementById('geneGroup');
 const geneCategory = document.getElementById('geneCategory');
-const relatedCategories = document.getElementById('relatedCategories');
 const bankTree = document.getElementById('bankTree');
 const bankSearch = document.getElementById('bankSearch');
 const TYPES = { endgame: { prefix: 'eg', label: '残局基础' }, attacking: { prefix: 'at', label: '基本攻杀' }, tactics: { prefix: 'tac', label: '基本战术' }, opening: { prefix: 'oc', label: '开局' } };
@@ -55,6 +54,7 @@ let pendingPlacementTimer;
 let pendingPlacement;
 let selectedSavedId = '';
 let selectedPuzzleId = '';
+const bankBranchState = new Map();
 let replacementTarget = null;
 let bankManifest = null;
 let paletteSide = RED;
@@ -76,11 +76,14 @@ let loadingPuzzle = false;
 let materialPuzzle = null;
 let materialFen = '';
 let materialToken = 0;
+let materialMutationPending = false;
 let recording = false;
 let recordingFen = '';
 let recordingStart = 0;
 let draftMaterialFen = '';
 const loadedMaterialFiles = { solution: '', explanation: '' };
+const savedMaterialContents = { solution: '', explanation: '' };
+const PUZZLE_RELOAD_KEY = 'rootgene-puzzle-reload';
 let notationPlayback = null;
 let playbackStep = 0;
 let playbackTimer;
@@ -113,7 +116,9 @@ const audio = createBoardAudio(panel, {
 recordButton.addEventListener('click', toggleRecording);
 document.getElementById('saveSolutionButton').addEventListener('click', () => saveMaterial('solution'));
 document.getElementById('saveExplanationButton').addEventListener('click', () => saveMaterial('explanation'));
-solutionVariant.addEventListener('change', () => loadMaterials(Number(solutionVariant.value)));
+solutionVariant.addEventListener('change', () => {
+  if (solutionVariant.value !== '') loadSelectedAnswer(Number(solutionVariant.value));
+});
 solutionText.addEventListener('input', () => {
   cancelEngine();
   exitNotationPlayback();
@@ -130,6 +135,7 @@ boardElement.addEventListener('keydown', handleBoardKeyDown);
 paletteButtons.forEach(button => button.addEventListener('click', () => selectPalettePiece(button)));
 firstMoverButton.addEventListener('click', toggleFirstMover);
 document.getElementById('savePositionButton').addEventListener('click', savePuzzle);
+document.getElementById('deletePuzzleButton').addEventListener('click', deletePuzzle);
 rootSaveButton.addEventListener('click', savePuzzle);
 document.getElementById('checkPositionButton').addEventListener('click', checkPosition);
 document.getElementById('clearPositionButton').addEventListener('click', clearPosition);
@@ -160,12 +166,10 @@ for (const [id, action] of [
 ]) document.getElementById(id).addEventListener('click', () => manageClassification(action));
 
 renderPalette();
-populateRelatedCategories();
 populateGroups();
 updateNameFormat();
 renderBoard();
-loadCustomBank();
-refreshClassificationGroups().catch(error => setStatus(`分类目录载入失败：${error.message}`, 'error'));
+initializePage();
 
 function populateGroups(selected = '') {
   geneGroup.replaceChildren(new Option('请选择组分类', ''));
@@ -192,28 +196,11 @@ function populateCategories(selected = '') {
   geneCategory.value = selected;
 }
 
-function populateRelatedCategories(selected = []) {
-  relatedCategories.replaceChildren();
-  for (const [family, groups] of Object.entries(classificationGroups)) {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = TYPES[family].label;
-    for (const [group, categories] of Object.entries(groups)) {
-      for (const category of categories) {
-        const value = JSON.stringify({ family, group, category });
-        const option = new Option(`${group} → ${category}`, value);
-        option.selected = selected.some(entry => JSON.stringify(entry) === value);
-        optgroup.append(option);
-      }
-    }
-    relatedCategories.append(optgroup);
-  }
-}
-
-function selectedClassification() {
+function selectedClassification(existing = null) {
   const primary = { family: geneType.value, group: geneGroup.value, category: geneCategory.value };
   if (!validClassification(primary, classificationGroups)) throw new Error('请选择主分类的组分类和子分类。');
-  const related = [...relatedCategories.selectedOptions].map(option => JSON.parse(option.value))
-    .filter(entry => JSON.stringify(entry) !== JSON.stringify(primary));
+  const related = (existing?.classifications || []).slice(1)
+    .filter(entry => entry.family !== primary.family || entry.group !== primary.group || entry.category !== primary.category);
   const lessonSections = [geneType.value === 'opening'
     ? (geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation')
     : (geneLevel.value === 'L1' ? 'observation' : 'practice')];
@@ -224,7 +211,6 @@ async function refreshClassificationGroups(selection = {}) {
   classificationGroups = await fetchClassificationGroups();
   populateGroups(selection.group ?? geneGroup.value);
   if (selection.category !== undefined) populateCategories(selection.category);
-  populateRelatedCategories(selection.related || []);
   renderDirectory();
 }
 
@@ -259,8 +245,6 @@ async function manageClassification(action) {
     const nextCategory = action === 'rename-category' ? change.name : category;
     populateGroups(groups[family][nextGroup] ? nextGroup : '');
     populateCategories(groups[family][nextGroup]?.includes(nextCategory) ? nextCategory : '');
-    const related = [...relatedCategories.selectedOptions].map(option => JSON.parse(option.value));
-    populateRelatedCategories(related.filter(entry => groups[entry.family]?.[entry.group]?.includes(entry.category)));
     await loadCustomBank();
     if (materialPuzzle && bankManifest) {
       const current = bankManifest.categories.flatMap(entry => entry.items).find(item => item.id === materialPuzzle.id);
@@ -348,9 +332,6 @@ function updateBoardControls(finished) {
   panel.controls.undo.disabled = (playbackSnapshot ? playbackStep === 0 : !game.history.length) || engineThinking || loadingPuzzle;
   panel.controls.redo.disabled = (playbackSnapshot ? playbackStep === notationPlayback.moves.length : !game.redoStack.length) || engineThinking || loadingPuzzle;
   panel.setPlaying(running);
-  for (const button of [...paletteButtons, firstMoverButton, ...document.querySelectorAll('[data-palette-side]')]) {
-    button.disabled = mode !== 'manual' || recording || loadingPuzzle;
-  }
 }
 
 function handleBoardClick(event) {
@@ -397,7 +378,6 @@ function handleBoardClick(event) {
         board[selectedBoardSquare.row][selectedBoardSquare.col] = null;
         board[row][col] = piece;
         selectedBoardSquare = null;
-        collapsePuzzleBank(bankTree);
         markDirty(`${turnName(piece)}${getPieceLabel(piece)}已摆放到第 ${row + 1} 行第 ${col + 1} 路。`);
         renderBoard();
       };
@@ -476,17 +456,39 @@ function handleBoardKeyDown(event) {
   removeEditorPiece(selectedBoardSquare.row, selectedBoardSquare.col);
 }
 
+function prepareBoardEditing() {
+  if (loadingPuzzle) {
+    puzzleLoadToken += 1;
+    materialToken += 1;
+    loadingPuzzle = false;
+    solutionStatus.textContent = '棋局载入已中断，请重新载入并核对棋谱。';
+    explanationStatus.textContent = '棋局载入已中断，请重新载入并核对解说。';
+  }
+  const wasRecording = recording;
+  if (wasRecording) {
+    stopRecording();
+    cancelEngine();
+    audio.stop();
+    solutionStatus.textContent = '记录已结束，棋谱内容已保留；修改局面后请核对棋谱。';
+  }
+  if (mode !== 'manual') switchMode('manual');
+  return wasRecording;
+}
+
 function selectPalettePiece(button) {
+  const wasRecording = prepareBoardEditing();
   exitNotationPlayback();
   cancelPendingPlacement();
   selectedBoardSquare = null;
   selectedPalettePiece = selectedPalettePiece === button.dataset.pieceCode ? null : button.dataset.pieceCode;
   renderPalette();
-  setStatus(selectedPalettePiece ? `已选择${turnName(selectedPalettePiece)}${getPieceLabel(selectedPalettePiece)}，点击棋盘交叉点放置。` : '已取消棋子选择。', 'ready');
+  const message = selectedPalettePiece ? `已选择${turnName(selectedPalettePiece)}${getPieceLabel(selectedPalettePiece)}，点击棋盘交叉点放置。` : '已取消棋子选择。';
+  setStatus(`${wasRecording ? '已结束记录；' : ''}${message}`, 'ready');
   renderBoard();
 }
 
 function toggleFirstMover() {
+  prepareBoardEditing();
   exitNotationPlayback();
   turn = turn === RED ? BLACK : RED;
   firstMoverButton.textContent = `先手：${turn === RED ? '红方' : '黑方'}`;
@@ -584,7 +586,7 @@ async function checkPositionDuplicates(fen, excludeId = '', expectedBoardFen = f
     button.textContent = `${exact ? '相同局面' : '行棋方不同'}：${classification} · ${item.title} · ${item.id}`;
     button.setAttribute('aria-label', `载入${exact ? '相同' : '行棋方不同'}局面：${classification} · ${item.title} · ${item.id}`);
     button.title = `点击载入 ${item.id}`;
-    button.addEventListener('click', () => loadSavedPuzzle(category, item));
+    button.addEventListener('click', () => reloadForPuzzle(category, item));
     row.append(button);
     if (exact) {
       const replace = document.createElement('button');
@@ -631,6 +633,35 @@ async function savePuzzle() {
   }
 }
 
+async function deletePuzzle() {
+  if (!selectedPuzzleId || !materialPuzzle || selectedPuzzleId !== materialPuzzle.id) {
+    setStatus('请先从题库目录载入要删除的棋局。', 'warning');
+    return;
+  }
+  const { id, title } = materialPuzzle;
+  if (!window.confirm(`删除棋局：${title}\n编号：${id}\n\n将删除题库记录及专属的局面、棋谱、解说等文件；共用文件保留。当前未保存的编辑也将清空。此操作不可撤销，确定删除吗？`)) return;
+  setBusy(true);
+  try {
+    const response = await fetch(`http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle/${encodeURIComponent(id)}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedTitle: title, expectedFen: materialFen })
+    });
+    const result = await readServiceResponse(response, '删除棋局失败');
+    clearPosition();
+    geneName.value = '';
+    updateNameFormat();
+    if (!await loadCustomBank()) {
+      setStatus(`已删除 ${id}，但目录刷新失败，请刷新页面。`, 'warning');
+      return;
+    }
+    setStatus(`已删除 ${id}，清理 ${result.deletedFiles} 个专属文件。${result.sharedFiles ? '共用文件已保留。' : ''}`, 'success');
+  } catch (error) {
+    setStatus(`删除失败：${error.message}`, 'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
 async function savePuzzleWhileBusy(materialStartFen = '') {
   cancelEngine();
   audio.stop();
@@ -644,7 +675,10 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
   catch (error) { setStatus(error.message, 'error'); return; }
   const { title } = name;
   let classification;
-  try { classification = selectedClassification(); }
+  const existing = replacementTarget
+    ? bankManifest?.categories.flatMap(category => category.items).find(item => item.id === replacementTarget.id)
+    : selectedPuzzleId ? materialPuzzle : null;
+  try { classification = selectedClassification(existing); }
   catch (error) { setStatus(error.message, 'error'); return; }
   let confirmedDuplicateIds = [];
   try {
@@ -815,6 +849,68 @@ async function loadCustomBank() {
   }
 }
 
+async function initializePage() {
+  let state;
+  try {
+    const stored = sessionStorage.getItem(PUZZLE_RELOAD_KEY);
+    if (stored) {
+      sessionStorage.removeItem(PUZZLE_RELOAD_KEY);
+      const saved = JSON.parse(stored);
+      if (!saved || typeof saved.id !== 'string' || typeof saved.categoryKey !== 'string'
+        || typeof saved.family !== 'string' || typeof saved.search !== 'string'
+        || !Number.isFinite(saved.scrollTop) || !Array.isArray(saved.branches)
+        || !saved.branches.every(entry => Array.isArray(entry) && entry.length === 2
+          && typeof entry[0] === 'string' && typeof entry[1] === 'boolean')) throw new Error('保存的棋局状态无效。');
+      state = saved;
+      bankSearch.value = state.search;
+      for (const [key, open] of state.branches) bankBranchState.set(key, open);
+      setBusy(true);
+    }
+  } catch (error) {
+    setStatus(`无法恢复棋局：${error.message}`, 'error');
+  }
+  try {
+    const [bankLoaded, classificationError] = await Promise.all([
+      loadCustomBank(),
+      refreshClassificationGroups().then(() => null, error => error)
+    ]);
+    if (!state || !bankLoaded) {
+      if (classificationError) setStatus(`分类目录载入失败：${classificationError.message}`, 'error');
+      return;
+    }
+    const category = bankManifest.categories.find(entry => entry.key === state.categoryKey
+      && entry.family === state.family && entry.items.some(item => item.id === state.id));
+    if (!category) throw new Error(`题库中未找到棋局 ${state.id}。`);
+    await loadSavedPuzzle(category, category.items.find(item => item.id === state.id));
+    bankTree.scrollTop = state.scrollTop;
+    if (classificationError) setStatus(`分类目录载入失败：${classificationError.message}；请重新载入棋局并检查分类。`, 'error');
+  } catch (error) {
+    setStatus(`无法恢复棋局：${error.message}`, 'error');
+  } finally {
+    if (state) setBusy(false);
+  }
+}
+
+function reloadForPuzzle(category, item) {
+  const changedBoard = toFen(createGame({ board, turn })) !== resetFen;
+  const changedMaterials = solutionText.value !== savedMaterialContents.solution
+    || explanationText.value !== savedMaterialContents.explanation;
+  if ((changedBoard || changedMaterials)
+    && !window.confirm(`载入 ${item.title || item.id} 将刷新页面，未保存的局面、棋谱和解说会丢失。确定继续吗？`)) return;
+  for (const branch of bankTree.querySelectorAll('details')) {
+    bankBranchState.set(directoryBranchKey(branch), branch.open);
+  }
+  try {
+    sessionStorage.setItem(PUZZLE_RELOAD_KEY, JSON.stringify({
+      id: item.id, categoryKey: category.key, family: category.family,
+      search: bankSearch.value, branches: [...bankBranchState], scrollTop: bankTree.scrollTop
+    }));
+    window.location.reload();
+  } catch (error) {
+    setStatus(`无法刷新页面并载入棋局：${error.message}`, 'error');
+  }
+}
+
 async function loadSavedPuzzle(category, item) {
   if (toFen(createGame({ board, turn })) !== resetFen
     && !window.confirm(`载入 ${item.title || item.id} 将替换当前棋盘，未保存的局面会丢失。确定继续吗？`)) return;
@@ -850,7 +946,6 @@ async function loadSavedPuzzle(category, item) {
     if (primary) geneType.value = primary.family;
     populateGroups(primary?.group);
     populateCategories(primary?.category);
-    populateRelatedCategories(item.classifications?.slice(1) || []);
     geneName.value = item.title;
     updateNameFormat();
     firstMoverButton.textContent = `先手：${turn === RED ? '红方' : '黑方'}`;
@@ -901,13 +996,28 @@ function changeGeneSelection() {
 
 function renderDirectory() {
   if (!bankManifest) return;
+  for (const branch of bankTree.querySelectorAll('details')) {
+    bankBranchState.set(directoryBranchKey(branch), branch.open);
+  }
   const manifest = {
     ...bankManifest,
     categories: bankManifest.categories.filter(category => TYPES[category.family] || category.family === 'opening')
   };
   bankTree.replaceChildren();
-  renderPuzzleBank(bankTree, manifest, bankSearch.value.trim().toLocaleLowerCase(), selectedPuzzleId, loadSavedPuzzle);
+  renderPuzzleBank(bankTree, manifest, bankSearch.value.trim().toLocaleLowerCase(), selectedPuzzleId, reloadForPuzzle);
+  for (const branch of bankTree.querySelectorAll('details')) {
+    branch.open = bankBranchState.get(directoryBranchKey(branch)) || false;
+  }
   document.getElementById('bankSummary').textContent = `${manifest.categories.reduce((total, category) => total + category.items.length, 0)} 个棋局 · 点击目录载入`;
+}
+
+function directoryBranchKey(branch) {
+  const path = [];
+  while (branch && bankTree.contains(branch)) {
+    path.unshift(branch.firstElementChild.textContent.replace(/ \(\d+\)$/, ''));
+    branch = branch.parentElement.closest('details');
+  }
+  return JSON.stringify(path);
 }
 
 function markDirty(message) {
@@ -985,7 +1095,6 @@ function handleControl(action) {
     cancelEngine();
     audio.stop();
     const changed = action === 'undo' ? undoMove(game) : redoMove(game);
-    if (changed) collapsePuzzleBank(bankTree);
     clearSelection();
     syncGame();
     renderPlayStatus();
@@ -1022,7 +1131,6 @@ function showNotationStep(step) {
   for (const move of notationPlayback.moves.slice(0, playbackStep)) {
     if (!makeMove(game, move.from, move.to)) throw new Error('棋谱演示着法无法应用。');
   }
-  collapsePuzzleBank(bankTree);
   syncGame();
   renderBoard();
   const notationView = document.getElementById('solutionPlayback');
@@ -1132,7 +1240,6 @@ function handlePlaySquare(point) {
       setStatus('当前着法不合法。', 'warning');
       return;
     }
-    collapsePuzzleBank(bankTree);
     clearSelection();
     syncGame();
     running = true;
@@ -1175,7 +1282,6 @@ async function requestEngineMove() {
     if (token !== engineToken) return;
     if (!response.ok) throw new Error(result.error || `引擎请求失败 (${response.status})`);
     if (!result.move || !makeMove(game, result.move.from, result.move.to)) throw new Error('引擎返回了无法应用的着法。');
-    collapsePuzzleBank(bankTree);
     engineThinking = false;
     clearSelection();
     syncGame();
@@ -1210,6 +1316,8 @@ function invalidateMaterials() {
   draftMaterialFen = '';
   loadedMaterialFiles.solution = '';
   loadedMaterialFiles.explanation = '';
+  savedMaterialContents.solution = '';
+  savedMaterialContents.explanation = '';
   solutionText.value = '';
   explanationText.value = '';
   solutionVariant.replaceChildren(new Option('暂无答案', ''));
@@ -1259,21 +1367,32 @@ function updateRecording() {
 }
 
 function updateMaterialVersions() {
+  const solutions = materialPuzzle?.solutions || [];
+  const currentAnswer = solutions.indexOf(loadedMaterialFiles.solution);
   solutionVariant.replaceChildren();
-  for (const [index, file] of (materialPuzzle?.solutions || []).entries()) {
-    solutionVariant.append(new Option(`答案 ${file.match(/-(\d{1,3})\.txt$/)?.[1] || index + 1}`, String(index)));
+  if (solutions.length && currentAnswer < 0) solutionVariant.append(new Option('请选择答案', ''));
+  for (const [index] of solutions.entries()) {
+    solutionVariant.append(new Option(`答案 ${index + 1}`, String(index)));
   }
   if (!solutionVariant.options.length) solutionVariant.append(new Option('暂无答案', ''));
+  else solutionVariant.value = currentAnswer < 0 ? '' : String(currentAnswer);
   for (const kind of ['solution', 'explanation']) {
     const files = materialPuzzle?.[kind === 'solution' ? 'solutions' : 'explanations'] || [];
-    const latest = Math.max(0, ...files.map(file => Number(file.match(/(?:-|_exp-)(\d{1,3})\.txt$/)?.[1] || 1)));
-    document.getElementById(`${kind}Version`).value = String(Math.max(1, latest));
+    const index = files.indexOf(loadedMaterialFiles[kind]);
+    const input = document.getElementById(`${kind}Version`);
+    input.max = String(Math.min(999, files.length + 1));
+    input.value = String(index < 0 ? 1 : index + 1);
   }
 }
 
 function showMaterialList(kind) {
+  renderMaterialList(kind);
+  materialDialog.showModal();
+}
+
+function renderMaterialList(kind) {
   const label = kind === 'solution' ? '答案' : '解说';
-  document.getElementById('materialListTitle').textContent = `${label}链接列表`;
+  document.getElementById('materialListTitle').textContent = `${label}列表`;
   const listStatus = document.getElementById('materialListStatus');
   listStatus.textContent = '';
   materialList.replaceChildren();
@@ -1285,9 +1404,11 @@ function showMaterialList(kind) {
     materialList.append(note);
   }
   for (const [index, file] of files.entries()) {
+    const row = document.createElement('div');
+    row.className = 'material-list-row';
     const link = document.createElement('a');
     link.href = `${PUZZLE_BANK_BASE}${file}`;
-    link.textContent = `${label} ${file.match(/-(\d{1,3})\.txt$/)?.[1] || index + 1} · ${file.split('/').at(-1)}`;
+    link.textContent = `${label} ${index + 1} · ${file.split('/').at(-1)}`;
     link.addEventListener('click', async event => {
       event.preventDefault();
       if (puzzle !== materialPuzzle) return;
@@ -1304,9 +1425,49 @@ function showMaterialList(kind) {
         listStatus.textContent = (kind === 'solution' ? solutionStatus : explanationStatus).textContent;
       }
     });
-    materialList.append(link);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '删除';
+    remove.setAttribute('aria-label', `删除${label} ${index + 1}`);
+    remove.addEventListener('click', () => deleteMaterial(kind, index, file, puzzle));
+    row.append(link, remove);
+    materialList.append(row);
   }
-  materialDialog.showModal();
+}
+
+async function deleteMaterial(kind, index, file, puzzle) {
+  if (puzzle !== materialPuzzle || materialMutationPending) return;
+  const label = kind === 'solution' ? '答案' : '解说';
+  if (!window.confirm(`删除${label} ${index + 1}（${file.split('/').at(-1)}）？\n删除后列表序号会自动调整，其他文件名不变。此操作不可撤销。`)) return;
+  const listStatus = document.getElementById('materialListStatus');
+  materialMutationPending = true;
+  setBusy(true);
+  materialToken += 1;
+  try {
+    const files = puzzle[kind === 'solution' ? 'solutions' : 'explanations'];
+    const response = await fetch(`http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle/${encodeURIComponent(puzzle.id)}/materials`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, version: index + 1, expectedCount: files.length, expectedPath: file })
+    });
+    const result = await readServiceResponse(response, '删除材料失败');
+    if (puzzle !== materialPuzzle) return;
+    if (!Array.isArray(result.files)) throw new Error('服务返回的材料列表无效。');
+    puzzle[kind === 'solution' ? 'solutions' : 'explanations'] = result.files;
+    if (loadedMaterialFiles[kind] === file) {
+      loadedMaterialFiles[kind] = '';
+      savedMaterialContents[kind] = '';
+      (kind === 'solution' ? solutionStatus : explanationStatus).textContent = `已删除${label}；编辑框内容保留。`;
+    }
+    updateMaterialVersions();
+    renderMaterialList(kind);
+    listStatus.textContent = `已删除${label}。${result.shared ? '共用文件已保留。' : ''}`;
+    if (!await loadCustomBank()) listStatus.textContent += '题库目录刷新失败，请刷新页面。';
+  } catch (error) {
+    listStatus.textContent = `删除失败：${describeLocalServiceError(error)}`;
+  } finally {
+    materialMutationPending = false;
+    setBusy(false);
+  }
 }
 
 async function loadMaterialFile(kind, file, token) {
@@ -1319,9 +1480,14 @@ async function loadMaterialFile(kind, file, token) {
     if (token !== materialToken) return false;
     if (kind === 'solution') exitNotationPlayback();
     editor.value = text;
+    savedMaterialContents[kind] = editor.value;
     loadedMaterialFiles[kind] = file;
-    const version = file.match(/-(\d{1,3})\.txt$/)?.[1];
-    if (version) document.getElementById(`${kind}Version`).value = String(Number(version));
+    const files = materialPuzzle?.[kind === 'solution' ? 'solutions' : 'explanations'] || [];
+    const index = files.indexOf(file);
+    if (index >= 0) {
+      document.getElementById(`${kind}Version`).value = String(index + 1);
+      if (kind === 'solution') solutionVariant.value = String(index);
+    }
     status.textContent = `已载入：${file.split('/').at(-1)}`;
     audio.refresh();
     updateBoardControls();
@@ -1330,6 +1496,15 @@ async function loadMaterialFile(kind, file, token) {
     if (token === materialToken) status.textContent = `载入失败：${error.message}；编辑内容已保留。`;
     return false;
   }
+}
+
+async function loadSelectedAnswer(index) {
+  const file = materialPuzzle?.solutions?.[index];
+  if (!file) return;
+  cancelEngine();
+  stopRecording();
+  audio.stop();
+  await loadMaterialFile('solution', file, ++materialToken);
 }
 
 async function loadMaterials(index) {
@@ -1343,9 +1518,10 @@ async function loadMaterials(index) {
   await Promise.all(['solution', 'explanation'].map(async kind => {
     const editor = kind === 'solution' ? solutionText : explanationText;
     const status = kind === 'solution' ? solutionStatus : explanationStatus;
-    const file = kind === 'solution' ? puzzle.solutions?.[index] : pairedExplanation(puzzle, index);
+    const file = kind === 'solution' ? puzzle.solutions?.[index] : puzzle.explanations?.[0];
     editor.value = '';
     loadedMaterialFiles[kind] = '';
+    savedMaterialContents[kind] = '';
     if (!file) { status.textContent = `暂无${kind === 'solution' ? '答案' : '解说'}，可直接编辑。`; return; }
     await loadMaterialFile(kind, file, token);
   }));
@@ -1367,20 +1543,29 @@ async function saveMaterial(kind) {
   const startFen = draftMaterialFen || gameOriginFen;
   const version = Number(document.getElementById(`${kind}Version`).value);
   if (!Number.isInteger(version) || version < 1 || version > 999) { status.textContent = '版本号须为 1–999 的整数。'; return; }
+  const files = !materialPuzzle || materialFen !== startFen ? [] : materialPuzzle[kind === 'solution' ? 'solutions' : 'explanations'] || [];
+  if (version > files.length + 1) { status.textContent = `请选择已有序号或新序号 ${files.length + 1}。`; return; }
   if (kind === 'solution') {
     try { text = formatSolutionNotation(startFen, text); }
     catch (error) { status.textContent = `棋谱校验失败：${error.message}`; return; }
   }
   const label = kind === 'solution' ? '棋谱' : '解说';
-  const suggested = loadedMaterialFiles[kind]?.split('/').at(-1)
-    || `${materialPuzzle?.id || geneName.value.trim() || '棋局'}${kind === 'explanation' ? '_exp' : ''}-${String(version).padStart(3, '0')}.txt`;
-  const enteredName = window.prompt(`保存${label}：可修改文件名；所有棋局只保留最新材料，旧版本将删除。`, suggested);
+  const previousFile = files[version - 1];
+  let suffix = version;
+  const stem = `${materialPuzzle?.id || geneName.value.trim() || '棋局'}${kind === 'explanation' ? '_exp' : ''}`;
+  let suggested = previousFile?.split('/').at(-1);
+  if (!suggested) {
+    do { suggested = `${stem}-${String(suffix++).padStart(3, '0')}.txt`; }
+    while (files.some(file => file.split('/').at(-1) === suggested));
+  }
+  const enteredName = window.prompt(`保存${label} ${version}：可修改文件名。`, suggested);
   if (enteredName === null) return;
   const filename = enteredName.trim();
   if (!/^[\p{L}\p{N}][\p{L}\p{N} _()-]*\.txt$/u.test(filename) || filename.length > 180) {
     status.textContent = '文件名需为文字、数字、下划线或连接符，并以 .txt 结尾。';
     return;
   }
+  if (previousFile && !window.confirm(`覆盖${label} ${version}（${previousFile.split('/').at(-1)}）？`)) return;
   const button = document.getElementById(kind === 'solution' ? 'saveSolutionButton' : 'saveExplanationButton');
   button.disabled = true;
   setBusy(true);
@@ -1393,20 +1578,28 @@ async function saveMaterial(kind) {
     }
     const puzzle = materialPuzzle;
     const token = materialToken;
-    const response = await fetch(`http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle/${encodeURIComponent(puzzle.id)}/material`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, version, filename, text })
+    const response = await fetch(`http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle/${encodeURIComponent(puzzle.id)}/materials`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, version, filename, text, expectedCount: files.length, expectedPath: previousFile || '' })
     });
     const result = await readServiceResponse(response, '保存材料失败');
     if (token !== materialToken) return;
+    if (!Array.isArray(result.files) || typeof result.bankRelativePath !== 'string') throw new Error('服务返回的材料列表无效。');
     const listName = kind === 'solution' ? 'solutions' : 'explanations';
-    const path = result.bankRelativePath || `endgame/L1/${result.relativePath}`;
-    puzzle[listName] = [path];
-    updateMaterialVersions();
+    const path = result.bankRelativePath;
+    puzzle[listName] = result.files;
     loadedMaterialFiles[kind] = path;
-    if (kind === 'solution' && solutionText.value.trim() === editorText) solutionText.value = text;
+    updateMaterialVersions();
+    const editor = kind === 'solution' ? solutionText : explanationText;
+    if (editor.value.trim() === editorText) {
+      if (kind === 'solution') editor.value = text;
+      savedMaterialContents[kind] = editor.value;
+    } else {
+      savedMaterialContents[kind] = text;
+    }
     updateBoardControls();
     document.getElementById(`${kind}Version`).value = String(version);
-    status.textContent = `已保存${label}：${filename}（旧版本已替换，只保留最新）。`;
+    status.textContent = `已保存${label} ${version}：${filename}。`;
     await loadCustomBank();
   } catch (error) {
     status.textContent = `保存失败：${describeLocalServiceError(error)}；编辑内容已保留，请确认服务已启动后重试。`;

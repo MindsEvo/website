@@ -2,24 +2,22 @@ import { explicitClassificationMatches } from '../classification-match.mjs';
 import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../course-puzzle-levels.mjs';
 
 export const TACTICS_GROUPS = {
-  'A类': ['捉双', '串打', '借杀得子', '借将得子', '闪击', '闪将', '抽吃', '顿挫'],
-  'B类': ['引离', '吸引', '诱着', '牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
-  'C类': ['弃子', '先弃后取', '兑子', '腾挪', '迂回', '解将还将', '解杀还杀']
+  '得子': ['捉双', '串打', '借将得子', '借杀得子', '闪击抽吃'],
+  '位控与诱导': ['引离与吸引', '诱着', '牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
+  '调动与转换': ['弃子', '先弃后取', '战术兑子', '腾挪', '迂回', '顿挫', '解将还将', '解杀还杀']
 };
 
 export const TACTICS_CATEGORIES = {
   捉双: ['zhuoshuang', 'shuangchongweixie'],
-  闪击: ['shanji'],
-  闪将: ['shanjiang'],
+  闪击抽吃: ['shanji', 'shanjiang'],
   顿挫: ['duncuo'],
-  引离: ['yinli'],
-  吸引: ['xiyin'],
+  引离与吸引: ['yinli', 'xiyin'],
   牵制: ['qianzhi'],
   拦截: ['lanjie'],
   封锁: ['fengsuo'],
   困子: ['kunzi'],
   弃子: ['qizi'],
-  兑子: ['duizi'],
+  战术兑子: ['duizi'],
   解杀还杀: ['jiesha'],
   腾挪: ['tengnuo'],
   迂回: ['yuhui']

@@ -25,7 +25,8 @@ function editor(text = '1. 兵九进一 卒一进一') {
     materialFen: core.toFen(game), draftMaterialFen: '',
     notationPlayback: null, playbackSnapshot: null, playbackStep: 0,
     playbackTimer: undefined, running: false, solutionText: { value: text },
-    bankTree: {}, collapsePuzzleBank() {},
+    bankTree: {}, collapseCalls: 0,
+    collapsePuzzleBank() { context.collapseCalls += 1; },
     document: {
       getElementById: () => view,
       createElement: tagName => ({
@@ -61,6 +62,7 @@ function editor(text = '1. 兵九进一 卒一进一') {
 test('current move highlights on play, step, reset and click; exiting restores the editor', () => {
   const { context, view } = editor();
   context.handleNotationControl('play');
+  assert.equal(context.collapseCalls, 0);
   assert.equal(view.hidden, false);
   assert.equal(context.solutionText.hidden, true);
   const buttons = view.querySelectorAll('button');

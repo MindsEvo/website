@@ -509,8 +509,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -531,8 +531,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -553,8 +553,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -575,8 +575,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -644,12 +644,12 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "吸引"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             },
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -671,7 +671,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -693,7 +693,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -715,8 +715,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -759,7 +759,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             },
             {
@@ -857,7 +857,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -879,8 +879,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -1011,7 +1011,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -1445,7 +1445,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -1606,7 +1606,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -1650,8 +1650,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -1738,8 +1738,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -1892,7 +1892,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "腾挪"
             }
           ],
@@ -2002,7 +2002,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -2024,7 +2024,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "腾挪"
             }
           ],
@@ -2112,7 +2112,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -2332,8 +2332,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -2376,8 +2376,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -2398,7 +2398,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -3090,7 +3090,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3116,7 +3116,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3142,7 +3142,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3166,7 +3166,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3192,7 +3192,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3216,7 +3216,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3242,7 +3242,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -3266,8 +3266,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪将"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -4726,7 +4726,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -4748,7 +4748,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -4770,8 +4770,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -4792,8 +4792,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "引离"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -4814,8 +4814,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "吸引"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -4836,8 +4836,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
-              "category": "吸引"
+              "group": "位控与诱导",
+              "category": "引离与吸引"
             }
           ],
           "lessonSections": [
@@ -4892,7 +4892,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -4916,7 +4916,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "捉双"
             }
           ],
@@ -4940,8 +4940,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -4964,8 +4964,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -4988,8 +4988,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "抽吃"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -5046,7 +5046,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -5070,7 +5070,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "弃子"
             }
           ],
@@ -5094,7 +5094,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "先弃后取"
             }
           ],
@@ -5118,7 +5118,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "先弃后取"
             }
           ],
@@ -5142,7 +5142,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "牵制"
             }
           ],
@@ -5166,7 +5166,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "牵制"
             }
           ],
@@ -5190,7 +5190,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "迂回"
             }
           ],
@@ -5214,7 +5214,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "迂回"
             }
           ],
@@ -5238,8 +5238,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
-              "category": "兑子"
+              "group": "调动与转换",
+              "category": "战术兑子"
             }
           ],
           "lessonSections": [
@@ -5262,8 +5262,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
-              "category": "兑子"
+              "group": "调动与转换",
+              "category": "战术兑子"
             }
           ],
           "lessonSections": [
@@ -5286,7 +5286,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "调动与转换",
               "category": "顿挫"
             }
           ],
@@ -5310,7 +5310,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "调动与转换",
               "category": "顿挫"
             }
           ],
@@ -5337,7 +5337,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "堵塞"
             }
           ],
@@ -5361,7 +5361,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "堵塞"
             }
           ],
@@ -5385,31 +5385,36 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "拦截"
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
-          "id": "tac_拦截_L1-001",
+          "id": "tac_拦截_L3-001",
           "title": "拦截",
           "label": "拦截",
-          "fen": "custom/tac_拦截_L1-001/tac_拦截_L1-001.fen",
-          "metadata": "custom/tac_拦截_L1-001/tac_拦截_L1-001.json",
-          "solutions": [],
+          "fen": "custom/tac_拦截_L3-001/tac_拦截_L3-001.fen",
+          "metadata": "custom/tac_拦截_L3-001/tac_拦截_L3-001.json",
+          "solutions": [
+            "custom/tac_拦截_L3-001/tac_拦截_L3-001-001.txt"
+          ],
           "explanations": [
-            "custom/tac_拦截_L1-001/tac_拦截_L1-001_exp-001.txt"
+            "custom/tac_拦截_L3-001/tac_拦截_L3-001_exp-001.txt"
           ],
           "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_拦截_L1-001"
+          ]
         },
         {
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "拦截"
             }
           ],
@@ -5421,7 +5426,9 @@
           "label": "拦截",
           "fen": "custom/tac_拦截_L1-002/tac_拦截_L1-002.fen",
           "metadata": "custom/tac_拦截_L1-002/tac_拦截_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_拦截_L1-002/tac_拦截_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/tac_拦截_L1-002/tac_拦截_L1-002_exp-001.txt"
           ],
@@ -5433,7 +5440,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "腾挪"
             }
           ],
@@ -5457,7 +5464,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "腾挪"
             }
           ],
@@ -5481,7 +5488,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "封锁"
             }
           ],
@@ -5505,7 +5512,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "封锁"
             }
           ],
@@ -5565,7 +5572,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "困子"
             }
           ],
@@ -5589,7 +5596,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "困子"
             }
           ],
@@ -5631,7 +5638,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "解将还将"
             }
           ],
@@ -5655,7 +5662,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "解将还将"
             }
           ],
@@ -5679,7 +5686,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "解杀还杀"
             }
           ],
@@ -5703,7 +5710,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "C类",
+              "group": "调动与转换",
               "category": "解杀还杀"
             }
           ],
@@ -5727,7 +5734,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "诱着"
             }
           ],
@@ -5751,7 +5758,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "B类",
+              "group": "位控与诱导",
               "category": "诱着"
             }
           ],
@@ -5981,7 +5988,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6007,7 +6014,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6033,7 +6040,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6059,7 +6066,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6085,7 +6092,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6111,7 +6118,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6133,7 +6140,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6159,7 +6166,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6185,7 +6192,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6207,7 +6214,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6231,7 +6238,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6255,7 +6262,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6281,7 +6288,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6303,7 +6310,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "串打"
             }
           ],
@@ -6328,7 +6335,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6354,7 +6361,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6380,7 +6387,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6410,7 +6417,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6435,7 +6442,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6464,7 +6471,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6493,7 +6500,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6519,7 +6526,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6548,7 +6555,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6574,8 +6581,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6600,8 +6607,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6626,8 +6633,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6652,8 +6659,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6678,8 +6685,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6704,8 +6711,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6730,8 +6737,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -6756,7 +6763,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6782,7 +6789,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6808,7 +6815,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6834,7 +6841,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6860,7 +6867,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6886,7 +6893,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6912,7 +6919,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6938,7 +6945,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -6964,7 +6971,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -6990,7 +6997,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -7016,7 +7023,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借杀得子"
             }
           ],
@@ -7040,8 +7047,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -7069,7 +7076,7 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
+              "group": "得子",
               "category": "借将得子"
             }
           ],
@@ -7095,8 +7102,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -7121,8 +7128,8 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "A类",
-              "category": "闪击"
+              "group": "得子",
+              "category": "闪击抽吃"
             }
           ],
           "lessonSections": [
@@ -7139,6 +7146,110 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_拦截_L1-003",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L1-003/tac_拦截_L1-003.fen",
+          "metadata": "custom/tac_拦截_L1-003/tac_拦截_L1-003.json",
+          "solutions": [
+            "custom/tac_拦截_L1-003/tac_拦截_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_拦截_L1-003/tac_拦截_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_拦截_L1-004",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L1-004/tac_拦截_L1-004.fen",
+          "metadata": "custom/tac_拦截_L1-004/tac_拦截_L1-004.json",
+          "solutions": [
+            "custom/tac_拦截_L1-004/tac_拦截_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_拦截_L1-004/tac_拦截_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_拦截_L1-005",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L1-005/tac_拦截_L1-005.fen",
+          "metadata": "custom/tac_拦截_L1-005/tac_拦截_L1-005.json",
+          "solutions": [
+            "custom/tac_拦截_L1-005/tac_拦截_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_拦截_L1-005/tac_拦截_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "拦截"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_拦截_L3-002",
+          "title": "拦截",
+          "label": "拦截",
+          "fen": "custom/tac_拦截_L3-002/tac_拦截_L3-002.fen",
+          "metadata": "custom/tac_拦截_L3-002/tac_拦截_L3-002.json",
+          "solutions": [
+            "custom/tac_拦截_L3-002/tac_拦截_L3-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_拦截_L3-002/tac_拦截_L3-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
           "rootGene": "manual"
         }
       ]

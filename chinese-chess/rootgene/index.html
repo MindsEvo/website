@@ -39,8 +39,6 @@
             <button id="deleteClassificationCategory" type="button">删除子类</button>
           </div>
           <label class="select-line"><span>参考级别:</span><select id="geneLevel" aria-label="参考级别"><option value="L1">L1</option><option value="L2">L2</option><option value="L3">L3</option></select></label>
-          <label for="relatedCategories">关联分类（可多选）</label>
-          <select id="relatedCategories" multiple aria-label="关联分类"></select>
           <label for="geneName">棋局名称或完整编号</label>
           <input id="geneName" type="text" placeholder="双炮臣压君 或 eg_双炮臣压君_L2-001" aria-label="棋局名称或完整编号" />
           <p id="nameFormat" class="name-format"></p>
@@ -69,6 +67,7 @@
           <div class="action-buttons">
             <button id="checkPositionButton" type="button">检查相同局面</button>
             <button id="savePositionButton" type="button" class="action-save">▣ 保存到题库</button>
+            <button id="deletePuzzleButton" type="button" class="action-delete">删除已载入棋局</button>
             <button id="clearPositionButton" type="button" class="action-clear">▧ 清空结果</button>
           </div>
           <div id="positionMatches" aria-live="polite"></div>
@@ -100,7 +99,7 @@
         <select id="solutionVariant" aria-label="选择答案版本"><option value="">暂无答案</option></select>
         <textarea id="solutionText" spellcheck="false" aria-label="棋谱答案" placeholder="载入答案，或开始记录后走棋；AI-AI 点击播放求解。"></textarea>
         <div id="solutionPlayback" class="solution-playback" role="region" aria-label="棋谱同步演示" hidden></div>
-        <div class="material-version"><label for="solutionVersion">答案版本</label><input id="solutionVersion" type="number" min="1" max="999" value="1" /></div>
+        <div class="material-version"><label for="solutionVersion">答案序号</label><input id="solutionVersion" type="number" min="1" max="999" value="1" /></div>
         <p id="solutionStatus" role="status">摆好局面后可直接开始记录；保存棋谱时会先保存起始局面。</p>
         <div class="material-actions">
           <button id="loadExplanationButton" type="button">解说</button>
@@ -108,8 +107,8 @@
         </div>
         <label for="explanationText">解说内容</label>
         <textarea id="explanationText" spellcheck="false" aria-label="解说内容" placeholder="在此编辑配套解说。"></textarea>
-        <div class="material-version"><label for="explanationVersion">解说版本</label><input id="explanationVersion" type="number" min="1" max="999" value="1" /></div>
-        <p id="explanationStatus" role="status">可直接编辑解说；保存时弹出文件名，可手工添加编号，同名覆盖。</p>
+        <div class="material-version"><label for="explanationVersion">解说序号</label><input id="explanationVersion" type="number" min="1" max="999" value="1" /></div>
+        <p id="explanationStatus" role="status">可直接编辑解说；选择序号保存或新增。</p>
       </section>
       <aside class="rootgene-panel bank-panel" aria-labelledby="bankTitle">
         <h2 class="panel-title" id="bankTitle"><span aria-hidden="true">📚</span> 题库目录</h2>
@@ -134,13 +133,16 @@
     <p>输入棋局名称后，系统按类型、级别和可用序号生成编号；也可输入完整编号，其前缀和级别须与选择一致。已有手工编号仍保留。</p>
     <h3>使用要点</h3>
     <ul>
-      <li>在右侧目录搜索并载入棋局；选择棋子和棋盘交叉点可摆放局面，重置恢复载入或保存的局面。</li>
-      <li>选择主类型、组分类、子分类和级别，可选关联分类；也可新增、重命名分类。删除分类前需先迁移关联棋局。普通课程 L1 进入动态观察，L2/L3 进入操作练习；开局按传统分类进入知识库，按六大思维维度进入开局思维，与级别无关。保存和分类维护需要保持本地服务（端口 8787）运行；如未连接，请在 VS Code 运行“Start MindsEvo local engine server”任务。</li>
-      <li>残局、攻杀、战术和开局的分类与对应教学页面共用；题库目录按这些分类显示，关联分类也会显示同一棋局。开局知识库与开局思维使用不同分类，后者以六大维度记录学习覆盖情况。</li>
+      <li>在右侧目录搜索并载入棋局时页面会整体刷新，保留搜索内容、目录展开状态和当前棋局高亮。未保存的局面、棋谱或解说会在刷新前提示确认。选择棋子和棋盘交叉点可摆放局面，重置恢复载入或保存的局面。</li>
+      <li>选择主类型、组分类、子分类和级别；也可新增、重命名分类。删除分类前需先迁移关联棋局。普通课程 L1 进入动态观察，L2/L3 进入操作练习；开局按传统分类进入知识库，按六大思维维度进入开局思维，与级别无关。保存和分类维护需要保持本地服务（端口 8787）运行；如未连接，请在 VS Code 运行“Start MindsEvo local engine server”任务。</li>
+      <li>残局、攻杀、战术和开局的分类与对应教学页面共用；题库目录按这些分类显示。已有的关联分类暂时保留，同一棋局仍可能显示在多个分类中。开局知识库与开局思维使用不同分类，后者以六大维度记录学习覆盖情况。</li>
+      <li>要删除棋局，请先从题库目录载入，再点击“删除已载入棋局”并核对确认。删除会移除题库记录和专属的局面、棋谱、解说等文件；其他棋局共用的文件会保留。操作不可撤销。</li>
+      <li>战术按“得子”“位控与诱导”（位置控制与诱导）、“调动与转换”（子力调动与攻守转换）三个教学目标组织；闪击、闪将和抽吃原分类合并为“闪击抽吃”。已有棋局按原分类迁移，具体教学归属由编辑者核实调整。</li>
       <li>“检查相同局面”比较棋盘和行棋方。对完全相同的棋局，可选择一条作为替换对象，不会覆盖当前棋盘和输入；确认保存后旧记录被替换，棋谱、解说及原文件保留。行棋方不同的棋局不能作为替换对象。</li>
-      <li>载入棋局后可修改局面、名称、级别和分类，点击“保存到题库”并确认后更新当前棋局；改名或调整类型、级别时系统生成新编号，旧编号保留追溯，不留下重复目录项。改编号时棋谱和解说保留，局面改变后请核对材料是否适用。保存不复位棋盘、不重新加载编辑内容；仅手工棋局可删除。保存棋谱或解说会弹出文件名；来源或手工棋局都会覆盖旧材料，只保留最新版。</li>
-      <li>摆好局面后可直接编辑解说或开始记录，无需先保存局面。填写棋局名称和分类后，保存棋谱或解说会先将对应起始局面保存为手工棋局，再只保留该棋局最新的答案和解说；记录后的当前棋盘保持不变。更新手工棋局的局面会删除其旧棋谱和解说，请先备份。</li>
-      <li>点击“答案”或“解说”弹出当前棋局已保存的链接列表，点击条目只加载对应材料，不打开本地文件选择器，也不更新棋盘。</li>
+      <li>载入棋局后可修改局面、名称、级别和分类，点击“保存到题库”并确认后更新当前棋局；改名或调整类型、级别时系统生成新编号，旧编号保留追溯，不留下重复目录项。改编号时棋谱和解说保留，局面改变后请核对材料是否适用。保存不复位棋盘、不重新加载编辑内容。</li>
+      <li>摆好局面后可直接编辑解说或开始记录，无需先保存局面。填写棋局名称和分类后，保存棋谱或解说会先将对应起始局面保存为手工棋局，记录后的当前棋盘保持不变。更新手工棋局的局面会删除其旧棋谱和解说，请先备份。</li>
+      <li>棋子面板始终可用于选择摆子；对弈或记录时选择棋子或切换先手会停止对弈和记录，返回摆棋，已记录的棋谱保留。载入棋局时这样操作会中断载入。</li>
+      <li>答案和解说分别管理多份材料：选择已有序号保存会确认覆盖，选择下一个序号可新增。点击“答案”或“解说”查看列表，可选择加载或删除；删除后显示序号自动调整，不改变剩余文件名。其他棋局共用的文件不会删除。</li>
       <li>手动模式下，载入或修改棋谱后可点击棋盘下方“播放”自动演示，棋谱同步高亮当前着法并自动滚动，支持暂停、上一步、下一步及速度调节。演示结束后可再次播放；点击棋盘或选择棋子将退出演示，恢复演示前局面和棋谱编辑框。加载和保存棋谱本身不会自动改动棋盘。</li>
       <li>根基因库对弈默认使用系统 AI 引擎最高设置；人机和 AI-AI 页可分别调低难度。实际搜索达到深度或时间上限即结束，结果不保证为正解。</li>
     </ul>

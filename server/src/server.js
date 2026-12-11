@@ -273,7 +273,7 @@ app.put("/api/v1/chinese-chess/root-gene/puzzle/:id/classification", async (req,
   }
 });
 
-app.put("/api/v1/chinese-chess/root-gene/puzzle/:id/material", async (req, res) => {
+app.put(["/api/v1/chinese-chess/root-gene/puzzle/:id/material", "/api/v1/chinese-chess/root-gene/puzzle/:id/materials"], async (req, res) => {
   try {
     const result = await mutateRootGene(() => ChineseChessRootGeneService.savePuzzleMaterial({ ...(req.body || {}), id: req.params.id }));
     return res.json({ ok: true, ...result });
@@ -282,9 +282,18 @@ app.put("/api/v1/chinese-chess/root-gene/puzzle/:id/material", async (req, res) 
   }
 });
 
+app.delete("/api/v1/chinese-chess/root-gene/puzzle/:id/materials", async (req, res) => {
+  try {
+    const result = await mutateRootGene(() => ChineseChessRootGeneService.deletePuzzleMaterial({ ...(req.body || {}), id: req.params.id }));
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    return res.status(Number(error.status) || 500).json({ ok: false, error: error.message || String(error) });
+  }
+});
+
 app.delete("/api/v1/chinese-chess/root-gene/puzzle/:id", async (req, res) => {
   try {
-    const result = await mutateRootGene(() => ChineseChessRootGeneService.deleteCustomPuzzle({ id: req.params.id }));
+    const result = await mutateRootGene(() => ChineseChessRootGeneService.deletePuzzle({ ...(req.body || {}), id: req.params.id }));
     return res.json({ ok: true, ...result });
   } catch (error) {
     return res.status(Number(error.status) || 500).json({ ok: false, error: error.message || String(error) });

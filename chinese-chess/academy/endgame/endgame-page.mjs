@@ -610,7 +610,7 @@ async function loadCoursePuzzles(list, piece, section, groupName) {
       const buttons = document.createElement('div');
       buttons.className = 'endgame-puzzle-list';
       for (const originalPuzzle of puzzles) {
-        const puzzle = course?.classificationFamily === 'tactics' && piece === '闪击' && section === 'practice'
+        const puzzle = course?.classificationFamily === 'tactics' && piece === '闪击抽吃' && section === 'practice'
           ? { ...originalPuzzle, courseDisplaySequence: String(++displaySequence).padStart(3, '0') }
           : originalPuzzle;
         const button = document.createElement('button');

@@ -4,7 +4,7 @@ const NUMBERS = '一二三四五六七八九';
 const PIECES = { 车: 'R', 馬: 'H', 马: 'H', 炮: 'C', 兵: 'P', 卒: 'P', 帅: 'K', 将: 'K', 仕: 'A', 士: 'A', 相: 'E', 象: 'E' };
 const FILE_NUMBER = '[一二三四五六七八九1-9]';
 const MOVE_PATTERN = new RegExp(
-  `(?:(?<route>${FILE_NUMBER})路)?(?:(?<ordinal>前|中|后|${FILE_NUMBER})(?<frontPiece>[车馬马炮兵卒])(?<frontFile>${FILE_NUMBER})?|(?<piece>[车馬马炮兵卒帅将仕士相象])(?<sourceFile>${FILE_NUMBER}))(?<direction>[进退平])(?<target>${FILE_NUMBER})`,
+  `(?:(?<route>${FILE_NUMBER})路)?(?:(?<ordinal>前|中|后|${FILE_NUMBER})(?<frontPiece>[车馬马炮兵卒仕士相象])(?<frontFile>${FILE_NUMBER})?|(?<piece>[车馬马炮兵卒帅将仕士相象])(?<sourceFile>${FILE_NUMBER}))(?<direction>[进退平])(?<target>${FILE_NUMBER})`,
   'g'
 );
 const number = text => NUMBERS.includes(text) ? NUMBERS.indexOf(text) + 1 : Number(text);

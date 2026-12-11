@@ -851,75 +851,129 @@ async function persistCustomPuzzle(input, options = {}) {
   return { id, title, fen, item, relativePath: `web/chinese-chess/bank/endgame/L1/custom/${id}` };
 }
 
+async function materialContext(input, options) {
+  const root = path.resolve(options.bankRoot || DEFAULT_BANK_ROOT);
+  const bankRoot = path.resolve(root, "../..");
+  if (typeof input.id !== "string" || !/^[\p{L}\p{N}_-]{1,200}$/u.test(input.id)) throw httpError(400, "棋局编号无效。");
+  if (!["solution", "explanation"].includes(input.kind)) throw httpError(400, "材料类型无效。");
+  const manifests = await Promise.all([[path.join(bankRoot, "manifest.json"), bankRoot], [path.join(root, "manifest.json"), root]]
+    .map(async ([file, base]) => {
+      const text = await fs.readFile(file, "utf8");
+      const data = JSON.parse(text);
+      if (!Array.isArray(data.categories)) throw httpError(500, "题库清单格式无效。");
+      return { file, base, text, data };
+    }));
+  const entries = manifests.flatMap(manifest => manifest.data.categories.flatMap(category =>
+    (category.items || []).map(item => ({ manifest, category, item }))));
+  const target = entries.find(entry => entry.manifest.base === bankRoot && entry.item.id === input.id)
+    || entries.find(entry => entry.manifest.base === root && entry.category.key === "custom" && entry.item.id === input.id);
+  if (!target) throw httpError(404, "找不到对应棋局，请先保存局面。");
+  const listName = input.kind === "solution" ? "solutions" : "explanations";
+  const files = target.item[listName] || (target.item[listName] = []);
+  if (!Array.isArray(files)) throw httpError(500, "棋局材料列表格式无效。");
+  const version = Number(input.version);
+  if (!Number.isInteger(version) || version < 1 || version > 999) throw httpError(400, "序号必须在 1 到 999 之间。");
+  if (input.expectedCount !== undefined && input.expectedCount !== files.length) throw httpError(409, "材料列表已变化，请重新载入棋局。");
+  const resolveFile = (base, relative) => {
+    if (typeof relative !== "string" || !relative || path.isAbsolute(relative)) throw httpError(400, "材料路径无效。");
+    const file = path.resolve(base, relative);
+    if (!file.startsWith(bankRoot + path.sep)) throw httpError(400, "材料路径超出题库。");
+    return file;
+  };
+  const oldFile = files[version - 1];
+  if (input.expectedPath !== undefined) {
+    const expected = input.expectedPath ? resolveFile(bankRoot, input.expectedPath) : null;
+    if (expected !== (oldFile ? resolveFile(target.manifest.base, oldFile) : null)) {
+      throw httpError(409, "所选材料已变化，请重新载入棋局。");
+    }
+  }
+  const referencedElsewhere = file => entries.some(entry =>
+    ["fen", "metadata", "solutions", "explanations", "pgn"].some(key => {
+      const values = Array.isArray(entry.item[key]) ? entry.item[key] : [entry.item[key]];
+      return values.some((value, index) => value && !(entry === target && key === listName && index === version - 1)
+        && resolveFile(entry.manifest.base, value) === file);
+    }));
+  const bankPaths = () => files.map(file => path.relative(bankRoot, resolveFile(target.manifest.base, file)).split(path.sep).join("/"));
+  return { root, bankRoot, target, files, version, oldFile, resolveFile, referencedElsewhere, bankPaths };
+}
+
+async function commitMaterialChange(manifest, changes) {
+  const backups = new Map();
+  for (const { file } of changes) {
+    if (backups.has(file)) continue;
+    try { backups.set(file, await fs.readFile(file)); }
+    catch (error) { if (error.code === "ENOENT") backups.set(file, null); else throw error; }
+  }
+  try {
+    for (const { file, contents } of changes) {
+      if (contents === null) await fs.rm(file, { force: true });
+      else await writeAtomic(file, contents);
+    }
+    await writeAtomic(manifest.file, `${JSON.stringify(manifest.data, null, 2)}\n`);
+  } catch (error) {
+    const rollbackErrors = [];
+    for (const [file, contents] of backups) {
+      try {
+        if (contents === null) await fs.rm(file, { force: true });
+        else await writeAtomic(file, contents);
+      } catch (rollbackError) { rollbackErrors.push(`${file}: ${rollbackError.message}`); }
+    }
+    try { await writeAtomic(manifest.file, manifest.text); }
+    catch (rollbackError) { rollbackErrors.push(`${manifest.file}: ${rollbackError.message}`); }
+    if (rollbackErrors.length) throw httpError(500, `${error.message}；回滚失败：${rollbackErrors.join("；")}`);
+    throw error;
+  }
+}
+
 async function savePuzzleMaterial(input, options = {}) {
-  const root = options.bankRoot || DEFAULT_BANK_ROOT;
-  const id = validateId(input.id);
-  const kind = input.kind;
-  if (kind !== "solution" && kind !== "explanation") throw httpError(400, "kind 必须是 solution 或 explanation。");
+  const context = await materialContext(input, options);
+  const { root, target, files, version, oldFile, resolveFile, referencedElsewhere, bankPaths } = context;
   const text = String(input.text || "").trim();
   if (!text) throw httpError(400, "保存内容不能为空。");
-  const version = Number(input.version);
-  if (!Number.isInteger(version) || version < 1 || version > 999) throw httpError(400, "版本号必须在 001 到 999 之间。");
-
-  let { file: manifestFile, data: manifest } = await readManifest(root);
-  let item = manifest.categories.find(entry => entry.key === "custom")?.items.find(entry => entry.id === id);
-  let materialRoot = root;
-  if (!item) {
-    materialRoot = path.resolve(root, "../..");
-    manifestFile = path.join(materialRoot, "manifest.json");
-    manifest = JSON.parse(await fs.readFile(manifestFile, "utf8"));
-    item = manifest.categories.flatMap(entry => entry.items || []).find(entry => entry.id === id);
-  }
-  if (!item) throw httpError(404, "找不到对应棋局，请先保存局面。");
-
-  const paths = relativePuzzleFiles(id, version);
-  const listName = kind === "solution" ? "solutions" : "explanations";
-  const files = item[listName] || (item[listName] = []);
-  const previousFiles = [...files];
-  const isCustomPuzzle = materialRoot === root;
+  if (version > files.length + 1) throw httpError(400, `请选择已有序号或新序号 ${files.length + 1}。`);
   const filename = input.filename;
   if (filename !== undefined && (typeof filename !== "string"
     || !/^[\p{L}\p{N}][\p{L}\p{N} _()-]*\.txt$/u.test(filename)
     || filename.length > 180)) throw httpError(400, "文件名需为文字、数字、下划线或连接符，并以 .txt 结尾。");
-  const existing = filename && files.find(file => path.posix.basename(file) === filename);
-  const directory = path.posix.dirname(files[0] || (isCustomPuzzle ? paths[kind] : item.fen));
-  const relativePath = filename ? existing || `${directory}/${filename}` : paths[kind];
-  const fullPath = path.resolve(materialRoot, relativePath);
-  if (!fullPath.startsWith(path.resolve(materialRoot) + path.sep)) throw httpError(400, "无效的题库保存路径。");
-  if (!files.includes(relativePath)) {
-    try {
-      await fs.access(fullPath);
-      throw httpError(409, "同名文件已存在且不属于当前材料列表，请更换文件名。");
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
+  const defaultFile = relativePuzzleFiles(input.id, version)[input.kind];
+  const directory = path.posix.dirname(oldFile || files[0] || (target.manifest.base === root ? defaultFile : target.item.fen));
+  let relativePath = filename ? `${directory}/${filename}` : oldFile;
+  if (!relativePath) {
+    let suffix = version;
+    do {
+      const candidate = relativePuzzleFiles(input.id, suffix++)[input.kind];
+      relativePath = target.manifest.base === root ? candidate : `${directory}/${path.posix.basename(candidate)}`;
+      try { await fs.access(resolveFile(target.manifest.base, relativePath)); relativePath = ""; }
+      catch (error) { if (error.code !== "ENOENT") throw error; }
+    } while (!relativePath && suffix <= 10000);
+    if (!relativePath) throw httpError(409, "无法生成未使用的材料文件名。");
   }
-  item[listName] = [relativePath];
+  const fullPath = resolveFile(target.manifest.base, relativePath);
+  const oldPath = oldFile ? resolveFile(target.manifest.base, oldFile) : null;
+  if (fullPath !== oldPath) {
+    try { await fs.access(fullPath); throw httpError(409, "同名文件已存在，请更换文件名。"); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  } else if (referencedElsewhere(fullPath)) {
+    throw httpError(409, "此文件被其他棋局或材料共用，请另存为不同文件名。");
+  }
+  const contents = input.kind === "solution" && !/^#\s*END\s*$/m.test(text) ? `${text}\n# END\n` : `${text}\n`;
+  const changes = [{ file: fullPath, contents }];
+  if (oldPath && oldPath !== fullPath && !referencedElsewhere(oldPath)) changes.push({ file: oldPath, contents: null });
+  if (oldFile) files[version - 1] = relativePath;
+  else files.push(relativePath);
+  await commitMaterialChange(target.manifest, changes);
+  return { id: input.id, kind: input.kind, version, relativePath,
+    bankRelativePath: bankPaths()[version - 1], files: bankPaths() };
+}
 
-  const contents = kind === "solution" && !/^#\s*END\s*$/m.test(text) ? `${text}\n# END\n` : `${text}\n`;
-  await writeAtomic(fullPath, contents);
-  await writeAtomic(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
-  const puzzleDirectory = path.resolve(materialRoot, isCustomPuzzle
-    ? `custom/${id}`
-    : path.posix.dirname(relativePath));
-  const referencedFiles = new Set(manifest.categories.flatMap(category => category.items || [])
-    .flatMap(entry => [...(entry.solutions || []), ...(entry.explanations || [])]));
-  const oldFiles = [...new Set(previousFiles.filter(file => file !== relativePath))];
-  const cleanupErrors = [];
-  for (const oldFile of oldFiles) {
-    const oldPath = path.resolve(materialRoot, oldFile);
-    if (!oldPath.startsWith(puzzleDirectory + path.sep)
-      || !oldPath.startsWith(path.resolve(materialRoot) + path.sep)
-      || referencedFiles.has(oldFile)) continue;
-    try {
-      await fs.rm(oldPath, { force: true });
-    } catch (error) {
-      cleanupErrors.push(error.message);
-    }
-  }
-  if (cleanupErrors.length) throw httpError(500, `最新材料已保存，但旧版本清理失败：${cleanupErrors.join("；")}`);
-  return { id, kind, version, relativePath,
-    bankRelativePath: isCustomPuzzle ? `endgame/L1/${relativePath}` : relativePath };
+async function deletePuzzleMaterial(input, options = {}) {
+  const { target, files, version, oldFile, resolveFile, referencedElsewhere, bankPaths } = await materialContext(input, options);
+  if (!oldFile) throw httpError(404, "该序号的材料不存在，请重新载入棋局。");
+  const file = resolveFile(target.manifest.base, oldFile);
+  const shared = referencedElsewhere(file);
+  files.splice(version - 1, 1);
+  await commitMaterialChange(target.manifest, shared ? [] : [{ file, contents: null }]);
+  return { id: input.id, kind: input.kind, deleted: true, shared, files: bankPaths() };
 }
 
 async function deleteCustomPuzzle(input, options = {}) {
@@ -938,8 +992,121 @@ async function deleteCustomPuzzle(input, options = {}) {
   return { id, deleted: true };
 }
 
+async function deletePuzzle(input, options = {}) {
+  const root = path.resolve(options.bankRoot || DEFAULT_BANK_ROOT);
+  const bankRoot = path.resolve(root, "../..");
+  const realBankRoot = await fs.realpath(bankRoot);
+  const id = input.id;
+  if (typeof id !== "string" || !id || id.length > 200 || typeof input.expectedTitle !== "string"
+    || typeof input.expectedFen !== "string") throw httpError(400, "缺少棋局编号、名称或局面，请重新载入棋局。");
+
+  const mainFile = path.join(bankRoot, "manifest.json");
+  const localFile = path.join(root, "manifest.json");
+  const manifests = await Promise.all([[mainFile, bankRoot], [localFile, root]].map(async ([file, base]) => {
+    const text = await fs.readFile(file, "utf8");
+    const data = JSON.parse(text);
+    if (!Array.isArray(data.categories)) throw httpError(500, "题库清单格式无效。");
+    return { file, base, text, data };
+  }));
+  const entries = manifests.flatMap(manifest => manifest.data.categories.flatMap(category =>
+    (category.items || []).map(item => ({ manifest, category, item }))));
+  const targets = entries.filter(entry => entry.item.id === id);
+  if (!targets.length) throw httpError(404, "棋局不存在，请刷新题库目录。");
+  const selected = targets[0];
+  if (selected.item.title !== input.expectedTitle) throw httpError(409, "棋局名称已改变，请重新载入后删除。");
+
+  function resolveFile(base, relative) {
+    if (typeof relative !== "string" || !relative || path.isAbsolute(relative)) throw httpError(500, "棋局材料路径无效。");
+    const file = path.resolve(base, relative);
+    if (!file.startsWith(bankRoot + path.sep)) throw httpError(500, "棋局材料路径超出题库。");
+    return file;
+  }
+  function filesFor(entry) {
+    const { item, manifest } = entry;
+    return [item.fen, item.metadata, ...(item.solutions || []), ...(item.explanations || []), ...(item.pgn || [])]
+      .filter(Boolean).map(file => resolveFile(manifest.base, file));
+  }
+  const { parseFen: parseBoard } = await import("../../chinese-chess/core.mjs");
+  const selectedFen = await fs.readFile(resolveFile(selected.manifest.base, selected.item.fen), "utf8");
+  const boardKey = fen => {
+    const position = parseBoard(fen);
+    return JSON.stringify([position.board, position.turn]);
+  };
+  if (boardKey(selectedFen) !== boardKey(input.expectedFen)) throw httpError(409, "棋局局面已改变，请重新载入后删除。");
+
+  const referenced = new Set(entries.filter(entry => entry.item.id !== id).flatMap(filesFor));
+  const candidates = new Set(targets.flatMap(filesFor).filter(file => !referenced.has(file)));
+  const ownedDirectories = [];
+  if (CUSTOM_ID_RE.test(id) && targets.some(entry => entry.manifest.base === root && entry.category.key === "custom")) {
+    const directory = path.join(root, "custom", id);
+    async function collectFiles(folder) {
+      let contents;
+      try {
+        const stat = await fs.lstat(folder);
+        if (!stat.isDirectory()) throw httpError(500, "棋局材料目录无效，未删除。");
+        const realFolder = await fs.realpath(folder);
+        if (!realFolder.startsWith(realBankRoot + path.sep)) throw httpError(500, "棋局材料路径超出题库。");
+        contents = await fs.readdir(folder, { withFileTypes: true });
+      } catch (error) {
+        if (error.code === "ENOENT") return;
+        throw error;
+      }
+      for (const entry of contents) {
+        const file = path.join(folder, entry.name);
+        if (entry.isDirectory()) await collectFiles(file);
+        else if (entry.isFile()) {
+          if (!referenced.has(file)) candidates.add(file);
+        } else throw httpError(500, "棋局材料目录包含非普通文件，未删除。");
+      }
+      ownedDirectories.push(folder);
+    }
+    await collectFiles(directory);
+  }
+  const backups = new Map();
+  for (const file of candidates) {
+    try {
+      const parent = await fs.realpath(path.dirname(file));
+      if (parent !== realBankRoot && !parent.startsWith(realBankRoot + path.sep)) throw httpError(500, "棋局材料路径超出题库。");
+      const stat = await fs.lstat(file);
+      if (!stat.isFile()) throw httpError(500, "棋局材料不是普通文件，未删除。");
+      backups.set(file, await fs.readFile(file));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+  const changed = manifests.filter(manifest => targets.some(entry => entry.manifest === manifest));
+  for (const manifest of changed) {
+    for (const category of manifest.data.categories) {
+      category.items = (category.items || []).filter(item => item.id !== id);
+    }
+  }
+  try {
+    for (const manifest of changed) await writeAtomic(manifest.file, `${JSON.stringify(manifest.data, null, 2)}\n`);
+    for (const file of backups.keys()) await fs.unlink(file);
+    for (const directory of ownedDirectories) {
+      try { await fs.rmdir(directory); }
+      catch (error) {
+        if (error.code !== "ENOTEMPTY" && error.code !== "ENOENT") throw error;
+      }
+    }
+  } catch (error) {
+    const rollbackErrors = [];
+    for (const [file, contents] of backups) {
+      try { await writeAtomic(file, contents); }
+      catch (rollbackError) { rollbackErrors.push(`${file}: ${rollbackError.message}`); }
+    }
+    for (const manifest of changed) {
+      try { await writeAtomic(manifest.file, manifest.text); }
+      catch (rollbackError) { rollbackErrors.push(`${manifest.file}: ${rollbackError.message}`); }
+    }
+    if (rollbackErrors.length) throw httpError(500, `删除失败：${error.message}；回滚失败：${rollbackErrors.join("；")}`);
+    throw error;
+  }
+  return { id, deleted: true, deletedFiles: backups.size, sharedFiles: targets.flatMap(filesFor).filter(file => referenced.has(file)).length };
+}
+
 module.exports = {
   persistCustomPuzzle, replacePuzzle, suggestPuzzleId, savePuzzleClassification,
-  savePuzzleMaterial, deleteCustomPuzzle, getClassificationCatalog,
+  savePuzzleMaterial, deletePuzzleMaterial, deleteCustomPuzzle, deletePuzzle, getClassificationCatalog,
   updateClassificationCatalog, parseFen, validateId
 };

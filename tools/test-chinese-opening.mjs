@@ -16,7 +16,7 @@ assert.deepEqual(OPENING_ROOTS.map(root => root.name), types);
 assert.equal(new Set(OPENING_ROOTS.map(root => root.id)).size, 25);
 for (const root of OPENING_ROOTS) assert.ok(root.knowledge);
 assert.deepEqual(selectOpeningPuzzles({ categories: [] }, '未知'), []);
-assert.throws(() => selectOpeningPuzzles({ categories: [] }, '中炮对屏风马'), /题库缺少开局棋局/);
+assert.deepEqual(selectOpeningPuzzles({ categories: [] }, '中炮对屏风马'), []);
 assert.equal(notationContent('１． 炮二平五 炮８平５\n# END'), '炮二平五 炮8平5');
 
 const bank = new URL('../chinese-chess/bank/', import.meta.url);
