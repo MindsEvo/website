@@ -62,6 +62,7 @@ let puzzleLoadToken = 0;
 let positionCheckToken = 0;
 let selectedBoardSquare = null;
 let resetFen = toFen(createGame({ board, turn }));
+let resetBoardSide = RED;
 let game = createGame({ board, turn });
 let gameOriginFen = resetFen;
 let mode = 'manual';
@@ -330,7 +331,7 @@ function updateBoardControls(finished) {
   const canPlayNotation = mode === 'manual' && !recording && Boolean(solutionText.value.trim());
   panel.controls.play.disabled = loadingPuzzle || (mode === 'manual' ? !canPlayNotation : finished);
   panel.controls.undo.disabled = (playbackSnapshot ? playbackStep === 0 : !game.history.length) || engineThinking || loadingPuzzle;
-  panel.controls.redo.disabled = (playbackSnapshot ? playbackStep === notationPlayback.moves.length : !game.redoStack.length) || engineThinking || loadingPuzzle;
+  panel.controls.redo.disabled = (playbackSnapshot ? playbackStep === notationPlayback.moves.length : !canPlayNotation && !game.redoStack.length) || engineThinking || loadingPuzzle;
   panel.setPlaying(running);
 }
 
@@ -525,6 +526,8 @@ function resetPosition() {
   const position = parseFen(resetFen);
   board = position.board;
   turn = position.turn;
+  panel.setSide(resetBoardSide);
+  humanSide = resetBoardSide;
   game = createGame({ board, turn });
   gameOriginFen = resetFen;
   legalTargets = [];
@@ -627,7 +630,7 @@ async function savePuzzle() {
   flushPendingPlacement();
   setBusy(true);
   try {
-    await savePuzzleWhileBusy();
+    await savePuzzleWhileBusy(draftMaterialFen || (playbackSnapshot ? playbackSnapshot.fen : ''));
   } finally {
     setBusy(false);
   }
@@ -698,11 +701,12 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       if (!window.confirm(`用 ${id} 替换 ${target.id}？\n棋谱、解说和原文件将保留，其他相同局面不会删除。`)) return;
       const response = await fetch('http://localhost:8787/api/v1/chinese-chess/root-gene/replace', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, title, fen: position.fen, replaceId: target.id, expectedTitle: target.title, ...classification })
+        body: JSON.stringify({ id, title, fen: position.fen, boardSide: panel.getSide(), replaceId: target.id, expectedTitle: target.title, ...classification })
       });
       const result = await readServiceResponse(response, '替换失败');
       replacementTarget = null;
       resetFen = position.fen;
+      resetBoardSide = panel.getSide();
       if (!await loadCustomBank()) {
         setStatus(`已替换为 ${result.id}，但目录刷新失败，请刷新页面。`, 'warning');
         return;
@@ -720,7 +724,8 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       setStatus(`已用 ${result.id} 替换 ${result.replacedId}，并按分类和级别加入专题。`, 'success');
       return true;
     }
-    if (selectedPuzzleId && materialPuzzle && !selectedSavedId && !materialStartFen) {
+    if (selectedPuzzleId && materialPuzzle && !selectedSavedId
+      && (!materialStartFen || materialStartFen === materialFen)) {
       const previous = materialPuzzle;
       const positionChanged = position.fen !== materialFen;
       const sameIdentity = title === previous.title
@@ -737,7 +742,7 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       const response = await fetch('http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id, title, fen: position.fen, updateSourceId: selectedPuzzleId,
+          id, title, fen: position.fen, boardSide: panel.getSide(), updateSourceId: selectedPuzzleId,
           expectedTitle: previous.title, expectedFen: materialFen,
           confirmedDuplicateIds: matches.filter(match => match.exact).map(match => match.item.id), ...classification
         })
@@ -747,6 +752,7 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       materialPuzzle = result.item;
       materialFen = position.fen;
       resetFen = position.fen;
+      resetBoardSide = panel.getSide();
       gameOriginFen = position.fen;
       draftMaterialFen = '';
       updateBoardControls();
@@ -792,7 +798,7 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        id, title, fen: position.fen, updateExisting: Boolean(sameCustom), confirmedDuplicateIds, ...classification,
+        id, title, fen: position.fen, boardSide: panel.getSide(), updateExisting: Boolean(sameCustom), confirmedDuplicateIds, ...classification,
         ...(updatingIdentity ? { updateCustomId: selectedSavedId, expectedTitle: materialPuzzle.title, expectedFen: materialFen } : {})
       })
     });
@@ -810,6 +816,7 @@ async function savePuzzleWhileBusy(materialStartFen = '') {
     }
     materialFen = position.fen;
     resetFen = position.fen;
+    resetBoardSide = panel.getSide();
     stopRecording();
     if (!materialStartFen) {
       gameOriginFen = position.fen;
@@ -892,7 +899,7 @@ async function initializePage() {
 }
 
 function reloadForPuzzle(category, item) {
-  const changedBoard = toFen(createGame({ board, turn })) !== resetFen;
+  const changedBoard = toFen(createGame({ board, turn })) !== resetFen || panel.getSide() !== resetBoardSide;
   const changedMaterials = solutionText.value !== savedMaterialContents.solution
     || explanationText.value !== savedMaterialContents.explanation;
   if ((changedBoard || changedMaterials)
@@ -930,6 +937,9 @@ async function loadSavedPuzzle(category, item) {
     if (token !== puzzleLoadToken) return;
     board = position.board;
     turn = position.turn;
+    resetBoardSide = item.boardSide === BLACK ? BLACK : RED;
+    panel.setSide(resetBoardSide);
+    humanSide = resetBoardSide;
     game = createGame({ board, turn });
     gameOriginFen = toFen(game);
     legalTargets = [];
@@ -1080,6 +1090,7 @@ function switchMode(value) {
 
 function handleControl(action) {
   if (mode === 'manual' && !recording && (action === 'play'
+    || (action === 'redo' && solutionText.value.trim())
     || (playbackSnapshot && ['undo', 'redo', 'reset'].includes(action)))) {
     handleNotationControl(action);
     return;
@@ -1159,7 +1170,7 @@ function handleNotationControl(action) {
   audio.stop();
   try {
     if (!playbackSnapshot) {
-      const fen = draftMaterialFen || materialFen || gameOriginFen;
+      const fen = draftMaterialFen || gameOriginFen;
       const parsed = buildNotationPlayback(fen, solutionText.value);
       notationPlayback = parsed;
       playbackSnapshot = { game, origin: gameOriginFen, fen };
@@ -1176,6 +1187,12 @@ function handleNotationControl(action) {
           const number = document.createElement('span');
           number.textContent = `${Math.floor(ply / 2) + 1}.`;
           round.append(number);
+          if (index === 0 && !startsRed) {
+            const emptyRed = document.createElement('span');
+            emptyRed.textContent = '—';
+            emptyRed.setAttribute('aria-label', '第一回合红方为空，黑方先走');
+            round.append(emptyRed);
+          }
           notationView.append(round);
         }
         const button = document.createElement('button');
@@ -1570,17 +1587,25 @@ async function saveMaterial(kind) {
   button.disabled = true;
   setBusy(true);
   try {
-    if (!materialPuzzle || materialFen !== startFen) {
+    if (!materialPuzzle || materialFen !== startFen
+      || (materialPuzzle.boardSide || RED) !== panel.getSide()) {
       if (!await savePuzzleWhileBusy(startFen)) {
         status.textContent = `材料未保存：${statusText.textContent}；编辑内容已保留。`;
         return;
       }
     }
     const puzzle = materialPuzzle;
+    const savedFiles = puzzle[kind === 'solution' ? 'solutions' : 'explanations'] || [];
+    const savedPreviousFile = savedFiles[version - 1];
+    if (savedPreviousFile && savedPreviousFile !== previousFile
+      && !window.confirm(`覆盖${label} ${version}（${savedPreviousFile.split('/').at(-1)}）？`)) {
+      status.textContent = '材料未保存：已取消覆盖；起始局面已保存，编辑内容已保留。';
+      return;
+    }
     const token = materialToken;
     const response = await fetch(`http://localhost:8787/api/v1/chinese-chess/root-gene/puzzle/${encodeURIComponent(puzzle.id)}/materials`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind, version, filename, text, expectedCount: files.length, expectedPath: previousFile || '' })
+      body: JSON.stringify({ kind, version, filename, text, expectedCount: savedFiles.length, expectedPath: savedPreviousFile || '' })
     });
     const result = await readServiceResponse(response, '保存材料失败');
     if (token !== materialToken) return;

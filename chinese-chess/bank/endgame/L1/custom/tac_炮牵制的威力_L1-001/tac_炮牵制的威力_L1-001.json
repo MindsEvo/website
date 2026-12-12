@@ -1,0 +1,27 @@
+{
+  "id": "tac_炮牵制的威力_L1-001",
+  "title": "炮牵制的威力",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 1,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 0,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 2,
+    "p": 1
+  },
+  "fen": "3k5/4a4/3r5/1P2P4/9/3p5/9/1C7/4A4/4K4 w - - 0 1",
+  "boardSide": "red"
+}

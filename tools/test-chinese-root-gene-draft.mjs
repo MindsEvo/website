@@ -41,6 +41,8 @@ function createEditor() {
     loadedMaterialFiles: { solution: '', explanation: '' },
     savedMaterialContents: { solution: '', explanation: '' },
     audio: { stop() {} },
+    panel: { getSide: () => core.RED },
+    resetBoardSide: core.RED,
     TYPES: { endgame: { prefix: 'eg' } },
     geneType: { value: 'endgame' }, geneLevel: { value: 'L1' }, geneName: { value: '测试记录' },
     geneGroup: { value: '兵卒' }, geneCategory: { value: '单兵对王' },
@@ -551,7 +553,38 @@ test('black-first draft records and saves after recording is stopped', async () 
   context.toggleRecording();
   await context.saveMaterial('solution');
   assert.equal(writes[0].body.fen, startFen);
-  assert.equal(writes[1].body.text, '1. 卒一进一');
+  assert.equal(writes[1].body.text, '1. ... 卒一进一');
+});
+
+test('saving materials persists a changed orientation without changing the starting turn', async () => {
+  const { context, writes } = createEditor();
+  context.panel.getSide = () => core.BLACK;
+  context.materialFen = context.gameOriginFen;
+  context.materialPuzzle = { id: 'eg_测试记录_L1-001', title: '测试记录', solutions: [], explanations: [], boardSide: core.RED };
+  context.selectedSavedId = context.materialPuzzle.id;
+  context.selectedPuzzleId = context.materialPuzzle.id;
+  context.solutionText.value = '1. 兵九进一';
+  await context.saveMaterial('solution');
+  assert.equal(writes[0].body.boardSide, core.BLACK);
+  assert.equal(core.createGameFromFen(writes[0].body.fen).turn, core.RED);
+  assert.equal(writes[1].body.text, '1. 兵九进一');
+});
+
+test('saving a changed starting position uses the material list returned by its save', async () => {
+  const { context, writes } = createEditor();
+  context.gameOriginFen = core.toFen(core.createGame({ turn: core.BLACK }));
+  context.materialFen = core.toFen(core.createGame());
+  context.materialPuzzle = { id: 'eg_测试记录_L1-001', solutions: ['old.txt'], explanations: [] };
+  context.solutionText.value = '1. ... 卒一进一';
+  context.savePuzzleWhileBusy = async fen => {
+    context.materialFen = fen;
+    context.materialPuzzle.solutions = ['retained.txt'];
+    return true;
+  };
+  await context.saveMaterial('solution');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].body.expectedCount, 1);
+  assert.equal(writes[0].body.expectedPath, 'retained.txt');
 });
 
 test('missing name preserves recording and explanation without writing either file', async () => {

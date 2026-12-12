@@ -1,0 +1,27 @@
+{
+  "id": "tac_车牵制车马_L1-002",
+  "title": "车牵制车马",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 1,
+    "e": 0,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 0,
+    "P": 0,
+    "p": 0
+  },
+  "fen": "3ak4/4a4/9/9/1R7/9/7nr/4B4/4A4/3K1A3 w - - 0 1",
+  "boardSide": "red"
+}

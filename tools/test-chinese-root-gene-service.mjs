@@ -4,7 +4,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { createGame, toFen } from '../chinese-chess/core.mjs';
+import { createGame, toFen, createGameFromFen } from '../chinese-chess/core.mjs';
+import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -27,6 +28,36 @@ async function withBank(run) {
     await fs.rm(root, { recursive: true, force: true });
   }
 }
+
+test('black-first position and board orientation round-trip independently of materials', async () => {
+    await withBank(async bankRoot => {
+      const id = 'tac_黑先观察_L1-001';
+      const saved = await persistCustomPuzzle({ id, title: '黑先观察', fen: UPDATED_FEN, boardSide: 'black' }, { bankRoot });
+      const text = '1. ... 卒一进一\n2. 兵九进一 马二进三';
+      await savePuzzleMaterial({ id, kind: 'solution', version: 1, text }, { bankRoot });
+      const manifest = JSON.parse(await fs.readFile(path.join(bankRoot, 'manifest.json'), 'utf8'));
+      const item = manifest.categories.find(category => category.key === 'custom').items[0];
+      const fen = await fs.readFile(path.join(bankRoot, item.fen), 'utf8');
+      const metadata = JSON.parse(await fs.readFile(path.join(bankRoot, item.metadata), 'utf8'));
+      assert.equal(item.boardSide, 'black');
+      assert.equal(metadata.boardSide, 'black');
+      assert.equal(createGameFromFen(fen).turn, 'black');
+      assert.equal(buildNotationPlayback(fen, await fs.readFile(path.join(bankRoot, item.solutions[0]), 'utf8')).moves.length, 3);
+      const updated = await persistCustomPuzzle({ id, title: '黑先观察', fen: UPDATED_FEN, boardSide: 'red', updateExisting: true }, { bankRoot });
+      assert.equal(updated.item.boardSide, 'red');
+      assert.deepEqual(updated.item.solutions, item.solutions);
+      assert.equal(createGameFromFen(updated.fen).turn, 'black');
+      const retained = await persistCustomPuzzle({ id, title: '黑先观察', fen: UPDATED_FEN, updateExisting: true }, { bankRoot });
+      assert.equal(retained.item.boardSide, 'red');
+      await assert.rejects(() => persistCustomPuzzle({ id, title: '黑先观察', fen: UPDATED_FEN, boardSide: 'invalid', updateExisting: true }, { bankRoot }), /棋盘朝向/);
+      assert.equal(saved.item.boardSide, 'black');
+      const redFirst = await persistCustomPuzzle({
+        id: 'tac_红先观察_L1-001', title: '红先观察', fen: INITIAL_FEN, boardSide: 'black'
+      }, { bankRoot });
+      assert.equal(redFirst.item.boardSide, 'black');
+      assert.equal(createGameFromFen(redFirst.fen).turn, 'red');
+    });
+});
 
 test('persists a strictly named custom FEN and lists it in the manifest', async () => {
   await withBank(async bankRoot => {

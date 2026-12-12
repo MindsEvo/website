@@ -8,7 +8,7 @@ function notationRounds(fen, notations) {
   notations.forEach((notation, index) => {
     const ply = index + offset;
     if (index === 0 || ply % 2 === 0) {
-      rounds.push(`${Math.floor(ply / 2) + 1}. ${notation}`);
+      rounds.push(`${Math.floor(ply / 2) + 1}. ${index === 0 && offset ? '... ' : ''}${notation}`);
     } else {
       rounds[rounds.length - 1] += ` ${notation}`;
     }

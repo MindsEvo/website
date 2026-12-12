@@ -24,18 +24,20 @@ test('recorded pawn, horse, elephant and cannon moves round-trip exactly', () =>
   assert.equal(formatRecordedNotation(fen, game.history), text);
 });
 
-test('black-first recording and empty recording are valid without ellipsis markers', () => {
+test('black-first recording marks an empty red slot and accepts legacy notation', () => {
   const game = createGameFromFen(toFen(createGame()).replace(' w ', ' b '));
   const fen = toFen(game);
   assert.equal(formatRecordedNotation(fen, []), '');
   assert.ok(makeMove(game, { row: 3, col: 0 }, { row: 4, col: 0 }));
   const text = formatRecordedNotation(fen, game.history);
-  assert.equal(text, '1. 卒一进一');
+  assert.equal(text, '1. ... 卒一进一');
+  assert.deepEqual(buildNotationPlayback(fen, '1. 卒一进一').positions.at(-1), game.board);
   assert.deepEqual(buildNotationPlayback(fen, text).positions.at(-1), game.board);
   assert.throws(() => formatRecordedNotation(toFen(createGame()), game.history), /无法确定|不一致/);
   assert.ok(makeMove(game, { row: 6, col: 0 }, { row: 5, col: 0 }));
   assert.ok(makeMove(game, { row: 0, col: 1 }, { row: 2, col: 2 }));
-  assert.equal(formatRecordedNotation(fen, game.history), '1. 卒一进一\n2. 兵九进一 马二进三');
+  assert.equal(formatRecordedNotation(fen, game.history), '1. ... 卒一进一\n2. 兵九进一 马二进三');
+  assert.throws(() => buildNotationPlayback(toFen(createGame()), text), /第一回合红方为空/);
 });
 
 test('existing per-move notation normalizes to rounds and retains comments', () => {
@@ -100,7 +102,7 @@ test('black rook, horse, cannon and pawn rear moves round-trip', () => {
     const from = { row: rear, col: 4 };
     assert.ok(makeMove(game, from, to), `${notation} is legal`);
     const text = formatRecordedNotation(fen, game.history);
-    assert.equal(text, `1. ${notation}`);
+    assert.equal(text, `1. ... ${notation}`);
     const playback = buildNotationPlayback(fen, text);
     assert.deepEqual(playback.moves[0].from, from);
     assert.deepEqual(playback.moves[0].to, to);
@@ -113,7 +115,7 @@ test('accepts explicit rear-piece notation with or without a source file', () =>
   const expectedTo = { row: 3, col: 3 };
   const game = createGameFromFen(fen);
   assert.ok(makeMove(game, expectedFrom, expectedTo));
-  assert.equal(formatRecordedNotation(fen, game.history), '1. 后马进四');
+  assert.equal(formatRecordedNotation(fen, game.history), '1. ... 后马进四');
   for (const text of ['1. 后马进四', '1. （后）马五进四']) {
     const playback = buildNotationPlayback(fen, text);
     assert.deepEqual(playback.moves[0].from, expectedFrom);
@@ -139,12 +141,12 @@ test('front and rear advisors and elephants round-trip for both sides', () => {
       const game = createGameFromFen(fen);
       const from = { row, col };
       assert.ok(makeMove(game, from, to), `${notation} is legal`);
-      assert.equal(formatRecordedNotation(fen, game.history), `1. ${notation}`);
+      assert.equal(formatRecordedNotation(fen, game.history), `1. ${turn === BLACK ? '... ' : ''}${notation}`);
       const playback = buildNotationPlayback(fen, `1. ${notation}`);
       assert.deepEqual(playback.moves[0].from, from);
       assert.deepEqual(playback.moves[0].to, to);
       assert.deepEqual(playback.positions.at(-1), game.board);
-      assert.equal(formatSolutionNotation(fen, `1. ${notation} // 棋谱`), `1. ${notation}\n// 棋谱`);
+      assert.equal(formatSolutionNotation(fen, `1. ${notation} // 棋谱`), `1. ${turn === BLACK ? '... ' : ''}${notation}\n// 棋谱`);
     }
   }
 });

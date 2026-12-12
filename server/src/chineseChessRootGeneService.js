@@ -53,6 +53,13 @@ function validateId(value) {
   return id;
 }
 
+function puzzleBoardSide(input, previous) {
+  if (input.boardSide !== undefined && !["red", "black"].includes(input.boardSide)) {
+    throw httpError(400, "棋盘朝向必须是 red 或 black。");
+  }
+  return input.boardSide ?? previous?.boardSide ?? "red";
+}
+
 function reservedPuzzleIds(item) {
   return [item.id, item.previousId, item.originalId, ...(Array.isArray(item.previousIds) ? item.previousIds : [])].filter(Boolean);
 }
@@ -403,7 +410,7 @@ async function replacePuzzle(input, options = {}) {
     catch (error) { throw httpError(500, `原棋局材料无法读取：${relative}（${error.message}）`); }
   }
   const previousIds = [...new Set([...(previous.previousIds || []), previous.id])].filter(oldId => oldId !== id);
-  const item = { ...previous, ...classification, id, title, label: title, previousIds };
+  const item = { ...previous, ...classification, id, title, label: title, previousIds, boardSide: puzzleBoardSide(input, previous) };
   delete item.namingPending;
   delete item.classificationPending;
   let directory;
@@ -440,7 +447,7 @@ async function replacePuzzle(input, options = {}) {
       item.explanations = (previous.explanations || []).map(mapFile);
       const metadataPath = path.join(directory, `${id}.json`);
       const metadata = JSON.parse(await fs.readFile(metadataPath, "utf8"));
-      Object.assign(metadata, { id, title, type: CUSTOM_TYPES[prefix], difficulty: level, sequence: Number(sequence), previousIds });
+      Object.assign(metadata, { id, title, type: CUSTOM_TYPES[prefix], difficulty: level, sequence: Number(sequence), previousIds, boardSide: item.boardSide });
       await writeAtomic(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`);
       item.type = CUSTOM_TYPES[prefix];
       item.difficulty = level;
@@ -454,6 +461,7 @@ async function replacePuzzle(input, options = {}) {
       if ("title" in metadata) metadata.title = title;
       if (metadata.metadata) Object.assign(metadata.metadata, { difficulty: level, sequence: Number(sequence) });
       metadata.previousIds = previousIds;
+      metadata.boardSide = item.boardSide;
       const relative = `rootgene-replacements/${id}/${id}.json`;
       await writeAtomic(path.join(bankRoot, relative), `${JSON.stringify(metadata, null, 2)}\n`);
       item.metadata = relative;
@@ -531,7 +539,7 @@ async function updateSourcePuzzle(input, root) {
   const confirmed = Array.isArray(input.confirmedDuplicateIds) ? input.confirmedDuplicateIds : [];
   if (duplicates.some(match => !confirmed.includes(match))) throw httpError(409, "发现未确认的相同局面，请重新检查后保存。");
   const previousIds = [...new Set([...(previous.previousIds || []), ...(id !== previous.id ? [previous.id] : [])])];
-  const changes = { ...classification, id, title, label: title, type: CUSTOM_TYPES[prefix], difficulty: level, previousIds };
+  const changes = { ...classification, id, title, label: title, type: CUSTOM_TYPES[prefix], difficulty: level, previousIds, boardSide: puzzleBoardSide(input, previous) };
   const item = { ...previous, ...changes };
   delete item.namingPending;
   delete item.classificationPending;
@@ -629,7 +637,7 @@ async function updateCustomPuzzleIdentity(input, root) {
   const confirmed = Array.isArray(input.confirmedDuplicateIds) ? input.confirmedDuplicateIds : [];
   if (duplicates.some(match => !confirmed.includes(match))) throw httpError(409, "发现未确认的相同局面，请重新检查后保存。");
   const previousIds = [...new Set([...(previous.previousIds || []), oldId])];
-  const item = { ...previous, ...classification, id, title, label: title, type: CUSTOM_TYPES[prefix], difficulty: level, previousIds };
+  const item = { ...previous, ...classification, id, title, label: title, type: CUSTOM_TYPES[prefix], difficulty: level, previousIds, boardSide: puzzleBoardSide(input, previous) };
   for (const key of ["fen", "metadata"]) item[key] = mapFile(previous[key]);
   for (const key of ["solutions", "explanations", "pgn"]) {
     if (previous[key]) item[key] = previous[key].map(mapFile);
@@ -637,7 +645,7 @@ async function updateCustomPuzzleIdentity(input, root) {
   delete item.namingPending;
   delete item.classificationPending;
   const metadata = JSON.parse(await fs.readFile(path.join(root, previous.metadata), "utf8"));
-  Object.assign(metadata, { id, title, type: CUSTOM_TYPES[prefix], difficulty: level, sequence: Number(sequence), firstMover: fen.split(/\s+/)[1], pieces: counts, fen, previousIds });
+  Object.assign(metadata, { id, title, type: CUSTOM_TYPES[prefix], difficulty: level, sequence: Number(sequence), firstMover: fen.split(/\s+/)[1], pieces: counts, fen, previousIds, boardSide: item.boardSide });
   delete metadata.namingPending;
   delete metadata.classificationPending;
   try {
@@ -727,9 +735,10 @@ async function persistOpeningPuzzle(input, root) {
   }
   const previousIndex = category.items.findIndex(item => item.id === id);
   const previous = previousIndex >= 0 ? category.items[previousIndex] : null;
+  const boardSide = puzzleBoardSide(input, previous);
   const metadata = {
     id, title, type: "opening", difficulty: level, sequence,
-    verified: false, firstMover: fen.split(/\s+/)[1], pieces: counts, fen,
+    verified: false, firstMover: fen.split(/\s+/)[1], pieces: counts, fen, boardSide,
     classifications: classification.classifications
   };
   const item = {
@@ -738,7 +747,7 @@ async function persistOpeningPuzzle(input, root) {
     solutions: previous?.solutions || [], explanations: previous?.explanations || [],
     classifications: classification.classifications,
     lessonSections: classification.lessonSections,
-    type: "opening", difficulty: level, rootGene: "manual"
+    type: "opening", difficulty: level, rootGene: "manual", boardSide
   };
   if (previousIndex >= 0) category.items[previousIndex] = item;
   else category.items.push(item);
@@ -814,6 +823,8 @@ async function persistCustomPuzzle(input, options = {}) {
     return JSON.stringify([position.board, position.turn]);
   };
   const fenChanged = !oldFen || boardKey(oldFen) !== boardKey(fen);
+  const previous = existingIndex >= 0 ? category.items[existingIndex] : null;
+  const boardSide = puzzleBoardSide(input, previous);
   const metadata = {
     id,
     title,
@@ -823,14 +834,14 @@ async function persistCustomPuzzle(input, options = {}) {
     verified: false,
     firstMover: fen.split(/\s+/)[1],
     pieces: counts,
-    fen
+    fen,
+    boardSide
   };
-  const previous = existingIndex >= 0 ? category.items[existingIndex] : null;
   const classification = input.classifications === undefined ? {} : await validateClassificationInput(input, root);
   if (classification.classifications && classification.classifications[0].family !== CUSTOM_TYPES[prefix]) {
     throw httpError(400, "主分类类型必须与手工棋局编号一致。");
   }
-  const item = { ...(previous || {}), ...classification, id, title, label: title, fen: fenFile, metadata: metadataFile, solutions: fenChanged ? [] : previous?.solutions || [], explanations: fenChanged ? [] : previous?.explanations || [], type: CUSTOM_TYPES[prefix], difficulty: level, rootGene: "manual" };
+  const item = { ...(previous || {}), ...classification, id, title, label: title, fen: fenFile, metadata: metadataFile, solutions: fenChanged ? [] : previous?.solutions || [], explanations: fenChanged ? [] : previous?.explanations || [], type: CUSTOM_TYPES[prefix], difficulty: level, rootGene: "manual", boardSide };
   if (existingIndex >= 0) category.items[existingIndex] = item;
   else category.items.push(item);
 

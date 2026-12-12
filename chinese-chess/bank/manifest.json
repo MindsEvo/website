@@ -5854,24 +5854,6 @@
       "label": "牵制",
       "items": [
         {
-          "id": "tac_待定牵制棋局_L1-001",
-          "title": "待定牵制棋局",
-          "fen": "tactics/qianzhi/fen/tac_待定牵制棋局_L1-001.fen",
-          "metadata": "tactics/qianzhi/json/tac_待定牵制棋局_L1-001.json",
-          "solutions": [
-            "tactics/qianzhi/solutions/tac_待定牵制棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/qianzhi/explanation/tac_待定牵制棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/qianzhi/pgn/tac_待定牵制棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_qianzhi_L1-001",
-          "originalTitle": "qianzhi类残局",
-          "namingPending": true
-        },
-        {
           "id": "tac_待定牵制棋局_L2-001",
           "title": "待定牵制棋局",
           "fen": "tactics/qianzhi/fen/tac_待定牵制棋局_L1-002.fen",

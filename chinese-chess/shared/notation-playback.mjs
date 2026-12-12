@@ -13,6 +13,7 @@ export function notationContent(text) {
   return text.split(/\r?\n/).map(line => line.split('//')[0].split('#')[0]).join('\n')
     .replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - '０'.charCodeAt(0)))
     .replace(/[（(]\s*([前中后一二三四五六七八九])\s*[）)]/g, '$1')
+    .replace(/^\s*1\s*[.．、]\s*\.{3}(?=\s)/m, '')
     .replace(/\d+\s*[.．、]/g, '').trim();
 }
 
@@ -22,6 +23,9 @@ export function notationMoveCount(text) {
 
 export function buildNotationPlayback(fen, text) {
   const game = createGameFromFen(fen);
+  if (/^\s*1\s*[.．、]\s*\.{3}(?=\s)/m.test(text) && game.turn === RED) {
+    throw new Error('棋谱第一回合红方为空，但起始局面为红先；请核对并保存先手。');
+  }
   const content = notationContent(text);
   const notations = [...content.matchAll(MOVE_PATTERN)];
   if (!notations.length || content.replace(MOVE_PATTERN, '').trim()) {

@@ -661,6 +661,7 @@ async function loadPuzzle(puzzle, practice = false) {
     if (token !== loadToken) return;
     displayedBoard = parseFen(fen).board;
     game = createGameFromFen(fen);
+    panel.setSide(puzzle.boardSide === 'black' ? 'black' : 'red');
     live = false;
     selectedSquare = null;
     legalTargets = [];
@@ -755,6 +756,12 @@ async function loadVariant(index) {
         number.className = 'endgame-notation-number';
         number.textContent = `${Math.floor(ply / 2) + 1}.`;
         round.append(number);
+        if (index === 0 && !startsRed) {
+          const emptyRed = document.createElement('span');
+          emptyRed.textContent = '—';
+          emptyRed.setAttribute('aria-label', '第一回合红方为空，黑方先走');
+          round.append(emptyRed);
+        }
         notation.append(round);
       }
       const button = document.createElement('button');

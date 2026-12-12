@@ -343,6 +343,7 @@ async function loadPuzzle(category, puzzle) {
     const base = PUZZLE_BANK_BASE;
     const fenText = await fetchText(base + puzzle.fen);
     game = createGameFromFen(fenText);
+    controlPanel.setSide(puzzle.boardSide === 'black' ? 'black' : 'red');
     initialFen = fenText.trim();
     selectedPuzzle = { ...puzzle, category, base };
     selectedSquare = null;

@@ -5154,33 +5154,11 @@
           "label": "牵制",
           "fen": "custom/tac_牵制_L1-001/tac_牵制_L1-001.fen",
           "metadata": "custom/tac_牵制_L1-001/tac_牵制_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_牵制_L1-001/tac_牵制_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_牵制_L1-001/tac_牵制_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "牵制"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_牵制_L1-002",
-          "title": "牵制",
-          "label": "牵制",
-          "fen": "custom/tac_牵制_L1-002/tac_牵制_L1-002.fen",
-          "metadata": "custom/tac_牵制_L1-002/tac_牵制_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_牵制_L1-002/tac_牵制_L1-002_exp-001.txt"
           ],
           "type": "tactics",
           "difficulty": "L1",
@@ -7381,6 +7359,205 @@
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车牵制车炮_L1-001",
+          "title": "车牵制车炮",
+          "label": "车牵制车炮",
+          "fen": "custom/tac_车牵制车炮_L1-001/tac_车牵制车炮_L1-001.fen",
+          "metadata": "custom/tac_车牵制车炮_L1-001/tac_车牵制车炮_L1-001.json",
+          "solutions": [
+            "custom/tac_车牵制车炮_L1-001/tac_车牵制车炮_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_车牵制车炮_L1-001/tac_车牵制车炮_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_车牵车入门_L1-001",
+            "tac_车牵制_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车牵制车马_L1-001",
+          "title": "车牵制车马",
+          "label": "车牵制车马",
+          "fen": "custom/tac_车牵制车马_L1-001/tac_车牵制车马_L1-001.fen",
+          "metadata": "custom/tac_车牵制车马_L1-001/tac_车牵制车马_L1-001.json",
+          "solutions": [
+            "custom/tac_车牵制车马_L1-001/tac_车牵制车马_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_车牵制车马_L1-001/tac_车牵制车马_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_车牵马入门_L1-001"
+          ],
+          "boardSide": "black"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮连将牵制_L1-001",
+          "title": "炮连将牵制",
+          "label": "炮连将牵制",
+          "fen": "custom/tac_炮连将牵制_L1-001/tac_炮连将牵制_L1-001.fen",
+          "metadata": "custom/tac_炮连将牵制_L1-001/tac_炮连将牵制_L1-001.json",
+          "solutions": [
+            "custom/tac_炮连将牵制_L1-001/tac_炮连将牵制_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_炮连将牵制_L1-001/tac_炮连将牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_炮牵马入门_L1-001",
+            "tac_炮牵制_L1-001"
+          ],
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_摆脱牵制_L1-001",
+          "title": "摆脱牵制",
+          "label": "摆脱牵制",
+          "fen": "custom/tac_摆脱牵制_L1-001/tac_摆脱牵制_L1-001.fen",
+          "metadata": "custom/tac_摆脱牵制_L1-001/tac_摆脱牵制_L1-001.json",
+          "solutions": [
+            "custom/tac_摆脱牵制_L1-001/tac_摆脱牵制_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_摆脱牵制_L1-001/tac_摆脱牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_假牵制_L1-001",
+          "title": "假牵制",
+          "label": "假牵制",
+          "fen": "custom/tac_假牵制_L1-001/tac_假牵制_L1-001.fen",
+          "metadata": "custom/tac_假牵制_L1-001/tac_假牵制_L1-001.json",
+          "solutions": [
+            "custom/tac_假牵制_L1-001/tac_假牵制_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_假牵制_L1-001/tac_假牵制_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_车牵制车马_L1-002",
+          "title": "车牵制车马",
+          "label": "车牵制车马",
+          "fen": "custom/tac_车牵制车马_L1-002/tac_车牵制车马_L1-002.fen",
+          "metadata": "custom/tac_车牵制车马_L1-002/tac_车牵制车马_L1-002.json",
+          "solutions": [
+            "custom/tac_车牵制车马_L1-002/tac_车牵制车马_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_车牵制车马_L1-002/tac_车牵制车马_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "牵制"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_炮牵制的威力_L1-001",
+          "title": "炮牵制的威力",
+          "label": "炮牵制的威力",
+          "fen": "custom/tac_炮牵制的威力_L1-001/tac_炮牵制的威力_L1-001.fen",
+          "metadata": "custom/tac_炮牵制的威力_L1-001/tac_炮牵制的威力_L1-001.json",
+          "solutions": [
+            "custom/tac_炮牵制的威力_L1-001/tac_炮牵制的威力_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_炮牵制的威力_L1-001/tac_炮牵制的威力_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
         }
       ]
     }

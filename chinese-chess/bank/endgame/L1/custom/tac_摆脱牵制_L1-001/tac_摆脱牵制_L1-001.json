@@ -1,0 +1,27 @@
+{
+  "id": "tac_摆脱牵制_L1-001",
+  "title": "摆脱牵制",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 1,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 1,
+    "P": 1,
+    "p": 1
+  },
+  "fen": "4k4/4a4/4b4/p2r5/3c5/9/P2R5/4B4/4A4/2BAK4 b - - 0 1",
+  "boardSide": "red"
+}

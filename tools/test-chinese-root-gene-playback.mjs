@@ -154,3 +154,34 @@ test('recorded draft and black-first notation use their own starting FEN', () =>
   assert.equal(context.game.turn, core.RED);
   assert.equal(context.running, false);
 });
+
+test('changed first mover overrides the previously loaded material FEN', () => {
+  const { context, view } = editor('1. ... 卒一进一');
+  context.gameOriginFen = core.toFen(core.createGame({ turn: core.BLACK }));
+  context.handleNotationControl('redo');
+  assert.equal(context.playbackStep, 1);
+  assert.equal(context.game.board[4][0], 'p');
+  assert.equal(view.children[0].children[1].textContent, '—');
+  assert.equal(view.querySelectorAll('button')[0].dataset.side, 'black');
+});
+
+test('switching all editor play modes and board sides preserves the current turn', () => {
+  const { context } = editor();
+  const start = source.indexOf('function switchMode(');
+  const end = source.indexOf('function handleControl(', start);
+  vm.runInContext(source.slice(start, end), context);
+  context.panel.getSide = () => 'black';
+  context.panel.setMode = () => {};
+  context.renderPlayStatus = () => {};
+  const requestedTurns = [];
+  context.continueEngine = () => requestedTurns.push(context.game.turn);
+  context.game = core.createGame({ turn: core.BLACK });
+  for (const mode of ['manual', 'human-ai', 'ai-ai']) {
+    context.switchMode(mode);
+    assert.equal(context.game.turn, core.BLACK);
+  }
+  context.panel.getSide = () => 'red';
+  context.switchMode('human-ai');
+  assert.equal(context.game.turn, core.BLACK);
+  assert.deepEqual(requestedTurns, [core.BLACK, core.BLACK, core.BLACK, core.BLACK]);
+});
