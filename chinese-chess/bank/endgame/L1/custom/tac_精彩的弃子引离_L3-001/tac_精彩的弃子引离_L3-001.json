@@ -1,0 +1,27 @@
+{
+  "id": "tac_精彩的弃子引离_L3-001",
+  "title": "精彩的弃子引离",
+  "type": "tactics",
+  "difficulty": "L3",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 0,
+    "e": 1,
+    "H": 1,
+    "h": 0,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 0,
+    "P": 1,
+    "p": 1
+  },
+  "fen": "3a1k3/1R2a4/4b1P2/3R4C/9/4C1N2/9/r8/2r1p4/3K5 w - - 0 1",
+  "boardSide": "red"
+}

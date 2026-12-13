@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定吸引棋局_L1-001",
+  "geneId": "tac_弃车吸引绝杀_L1-001",
   "displayInfo": {
-    "chineseName": "待定吸引棋局",
+    "chineseName": "弃车吸引绝杀",
     "originalName": "xiyin类残局"
   },
   "metadata": {
@@ -86,5 +86,25 @@
     ]
   },
   "originalId": "ta_xiyin_L1-001",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "位控与诱导",
+      "category": "吸引"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "id": "tac_弃车吸引绝杀_L1-001",
+  "title": "弃车吸引绝杀",
+  "label": "弃车吸引绝杀",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定吸引棋局_L1-001"
+  ],
+  "boardSide": "red",
+  "fen": "3k1a3/9/3a5/3rRN2C/9/9/9/6n2/5r3/4K4 w - - 0 1",
+  "firstMover": "w"
 }

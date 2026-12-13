@@ -59,6 +59,33 @@ test('black-first position and board orientation round-trip independently of mat
     });
 });
 
+test('stores comprehensive cases and links existing puzzles without duplicating materials', async () => {
+  await withBank(async bankRoot => {
+    const primary = { family: 'tactics', group: '位控与诱导', category: '封锁' };
+    const linked = { family: 'comprehensive', group: '综合运用', category: '中局' };
+    const id = 'tac_组合_L1-001';
+    await persistCustomPuzzle({ id, title: '组合', fen: INITIAL_FEN, classifications: [primary], lessonSections: ['observation'] }, { bankRoot });
+    await savePuzzleMaterial({ id, kind: 'solution', version: 1, text: '1. 炮二平五' }, { bankRoot });
+    const saved = await persistCustomPuzzle({
+      id, title: '组合', fen: INITIAL_FEN, updateExisting: true,
+      classifications: [primary, linked], lessonSections: ['observation'], comprehensiveSections: ['practice']
+    }, { bankRoot });
+    assert.deepEqual(saved.item.classifications, [primary, linked]);
+    assert.deepEqual(saved.item.comprehensiveSections, ['practice']);
+    assert.equal(saved.item.solutions.length, 1);
+    const standalone = await persistCustomPuzzle({
+      id: 'comp_独立案例_L2-001', title: '独立案例', fen: UPDATED_FEN,
+      classifications: [{ ...linked, category: '残局' }], lessonSections: ['practice'], comprehensiveSections: null
+    }, { bankRoot });
+    assert.equal(standalone.item.type, 'comprehensive');
+    await assert.rejects(() => persistCustomPuzzle({
+      id: 'comp_非法展示_L2-001', title: '非法展示', fen: UPDATED_FEN,
+      classifications: [linked], lessonSections: ['practice'], comprehensiveSections: ['quiz'],
+      confirmedDuplicateIds: ['comp_独立案例_L2-001']
+    }, { bankRoot }), /综合运用展示入口无效/);
+  });
+});
+
 test('persists a strictly named custom FEN and lists it in the manifest', async () => {
   await withBank(async bankRoot => {
     const saved = await persistCustomPuzzle({ id: 'eg_CUSTOM_L1-001', title: '手工测试局面', fen: INITIAL_FEN }, { bankRoot });

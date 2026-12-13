@@ -40,9 +40,11 @@ const geneType = document.getElementById('geneType');
 const geneLevel = document.getElementById('geneLevel');
 const geneGroup = document.getElementById('geneGroup');
 const geneCategory = document.getElementById('geneCategory');
+const comprehensivePhase = document.getElementById('comprehensivePhase');
+const comprehensiveSection = document.getElementById('comprehensiveSection');
 const bankTree = document.getElementById('bankTree');
 const bankSearch = document.getElementById('bankSearch');
-const TYPES = { endgame: { prefix: 'eg', label: '残局基础' }, attacking: { prefix: 'at', label: '基本攻杀' }, tactics: { prefix: 'tac', label: '基本战术' }, opening: { prefix: 'oc', label: '开局' } };
+const TYPES = { endgame: { prefix: 'eg', label: '残局基础' }, attacking: { prefix: 'at', label: '基本攻杀' }, tactics: { prefix: 'tac', label: '基本战术' }, opening: { prefix: 'oc', label: '开局' }, comprehensive: { prefix: 'comp', label: '综合运用' } };
 let classificationGroups = Object.fromEntries(Object.entries(CLASSIFICATION_GROUPS).map(([family, groups]) => [
   family, Object.fromEntries(Object.entries(groups).map(([group, categories]) => [group, [...categories]]))
 ]));
@@ -153,9 +155,11 @@ for (const button of document.querySelectorAll('[data-palette-side]')) {
 geneType.addEventListener('change', () => {
   changeGeneSelection();
   populateGroups();
+  syncComprehensiveControls();
 });
 geneLevel.addEventListener('change', changeGeneSelection);
-geneGroup.addEventListener('change', () => { populateCategories(); updateNameFormat(); });
+geneGroup.addEventListener('change', () => { populateCategories(); updateNameFormat(); syncComprehensiveControls(); });
+geneCategory.addEventListener('change', syncComprehensiveControls);
 bankSearch.addEventListener('input', renderDirectory);
 for (const [id, action] of [
   ['addClassificationGroup', 'add-group'],
@@ -197,15 +201,31 @@ function populateCategories(selected = '') {
   geneCategory.value = selected;
 }
 
+function syncComprehensiveControls() {
+  const isPrimary = geneType.value === 'comprehensive';
+  comprehensivePhase.disabled = isPrimary;
+  document.querySelectorAll('.classification-tools button').forEach(button => { button.disabled = isPrimary; });
+  if (isPrimary) comprehensivePhase.value = geneCategory.value;
+}
+
 function selectedClassification(existing = null) {
   const primary = { family: geneType.value, group: geneGroup.value, category: geneCategory.value };
   if (!validClassification(primary, classificationGroups)) throw new Error('请选择主分类的组分类和子分类。');
   const related = (existing?.classifications || []).slice(1)
+    .filter(entry => entry.family !== 'comprehensive')
     .filter(entry => entry.family !== primary.family || entry.group !== primary.group || entry.category !== primary.category);
-  const lessonSections = [geneType.value === 'opening'
+  if (primary.family !== 'comprehensive' && comprehensivePhase.value) {
+    related.push({ family: 'comprehensive', group: '综合运用', category: comprehensivePhase.value });
+  }
+  const unchangedPrimary = existing?.classifications?.[0]
+    && ['family', 'group', 'category'].every(key => existing.classifications[0][key] === primary[key])
+    && getCoursePuzzleLevel(existing) === geneLevel.value;
+  const lessonSections = unchangedPrimary && existing.lessonSections?.length ? [...existing.lessonSections] : [geneType.value === 'opening'
     ? (geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation')
     : (geneLevel.value === 'L1' ? 'observation' : 'practice')];
-  return { classifications: [primary, ...related], lessonSections };
+  const comprehensiveSections = comprehensiveSection.value === 'both' ? ['observation', 'practice']
+    : comprehensiveSection.value ? [comprehensiveSection.value] : null;
+  return { classifications: [primary, ...related], lessonSections, comprehensiveSections };
 }
 
 async function refreshClassificationGroups(selection = {}) {
@@ -502,6 +522,9 @@ function clearPosition() {
   invalidateMaterials();
   selectedSavedId = '';
   selectedPuzzleId = '';
+  comprehensivePhase.value = '';
+  comprehensiveSection.value = '';
+  syncComprehensiveControls();
   cancelEngine();
   audio.stop();
   puzzleLoadToken += 1;
@@ -902,8 +925,12 @@ function reloadForPuzzle(category, item) {
   const changedBoard = toFen(createGame({ board, turn })) !== resetFen || panel.getSide() !== resetBoardSide;
   const changedMaterials = solutionText.value !== savedMaterialContents.solution
     || explanationText.value !== savedMaterialContents.explanation;
-  if ((changedBoard || changedMaterials)
-    && !window.confirm(`载入 ${item.title || item.id} 将刷新页面，未保存的局面、棋谱和解说会丢失。确定继续吗？`)) return;
+  const savedPhase = materialPuzzle?.classifications?.find(entry => entry.family === 'comprehensive')?.category || '';
+  const savedSections = materialPuzzle?.comprehensiveSections;
+  const savedSection = savedSections?.length === 2 ? 'both' : savedSections?.[0] || '';
+  const changedComprehensive = comprehensivePhase.value !== savedPhase || comprehensiveSection.value !== savedSection;
+  if ((changedBoard || changedMaterials || changedComprehensive)
+    && !window.confirm(`载入 ${item.title || item.id} 将刷新页面，未保存的局面、分类、棋谱和解说会丢失。确定继续吗？`)) return;
   for (const branch of bankTree.querySelectorAll('details')) {
     bankBranchState.set(directoryBranchKey(branch), branch.open);
   }
@@ -956,6 +983,10 @@ async function loadSavedPuzzle(category, item) {
     if (primary) geneType.value = primary.family;
     populateGroups(primary?.group);
     populateCategories(primary?.category);
+    comprehensivePhase.value = item.classifications?.find(entry => entry.family === 'comprehensive')?.category || '';
+    const sections = item.comprehensiveSections;
+    comprehensiveSection.value = sections?.length === 2 ? 'both' : sections?.[0] || '';
+    syncComprehensiveControls();
     geneName.value = item.title;
     updateNameFormat();
     firstMoverButton.textContent = `先手：${turn === RED ? '红方' : '黑方'}`;

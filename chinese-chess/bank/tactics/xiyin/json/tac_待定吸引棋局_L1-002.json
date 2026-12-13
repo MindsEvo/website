@@ -1,12 +1,12 @@
 {
-  "geneId": "tac_待定吸引棋局_L1-002",
+  "geneId": "tac_吸引_L1-003",
   "displayInfo": {
-    "chineseName": "待定吸引棋局",
+    "chineseName": "吸引",
     "originalName": "xiyin类残局"
   },
   "metadata": {
     "difficulty": "L1",
-    "sequence": 1,
+    "sequence": 3,
     "verified": false
   },
   "pieces": {
@@ -86,5 +86,25 @@
     ]
   },
   "originalId": "ta_xiyin_L1-002",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "位控与诱导",
+      "category": "吸引"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "id": "tac_吸引_L1-003",
+  "title": "吸引",
+  "label": "吸引",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定吸引棋局_L1-002"
+  ],
+  "boardSide": "red",
+  "fen": "3k5/4R4/4b3R/2r1p4/9/7C1/9/9/4Apr2/4KA3 w - - 0 1",
+  "firstMover": "w"
 }

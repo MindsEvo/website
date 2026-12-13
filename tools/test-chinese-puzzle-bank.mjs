@@ -96,7 +96,7 @@ test('tactics with unresolved classifications appear under 待定', () => {
   } finally { globalThis.document = originalDocument; }
 });
 
-test('merged tactics preserve classified and legacy source puzzles in the new groups', () => {
+test('tactics preserve merged flash attacks and separate deflection from attraction', () => {
   class Element {
     constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
     append(...children) { this.children.push(...children); }
@@ -117,18 +117,27 @@ test('merged tactics preserve classified and legacy source puzzles in the new gr
     ] };
     const flash = { id: 'tac_旧闪将_L1-001', title: '旧闪将' };
     const attraction = { id: 'tac_旧吸引_L1-001', title: '旧吸引' };
+    const deflection = { id: 'tac_旧引离_L1-001', title: '旧引离' };
+    const editedAttraction = { id: 'tac_手工吸引_L1-001', title: '手工吸引', classifications: [
+      { family: 'tactics', group: '位控与诱导', category: '吸引' }
+    ] };
     const container = new Element('div');
     renderPuzzleBank(container, { categories: [
       { key: 'tactics/shanjiang', family: 'tactics', items: [flash] },
       { key: 'tactics/xiyin', family: 'tactics', items: [attraction] },
+      { key: 'tactics/yinli', family: 'tactics', items: [deflection, editedAttraction] },
       { key: 'tactics/custom', family: 'tactics', items: [classified] }
     ] }, '', '', () => {});
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const family = find(container, '战术基因');
     const merged = find(find(family, '得子'), '闪击抽吃');
-    const induced = find(find(family, '位控与诱导'), '引离与吸引');
+    const positionControl = find(family, '位控与诱导');
+    const induced = find(positionControl, '吸引');
+    const deflected = find(positionControl, '引离');
     assert.deepEqual(merged.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [flash.id, classified.id]);
-    assert.deepEqual(induced.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [attraction.id]);
+    assert.deepEqual(induced.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [attraction.id, editedAttraction.id]);
+    assert.deepEqual(deflected.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [deflection.id]);
+    assert.equal(find(positionControl, '引离与吸引'), undefined);
   } finally { globalThis.document = originalDocument; }
 });
 
@@ -190,7 +199,7 @@ test('manual explanation versions match solution versions, not array offsets', (
 test('merges legacy custom storage into the correct family and level with resolvable paths', async () => {
   const originalFetch = globalThis.fetch;
   const categories = [{ key: 'endgame/L1/rook', family: 'endgame', level: 'L1', items: [{ id: 'source' }] }];
-  const items = ['eg_CUSTOM_L1-001', 'at_CUSTOM_L2-001', 'tac_CUSTOM_L3-001'].map(id => ({
+  const items = ['eg_CUSTOM_L1-001', 'at_CUSTOM_L2-001', 'tac_CUSTOM_L3-001', 'comp_CUSTOM_L2-001'].map(id => ({
     id, rootGene: 'manual', fen: `custom/${id}/${id}.fen`, metadata: `custom/${id}/${id}.json`,
     solutions: [`custom/${id}/${id}-001.txt`], explanations: [`custom/${id}/${id}_exp-001.txt`]
   }));
@@ -203,7 +212,7 @@ test('merges legacy custom storage into the correct family and level with resolv
     });
     const bank = await loadPuzzleBank();
     assert.equal(bank.categories[0].items[0].id, 'source');
-    for (const [index, family, level] of [[0, 'endgame', 'L1'], [1, 'attacking', 'L2'], [2, 'tactics', 'L3']]) {
+    for (const [index, family, level] of [[0, 'endgame', 'L1'], [1, 'attacking', 'L2'], [2, 'tactics', 'L3'], [3, 'comprehensive', 'L2']]) {
       const category = bank.categories.find(category => category.key === `${family}/${level}/custom`);
       assert.equal(category.family, family);
       assert.equal(category.level, level);

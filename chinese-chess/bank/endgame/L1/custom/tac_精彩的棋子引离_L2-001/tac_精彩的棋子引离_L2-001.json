@@ -1,0 +1,27 @@
+{
+  "id": "tac_精彩的棋子引离_L2-001",
+  "title": "精彩的棋子引离",
+  "type": "tactics",
+  "difficulty": "L2",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 2,
+    "E": 1,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 2,
+    "C": 1,
+    "c": 1,
+    "P": 2,
+    "p": 3
+  },
+  "fen": "3ak1bR1/4aP2r/9/2p3pC1/5Pc2/1RB6/9/7p1/5r3/4K4 w - - 0 1",
+  "boardSide": "red"
+}

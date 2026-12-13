@@ -3,7 +3,7 @@ import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../course-p
 
 export const TACTICS_GROUPS = {
   '得子': ['捉双', '串打', '借将得子', '借杀得子', '闪击抽吃'],
-  '位控与诱导': ['引离与吸引', '诱着', '牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
+  '位控与诱导': ['引离', '吸引', '诱着', '牵制', '堵塞', '拦截', '封锁', '困子', '控制要道'],
   '调动与转换': ['弃子', '先弃后取', '战术兑子', '腾挪', '迂回', '顿挫', '解将还将', '解杀还杀']
 };
 
@@ -11,7 +11,8 @@ export const TACTICS_CATEGORIES = {
   捉双: ['zhuoshuang', 'shuangchongweixie'],
   闪击抽吃: ['shanji', 'shanjiang'],
   顿挫: ['duncuo'],
-  引离与吸引: ['yinli', 'xiyin'],
+  引离: ['yinli'],
+  吸引: ['xiyin'],
   牵制: ['qianzhi'],
   拦截: ['lanjie'],
   封锁: ['fengsuo'],

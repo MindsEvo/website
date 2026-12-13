@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定封锁棋局_L1-004",
+  "geneId": "comp_战术组合_L1-001",
   "displayInfo": {
-    "chineseName": "待定封锁棋局",
+    "chineseName": "战术组合",
     "originalName": "fengsuo类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_fengsuo_L1-004",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "comprehensive",
+      "group": "综合运用",
+      "category": "残局"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "comp_战术组合_L1-001",
+  "title": "战术组合",
+  "label": "战术组合",
+  "type": "comprehensive",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定封锁棋局_L1-004"
+  ],
+  "boardSide": "red",
+  "fen": "3akr3/R4r2C/3a5/9/9/9/9/6n2/C2pA4/1R2K4 w - - 0 1",
+  "firstMover": "w"
 }

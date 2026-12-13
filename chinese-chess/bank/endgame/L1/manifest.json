@@ -510,73 +510,95 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
-            "practice"
+            "observation"
           ],
-          "id": "tac_弃子引离马后炮_L2-001",
+          "id": "tac_弃子引离马后炮_L1-001",
           "title": "弃子引离马后炮",
           "label": "弃子引离马后炮",
-          "fen": "custom/tac_弃子引离马后炮_L2-001/tac_弃子引离马后炮_L2-001.fen",
-          "metadata": "custom/tac_弃子引离马后炮_L2-001/tac_弃子引离马后炮_L2-001.json",
-          "solutions": [],
-          "explanations": [],
+          "fen": "custom/tac_弃子引离马后炮_L1-001/tac_弃子引离马后炮_L1-001.fen",
+          "metadata": "custom/tac_弃子引离马后炮_L1-001/tac_弃子引离马后炮_L1-001.json",
+          "solutions": [
+            "custom/tac_弃子引离马后炮_L1-001/tac_弃子引离马后炮_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离马后炮_L1-001/tac_弃子引离马后炮_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
-          "difficulty": "L2",
-          "rootGene": "manual"
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_弃子引离马后炮_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
-            "practice"
+            "observation"
           ],
-          "id": "tac_弃子引离马后炮_L2-002",
+          "id": "tac_弃子引离马后炮_L1-002",
           "title": "弃子引离马后炮",
           "label": "弃子引离马后炮",
-          "fen": "custom/tac_弃子引离马后炮_L2-002/tac_弃子引离马后炮_L2-002.fen",
-          "metadata": "custom/tac_弃子引离马后炮_L2-002/tac_弃子引离马后炮_L2-002.json",
-          "solutions": [],
-          "explanations": [],
+          "fen": "custom/tac_弃子引离马后炮_L1-002/tac_弃子引离马后炮_L1-002.fen",
+          "metadata": "custom/tac_弃子引离马后炮_L1-002/tac_弃子引离马后炮_L1-002.json",
+          "solutions": [
+            "custom/tac_弃子引离马后炮_L1-002/tac_弃子引离马后炮_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离马后炮_L1-002/tac_弃子引离马后炮_L1-002_exp-001.txt"
+          ],
           "type": "tactics",
-          "difficulty": "L2",
-          "rootGene": "manual"
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_弃子引离马后炮_L2-002"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
-            "practice"
+            "observation"
           ],
-          "id": "tac_弃子引离马后炮_L2-003",
+          "id": "tac_弃子引离马后炮_L1-003",
           "title": "弃子引离马后炮",
           "label": "弃子引离马后炮",
-          "fen": "custom/tac_弃子引离马后炮_L2-003/tac_弃子引离马后炮_L2-003.fen",
-          "metadata": "custom/tac_弃子引离马后炮_L2-003/tac_弃子引离马后炮_L2-003.json",
-          "solutions": [],
+          "fen": "custom/tac_弃子引离马后炮_L1-003/tac_弃子引离马后炮_L1-003.fen",
+          "metadata": "custom/tac_弃子引离马后炮_L1-003/tac_弃子引离马后炮_L1-003.json",
+          "solutions": [
+            "custom/tac_弃子引离马后炮_L1-003/tac_弃子引离马后炮_L1-003-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
-          "difficulty": "L2",
-          "rootGene": "manual"
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_弃子引离马后炮_L2-003"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -587,8 +609,12 @@
           "label": "弃子引离马后炮白脸将",
           "fen": "custom/tac_弃子引离马后炮白脸将_L2-001/tac_弃子引离马后炮白脸将_L2-001.fen",
           "metadata": "custom/tac_弃子引离马后炮白脸将_L2-001/tac_弃子引离马后炮白脸将_L2-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_弃子引离马后炮白脸将_L2-001/tac_弃子引离马后炮白脸将_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离马后炮白脸将_L2-001/tac_弃子引离马后炮白脸将_L2-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L2",
           "rootGene": "manual"
@@ -645,7 +671,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             },
             {
               "family": "tactics",
@@ -661,7 +687,9 @@
           "label": "弃子突破臣压君",
           "fen": "custom/tac_弃子突破臣压君_L2-001/tac_弃子突破臣压君_L2-001.fen",
           "metadata": "custom/tac_弃子突破臣压君_L2-001/tac_弃子突破臣压君_L2-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_弃子突破臣压君_L2-001/tac_弃子突破臣压君_L2-001-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
           "difficulty": "L2",
@@ -716,7 +744,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -727,8 +755,12 @@
           "label": "弃子引离",
           "fen": "custom/tac_弃子引离_L2-001/tac_弃子引离_L2-001.fen",
           "metadata": "custom/tac_弃子引离_L2-001/tac_弃子引离_L2-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_弃子引离_L2-001/tac_弃子引离_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离_L2-001/tac_弃子引离_L2-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L2",
           "rootGene": "manual"
@@ -880,7 +912,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -891,8 +923,12 @@
           "label": "巧妙的弃子引离",
           "fen": "custom/tac_巧妙的弃子引离_L1-001/tac_巧妙的弃子引离_L1-001.fen",
           "metadata": "custom/tac_巧妙的弃子引离_L1-001/tac_巧妙的弃子引离_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_巧妙的弃子引离_L1-001/tac_巧妙的弃子引离_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_巧妙的弃子引离_L1-001/tac_巧妙的弃子引离_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -1650,23 +1686,29 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "位控与诱导",
-              "category": "引离与吸引"
+              "group": "调动与转换",
+              "category": "弃子"
             }
           ],
           "lessonSections": [
             "observation"
           ],
-          "id": "tac_弃子引离钓鱼马_L1-001",
-          "title": "弃子引离钓鱼马",
-          "label": "弃子引离钓鱼马",
-          "fen": "custom/tac_弃子引离钓鱼马_L1-001/tac_弃子引离钓鱼马_L1-001.fen",
-          "metadata": "custom/tac_弃子引离钓鱼马_L1-001/tac_弃子引离钓鱼马_L1-001.json",
-          "solutions": [],
+          "id": "tac_弃子钓鱼马绝杀_L1-001",
+          "title": "弃子钓鱼马绝杀",
+          "label": "弃子钓鱼马绝杀",
+          "fen": "custom/tac_弃子钓鱼马绝杀_L1-001/tac_弃子钓鱼马绝杀_L1-001.fen",
+          "metadata": "custom/tac_弃子钓鱼马绝杀_L1-001/tac_弃子钓鱼马绝杀_L1-001.json",
+          "solutions": [
+            "custom/tac_弃子钓鱼马绝杀_L1-001/tac_弃子钓鱼马绝杀_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_弃子引离钓鱼马_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -1739,7 +1781,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -1750,8 +1792,12 @@
           "label": "弃子引离",
           "fen": "custom/tac_弃子引离_L1-001/tac_弃子引离_L1-001.fen",
           "metadata": "custom/tac_弃子引离_L1-001/tac_弃子引离_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_弃子引离_L1-001/tac_弃子引离_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离_L1-001/tac_弃子引离_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -2333,7 +2379,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -2344,8 +2390,12 @@
           "label": "弃车引离绝杀",
           "fen": "custom/tac_弃车引离绝杀_L1-001/tac_弃车引离绝杀_L1-001.fen",
           "metadata": "custom/tac_弃车引离绝杀_L1-001/tac_弃车引离绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_弃车引离绝杀_L1-001/tac_弃车引离绝杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃车引离绝杀_L1-001/tac_弃车引离绝杀_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -2377,7 +2427,7 @@
             {
               "family": "tactics",
               "group": "位控与诱导",
-              "category": "引离与吸引"
+              "category": "引离"
             }
           ],
           "lessonSections": [
@@ -2388,8 +2438,12 @@
           "label": "弃子引离绝杀",
           "fen": "custom/tac_弃子引离绝杀_L1-001/tac_弃子引离绝杀_L1-001.fen",
           "metadata": "custom/tac_弃子引离绝杀_L1-001/tac_弃子引离绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_弃子引离绝杀_L1-001/tac_弃子引离绝杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_弃子引离绝杀_L1-001/tac_弃子引离绝杀_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -4769,90 +4823,30 @@
         {
           "classifications": [
             {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "引离与吸引"
+              "family": "attacking",
+              "group": "马类",
+              "category": "钓鱼马"
             }
           ],
           "lessonSections": [
             "observation"
           ],
-          "id": "tac_引离_L1-001",
-          "title": "引离",
-          "label": "引离",
-          "fen": "custom/tac_引离_L1-001/tac_引离_L1-001.fen",
-          "metadata": "custom/tac_引离_L1-001/tac_引离_L1-001.json",
-          "solutions": [],
+          "id": "at_闪杀_L1-001",
+          "title": "闪杀",
+          "label": "闪杀",
+          "fen": "custom/at_闪杀_L1-001/at_闪杀_L1-001.fen",
+          "metadata": "custom/at_闪杀_L1-001/at_闪杀_L1-001.json",
+          "solutions": [
+            "custom/at_闪杀_L1-001/at_闪杀_L1-001-001.txt"
+          ],
           "explanations": [],
-          "type": "tactics",
+          "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "引离与吸引"
-            }
+          "rootGene": "manual",
+          "previousIds": [
+            "tac_吸引_L1-001"
           ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_引离_L1-002",
-          "title": "引离",
-          "label": "引离",
-          "fen": "custom/tac_引离_L1-002/tac_引离_L1-002.fen",
-          "metadata": "custom/tac_引离_L1-002/tac_引离_L1-002.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "引离与吸引"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_吸引_L1-001",
-          "title": "吸引",
-          "label": "吸引",
-          "fen": "custom/tac_吸引_L1-001/tac_吸引_L1-001.fen",
-          "metadata": "custom/tac_吸引_L1-001/tac_吸引_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "引离与吸引"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_吸引_L1-002",
-          "title": "吸引",
-          "label": "吸引",
-          "fen": "custom/tac_吸引_L1-002/tac_吸引_L1-002.fen",
-          "metadata": "custom/tac_吸引_L1-002/tac_吸引_L1-002.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "boardSide": "red"
         },
         {
           "lessonSections": [
@@ -5473,36 +5467,14 @@
           "lessonSections": [
             "observation"
           ],
-          "id": "tac_封锁_L1-001",
-          "title": "封锁",
-          "label": "封锁",
-          "fen": "custom/tac_封锁_L1-001/tac_封锁_L1-001.fen",
-          "metadata": "custom/tac_封锁_L1-001/tac_封锁_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_封锁_L1-001/tac_封锁_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "位控与诱导",
-              "category": "封锁"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
           "id": "tac_封锁_L1-002",
           "title": "封锁",
           "label": "封锁",
           "fen": "custom/tac_封锁_L1-002/tac_封锁_L1-002.fen",
           "metadata": "custom/tac_封锁_L1-002/tac_封锁_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_封锁_L1-002/tac_封锁_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/tac_封锁_L1-002/tac_封锁_L1-002_exp-001.txt"
           ],
@@ -7558,6 +7530,193 @@
           "difficulty": "L1",
           "rootGene": "manual",
           "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的棋子引离_L2-001",
+          "title": "精彩的棋子引离",
+          "label": "精彩的棋子引离",
+          "fen": "custom/tac_精彩的棋子引离_L2-001/tac_精彩的棋子引离_L2-001.fen",
+          "metadata": "custom/tac_精彩的棋子引离_L2-001/tac_精彩的棋子引离_L2-001.json",
+          "solutions": [
+            "custom/tac_精彩的棋子引离_L2-001/tac_精彩的棋子引离_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的棋子引离_L2-001/tac_精彩的棋子引离_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_精彩的弃子引离_L3-001",
+          "title": "精彩的弃子引离",
+          "label": "精彩的弃子引离",
+          "fen": "custom/tac_精彩的弃子引离_L3-001/tac_精彩的弃子引离_L3-001.fen",
+          "metadata": "custom/tac_精彩的弃子引离_L3-001/tac_精彩的弃子引离_L3-001.json",
+          "solutions": [
+            "custom/tac_精彩的弃子引离_L3-001/tac_精彩的弃子引离_L3-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_精彩的弃子引离_L3-001/tac_精彩的弃子引离_L3-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_引离_L3-001",
+          "title": "引离",
+          "label": "引离",
+          "fen": "custom/tac_引离_L3-001/tac_引离_L3-001.fen",
+          "metadata": "custom/tac_引离_L3-001/tac_引离_L3-001.json",
+          "solutions": [
+            "custom/tac_引离_L3-001/tac_引离_L3-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_引离_L3-001/tac_引离_L3-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "引离"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_引离_L3-002",
+          "title": "引离",
+          "label": "引离",
+          "fen": "custom/tac_引离_L3-002/tac_引离_L3-002.fen",
+          "metadata": "custom/tac_引离_L3-002/tac_引离_L3-002.json",
+          "solutions": [
+            "custom/tac_引离_L3-002/tac_引离_L3-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_引离_L3-002/tac_引离_L3-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "封锁"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "id": "tac_开局封锁_L2-001",
+          "title": "开局封锁",
+          "label": "开局封锁",
+          "fen": "custom/tac_开局封锁_L2-001/tac_开局封锁_L2-001.fen",
+          "metadata": "custom/tac_开局封锁_L2-001/tac_开局封锁_L2-001.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_开局封锁_L2-001/tac_开局封锁_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "封锁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_开局封锁_L1-001",
+          "title": "开局封锁",
+          "label": "开局封锁",
+          "fen": "custom/tac_开局封锁_L1-001/tac_开局封锁_L1-001.fen",
+          "metadata": "custom/tac_开局封锁_L1-001/tac_开局封锁_L1-001.json",
+          "solutions": [
+            "custom/tac_开局封锁_L1-001/tac_开局封锁_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_开局封锁_L1-001/tac_开局封锁_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "封锁"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "id": "tac_开局封锁_L1-002",
+          "title": "开局封锁",
+          "label": "开局封锁",
+          "fen": "custom/tac_开局封锁_L1-002/tac_开局封锁_L1-002.fen",
+          "metadata": "custom/tac_开局封锁_L1-002/tac_开局封锁_L1-002.json",
+          "solutions": [
+            "custom/tac_开局封锁_L1-002/tac_开局封锁_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_开局封锁_L1-002/tac_开局封锁_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "black"
         }
       ]
     }

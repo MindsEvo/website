@@ -89,6 +89,10 @@
   };
 
   var key = new URLSearchParams(window.location.search).get('module');
+  if (key === 'comprehensive') {
+    window.location.replace('./academy/comprehensive/index.html');
+    return;
+  }
   if (key === 'opening') {
     window.location.replace('./academy/opening/index.html');
     return;

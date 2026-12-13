@@ -1,12 +1,12 @@
 {
-  "geneId": "tac_待定引离棋局_L1-002",
+  "geneId": "tac_引离_L1-003",
   "displayInfo": {
-    "chineseName": "待定引离棋局",
+    "chineseName": "引离",
     "originalName": "yinli类残局"
   },
   "metadata": {
     "difficulty": "L1",
-    "sequence": 1,
+    "sequence": 3,
     "verified": false
   },
   "pieces": {
@@ -86,5 +86,25 @@
     ]
   },
   "originalId": "ta_yinli_L1-002",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "位控与诱导",
+      "category": "引离"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "id": "tac_引离_L1-003",
+  "title": "引离",
+  "label": "引离",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定引离棋局_L1-002"
+  ],
+  "boardSide": "red",
+  "fen": "4k4/8C/9/p8/9/3R5/9/3RB4/r3r4/3K5 w - - 0 1",
+  "firstMover": "w"
 }

@@ -228,6 +228,13 @@ function renderMenus(row) {
         event.preventDefault();
         selectGroup();
       });
+    } else if (['observation', 'practice'].includes(section) && course?.flatGroups) {
+      options.textContent = '载入棋局中…';
+      const loadOptions = () => {
+        if (!options.dataset.loaded) loadCoursePuzzles(options, piece, section);
+      };
+      menu.addEventListener('toggle', () => { if (menu.open) loadOptions(); });
+      menu.addEventListener('pointerenter', loadOptions);
     } else if (section === 'practice' && course?.classificationFamily === 'opening'
       && course.sectionGroups?.practice?.[piece]?.length) {
       options.textContent = '载入棋局中…';

@@ -3,8 +3,8 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const DEFAULT_BANK_ROOT = path.resolve(__dirname, "../../chinese-chess/bank/endgame/L1");
-const CUSTOM_ID_RE = /^(eg|at|tac|oc)_([\p{L}\p{N}]+)_(L[1-3])-(\d{3})$/u;
-const CUSTOM_TYPES = { eg: "endgame", at: "attacking", tac: "tactics", oc: "opening" };
+const CUSTOM_ID_RE = /^(eg|at|tac|oc|comp)_([\p{L}\p{N}]+)_(L[1-3])-(\d{3})$/u;
+const CUSTOM_TYPES = { eg: "endgame", at: "attacking", tac: "tactics", oc: "opening", comp: "comprehensive" };
 const PIECE_LIMITS = { K: 1, A: 2, E: 2, H: 2, R: 2, C: 2, P: 5 };
 const PIECE_LABELS = { K: "帅", A: "仕", E: "相", H: "马", R: "车", C: "炮", P: "兵", k: "将", a: "士", e: "象", h: "马", r: "车", c: "炮", p: "卒" };
 
@@ -49,7 +49,7 @@ function parseFen(fen) {
 
 function validateId(value) {
   const id = String(value || "").trim();
-  if (!CUSTOM_ID_RE.test(id)) throw httpError(400, "编号必须符合 eg/at/tac/oc_棋局名_L1/L2/L3-001 格式，并使用三位序号。");
+  if (!CUSTOM_ID_RE.test(id)) throw httpError(400, "编号必须符合 eg/at/tac/oc/comp_棋局名_L1/L2/L3-001 格式，并使用三位序号。");
   return id;
 }
 
@@ -108,7 +108,7 @@ function validateClassificationGroups(groups) {
     throw httpError(400, "分类目录格式无效。");
   }
   for (const [family, familyGroups] of Object.entries(groups)) {
-    if (!/^(endgame|attacking|tactics|opening)$/.test(family)
+    if (!/^(endgame|attacking|tactics|opening|comprehensive)$/.test(family)
       || !familyGroups || typeof familyGroups !== "object" || Array.isArray(familyGroups)) {
       throw httpError(400, "分类目录包含无效的棋种或组分类。");
     }
@@ -336,9 +336,16 @@ async function validateClassificationInput(input, root = DEFAULT_BANK_ROOT) {
     || new Set(input.lessonSections).size !== input.lessonSections.length) {
     throw httpError(400, "请至少选择一个有效的课程展示入口。");
   }
+  if (input.comprehensiveSections != null && (!Array.isArray(input.comprehensiveSections)
+    || !input.comprehensiveSections.length
+    || input.comprehensiveSections.some(section => !["observation", "practice"].includes(section))
+    || new Set(input.comprehensiveSections).size !== input.comprehensiveSections.length)) {
+    throw httpError(400, "综合运用展示入口无效。");
+  }
   return {
     classifications: classifications.map(({ family, group, category }) => ({ family, group, category })),
-    lessonSections: [...input.lessonSections]
+    lessonSections: [...input.lessonSections],
+    ...(input.comprehensiveSections !== undefined ? { comprehensiveSections: input.comprehensiveSections } : {})
   };
 }
 
@@ -482,7 +489,7 @@ async function suggestPuzzleId(input, options = {}) {
   const root = options.bankRoot || DEFAULT_BANK_ROOT;
   const bankRoot = path.resolve(root, "../..");
   const stem = String(input.stem || "");
-  if (!/^(eg|at|tac|oc)_[\p{L}\p{N}]+_L[1-3]-$/u.test(stem)) throw httpError(400, "棋局名称或类型无效。");
+  if (!/^(eg|at|tac|oc|comp)_[\p{L}\p{N}]+_L[1-3]-$/u.test(stem)) throw httpError(400, "棋局名称或类型无效。");
   const { data: custom } = await readManifest(root);
   const main = JSON.parse(await fs.readFile(path.join(bankRoot, "manifest.json"), "utf8"));
   const ids = new Set([...main.categories, ...custom.categories].flatMap(category => category.items.flatMap(reservedPuzzleIds)));

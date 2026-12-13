@@ -5470,62 +5470,8 @@
       "label": "封锁",
       "items": [
         {
-          "id": "tac_待定封锁棋局_L1-001",
-          "title": "待定封锁棋局",
-          "fen": "tactics/fengsuo/fen/tac_待定封锁棋局_L1-001.fen",
-          "metadata": "tactics/fengsuo/json/tac_待定封锁棋局_L1-001.json",
-          "solutions": [
-            "tactics/fengsuo/solutions/tac_待定封锁棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/fengsuo/explanation/tac_待定封锁棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/fengsuo/pgn/tac_待定封锁棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_fengsuo_L1-001",
-          "originalTitle": "fengsuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定封锁棋局_L1-002",
-          "title": "待定封锁棋局",
-          "fen": "tactics/fengsuo/fen/tac_待定封锁棋局_L1-002.fen",
-          "metadata": "tactics/fengsuo/json/tac_待定封锁棋局_L1-002.json",
-          "solutions": [
-            "tactics/fengsuo/solutions/tac_待定封锁棋局_L1-002.txt"
-          ],
-          "explanations": [
-            "tactics/fengsuo/explanation/tac_待定封锁棋局_L1-002_exp.txt"
-          ],
-          "pgn": [
-            "tactics/fengsuo/pgn/tac_待定封锁棋局_L1-002.pgn"
-          ],
-          "originalId": "ta_fengsuo_L1-002",
-          "originalTitle": "fengsuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定封锁棋局_L1-003",
-          "title": "待定封锁棋局",
-          "fen": "tactics/fengsuo/fen/tac_待定封锁棋局_L1-003.fen",
-          "metadata": "tactics/fengsuo/json/tac_待定封锁棋局_L1-003.json",
-          "solutions": [
-            "tactics/fengsuo/solutions/tac_待定封锁棋局_L1-003.txt"
-          ],
-          "explanations": [
-            "tactics/fengsuo/explanation/tac_待定封锁棋局_L1-003_exp.txt"
-          ],
-          "pgn": [
-            "tactics/fengsuo/pgn/tac_待定封锁棋局_L1-003.pgn"
-          ],
-          "originalId": "ta_fengsuo_L1-003",
-          "originalTitle": "fengsuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定封锁棋局_L1-004",
-          "title": "待定封锁棋局",
+          "id": "comp_战术组合_L1-001",
+          "title": "战术组合",
           "fen": "tactics/fengsuo/fen/tac_待定封锁棋局_L1-004.fen",
           "metadata": "tactics/fengsuo/json/tac_待定封锁棋局_L1-004.json",
           "solutions": [
@@ -5539,7 +5485,24 @@
           ],
           "originalId": "ta_fengsuo_L1-004",
           "originalTitle": "fengsuo类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "comprehensive",
+              "group": "综合运用",
+              "category": "残局"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "战术组合",
+          "type": "comprehensive",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定封锁棋局_L1-004"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -6089,38 +6052,7 @@
       "familyLabel": "战术基因",
       "level": "ungraded",
       "label": "双重威胁",
-      "items": [
-        {
-          "id": "tac_待定双重威胁棋局_L1-003",
-          "title": "待定双重威胁棋局",
-          "lessonSections": [
-            "practice"
-          ],
-          "fen": "tactics/shuangchongweixie/fen/tac_待定双重威胁棋局_L1-003.fen",
-          "metadata": "tactics/shuangchongweixie/json/tac_待定双重威胁棋局_L1-003.json",
-          "solutions": [],
-          "explanations": [],
-          "pgn": [],
-          "originalId": "ta_shuangchongweixie_L1-003",
-          "originalTitle": "shuangchongweixie类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定双重威胁棋局_L1-004",
-          "title": "待定双重威胁棋局",
-          "lessonSections": [
-            "practice"
-          ],
-          "fen": "tactics/shuangchongweixie/fen/tac_待定双重威胁棋局_L1-004.fen",
-          "metadata": "tactics/shuangchongweixie/json/tac_待定双重威胁棋局_L1-004.json",
-          "solutions": [],
-          "explanations": [],
-          "pgn": [],
-          "originalId": "ta_shuangchongweixie_L1-004",
-          "originalTitle": "shuangchongweixie类残局",
-          "namingPending": true
-        }
-      ]
+      "items": []
     },
     {
       "key": "tactics/tengnuo",
@@ -6211,8 +6143,8 @@
       "label": "吸引",
       "items": [
         {
-          "id": "tac_待定吸引棋局_L1-001",
-          "title": "待定吸引棋局",
+          "id": "tac_弃车吸引绝杀_L1-001",
+          "title": "弃车吸引绝杀",
           "fen": "tactics/xiyin/fen/tac_待定吸引棋局_L1-001.fen",
           "metadata": "tactics/xiyin/json/tac_待定吸引棋局_L1-001.json",
           "solutions": [
@@ -6226,11 +6158,27 @@
           ],
           "originalId": "ta_xiyin_L1-001",
           "originalTitle": "xiyin类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "弃车吸引绝杀",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定吸引棋局_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定吸引棋局_L1-002",
-          "title": "待定吸引棋局",
+          "id": "tac_吸引_L1-003",
+          "title": "吸引",
           "fen": "tactics/xiyin/fen/tac_待定吸引棋局_L1-002.fen",
           "metadata": "tactics/xiyin/json/tac_待定吸引棋局_L1-002.json",
           "solutions": [
@@ -6244,11 +6192,27 @@
           ],
           "originalId": "ta_xiyin_L1-002",
           "originalTitle": "xiyin类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "吸引",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定吸引棋局_L1-002"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定吸引棋局_L1-003",
-          "title": "待定吸引棋局",
+          "id": "tac_吸引_L1-004",
+          "title": "吸引",
           "fen": "tactics/xiyin/fen/tac_待定吸引棋局_L1-003.fen",
           "metadata": "tactics/xiyin/json/tac_待定吸引棋局_L1-003.json",
           "solutions": [
@@ -6262,11 +6226,27 @@
           ],
           "originalId": "ta_xiyin_L1-003",
           "originalTitle": "xiyin类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "label": "吸引",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定吸引棋局_L1-003"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定吸引棋局_L2-001",
-          "title": "待定吸引棋局",
+          "id": "tac_吸引_L2-001",
+          "title": "吸引",
           "fen": "tactics/xiyin/fen/tac_待定吸引棋局_L2-001.fen",
           "metadata": "tactics/xiyin/json/tac_待定吸引棋局_L2-001.json",
           "solutions": [
@@ -6280,11 +6260,27 @@
           ],
           "originalId": "ta_xiyin_L2-001",
           "originalTitle": "xiyin类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "吸引",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定吸引棋局_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定吸引棋局_L2-002",
-          "title": "待定吸引棋局",
+          "id": "tac_吸引_L2-002",
+          "title": "吸引",
           "fen": "tactics/xiyin/fen/tac_待定吸引棋局_L2-002.fen",
           "metadata": "tactics/xiyin/json/tac_待定吸引棋局_L2-002.json",
           "solutions": [
@@ -6298,7 +6294,23 @@
           ],
           "originalId": "ta_xiyin_L2-002",
           "originalTitle": "xiyin类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "吸引"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "label": "吸引",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定吸引棋局_L2-002"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -6310,26 +6322,8 @@
       "label": "引离",
       "items": [
         {
-          "id": "tac_待定引离棋局_L1-001",
-          "title": "待定引离棋局",
-          "fen": "tactics/yinli/fen/tac_待定引离棋局_L1-001.fen",
-          "metadata": "tactics/yinli/json/tac_待定引离棋局_L1-001.json",
-          "solutions": [
-            "tactics/yinli/solutions/tac_待定引离棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/yinli/explanation/tac_待定引离棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/yinli/pgn/tac_待定引离棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_yinli_L1-001",
-          "originalTitle": "yinli类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定引离棋局_L1-002",
-          "title": "待定引离棋局",
+          "id": "tac_引离_L1-003",
+          "title": "引离",
           "fen": "tactics/yinli/fen/tac_待定引离棋局_L1-002.fen",
           "metadata": "tactics/yinli/json/tac_待定引离棋局_L1-002.json",
           "solutions": [
@@ -6343,43 +6337,23 @@
           ],
           "originalId": "ta_yinli_L1-002",
           "originalTitle": "yinli类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定引离棋局_L1-003",
-          "title": "待定引离棋局",
-          "fen": "tactics/yinli/fen/tac_待定引离棋局_L1-003.fen",
-          "metadata": "tactics/yinli/json/tac_待定引离棋局_L1-003.json",
-          "solutions": [
-            "tactics/yinli/solutions/tac_待定引离棋局_L1-003.txt"
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "引离"
+            }
           ],
-          "explanations": [
-            "tactics/yinli/explanation/tac_待定引离棋局_L1-003_exp.txt"
+          "lessonSections": [
+            "observation"
           ],
-          "pgn": [
-            "tactics/yinli/pgn/tac_待定引离棋局_L1-003.pgn"
+          "label": "引离",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定引离棋局_L1-002"
           ],
-          "originalId": "ta_yinli_L1-003",
-          "originalTitle": "yinli类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定引离棋局_L3-001",
-          "title": "待定引离棋局",
-          "fen": "tactics/yinli/fen/tac_待定引离棋局_L3-001.fen",
-          "metadata": "tactics/yinli/json/tac_待定引离棋局_L3-001.json",
-          "solutions": [
-            "tactics/yinli/solutions/tac_待定引离棋局_L3-001.txt"
-          ],
-          "explanations": [
-            "tactics/yinli/explanation/tac_待定引离棋局_L3-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/yinli/pgn/tac_待定引离棋局_L3-001.pgn"
-          ],
-          "originalId": "ta_yinli_L3-001",
-          "originalTitle": "yinli类残局",
-          "namingPending": true
+          "boardSide": "red"
         }
       ]
     },
@@ -6452,29 +6426,7 @@
       "familyLabel": "战术基因",
       "level": "ungraded",
       "label": "捉双",
-      "items": [
-        {
-          "lessonSections": [
-            "practice"
-          ],
-          "id": "tac_待定捉双棋局_L1-003",
-          "title": "待定捉双棋局",
-          "fen": "tactics/zhuoshuang/fen/tac_待定捉双棋局_L1-003.fen",
-          "metadata": "tactics/zhuoshuang/json/tac_待定捉双棋局_L1-003.json",
-          "solutions": [
-            "tactics/zhuoshuang/solutions/tac_待定捉双棋局_L1-003.txt"
-          ],
-          "explanations": [
-            "tactics/zhuoshuang/explanation/tac_待定捉双棋局_L1-003_exp.txt"
-          ],
-          "pgn": [
-            "tactics/zhuoshuang/pgn/tac_待定捉双棋局_L1-003.pgn"
-          ],
-          "originalId": "ta_zhuoshuang_L1-003",
-          "originalTitle": "zhuoshuang类残局",
-          "namingPending": true
-        }
-      ]
+      "items": []
     },
     {
       "key": "tactics/kunbi",

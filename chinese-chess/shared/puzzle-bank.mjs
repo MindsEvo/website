@@ -41,11 +41,11 @@ export async function loadPuzzleBank(base = PUZZLE_BANK_BASE) {
     return response.json();
   }));
   const [manifest, customManifest] = manifests;
-  const families = { eg: ['endgame', '残局基础'], at: ['attacking', '基本攻杀'], tac: ['tactics', '基本战术'], oc: ['opening', '开局'] };
+  const families = { eg: ['endgame', '残局基础'], at: ['attacking', '基本攻杀'], tac: ['tactics', '基本战术'], oc: ['opening', '开局'], comp: ['comprehensive', '综合运用'] };
   const knownIds = new Set(manifest.categories.flatMap(category => category.items.map(item => item.id)));
   for (const item of customManifest.categories.find(category => category.key === 'custom')?.items || []) {
     if (knownIds.has(item.id)) continue;
-    const match = /^(eg|at|tac|oc)_[\p{L}\p{N}]+_(L[1-3])-\d{3}$/u.exec(item.id);
+    const match = /^(eg|at|tac|oc|comp)_[\p{L}\p{N}]+_(L[1-3])-\d{3}$/u.exec(item.id);
     if (!match) throw new Error(`手工棋局编号无效：${item.id}`);
     const [, prefix, level] = match;
     const [family, familyLabel] = families[prefix];

@@ -1,0 +1,27 @@
+{
+  "id": "tac_开局封锁_L1-001",
+  "title": "开局封锁",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "b",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 2,
+    "P": 5,
+    "p": 5
+  },
+  "fen": "1rbakabr1/9/2ncc1n2/pCp1p1pCp/9/9/P1P1P1P1P/2N3N2/9/1RBAKABR1 b - - 0 1",
+  "boardSide": "red"
+}

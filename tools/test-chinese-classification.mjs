@@ -58,7 +58,7 @@ assert.deepEqual(selectTacticsPuzzles({ categories: [
 ] }, '待定'), [pendingTactic]);
 const borrowedSupport = manualTactics.find(item => item.id === 'tac_弃子引离马后炮白脸将_L2-001');
 assert.deepEqual(borrowedSupport.classifications.filter(entry => entry.family === 'tactics')
-  .map(entry => entry.category), ['引离与吸引']);
+  .map(entry => entry.category), ['引离']);
 const doubleThreat = manualTactics.find(item => item.id === 'tac_双重威胁_L1-001');
 assert.deepEqual(doubleThreat.classifications.find(entry => entry.family === 'tactics'),
   { family: 'tactics', group: '得子', category: '捉双' });

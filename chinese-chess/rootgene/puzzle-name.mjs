@@ -1,4 +1,4 @@
-const FULL_ID = /^(eg|at|tac|oc)_([\p{L}\p{N}]+)_(L[1-3])-(\d{3})$/u;
+const FULL_ID = /^(eg|at|tac|oc|comp)_([\p{L}\p{N}]+)_(L[1-3])-(\d{3})$/u;
 const NAME = /^[\p{L}\p{N}]+$/u;
 
 export function parsePuzzleName(value, prefix, level, existingTitle = '') {
