@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import * as core from '../chinese-chess/core.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
+import { getLessonMoveFeedback } from '../chinese-chess/shared/lesson-move-feedback.mjs';
 
 const source = await readFile(new URL('../chinese-chess/rootgene/rootgene-page.mjs', import.meta.url), 'utf8');
 const start = source.indexOf('function exitNotationPlayback(');
@@ -184,4 +185,47 @@ test('switching all editor play modes and board sides preserves the current turn
   context.switchMode('human-ai');
   assert.equal(context.game.turn, core.BLACK);
   assert.deepEqual(requestedTurns, [core.BLACK, core.BLACK, core.BLACK, core.BLACK]);
+});
+
+test('switching modes after a perpetual check preserves the recording and explains the terminal position', () => {
+  const { context } = editor();
+  const parsed = core.parseFen('2raka3/3R3R1/4C4/9/9/2B6/4p4/6h2/1r2A4/c2K1A3 b - - 0 1');
+  const game = core.createGame(parsed);
+  const cycle = [
+    [[8, 1], [9, 1]], [[9, 3], [8, 3]],
+    [[9, 1], [8, 1]], [[8, 3], [9, 3]]
+  ];
+  for (let repetition = 0; repetition < 2; repetition += 1) {
+    for (const [from, to] of cycle) {
+      assert.equal(core.makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
+    }
+  }
+  assert.equal(core.getGameStatus(game).reason, 'perpetual-attack');
+  context.game = game;
+  context.turn = game.turn;
+  context.recording = true;
+  context.engineThinking = false;
+  context.loadingPuzzle = false;
+  context.getLessonMoveFeedback = getLessonMoveFeedback;
+  context.panel.getSide = () => 'red';
+  context.panel.setMode = mode => { context.activeMode = mode; };
+  context.requestEngineMove = () => { throw new Error('terminal game must not request an engine move'); };
+  vm.runInContext(source.slice(source.indexOf('function switchMode('), source.indexOf('function handleControl(')), context);
+  vm.runInContext(source.slice(source.indexOf('function renderPlayStatus('), source.indexOf('function handlePlaySquare(')), context);
+  vm.runInContext(source.slice(source.indexOf('function continueEngine('), source.indexOf('async function requestEngineMove(')), context);
+  const before = core.toFen(game);
+  for (const mode of ['human-ai', 'manual', 'ai-ai']) {
+    context.switchMode(mode);
+    assert.equal(context.activeMode, mode);
+    assert.equal(context.recording, true);
+    assert.equal(core.toFen(game), before);
+    assert.equal(game.history.length, 8);
+    assert.match(context.status.message, /黑方因长将或长捉判负，红方获胜/);
+    assert.match(context.status.message, /切换模式不会继续对局；请上一步（必要时多退几步）或重置/);
+    assert.doesNotMatch(context.status.message, /黑方走棋/);
+  }
+  assert.equal(core.undoMove(game), true);
+  context.turn = game.turn;
+  context.renderPlayStatus();
+  assert.doesNotMatch(context.status.message, /棋局已结束/);
 });

@@ -10,8 +10,8 @@
       "label": "炮类",
       "items": [
         {
-          "id": "at_连环炮重炮_L1-001",
-          "title": "连环炮（重炮）",
+          "id": "at_重炮_L1-002",
+          "title": "重炮",
           "fen": "attacking/L1/cannon/fen/at_连环炮重炮_L1-001.fen",
           "metadata": "attacking/L1/cannon/json/at_连环炮重炮_L1-001.json",
           "solutions": [
@@ -24,7 +24,25 @@
             "attacking/L1/cannon/pgn/at_连环炮重炮_L1-001.pgn"
           ],
           "originalId": "at_2CAE-2R2A2E_L1-001",
-          "originalTitle": "连环炮（重跑）"
+          "originalTitle": "连环炮（重跑）",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "重炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "重炮",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_连环炮重炮_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_天地炮_L1-001",
@@ -100,8 +118,8 @@
           "originalId": "at_2HCA-2RP2A_L2-001"
         },
         {
-          "id": "at_驱离马后炮_L2-001",
-          "title": "驱离，马后炮",
+          "id": "at_马后炮_L2-001",
+          "title": "马后炮",
           "fen": "attacking/L1/horse/fen/at_驱离马后炮_L2-001.fen",
           "metadata": "attacking/L1/horse/json/at_驱离马后炮_L2-001.json",
           "solutions": [
@@ -113,7 +131,25 @@
           "pgn": [
             "attacking/L1/horse/pgn/at_驱离马后炮_L2-001.pgn"
           ],
-          "originalId": "at_HCA-R2HCP2A_L2-001"
+          "originalId": "at_HCA-R2HCP2A_L2-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "马后炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "马后炮",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_驱离马后炮_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_马炮巧胜_L2-001",
@@ -133,8 +169,8 @@
           "classificationPending": true
         },
         {
-          "id": "at_马炮兵白脸将_L2-001",
-          "title": "马炮兵， 白脸将",
+          "id": "at_马炮兵白脸将_L2-002",
+          "title": "马炮兵白脸将",
           "fen": "attacking/L1/horse/fen/at_马炮兵白脸将_L2-001.fen",
           "metadata": "attacking/L1/horse/json/at_马炮兵白脸将_L2-001.json",
           "solutions": [
@@ -146,7 +182,25 @@
           "pgn": [
             "attacking/L1/horse/pgn/at_马炮兵白脸将_L2-001.pgn"
           ],
-          "originalId": "at_HCP-R2P_L2-001"
+          "originalId": "at_HCP-R2P_L2-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "马炮兵白脸将",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_马炮兵白脸将_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_卧槽马和兵_L1-001",
@@ -300,39 +354,6 @@
       "label": "其他",
       "items": [
         {
-          "id": "at_空头炮_L1-001",
-          "title": "空头炮",
-          "fen": "attacking/L1/others/fen/at_空头炮_L1-001.fen",
-          "metadata": "attacking/L1/others/json/at_空头炮_L1-001.json",
-          "solutions": [
-            "attacking/L1/others/solutions/at_空头炮_L1-001.txt"
-          ],
-          "explanations": [
-            "attacking/L1/others/explanation/at_空头炮_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/others/pgn/at_空头炮_L1-001.pgn"
-          ],
-          "originalId": "at_O2RHCAE-R2A_L1-001",
-          "originalTitle": "空头跑"
-        },
-        {
-          "id": "at_夹车炮_L1-001",
-          "title": "夹车炮",
-          "fen": "attacking/L1/others/fen/at_夹车炮_L1-001.fen",
-          "metadata": "attacking/L1/others/json/at_夹车炮_L1-001.json",
-          "solutions": [
-            "attacking/L1/others/solutions/at_夹车炮_L1-001.txt"
-          ],
-          "explanations": [
-            "attacking/L1/others/explanation/at_夹车炮_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/others/pgn/at_夹车炮_L1-001.pgn"
-          ],
-          "originalId": "at_OR2CAE-R2C_L1-001"
-        },
-        {
           "id": "at_闷宫_L1-001",
           "title": "闷宫",
           "fen": "attacking/L1/others/fen/at_闷宫_L1-001.fen",
@@ -400,8 +421,8 @@
       "label": "车类",
       "items": [
         {
-          "id": "at_弃子攻杀白脸将_L1-001",
-          "title": "弃子攻杀，白脸将",
+          "id": "at_弃子攻杀白脸将_L1-003",
+          "title": "弃子攻杀白脸将",
           "fen": "attacking/L1/rook/fen/at_弃子攻杀白脸将_L1-001.fen",
           "metadata": "attacking/L1/rook/json/at_弃子攻杀白脸将_L1-001.json",
           "solutions": [
@@ -414,7 +435,25 @@
             "attacking/L1/rook/pgn/at_弃子攻杀白脸将_L1-001.pgn"
           ],
           "originalId": "at_2R-2RH2P2A2E_L1-001",
-          "originalTitle": " 弃子攻杀，白脸将"
+          "originalTitle": " 弃子攻杀，白脸将",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "弃子攻杀白脸将",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_弃子攻杀白脸将_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_双车错_L1-001",
@@ -433,8 +472,8 @@
           "originalId": "at_2R2AE-R_L1-001"
         },
         {
-          "id": "at_弃子攻杀白脸将_L1-002",
-          "title": "弃子攻杀， 白脸将",
+          "id": "at_弃子攻杀白脸将_L1-004",
+          "title": "弃子攻杀白脸将",
           "fen": "attacking/L1/rook/fen/at_弃子攻杀白脸将_L1-002.fen",
           "metadata": "attacking/L1/rook/json/at_弃子攻杀白脸将_L1-002.json",
           "solutions": [
@@ -446,7 +485,25 @@
           "pgn": [
             "attacking/L1/rook/pgn/at_弃子攻杀白脸将_L1-002.pgn"
           ],
-          "originalId": "at_2R2E-2R2A_L1-001"
+          "originalId": "at_2R2E-2R2A_L1-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "弃子攻杀白脸将",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_弃子攻杀白脸将_L1-002"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_同侧双车错_L1-001",
@@ -465,8 +522,8 @@
           "originalId": "at_2RAE-RA_L1-001"
         },
         {
-          "id": "at_弃子引离白脸将_L1-001",
-          "title": "弃子引离， 白脸将",
+          "id": "at_白脸将_L2-001",
+          "title": "白脸将",
           "fen": "attacking/L1/rook/fen/at_弃子引离白脸将_L1-001.fen",
           "metadata": "attacking/L1/rook/json/at_弃子引离白脸将_L1-001.json",
           "solutions": [
@@ -478,11 +535,29 @@
           "pgn": [
             "attacking/L1/rook/pgn/at_弃子引离白脸将_L1-001.pgn"
           ],
-          "originalId": "at_2RP2A2E-2RC2A2E_L1-001"
+          "originalId": "at_2RP2A2E-2RC2A2E_L1-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "白脸将",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_弃子引离白脸将_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "at_白脸将对面笑_L1-001",
-          "title": "白脸将（对面笑）",
+          "id": "at_对面笑_L1-001",
+          "title": "对面笑",
           "fen": "attacking/L1/rook/fen/at_白脸将对面笑_L1-001.fen",
           "metadata": "attacking/L1/rook/json/at_白脸将对面笑_L1-001.json",
           "solutions": [
@@ -494,11 +569,29 @@
           "pgn": [
             "attacking/L1/rook/pgn/at_白脸将对面笑_L1-001.pgn"
           ],
-          "originalId": "at_R-R_L1-001"
+          "originalId": "at_R-R_L1-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "对面笑",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_白脸将对面笑_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "at_弃子引离白脸将_L2-001",
-          "title": "弃子引离，白脸将",
+          "id": "at_白脸将_L2-002",
+          "title": "白脸将",
           "fen": "attacking/L1/rook/fen/at_弃子引离白脸将_L2-001.fen",
           "metadata": "attacking/L1/rook/json/at_弃子引离白脸将_L2-001.json",
           "solutions": [
@@ -510,91 +603,29 @@
           "pgn": [
             "attacking/L1/rook/pgn/at_弃子引离白脸将_L2-001.pgn"
           ],
-          "originalId": "at_R2C-R2CP2A_L2-001"
+          "originalId": "at_R2C-R2CP2A_L2-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "白脸将",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_弃子引离白脸将_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "at_弃子引离马后炮_L2-001",
-          "title": "弃子引离， 马后炮",
-          "fen": "attacking/L1/rook/fen/at_弃子引离马后炮_L2-001.fen",
-          "metadata": "attacking/L1/rook/json/at_弃子引离马后炮_L2-001.json",
-          "solutions": [
-            "attacking/L1/rook/solutions/at_弃子引离马后炮_L2-001-1.txt"
-          ],
-          "explanations": [
-            "attacking/L1/rook/explanation/at_弃子引离马后炮_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/rook/pgn/at_弃子引离马后炮_L2-001.pgn"
-          ],
-          "originalId": "at_R2HC-RH2CP_L2-001"
-        },
-        {
-          "id": "at_引离马后炮_L2-001",
-          "title": "引离， 马后炮",
-          "fen": "attacking/L1/rook/fen/at_引离马后炮_L2-001.fen",
-          "metadata": "attacking/L1/rook/json/at_引离马后炮_L2-001.json",
-          "solutions": [
-            "attacking/L1/rook/solutions/at_引离马后炮_L2-001.txt"
-          ],
-          "explanations": [
-            "attacking/L1/rook/explanation/at_引离马后炮_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/rook/pgn/at_引离马后炮_L2-001.pgn"
-          ],
-          "originalId": "at_RHC-RHCPAE_L2-001"
-        },
-        {
-          "id": "at_弃子引离马后炮_L2-002",
-          "title": "弃子引离，马后炮",
-          "fen": "attacking/L1/rook/fen/at_弃子引离马后炮_L2-002.fen",
-          "metadata": "attacking/L1/rook/json/at_弃子引离马后炮_L2-002.json",
-          "solutions": [
-            "attacking/L1/rook/solutions/at_弃子引离马后炮_L2-002.txt"
-          ],
-          "explanations": [
-            "attacking/L1/rook/explanation/at_弃子引离马后炮_L2-002_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/rook/pgn/at_弃子引离马后炮_L2-002.pgn"
-          ],
-          "originalId": "at_RHC2A-RC2P2A2E_L2-001"
-        },
-        {
-          "id": "at_弃子引离马后炮_L2-003",
-          "title": "弃子引离， 马后炮",
-          "fen": "attacking/L1/rook/fen/at_弃子引离马后炮_L2-003.fen",
-          "metadata": "attacking/L1/rook/json/at_弃子引离马后炮_L2-003.json",
-          "solutions": [
-            "attacking/L1/rook/solutions/at_弃子引离马后炮_L2-003.txt"
-          ],
-          "explanations": [
-            "attacking/L1/rook/explanation/at_弃子引离马后炮_L2-003_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/rook/pgn/at_弃子引离马后炮_L2-003.pgn"
-          ],
-          "originalId": "at_RHC2PA2E-RHC4PA_L2-001"
-        },
-        {
-          "id": "at_弃子引离马后炮_L2-004",
-          "title": "弃子引离， 马后炮",
-          "fen": "attacking/L1/rook/fen/at_弃子引离马后炮_L2-004.fen",
-          "metadata": "attacking/L1/rook/json/at_弃子引离马后炮_L2-004.json",
-          "solutions": [
-            "attacking/L1/rook/solutions/at_弃子引离马后炮_L2-004.txt"
-          ],
-          "explanations": [
-            "attacking/L1/rook/explanation/at_弃子引离马后炮_L2-004_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/rook/pgn/at_弃子引离马后炮_L2-004.pgn"
-          ],
-          "originalId": "at_RHCA-2AHC2E_L2-001"
-        },
-        {
-          "id": "at_拦截阻挡白脸将_L1-001",
-          "title": "拦截，阻挡， 白脸将",
+          "id": "at_拦截阻挡白脸将_L1-002",
+          "title": "拦截阻挡白脸将",
           "fen": "attacking/L1/rook/fen/at_拦截阻挡白脸将_L1-001.fen",
           "metadata": "attacking/L1/rook/json/at_拦截阻挡白脸将_L1-001.json",
           "solutions": [
@@ -606,7 +637,25 @@
           "pgn": [
             "attacking/L1/rook/pgn/at_拦截阻挡白脸将_L1-001.pgn"
           ],
-          "originalId": "at_RP2E-R2P_L1-001"
+          "originalId": "at_RP2E-R2P_L1-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "拦截阻挡白脸将",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_拦截阻挡白脸将_L1-001"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -616,24 +665,7 @@
       "familyLabel": "杀法基因",
       "level": "L2",
       "label": "马类",
-      "items": [
-        {
-          "id": "at_弃子引离马后炮白脸将_L2-001",
-          "title": "弃子引离，马后炮，白脸将",
-          "fen": "attacking/L2/horse/fen/at_弃子引离马后炮白脸将_L2-001.fen",
-          "metadata": "attacking/L2/horse/json/at_弃子引离马后炮白脸将_L2-001.json",
-          "solutions": [
-            "attacking/L2/horse/solutions/at_弃子引离马后炮白脸将_L2-001.txt"
-          ],
-          "explanations": [
-            "attacking/L2/horse/explanation/at_弃子引离马后炮白脸将_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L2/horse/pgn/at_弃子引离马后炮白脸将_L2-001.pgn"
-          ],
-          "originalId": "at_HCP-HC3P2AE_L2-001"
-        }
-      ]
+      "items": []
     },
     {
       "key": "attacking/L2/others",
@@ -805,8 +837,8 @@
           "classificationPending": true
         },
         {
-          "id": "at_大刀剜心_L2-003",
-          "title": "大刀剜心",
+          "id": "at_铁门栓_L1-003",
+          "title": "铁门栓",
           "fen": "attacking/L2/rook/fen/at_大刀剜心_L2-003.fen",
           "metadata": "attacking/L2/rook/json/at_大刀剜心_L2-003.json",
           "solutions": [
@@ -822,13 +854,22 @@
           "classifications": [
             {
               "family": "attacking",
-              "group": "车类",
-              "category": "大刀剜心"
+              "group": "炮类",
+              "category": "铁门栓"
             }
           ],
           "lessonSections": [
-            "practice"
-          ]
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "铁门栓",
+          "type": "attacking",
+          "difficulty": "L1",
+          "previousIds": [
+            "at_大刀剜心_L2-003",
+            "at_铁门栓_L2-002"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_弃子巧杀_L2-001",
@@ -950,8 +991,8 @@
           "classificationPending": true
         },
         {
-          "id": "at_弃子引离白脸将马后炮_L2-001",
-          "title": "弃子引离，白脸将，马后炮",
+          "id": "at_弃子引离白脸将_L2-002",
+          "title": "弃子引离白脸将",
           "fen": "attacking/L2/rook/fen/at_弃子引离白脸将马后炮_L2-001.fen",
           "metadata": "attacking/L2/rook/json/at_弃子引离白脸将马后炮_L2-001.json",
           "solutions": [
@@ -963,23 +1004,25 @@
           "pgn": [
             "attacking/L2/rook/pgn/at_弃子引离白脸将马后炮_L2-001.pgn"
           ],
-          "originalId": "at_RH2C4P2A2E-2RHC3P2AE_L2-001"
-        },
-        {
-          "id": "at_弃子引离马后炮_L2-005",
-          "title": "弃子引离，马后炮",
-          "fen": "attacking/L2/rook/fen/at_弃子引离马后炮_L2-005.fen",
-          "metadata": "attacking/L2/rook/json/at_弃子引离马后炮_L2-005.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_弃子引离马后炮_L2-005.txt"
+          "originalId": "at_RH2C4P2A2E-2RHC3P2AE_L2-001",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "将帅类",
+              "category": "白脸将"
+            }
           ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_弃子引离马后炮_L2-005_exp.txt"
+          "lessonSections": [
+            "practice"
           ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_弃子引离马后炮_L2-005.pgn"
+          "comprehensiveSections": null,
+          "label": "弃子引离白脸将",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_弃子引离白脸将马后炮_L2-001"
           ],
-          "originalId": "at_RHC-RH2PA_L2-001"
+          "boardSide": "red"
         },
         {
           "id": "at_兵车海底捞月_L2-001",
@@ -1048,8 +1091,8 @@
       "label": "炮类",
       "items": [
         {
-          "id": "at_双炮巧胜车马炮卒_L2-001",
-          "title": "双炮巧胜车马炮卒",
+          "id": "at_双炮巧胜_L2-001",
+          "title": "双炮巧胜",
           "fen": "attacking/L2/cannon/fen/at_双炮巧胜车马炮卒_L2-001.fen",
           "metadata": "attacking/L2/cannon/json/at_双炮巧胜车马炮卒_L2-001.json",
           "solutions": [
@@ -1065,7 +1108,25 @@
           "previousId": "eg_双炮巧胜车马炮卒_L2-001",
           "attackingMethods": [
             "cc.mate.chongpaosha"
-          ]
+          ],
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "重炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "双炮巧胜",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_双炮巧胜车马炮卒_L2-001"
+          ],
+          "boardSide": "red"
         }
       ]
     },

@@ -1,11 +1,11 @@
 {
-  "geneId": "at_大刀剜心_L2-003",
+  "geneId": "at_铁门栓_L1-003",
   "displayInfo": {
-    "chineseName": "大刀剜心"
+    "chineseName": "铁门栓"
   },
   "metadata": {
-    "difficulty": "L2",
-    "sequence": 5,
+    "difficulty": "L1",
+    "sequence": 3,
     "verified": false
   },
   "pieces": {
@@ -84,5 +84,28 @@
       }
     ]
   },
-  "originalId": "at_2RCAE-2RC2AE_L2-001"
+  "originalId": "at_2RCAE-2RC2AE_L2-001",
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "炮类",
+      "category": "铁门栓"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_铁门栓_L1-003",
+  "title": "铁门栓",
+  "label": "铁门栓",
+  "type": "attacking",
+  "difficulty": "L1",
+  "previousIds": [
+    "at_大刀剜心_L2-003",
+    "at_铁门栓_L2-002"
+  ],
+  "boardSide": "red",
+  "fen": "4ka2R/1R2a4/4b4/9/9/2B6/3c5/4C4/2r1Ar3/3K5 w - - 0 1",
+  "firstMover": "w"
 }

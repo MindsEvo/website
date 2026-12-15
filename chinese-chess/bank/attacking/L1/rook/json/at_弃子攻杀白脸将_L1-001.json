@@ -1,12 +1,12 @@
 {
-  "geneId": "at_弃子攻杀白脸将_L1-001",
+  "geneId": "at_弃子攻杀白脸将_L1-003",
   "displayInfo": {
-    "chineseName": "弃子攻杀，白脸将",
+    "chineseName": "弃子攻杀白脸将",
     "originalName": " 弃子攻杀，白脸将"
   },
   "metadata": {
     "difficulty": "L1",
-    "sequence": 1,
+    "sequence": 3,
     "verified": false
   },
   "pieces": {
@@ -85,5 +85,27 @@
       }
     ]
   },
-  "originalId": "at_2R-2RH2P2A2E_L1-001"
+  "originalId": "at_2R-2RH2P2A2E_L1-001",
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "将帅类",
+      "category": "白脸将"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_弃子攻杀白脸将_L1-003",
+  "title": "弃子攻杀白脸将",
+  "label": "弃子攻杀白脸将",
+  "type": "attacking",
+  "difficulty": "L1",
+  "previousIds": [
+    "at_弃子攻杀白脸将_L1-001"
+  ],
+  "boardSide": "red",
+  "fen": "2baR4/4ak3/b7n/4R4/9/9/9/9/1r1p1p1r1/4K4 w - - 0 1",
+  "firstMover": "w"
 }

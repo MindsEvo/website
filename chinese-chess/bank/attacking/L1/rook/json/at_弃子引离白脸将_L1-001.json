@@ -1,10 +1,10 @@
 {
-  "geneId": "at_弃子引离白脸将_L1-001",
+  "geneId": "at_白脸将_L2-001",
   "displayInfo": {
-    "chineseName": "弃子引离， 白脸将"
+    "chineseName": "白脸将"
   },
   "metadata": {
-    "difficulty": "L1",
+    "difficulty": "L2",
     "sequence": 1,
     "verified": false
   },
@@ -84,5 +84,27 @@
       }
     ]
   },
-  "originalId": "at_2RP2A2E-2RC2A2E_L1-001"
+  "originalId": "at_2RP2A2E-2RC2A2E_L1-001",
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "将帅类",
+      "category": "白脸将"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_白脸将_L2-001",
+  "title": "白脸将",
+  "label": "白脸将",
+  "type": "attacking",
+  "difficulty": "L2",
+  "previousIds": [
+    "at_弃子引离白脸将_L1-001"
+  ],
+  "boardSide": "red",
+  "fen": "9/3kaP3/3ab4/3RR4/2b6/9/7r1/4B4/1c2A3r/2BAK4 w - - 0 1",
+  "firstMover": "w"
 }

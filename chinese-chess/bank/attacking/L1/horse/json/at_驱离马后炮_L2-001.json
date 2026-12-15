@@ -1,7 +1,7 @@
 {
-  "geneId": "at_驱离马后炮_L2-001",
+  "geneId": "at_马后炮_L2-001",
   "displayInfo": {
-    "chineseName": "驱离，马后炮"
+    "chineseName": "马后炮"
   },
   "metadata": {
     "difficulty": "L2",
@@ -85,5 +85,27 @@
       }
     ]
   },
-  "originalId": "at_HCA-R2HCP2A_L2-001"
+  "originalId": "at_HCA-R2HCP2A_L2-001",
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "炮类",
+      "category": "马后炮"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_马后炮_L2-001",
+  "title": "马后炮",
+  "label": "马后炮",
+  "type": "attacking",
+  "difficulty": "L2",
+  "previousIds": [
+    "at_驱离马后炮_L2-001"
+  ],
+  "boardSide": "red",
+  "fen": "3kn4/4a4/3c1a3/9/1N7/9/9/C6n1/3pA1r2/4K4 w - - 0 1",
+  "firstMover": "w"
 }

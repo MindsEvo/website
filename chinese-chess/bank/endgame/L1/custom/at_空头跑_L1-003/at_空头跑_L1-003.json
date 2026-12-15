@@ -1,0 +1,27 @@
+{
+  "id": "at_空头跑_L1-003",
+  "title": "空头跑",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 1,
+    "e": 0,
+    "H": 0,
+    "h": 1,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 1,
+    "P": 0,
+    "p": 1
+  },
+  "fen": "1r1aka3/3R3R1/2C4C1/9/9/2B6/4p4/6n2/1r2A4/c2K1A3 w - - 0 1",
+  "boardSide": "red"
+}

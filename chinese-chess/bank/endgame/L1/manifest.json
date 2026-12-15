@@ -462,33 +462,6 @@
               "family": "attacking",
               "group": "将帅类",
               "category": "白脸将"
-            },
-            {
-              "family": "attacking",
-              "group": "车类",
-              "category": "车炮抽杀"
-            }
-          ],
-          "lessonSections": [
-            "practice"
-          ],
-          "id": "at_神奇车炮兵_L2-001",
-          "title": "神奇车炮兵",
-          "label": "神奇车炮兵",
-          "fen": "custom/at_神奇车炮兵_L2-001/at_神奇车炮兵_L2-001.fen",
-          "metadata": "custom/at_神奇车炮兵_L2-001/at_神奇车炮兵_L2-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L2",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "将帅类",
-              "category": "白脸将"
             }
           ],
           "lessonSections": [
@@ -499,8 +472,12 @@
           "label": "兵借车帅威",
           "fen": "custom/at_兵借车帅威_L1-001/at_兵借车帅威_L1-001.fen",
           "metadata": "custom/at_兵借车帅威_L1-001/at_兵借车帅威_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_兵借车帅威_L1-001/at_兵借车帅威_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_兵借车帅威_L1-001/at_兵借车帅威_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -635,7 +612,9 @@
           "label": "大刀剜心",
           "fen": "custom/at_大刀剜心_L1-001/at_大刀剜心_L1-001.fen",
           "metadata": "custom/at_大刀剜心_L1-001/at_大刀剜心_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_大刀剜心_L1-001/at_大刀剜心_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -643,28 +622,6 @@
           "previousIds": [
             "at_大胆穿心_L1-001"
           ]
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "车类",
-              "category": "大刀剜心"
-            }
-          ],
-          "lessonSections": [
-            "practice"
-          ],
-          "id": "at_大刀剜心臣压君_L2-001",
-          "title": "大刀剜心臣压君",
-          "label": "大刀剜心臣压君",
-          "fen": "custom/at_大刀剜心臣压君_L2-001/at_大刀剜心臣压君_L2-001.fen",
-          "metadata": "custom/at_大刀剜心臣压君_L2-001/at_大刀剜心臣压君_L2-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L2",
-          "rootGene": "manual"
         },
         {
           "classifications": [
@@ -787,7 +744,9 @@
           "label": "大刀剜心铁门栓",
           "fen": "custom/at_大刀剜心铁门栓_L1-001/at_大刀剜心铁门栓_L1-001.fen",
           "metadata": "custom/at_大刀剜心铁门栓_L1-001/at_大刀剜心铁门栓_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_大刀剜心铁门栓_L1-001/at_大刀剜心铁门栓_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1293,50 +1252,6 @@
           "explanations": [],
           "type": "endgame",
           "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "马后炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_精彩的马后炮绝杀_L1-001",
-          "title": "精彩的马后炮绝杀",
-          "label": "精彩的马后炮绝杀",
-          "fen": "custom/at_精彩的马后炮绝杀_L1-001/at_精彩的马后炮绝杀_L1-001.fen",
-          "metadata": "custom/at_精彩的马后炮绝杀_L1-001/at_精彩的马后炮绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "马后炮"
-            }
-          ],
-          "lessonSections": [
-            "practice"
-          ],
-          "id": "at_精彩的马后炮兵铁门栓_L2-001",
-          "title": "精彩的马后炮兵铁门栓",
-          "label": "精彩的马后炮兵铁门栓",
-          "fen": "custom/at_精彩的马后炮兵铁门栓_L2-001/at_精彩的马后炮兵铁门栓_L2-001.fen",
-          "metadata": "custom/at_精彩的马后炮兵铁门栓_L2-001/at_精彩的马后炮兵铁门栓_L2-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L2",
           "rootGene": "manual"
         },
         {
@@ -3387,8 +3302,12 @@
           "label": "白脸将",
           "fen": "custom/at_白脸将_L1-001/at_白脸将_L1-001.fen",
           "metadata": "custom/at_白脸将_L1-001/at_白脸将_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_白脸将_L1-001/at_白脸将_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_白脸将_L1-001/at_白脸将_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3410,51 +3329,9 @@
           "fen": "custom/at_白脸将_L1-002/at_白脸将_L1-002.fen",
           "metadata": "custom/at_白脸将_L1-002/at_白脸将_L1-002.json",
           "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "车类",
-              "category": "海底捞月"
-            }
+          "explanations": [
+            "custom/at_白脸将_L1-002/at_白脸将_L1-002_exp-001.txt"
           ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_海底捞月_L1-001",
-          "title": "海底捞月",
-          "label": "海底捞月",
-          "fen": "custom/at_海底捞月_L1-001/at_海底捞月_L1-001.fen",
-          "metadata": "custom/at_海底捞月_L1-001/at_海底捞月_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "车类",
-              "category": "海底捞月"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_海底捞月_L1-002",
-          "title": "海底捞月",
-          "label": "海底捞月",
-          "fen": "custom/at_海底捞月_L1-002/at_海底捞月_L1-002.fen",
-          "metadata": "custom/at_海底捞月_L1-002/at_海底捞月_L1-002.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3475,8 +3352,12 @@
           "label": "双车错",
           "fen": "custom/at_双车错_L1-002/at_双车错_L1-002.fen",
           "metadata": "custom/at_双车错_L1-002/at_双车错_L1-002.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_双车错_L1-002/at_双车错_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_双车错_L1-002/at_双车错_L1-002_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3497,7 +3378,9 @@
           "label": "长短车",
           "fen": "custom/at_长短车_L1-001/at_长短车_L1-001.fen",
           "metadata": "custom/at_长短车_L1-001/at_长短车_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_长短车_L1-001/at_长短车_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -3736,16 +3619,23 @@
           "lessonSections": [
             "observation"
           ],
-          "id": "at_打倒剜心_L1-001",
-          "title": "打倒剜心",
-          "label": "打倒剜心",
-          "fen": "custom/at_打倒剜心_L1-001/at_打倒剜心_L1-001.fen",
-          "metadata": "custom/at_打倒剜心_L1-001/at_打倒剜心_L1-001.json",
-          "solutions": [],
+          "id": "at_打刀剜心_L1-001",
+          "title": "打刀剜心",
+          "label": "打刀剜心",
+          "fen": "custom/at_打刀剜心_L1-001/at_打刀剜心_L1-001.fen",
+          "metadata": "custom/at_打刀剜心_L1-001/at_打刀剜心_L1-001.json",
+          "solutions": [
+            "custom/at_打刀剜心_L1-001/at_打刀剜心_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "previousIds": [
+            "at_打倒剜心_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -3774,54 +3664,6 @@
             {
               "family": "attacking",
               "group": "炮类",
-              "category": "重炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_重跑_L1-001",
-          "title": "重跑",
-          "label": "重跑",
-          "fen": "custom/at_重跑_L1-001/at_重跑_L1-001.fen",
-          "metadata": "custom/at_重跑_L1-001/at_重跑_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_重跑_L1-001/at_重跑_L1-001_exp-001.txt"
-          ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "天地炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_天地炮_L1-002",
-          "title": "天地炮",
-          "label": "天地炮",
-          "fen": "custom/at_天地炮_L1-002/at_天地炮_L1-002.fen",
-          "metadata": "custom/at_天地炮_L1-002/at_天地炮_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_天地炮_L1-002/at_天地炮_L1-002_exp-001.txt"
-          ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
               "category": "夹车炮"
             }
           ],
@@ -3833,32 +3675,10 @@
           "label": "夹车炮",
           "fen": "custom/at_夹车炮_L1-002/at_夹车炮_L1-002.fen",
           "metadata": "custom/at_夹车炮_L1-002/at_夹车炮_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_夹车炮_L1-002/at_夹车炮_L1-002-001.txt"
+          ],
           "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "空头炮"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_空头炮_L1-003",
-          "title": "空头炮",
-          "label": "空头炮",
-          "fen": "custom/at_空头炮_L1-003/at_空头炮_L1-003.fen",
-          "metadata": "custom/at_空头炮_L1-003/at_空头炮_L1-003.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_空头炮_L1-003/at_空头炮_L1-003_exp-001.txt"
-          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3901,7 +3721,9 @@
           "label": "闷宫",
           "fen": "custom/at_闷宫_L1-002/at_闷宫_L1-002.fen",
           "metadata": "custom/at_闷宫_L1-002/at_闷宫_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_闷宫_L1-002/at_闷宫_L1-002-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -4095,28 +3917,6 @@
           "explanations": [
             "custom/at_三车闹士_L1-001/at_三车闹士_L1-001_exp-001.txt"
           ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "车类",
-              "category": "大刀剜心"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_大胆穿心_L1-002",
-          "title": "大胆穿心",
-          "label": "大胆穿心",
-          "fen": "custom/at_大胆穿心_L1-002/at_大胆穿心_L1-002.fen",
-          "metadata": "custom/at_大胆穿心_L1-002/at_大胆穿心_L1-002.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -4369,7 +4169,9 @@
           "label": "重炮",
           "fen": "custom/at_重炮_L1-001/at_重炮_L1-001.fen",
           "metadata": "custom/at_重炮_L1-001/at_重炮_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_重炮_L1-001/at_重炮_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_重炮_L1-001/at_重炮_L1-001_exp-001.txt"
           ],
@@ -4393,7 +4195,9 @@
           "label": "闷宫",
           "fen": "custom/at_闷宫_L1-003/at_闷宫_L1-003.fen",
           "metadata": "custom/at_闷宫_L1-003/at_闷宫_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_闷宫_L1-003/at_闷宫_L1-003-001.txt"
+          ],
           "explanations": [
             "custom/at_闷宫_L1-003/at_闷宫_L1-003_exp-001.txt"
           ],
@@ -4441,7 +4245,9 @@
           "label": "夹车炮",
           "fen": "custom/at_夹车炮_L1-003/at_夹车炮_L1-003.fen",
           "metadata": "custom/at_夹车炮_L1-003/at_夹车炮_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_夹车炮_L1-003/at_夹车炮_L1-003-001.txt"
+          ],
           "explanations": [
             "custom/at_夹车炮_L1-003/at_夹车炮_L1-003_exp-001.txt"
           ],
@@ -4465,7 +4271,9 @@
           "label": "天地炮",
           "fen": "custom/at_天地炮_L1-003/at_天地炮_L1-003.fen",
           "metadata": "custom/at_天地炮_L1-003/at_天地炮_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_天地炮_L1-003/at_天地炮_L1-003-001.txt"
+          ],
           "explanations": [
             "custom/at_天地炮_L1-003/at_天地炮_L1-003_exp-001.txt"
           ],
@@ -8623,6 +8431,61 @@
             "custom/tac_顿挫_L1-007/tac_顿挫_L1-007_exp-001.txt"
           ],
           "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_空头跑_L2-001",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L2-001/at_空头跑_L2-001.fen",
+          "metadata": "custom/at_空头跑_L2-001/at_空头跑_L2-001.json",
+          "solutions": [
+            "custom/at_空头跑_L2-001/at_空头跑_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_空头跑_L2-001/at_空头跑_L2-001_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_空头跑_L1-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_空头跑_L1-003",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L1-003/at_空头跑_L1-003.fen",
+          "metadata": "custom/at_空头跑_L1-003/at_空头跑_L1-003.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual",
           "boardSide": "red"

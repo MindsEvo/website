@@ -334,7 +334,9 @@ function renderBoard() {
       boardElement.append(square);
     }
   }
-  document.querySelector('.gene-side-label').textContent = `${turn === RED ? '红方' : '黑方'}走棋`;
+  document.querySelector('.gene-side-label').textContent = finished
+    ? (feedback.state.type === 'invalid' ? '局面无效' : '棋局已结束')
+    : `${turn === RED ? '红方' : '黑方'}走棋`;
   updateBoardControls(Boolean(finished));
   if (recording) updateRecording();
 }
@@ -1293,8 +1295,15 @@ function syncGame() {
 function renderPlayStatus() {
   renderBoard();
   const label = { manual: recording ? '手动记录' : '手动摆子', 'human-ai': '人机对弈', 'ai-ai': 'AI-AI' }[mode];
-  const feedback = mode === 'manual' && !recording ? '' : getLessonMoveFeedback(game).text;
-  setStatus(`${label} · ${turn === RED ? '红方' : '黑方'}走棋 · ${feedback || (engineThinking ? '引擎思考中…' : mode === 'manual' ? '点击棋子后选择摆放位置' : running ? '保留当前局面' : '已暂停，点击播放继续')}`, 'ready');
+  const feedback = mode === 'manual' && !recording ? null : getLessonMoveFeedback(game);
+  if (feedback && isTerminalGameStatus(feedback.state)) {
+    const guidance = feedback.state.type === 'invalid'
+      ? '请上一步、重置或结束记录后调整局面'
+      : '棋局已结束，切换模式不会继续对局；请上一步（必要时多退几步）或重置';
+    setStatus(`${label} · ${feedback.text} · ${guidance}`, 'ready');
+    return;
+  }
+  setStatus(`${label} · ${turn === RED ? '红方' : '黑方'}走棋 · ${feedback?.text || (engineThinking ? '引擎思考中…' : mode === 'manual' ? '点击棋子后选择摆放位置' : running ? '保留当前局面' : '已暂停，点击播放继续')}`, 'ready');
 }
 
 function handlePlaySquare(point) {
