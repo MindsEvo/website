@@ -1,0 +1,30 @@
+{
+  "id": "tac_腾挪_L3-001",
+  "title": "腾挪",
+  "type": "tactics",
+  "difficulty": "L3",
+  "sequence": 1,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 1,
+    "e": 0,
+    "H": 0,
+    "h": 0,
+    "R": 2,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 2,
+    "p": 3
+  },
+  "fen": "3k1r3/4P4/9/9/4p4/1c2P2CC/c8/3pB4/6p2/3K3RR w - - 0 1",
+  "boardSide": "red",
+  "previousIds": [
+    "tac_腾挪_L1-007"
+  ]
+}

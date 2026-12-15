@@ -1,12 +1,12 @@
 {
-  "geneId": "tac_待定解杀棋局_L1-003",
+  "geneId": "tac_解杀还杀_L1-004",
   "displayInfo": {
-    "chineseName": "待定解杀棋局",
+    "chineseName": "解杀还杀",
     "originalName": "jiesha类残局"
   },
   "metadata": {
     "difficulty": "L1",
-    "sequence": 1,
+    "sequence": 4,
     "verified": false
   },
   "pieces": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_jiesha_L1-003",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "解杀还杀"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_解杀还杀_L1-004",
+  "title": "解杀还杀",
+  "label": "解杀还杀",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定解杀棋局_L1-003"
+  ],
+  "boardSide": "red",
+  "fen": "6R2/5k3/5a3/5R3/6p2/9/9/4rC2B/2n6/5KBr1 w - - 0 1",
+  "firstMover": "w"
 }

@@ -88,6 +88,57 @@ function movePawn(context) {
   context.turn = context.game.turn;
 }
 
+test('recording status distinguishes an active recording from the stop action', () => {
+  const { context } = createEditor();
+  context.toggleRecording();
+  context.updateRecording();
+  assert.equal(context.recordButton.textContent, '结束记录');
+  assert.match(context.solutionStatus.textContent, /正在记录 · 已记录 0 着/);
+  movePawn(context);
+  context.updateRecording();
+  assert.equal(context.recording, true);
+  assert.equal(context.solutionText.value, '1. 兵九进一');
+  assert.match(context.solutionStatus.textContent, /正在记录 · 已记录 1 着/);
+});
+
+test('changing the first mover before the first move keeps recording the new starting position', () => {
+  const { context } = createEditor();
+  const fen = '2c3b2/3k5/9/3P1P3/2R6/9/5r3/4B4/5p3/2B1K4 b - - 0 1';
+  context.game = core.createGameFromFen(fen);
+  context.board = context.game.board;
+  context.turn = context.game.turn;
+  context.mode = 'manual';
+  context.firstMoverButton = { textContent: '' };
+  context.positionCheckToken = 0;
+  context.document.getElementById = () => ({ replaceChildren() {} });
+  for (const name of ['toggleFirstMover', 'markDirty']) {
+    const start = source.indexOf(`function ${name}(`);
+    const end = source.indexOf('\nfunction ', start + 1);
+    vm.runInContext(source.slice(start, end), context);
+  }
+  context.toggleRecording();
+  context.toggleFirstMover();
+  assert.equal(context.recording, true);
+  assert.equal(core.parseFen(context.recordingFen).turn, core.RED);
+  assert.equal(context.draftMaterialFen, context.recordingFen);
+  context.toggleFirstMover();
+  assert.equal(core.parseFen(context.recordingFen).turn, core.BLACK);
+  context.toggleFirstMover();
+  assert.equal(core.parseFen(context.recordingFen).turn, core.RED);
+  assert.ok(core.makeMove(context.game, { row: 4, col: 2 }, { row: 1, col: 2 }));
+  context.board = context.game.board;
+  context.turn = context.game.turn;
+  context.updateRecording();
+  assert.equal(context.solutionText.value, '1. 车七进三');
+  assert.equal(buildNotationPlayback(context.draftMaterialFen, context.solutionText.value).moves.length, 1);
+  const fenAfterMove = core.toFen(context.game);
+  context.toggleFirstMover();
+  assert.equal(context.recording, true);
+  assert.equal(core.toFen(context.game), fenAfterMove);
+  assert.equal(context.solutionText.value, '1. 车七进三');
+  assert.match(context.statusText.textContent, /先结束记录/);
+});
+
 test('recording continues after the rear advisor blocks a rook check', () => {
   const { context } = createEditor();
   const board = Array.from({ length: 10 }, () => Array(9).fill(null));

@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定解杀棋局_L1-002",
+  "geneId": "tac_解杀棋局_L1-001",
   "displayInfo": {
-    "chineseName": "待定解杀棋局",
+    "chineseName": "解杀棋局",
     "originalName": "jiesha类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_jiesha_L1-002",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "解杀还杀"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_解杀棋局_L1-001",
+  "title": "解杀棋局",
+  "label": "解杀棋局",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定解杀棋局_L1-002"
+  ],
+  "boardSide": "red",
+  "fen": "R1bak2CR/5P3/9/9/9/1rB6/9/9/4p3r/5KB2 w - - 0 1",
+  "firstMover": "w"
 }

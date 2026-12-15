@@ -1,0 +1,27 @@
+{
+  "id": "tac_顿挫_L1-004",
+  "title": "顿挫",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 4,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 0,
+    "c": 1,
+    "P": 2,
+    "p": 1
+  },
+  "fen": "2c3b2/3k5/9/3P1P3/2R6/9/5r3/4B4/5p3/2B1K4 w - - 0 1",
+  "boardSide": "red"
+}

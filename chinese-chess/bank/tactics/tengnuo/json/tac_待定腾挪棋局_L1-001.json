@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定腾挪棋局_L1-001",
+  "geneId": "tac_腾挪_L1-001",
   "displayInfo": {
-    "chineseName": "待定腾挪棋局",
+    "chineseName": "腾挪",
     "originalName": "tengnuo类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_tengnuo_L1-001",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "腾挪"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_腾挪_L1-001",
+  "title": "腾挪",
+  "label": "腾挪",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定腾挪棋局_L1-001"
+  ],
+  "boardSide": "red",
+  "fen": "2b2a3/C3a4/1C1kb4/9/9/5RN2/9/9/r2r1p3/4K4 w - - 0 1",
+  "firstMover": "w"
 }

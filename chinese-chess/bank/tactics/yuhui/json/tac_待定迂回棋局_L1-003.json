@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定迂回棋局_L1-003",
+  "geneId": "tac_马炮争雄_L1-001",
   "displayInfo": {
-    "chineseName": "待定迂回棋局",
+    "chineseName": "马炮争雄",
     "originalName": "yuhui类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_yuhui_L1-003",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "迂回"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_马炮争雄_L1-001",
+  "title": "马炮争雄",
+  "label": "马炮争雄",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定迂回棋局_L1-003"
+  ],
+  "boardSide": "red",
+  "fen": "3a1ab2/4k1N2/1n2b4/4p1C1n/6pC1/4P4/6P1c/N3B4/1c2A4/2BAK4 w - - 0 1",
+  "firstMover": "w"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "tac_解将换将_L3-002",
+  "title": "解将换将",
+  "type": "tactics",
+  "difficulty": "L3",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 0,
+    "E": 0,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 2,
+    "C": 0,
+    "c": 0,
+    "P": 2,
+    "p": 2
+  },
+  "fen": "1rPrk4/2P6/4b4/9/9/9/9/9/3p3pR/4K4 w - - 0 1",
+  "boardSide": "red",
+  "previousIds": [
+    "tac_解将换将_L1-005"
+  ]
+}

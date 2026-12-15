@@ -1,12 +1,12 @@
 {
-  "geneId": "tac_待定迂回棋局_L1-001",
+  "geneId": "tac_迂回_L1-003",
   "displayInfo": {
-    "chineseName": "待定迂回棋局",
+    "chineseName": "迂回",
     "originalName": "yuhui类残局"
   },
   "metadata": {
     "difficulty": "L1",
-    "sequence": 1,
+    "sequence": 3,
     "verified": false
   },
   "pieces": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_yuhui_L1-001",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "迂回"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_迂回_L1-003",
+  "title": "迂回",
+  "label": "迂回",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定迂回棋局_L1-001"
+  ],
+  "boardSide": "red",
+  "fen": "3k5/4P4/2c6/2N6/6b2/9/9/9/9/4K4 w - - 0 1",
+  "firstMover": "w"
 }

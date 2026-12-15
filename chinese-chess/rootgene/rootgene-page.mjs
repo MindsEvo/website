@@ -509,11 +509,23 @@ function selectPalettePiece(button) {
 }
 
 function toggleFirstMover() {
-  prepareBoardEditing();
+  if (recording && game.history.length !== recordingStart) {
+    setStatus('已有记录的着法，请先结束记录，再修改先手。', 'warning');
+    return;
+  }
+  const keepRecording = recording;
+  if (keepRecording) {
+    cancelEngine();
+    audio.stop();
+    if (mode !== 'manual') switchMode('manual');
+    clearSelection();
+  } else {
+    prepareBoardEditing();
+  }
   exitNotationPlayback();
   turn = turn === RED ? BLACK : RED;
   firstMoverButton.textContent = `先手：${turn === RED ? '红方' : '黑方'}`;
-  markDirty(`已切换为${turn === RED ? '红方' : '黑方'}先行。`);
+  markDirty(`已切换为${turn === RED ? '红方' : '黑方'}先行。`, keepRecording);
   renderBoard();
 }
 
@@ -1061,14 +1073,19 @@ function directoryBranchKey(branch) {
   return JSON.stringify(path);
 }
 
-function markDirty(message) {
-  stopRecording();
+function markDirty(message, keepRecording = false) {
+  if (!keepRecording) stopRecording();
   draftMaterialFen = '';
   positionCheckToken += 1;
   replacementTarget = null;
   document.getElementById('positionMatches').replaceChildren();
   game = createGame({ board, turn });
   gameOriginFen = toFen(game);
+  if (keepRecording) {
+    recordingFen = gameOriginFen;
+    draftMaterialFen = recordingFen;
+    recordingStart = 0;
+  }
   legalTargets = [];
   setStatus(message, 'ready');
 }
@@ -1406,7 +1423,7 @@ function toggleRecording() {
 function updateRecording() {
   try {
     solutionText.value = formatRecordedNotation(recordingFen, game.history.slice(recordingStart));
-    solutionStatus.textContent = `已记录 ${game.history.length - recordingStart} 着；AI-AI 点击播放求解，结束后保存。`;
+    solutionStatus.textContent = `正在记录 · 已记录 ${game.history.length - recordingStart} 着；走棋后自动记谱，再点击“结束记录”。`;
   } catch (error) {
     stopRecording();
     cancelEngine();

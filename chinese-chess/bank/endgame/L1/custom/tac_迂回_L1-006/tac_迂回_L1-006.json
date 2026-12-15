@@ -1,0 +1,27 @@
+{
+  "id": "tac_迂回_L1-006",
+  "title": "迂回",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 6,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 0,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 1,
+    "R": 1,
+    "r": 2,
+    "C": 1,
+    "c": 0,
+    "P": 2,
+    "p": 1
+  },
+  "fen": "5k1P1/4P4/b8/6r2/9/6n2/7CR/3A1A2B/5K3/3pr1B2 w - - 0 1",
+  "boardSide": "red"
+}

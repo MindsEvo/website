@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定腾挪棋局_L2-001",
+  "geneId": "tac_连续闪转腾挪_L2-001",
   "displayInfo": {
-    "chineseName": "待定腾挪棋局",
+    "chineseName": "连续闪转腾挪",
     "originalName": "tengnuo类残局"
   },
   "metadata": {
@@ -87,5 +87,26 @@
     ]
   },
   "originalId": "ta_tengnuo_L2-001",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "腾挪"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_连续闪转腾挪_L2-001",
+  "title": "连续闪转腾挪",
+  "label": "连续闪转腾挪",
+  "type": "tactics",
+  "difficulty": "L2",
+  "previousIds": [
+    "tac_待定腾挪棋局_L2-001"
+  ],
+  "boardSide": "red",
+  "fen": "2bak4/4a1R1C/2n1b2cn/p1p1pNp2/3NP3p/2P3P2/PR6P/4C3B/3rA4/2B1KA1rc w - - 0 1",
+  "firstMover": "w"
 }

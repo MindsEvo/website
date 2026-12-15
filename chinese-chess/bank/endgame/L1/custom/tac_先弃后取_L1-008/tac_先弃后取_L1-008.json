@@ -1,0 +1,27 @@
+{
+  "id": "tac_先弃后取_L1-008",
+  "title": "先弃后取",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 8,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 2,
+    "h": 2,
+    "R": 2,
+    "r": 2,
+    "C": 2,
+    "c": 2,
+    "P": 5,
+    "p": 5
+  },
+  "fen": "2bakab1r/9/2n1c3n/p1p1p1p1p/2c6/1R4P2/P1P1Pr2P/2NC2NC1/9/2BAKAB1R w - - 0 1",
+  "boardSide": "red"
+}

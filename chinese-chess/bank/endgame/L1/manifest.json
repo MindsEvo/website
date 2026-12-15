@@ -711,7 +711,9 @@
           "label": "弃子攻杀白脸将",
           "fen": "custom/tac_弃子攻杀白脸将_L2-001/tac_弃子攻杀白脸将_L2-001.fen",
           "metadata": "custom/tac_弃子攻杀白脸将_L2-001/tac_弃子攻杀白脸将_L2-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_弃子攻杀白脸将_L2-001/tac_弃子攻杀白脸将_L2-001-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
           "difficulty": "L2",
@@ -733,8 +735,12 @@
           "label": "大胆穿心弃车绝杀",
           "fen": "custom/tac_大胆穿心弃车绝杀_L1-001/tac_大胆穿心弃车绝杀_L1-001.fen",
           "metadata": "custom/tac_大胆穿心弃车绝杀_L1-001/tac_大胆穿心弃车绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_大胆穿心弃车绝杀_L1-001/tac_大胆穿心弃车绝杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_大胆穿心弃车绝杀_L1-001/tac_大胆穿心弃车绝杀_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -808,8 +814,12 @@
           "label": "铁门栓弃子千里罩",
           "fen": "custom/tac_铁门栓弃子千里罩_L1-001/tac_铁门栓弃子千里罩_L1-001.fen",
           "metadata": "custom/tac_铁门栓弃子千里罩_L1-001/tac_铁门栓弃子千里罩_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_铁门栓弃子千里罩_L1-001/tac_铁门栓弃子千里罩_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_铁门栓弃子千里罩_L1-001/tac_铁门栓弃子千里罩_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -901,8 +911,12 @@
           "label": "漂亮的弃子绝杀",
           "fen": "custom/tac_漂亮的弃子绝杀_L1-001/tac_漂亮的弃子绝杀_L1-001.fen",
           "metadata": "custom/tac_漂亮的弃子绝杀_L1-001/tac_漂亮的弃子绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_漂亮的弃子绝杀_L1-001/tac_漂亮的弃子绝杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_漂亮的弃子绝杀_L1-001/tac_漂亮的弃子绝杀_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -1059,7 +1073,9 @@
           "label": "漂亮的弃子攻杀",
           "fen": "custom/tac_漂亮的弃子攻杀_L2-001/tac_漂亮的弃子攻杀_L2-001.fen",
           "metadata": "custom/tac_漂亮的弃子攻杀_L2-001/tac_漂亮的弃子攻杀_L2-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_漂亮的弃子攻杀_L2-001/tac_漂亮的弃子攻杀_L2-001-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
           "difficulty": "L2",
@@ -1950,8 +1966,12 @@
           "label": "腾挪八角马",
           "fen": "custom/tac_腾挪八角马_L1-001/tac_腾挪八角马_L1-001.fen",
           "metadata": "custom/tac_腾挪八角马_L1-001/tac_腾挪八角马_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_腾挪八角马_L1-001/tac_腾挪八角马_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪八角马_L1-001/tac_腾挪八角马_L1-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -2053,18 +2073,25 @@
             }
           ],
           "lessonSections": [
-            "practice"
+            "observation"
           ],
-          "id": "tac_巧弃车八角马胜_L2-001",
+          "id": "tac_巧弃车八角马胜_L1-001",
           "title": "巧弃车八角马胜",
           "label": "巧弃车八角马胜",
-          "fen": "custom/tac_巧弃车八角马胜_L2-001/tac_巧弃车八角马胜_L2-001.fen",
-          "metadata": "custom/tac_巧弃车八角马胜_L2-001/tac_巧弃车八角马胜_L2-001.json",
-          "solutions": [],
+          "fen": "custom/tac_巧弃车八角马胜_L1-001/tac_巧弃车八角马胜_L1-001.fen",
+          "metadata": "custom/tac_巧弃车八角马胜_L1-001/tac_巧弃车八角马胜_L1-001.json",
+          "solutions": [
+            "custom/tac_巧弃车八角马胜_L1-001/tac_巧弃车八角马胜_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "tactics",
-          "difficulty": "L2",
-          "rootGene": "manual"
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "previousIds": [
+            "tac_巧弃车八角马胜_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -2082,8 +2109,12 @@
           "label": "连将腾挪",
           "fen": "custom/tac_连将腾挪_L2-001/tac_连将腾挪_L2-001.fen",
           "metadata": "custom/tac_连将腾挪_L2-001/tac_连将腾挪_L2-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/tac_连将腾挪_L2-001/tac_连将腾挪_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_连将腾挪_L2-001/tac_连将腾挪_L2-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L2",
           "rootGene": "manual"
@@ -2171,7 +2202,9 @@
           "fen": "custom/tac_弃双车绝杀_L2-001/tac_弃双车绝杀_L2-001.fen",
           "metadata": "custom/tac_弃双车绝杀_L2-001/tac_弃双车绝杀_L2-001.json",
           "solutions": [],
-          "explanations": [],
+          "explanations": [
+            "custom/tac_弃双车绝杀_L2-001/tac_弃双车绝杀_L2-001_exp-001.txt"
+          ],
           "type": "tactics",
           "difficulty": "L2",
           "rootGene": "manual"
@@ -5040,102 +5073,6 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "调动与转换",
-              "category": "弃子"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_弃子_L1-001",
-          "title": "弃子",
-          "label": "弃子",
-          "fen": "custom/tac_弃子_L1-001/tac_弃子_L1-001.fen",
-          "metadata": "custom/tac_弃子_L1-001/tac_弃子_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_弃子_L1-001/tac_弃子_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "弃子"
-            }
-          ],
-          "lessonSections": [
-            "practice"
-          ],
-          "id": "tac_弃子_L2-001",
-          "title": "弃子",
-          "label": "弃子",
-          "fen": "custom/tac_弃子_L2-001/tac_弃子_L2-001.fen",
-          "metadata": "custom/tac_弃子_L2-001/tac_弃子_L2-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_弃子_L2-001/tac_弃子_L2-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L2",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "先弃后取"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_先弃后取_L1-001",
-          "title": "先弃后取",
-          "label": "先弃后取",
-          "fen": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.fen",
-          "metadata": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "先弃后取"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_先弃后取_L1-002",
-          "title": "先弃后取",
-          "label": "先弃后取",
-          "fen": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.fen",
-          "metadata": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
               "group": "位控与诱导",
               "category": "牵制"
             }
@@ -5174,7 +5111,9 @@
           "label": "迂回",
           "fen": "custom/tac_迂回_L1-001/tac_迂回_L1-001.fen",
           "metadata": "custom/tac_迂回_L1-001/tac_迂回_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_迂回_L1-001/tac_迂回_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_迂回_L1-001/tac_迂回_L1-001_exp-001.txt"
           ],
@@ -5198,57 +5137,11 @@
           "label": "迂回",
           "fen": "custom/tac_迂回_L1-002/tac_迂回_L1-002.fen",
           "metadata": "custom/tac_迂回_L1-002/tac_迂回_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_迂回_L1-002/tac_迂回_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/tac_迂回_L1-002/tac_迂回_L1-002_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "战术兑子"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_兑子_L1-001",
-          "title": "兑子",
-          "label": "兑子",
-          "fen": "custom/tac_兑子_L1-001/tac_兑子_L1-001.fen",
-          "metadata": "custom/tac_兑子_L1-001/tac_兑子_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_兑子_L1-001/tac_兑子_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "战术兑子"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_兑子_L1-002",
-          "title": "兑子",
-          "label": "兑子",
-          "fen": "custom/tac_兑子_L1-002/tac_兑子_L1-002.fen",
-          "metadata": "custom/tac_兑子_L1-002/tac_兑子_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_兑子_L1-002/tac_兑子_L1-002_exp-001.txt"
           ],
           "type": "tactics",
           "difficulty": "L1",
@@ -5412,54 +5305,6 @@
           "classifications": [
             {
               "family": "tactics",
-              "group": "调动与转换",
-              "category": "腾挪"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_腾挪_L1-001",
-          "title": "腾挪",
-          "label": "腾挪",
-          "fen": "custom/tac_腾挪_L1-001/tac_腾挪_L1-001.fen",
-          "metadata": "custom/tac_腾挪_L1-001/tac_腾挪_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_腾挪_L1-001/tac_腾挪_L1-001_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "腾挪"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_腾挪_L1-002",
-          "title": "腾挪",
-          "label": "腾挪",
-          "fen": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.fen",
-          "metadata": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_腾挪_L1-002/tac_腾挪_L1-002_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
               "group": "位控与诱导",
               "category": "封锁"
             }
@@ -5534,7 +5379,9 @@
           "label": "困子",
           "fen": "custom/tac_困子_L1-001/tac_困子_L1-001.fen",
           "metadata": "custom/tac_困子_L1-001/tac_困子_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_困子_L1-001/tac_困子_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_困子_L1-001/tac_困子_L1-001_exp-001.txt"
           ],
@@ -5558,7 +5405,9 @@
           "label": "困子",
           "fen": "custom/tac_困子_L1-002/tac_困子_L1-002.fen",
           "metadata": "custom/tac_困子_L1-002/tac_困子_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_困子_L1-002/tac_困子_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/tac_困子_L1-002/tac_困子_L1-002_exp-001.txt"
           ],
@@ -5600,37 +5449,17 @@
           "label": "解将还将",
           "fen": "custom/tac_解将还将_L1-001/tac_解将还将_L1-001.fen",
           "metadata": "custom/tac_解将还将_L1-001/tac_解将还将_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/tac_解将还将_L1-001/tac_解将还将_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/tac_解将还将_L1-001/tac_解将还将_L1-001_exp-001.txt"
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "tactics",
-              "group": "调动与转换",
-              "category": "解将还将"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "tac_解将还将_L1-002",
-          "title": "解将还将",
-          "label": "解将还将",
-          "fen": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.fen",
-          "metadata": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/tac_解将还将_L1-002/tac_解将还将_L1-002_exp-001.txt"
-          ],
-          "type": "tactics",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -7717,6 +7546,1086 @@
           "difficulty": "L1",
           "rootGene": "manual",
           "boardSide": "black"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-001",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.fen",
+          "metadata": "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-001/tac_先弃后取_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-002",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.fen",
+          "metadata": "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-002/tac_先弃后取_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-003",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-003/tac_先弃后取_L1-003.fen",
+          "metadata": "custom/tac_先弃后取_L1-003/tac_先弃后取_L1-003.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-003/tac_先弃后取_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-003/tac_先弃后取_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-004",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-004/tac_先弃后取_L1-004.fen",
+          "metadata": "custom/tac_先弃后取_L1-004/tac_先弃后取_L1-004.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-004/tac_先弃后取_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-004/tac_先弃后取_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-005",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-005/tac_先弃后取_L1-005.fen",
+          "metadata": "custom/tac_先弃后取_L1-005/tac_先弃后取_L1-005.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-005/tac_先弃后取_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-005/tac_先弃后取_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-006",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-006/tac_先弃后取_L1-006.fen",
+          "metadata": "custom/tac_先弃后取_L1-006/tac_先弃后取_L1-006.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-006/tac_先弃后取_L1-006-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-006/tac_先弃后取_L1-006_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-007",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-007/tac_先弃后取_L1-007.fen",
+          "metadata": "custom/tac_先弃后取_L1-007/tac_先弃后取_L1-007.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-007/tac_先弃后取_L1-007-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-007/tac_先弃后取_L1-007_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-008",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-008/tac_先弃后取_L1-008.fen",
+          "metadata": "custom/tac_先弃后取_L1-008/tac_先弃后取_L1-008.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-008/tac_先弃后取_L1-008-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-008/tac_先弃后取_L1-008_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L1-009",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009.fen",
+          "metadata": "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009.json",
+          "solutions": [
+            "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009-001.txt",
+            "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009-002.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009_exp-001.txt",
+            "custom/tac_先弃后取_L1-009/tac_先弃后取_L1-009_exp-002.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L2-001",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L2-001/tac_先弃后取_L2-001.fen",
+          "metadata": "custom/tac_先弃后取_L2-001/tac_先弃后取_L2-001.json",
+          "solutions": [
+            "custom/tac_先弃后取_L2-001/tac_先弃后取_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L2-001/tac_先弃后取_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "black"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L2-002",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L2-002/tac_先弃后取_L2-002.fen",
+          "metadata": "custom/tac_先弃后取_L2-002/tac_先弃后取_L2-002.json",
+          "solutions": [
+            "custom/tac_先弃后取_L2-002/tac_先弃后取_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L2-002/tac_先弃后取_L2-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "先弃后取"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_先弃后取_L2-003",
+          "title": "先弃后取",
+          "label": "先弃后取",
+          "fen": "custom/tac_先弃后取_L2-003/tac_先弃后取_L2-003.fen",
+          "metadata": "custom/tac_先弃后取_L2-003/tac_先弃后取_L2-003.json",
+          "solutions": [
+            "custom/tac_先弃后取_L2-003/tac_先弃后取_L2-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_先弃后取_L2-003/tac_先弃后取_L2-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "black"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "战术兑子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_兑子_L1-001",
+          "title": "兑子",
+          "label": "兑子",
+          "fen": "custom/tac_兑子_L1-001/tac_兑子_L1-001.fen",
+          "metadata": "custom/tac_兑子_L1-001/tac_兑子_L1-001.json",
+          "solutions": [
+            "custom/tac_兑子_L1-001/tac_兑子_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_兑子_L1-001/tac_兑子_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "战术兑子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_兑子_L1-002",
+          "title": "兑子",
+          "label": "兑子",
+          "fen": "custom/tac_兑子_L1-002/tac_兑子_L1-002.fen",
+          "metadata": "custom/tac_兑子_L1-002/tac_兑子_L1-002.json",
+          "solutions": [
+            "custom/tac_兑子_L1-002/tac_兑子_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_兑子_L1-002/tac_兑子_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解杀还杀_L1-003",
+          "title": "解杀还杀",
+          "label": "解杀还杀",
+          "fen": "custom/tac_解杀还杀_L1-003/tac_解杀还杀_L1-003.fen",
+          "metadata": "custom/tac_解杀还杀_L1-003/tac_解杀还杀_L1-003.json",
+          "solutions": [
+            "custom/tac_解杀还杀_L1-003/tac_解杀还杀_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解杀还杀_L1-003/tac_解杀还杀_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解杀还杀_L2-001",
+          "title": "解杀还杀",
+          "label": "解杀还杀",
+          "fen": "custom/tac_解杀还杀_L2-001/tac_解杀还杀_L2-001.fen",
+          "metadata": "custom/tac_解杀还杀_L2-001/tac_解杀还杀_L2-001.json",
+          "solutions": [
+            "custom/tac_解杀还杀_L2-001/tac_解杀还杀_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解杀还杀_L2-001/tac_解杀还杀_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解杀还杀_L2-002",
+          "title": "解杀还杀",
+          "label": "解杀还杀",
+          "fen": "custom/tac_解杀还杀_L2-002/tac_解杀还杀_L2-002.fen",
+          "metadata": "custom/tac_解杀还杀_L2-002/tac_解杀还杀_L2-002.json",
+          "solutions": [
+            "custom/tac_解杀还杀_L2-002/tac_解杀还杀_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解杀还杀_L2-002/tac_解杀还杀_L2-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_解杀还杀_L1-005"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将还将_L1-002",
+          "title": "解将还将",
+          "label": "解将还将",
+          "fen": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.fen",
+          "metadata": "custom/tac_解将还将_L1-002/tac_解将还将_L1-002.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_解将还将_L1-002/tac_解将还将_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将还将_L1-003",
+          "title": "解将还将",
+          "label": "解将还将",
+          "fen": "custom/tac_解将还将_L1-003/tac_解将还将_L1-003.fen",
+          "metadata": "custom/tac_解将还将_L1-003/tac_解将还将_L1-003.json",
+          "solutions": [
+            "custom/tac_解将还将_L1-003/tac_解将还将_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将还将_L1-003/tac_解将还将_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_中局解将换将_L1-001",
+          "title": "中局解将换将",
+          "label": "中局解将换将",
+          "fen": "custom/tac_中局解将换将_L1-001/tac_中局解将换将_L1-001.fen",
+          "metadata": "custom/tac_中局解将换将_L1-001/tac_中局解将换将_L1-001.json",
+          "solutions": [
+            "custom/tac_中局解将换将_L1-001/tac_中局解将换将_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_中局解将换将_L1-001/tac_中局解将换将_L1-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "black"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将换将_L2-001",
+          "title": "解将换将",
+          "label": "解将换将",
+          "fen": "custom/tac_解将换将_L2-001/tac_解将换将_L2-001.fen",
+          "metadata": "custom/tac_解将换将_L2-001/tac_解将换将_L2-001.json",
+          "solutions": [
+            "custom/tac_解将换将_L2-001/tac_解将换将_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将换将_L2-001/tac_解将换将_L2-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_解将换将_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将换将_L2-002",
+          "title": "解将换将",
+          "label": "解将换将",
+          "fen": "custom/tac_解将换将_L2-002/tac_解将换将_L2-002.fen",
+          "metadata": "custom/tac_解将换将_L2-002/tac_解将换将_L2-002.json",
+          "solutions": [
+            "custom/tac_解将换将_L2-002/tac_解将换将_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将换将_L2-002/tac_解将换将_L2-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_解将换将_L1-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将换将_L1-003",
+          "title": "解将换将",
+          "label": "解将换将",
+          "fen": "custom/tac_解将换将_L1-003/tac_解将换将_L1-003.fen",
+          "metadata": "custom/tac_解将换将_L1-003/tac_解将换将_L1-003.json",
+          "solutions": [
+            "custom/tac_解将换将_L1-003/tac_解将换将_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将换将_L1-003/tac_解将换将_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将换将_L3-001",
+          "title": "解将换将",
+          "label": "解将换将",
+          "fen": "custom/tac_解将换将_L3-001/tac_解将换将_L3-001.fen",
+          "metadata": "custom/tac_解将换将_L3-001/tac_解将换将_L3-001.json",
+          "solutions": [
+            "custom/tac_解将换将_L3-001/tac_解将换将_L3-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将换将_L3-001/tac_解将换将_L3-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_解将换将_L1-004"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解将还将"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_解将换将_L3-002",
+          "title": "解将换将",
+          "label": "解将换将",
+          "fen": "custom/tac_解将换将_L3-002/tac_解将换将_L3-002.fen",
+          "metadata": "custom/tac_解将换将_L3-002/tac_解将换将_L3-002.json",
+          "solutions": [
+            "custom/tac_解将换将_L3-002/tac_解将换将_L3-002-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_解将换将_L3-002/tac_解将换将_L3-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_解将换将_L1-005"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L1-002",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.fen",
+          "metadata": "custom/tac_腾挪_L1-002/tac_腾挪_L1-002.json",
+          "solutions": [
+            "custom/tac_腾挪_L1-002/腾挪-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪_L1-002/tac_腾挪_L1-002_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L1-003",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-003/tac_腾挪_L1-003.fen",
+          "metadata": "custom/tac_腾挪_L1-003/tac_腾挪_L1-003.json",
+          "solutions": [
+            "custom/tac_腾挪_L1-003/tac_腾挪_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪_L1-003/tac_腾挪_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L1-004",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-004/tac_腾挪_L1-004.fen",
+          "metadata": "custom/tac_腾挪_L1-004/tac_腾挪_L1-004.json",
+          "solutions": [
+            "custom/tac_腾挪_L1-004/tac_腾挪_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪_L1-004/tac_腾挪_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L1-005",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-005/tac_腾挪_L1-005.fen",
+          "metadata": "custom/tac_腾挪_L1-005/tac_腾挪_L1-005.json",
+          "solutions": [
+            "custom/tac_腾挪_L1-005/tac_腾挪_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪_L1-005/tac_腾挪_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L1-006",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L1-006/tac_腾挪_L1-006.fen",
+          "metadata": "custom/tac_腾挪_L1-006/tac_腾挪_L1-006.json",
+          "solutions": [],
+          "explanations": [
+            "custom/tac_腾挪_L1-006/tac_腾挪_L1-006_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_腾挪_L3-001",
+          "title": "腾挪",
+          "label": "腾挪",
+          "fen": "custom/tac_腾挪_L3-001/tac_腾挪_L3-001.fen",
+          "metadata": "custom/tac_腾挪_L3-001/tac_腾挪_L3-001.json",
+          "solutions": [
+            "custom/tac_腾挪_L3-001/tac_腾挪_L3-001-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_腾挪_L3-001/tac_腾挪_L3-001_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L3",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "tac_腾挪_L1-007"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_迂回_L1-005",
+          "title": "迂回",
+          "label": "迂回",
+          "fen": "custom/tac_迂回_L1-005/tac_迂回_L1-005.fen",
+          "metadata": "custom/tac_迂回_L1-005/tac_迂回_L1-005.json",
+          "solutions": [
+            "custom/tac_迂回_L1-005/tac_迂回_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_迂回_L1-005/tac_迂回_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_迂回_L1-006",
+          "title": "迂回",
+          "label": "迂回",
+          "fen": "custom/tac_迂回_L1-006/tac_迂回_L1-006.fen",
+          "metadata": "custom/tac_迂回_L1-006/tac_迂回_L1-006.json",
+          "solutions": [
+            "custom/tac_迂回_L1-006/tac_迂回_L1-006-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_迂回_L1-006/tac_迂回_L1-006_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_顿挫_L1-003",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-003/tac_顿挫_L1-003.fen",
+          "metadata": "custom/tac_顿挫_L1-003/tac_顿挫_L1-003.json",
+          "solutions": [
+            "custom/tac_顿挫_L1-003/tac_顿挫_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_顿挫_L1-003/tac_顿挫_L1-003_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_顿挫_L1-004",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-004/tac_顿挫_L1-004.fen",
+          "metadata": "custom/tac_顿挫_L1-004/tac_顿挫_L1-004.json",
+          "solutions": [
+            "custom/tac_顿挫_L1-004/tac_顿挫_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_顿挫_L1-004/tac_顿挫_L1-004_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_顿挫_L1-005",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-005/tac_顿挫_L1-005.fen",
+          "metadata": "custom/tac_顿挫_L1-005/tac_顿挫_L1-005.json",
+          "solutions": [
+            "custom/tac_顿挫_L1-005/tac_顿挫_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_顿挫_L1-005/tac_顿挫_L1-005_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_顿挫_L1-006",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-006/tac_顿挫_L1-006.fen",
+          "metadata": "custom/tac_顿挫_L1-006/tac_顿挫_L1-006.json",
+          "solutions": [
+            "custom/tac_顿挫_L1-006/tac_顿挫_L1-006-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_顿挫_L1-006/tac_顿挫_L1-006_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "tac_顿挫_L1-007",
+          "title": "顿挫",
+          "label": "顿挫",
+          "fen": "custom/tac_顿挫_L1-007/tac_顿挫_L1-007.fen",
+          "metadata": "custom/tac_顿挫_L1-007/tac_顿挫_L1-007.json",
+          "solutions": [
+            "custom/tac_顿挫_L1-007/tac_顿挫_L1-007-001.txt"
+          ],
+          "explanations": [
+            "custom/tac_顿挫_L1-007/tac_顿挫_L1-007_exp-001.txt"
+          ],
+          "type": "tactics",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
         }
       ]
     }

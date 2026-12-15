@@ -1,7 +1,7 @@
 {
-  "geneId": "tac_待定弃子棋局_L1-002",
+  "geneId": "tac_弃子_L1-001",
   "displayInfo": {
-    "chineseName": "待定弃子棋局",
+    "chineseName": "弃子",
     "originalName": "qizi类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_qizi_L1-002",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "弃子"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_弃子_L1-001",
+  "title": "弃子",
+  "label": "弃子",
+  "type": "tactics",
+  "difficulty": "L1",
+  "previousIds": [
+    "tac_待定弃子棋局_L1-002"
+  ],
+  "boardSide": "red",
+  "fen": "r1bak4/3RaR3/n2cb1n2/p3p3p/2pc2p2/6r2/P1P1P3P/NC2C1N2/4A4/2BAK1B2 w - - 0 1",
+  "firstMover": "w"
 }

@@ -5371,62 +5371,8 @@
       "label": "顿挫",
       "items": [
         {
-          "id": "tac_待定顿挫棋局_L1-001",
-          "title": "待定顿挫棋局",
-          "fen": "tactics/duncuo/fen/tac_待定顿挫棋局_L1-001.fen",
-          "metadata": "tactics/duncuo/json/tac_待定顿挫棋局_L1-001.json",
-          "solutions": [
-            "tactics/duncuo/solutions/tac_待定顿挫棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/duncuo/explanation/tac_待定顿挫棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/duncuo/pgn/tac_待定顿挫棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_duncuo_L1-001",
-          "originalTitle": "duncuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定顿挫棋局_L1-002",
-          "title": "待定顿挫棋局",
-          "fen": "tactics/duncuo/fen/tac_待定顿挫棋局_L1-002.fen",
-          "metadata": "tactics/duncuo/json/tac_待定顿挫棋局_L1-002.json",
-          "solutions": [
-            "tactics/duncuo/solutions/tac_待定顿挫棋局_L1-002.txt"
-          ],
-          "explanations": [
-            "tactics/duncuo/explanation/tac_待定顿挫棋局_L1-002_exp.txt"
-          ],
-          "pgn": [
-            "tactics/duncuo/pgn/tac_待定顿挫棋局_L1-002.pgn"
-          ],
-          "originalId": "ta_duncuo_L1-002",
-          "originalTitle": "duncuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定顿挫棋局_L1-003",
-          "title": "待定顿挫棋局",
-          "fen": "tactics/duncuo/fen/tac_待定顿挫棋局_L1-003.fen",
-          "metadata": "tactics/duncuo/json/tac_待定顿挫棋局_L1-003.json",
-          "solutions": [
-            "tactics/duncuo/solutions/tac_待定顿挫棋局_L1-003.txt"
-          ],
-          "explanations": [
-            "tactics/duncuo/explanation/tac_待定顿挫棋局_L1-003_exp.txt"
-          ],
-          "pgn": [
-            "tactics/duncuo/pgn/tac_待定顿挫棋局_L1-003.pgn"
-          ],
-          "originalId": "ta_duncuo_L1-003",
-          "originalTitle": "duncuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定顿挫棋局_L2-001",
-          "title": "待定顿挫棋局",
+          "id": "tac_顿挫_L2-002",
+          "title": "顿挫",
           "fen": "tactics/duncuo/fen/tac_待定顿挫棋局_L2-001.fen",
           "metadata": "tactics/duncuo/json/tac_待定顿挫棋局_L2-001.json",
           "solutions": [
@@ -5440,25 +5386,24 @@
           ],
           "originalId": "ta_duncuo_L2-001",
           "originalTitle": "duncuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定顿挫棋局_L2-002",
-          "title": "待定顿挫棋局",
-          "fen": "tactics/duncuo/fen/tac_待定顿挫棋局_L2-002.fen",
-          "metadata": "tactics/duncuo/json/tac_待定顿挫棋局_L2-002.json",
-          "solutions": [
-            "tactics/duncuo/solutions/tac_待定顿挫棋局_L2-002.txt"
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "顿挫"
+            }
           ],
-          "explanations": [
-            "tactics/duncuo/explanation/tac_待定顿挫棋局_L2-002_exp.txt"
+          "lessonSections": [
+            "practice"
           ],
-          "pgn": [
-            "tactics/duncuo/pgn/tac_待定顿挫棋局_L2-002.pgn"
+          "comprehensiveSections": null,
+          "label": "顿挫",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定顿挫棋局_L2-001"
           ],
-          "originalId": "ta_duncuo_L2-002",
-          "originalTitle": "duncuo类残局",
-          "namingPending": true
+          "boardSide": "red"
         }
       ]
     },
@@ -5514,26 +5459,8 @@
       "label": "解杀",
       "items": [
         {
-          "id": "tac_待定解杀棋局_L1-001",
-          "title": "待定解杀棋局",
-          "fen": "tactics/jiesha/fen/tac_待定解杀棋局_L1-001.fen",
-          "metadata": "tactics/jiesha/json/tac_待定解杀棋局_L1-001.json",
-          "solutions": [
-            "tactics/jiesha/solutions/tac_待定解杀棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/jiesha/explanation/tac_待定解杀棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/jiesha/pgn/tac_待定解杀棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_jiesha_L1-001",
-          "originalTitle": "jiesha类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定解杀棋局_L1-002",
-          "title": "待定解杀棋局",
+          "id": "tac_解杀棋局_L1-001",
+          "title": "解杀棋局",
           "fen": "tactics/jiesha/fen/tac_待定解杀棋局_L1-002.fen",
           "metadata": "tactics/jiesha/json/tac_待定解杀棋局_L1-002.json",
           "solutions": [
@@ -5547,11 +5474,28 @@
           ],
           "originalId": "ta_jiesha_L1-002",
           "originalTitle": "jiesha类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "解杀棋局",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定解杀棋局_L1-002"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定解杀棋局_L1-003",
-          "title": "待定解杀棋局",
+          "id": "tac_解杀还杀_L1-004",
+          "title": "解杀还杀",
           "fen": "tactics/jiesha/fen/tac_待定解杀棋局_L1-003.fen",
           "metadata": "tactics/jiesha/json/tac_待定解杀棋局_L1-003.json",
           "solutions": [
@@ -5565,7 +5509,24 @@
           ],
           "originalId": "ta_jiesha_L1-003",
           "originalTitle": "jiesha类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "解杀还杀"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "解杀还杀",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定解杀棋局_L1-003"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -5577,8 +5538,8 @@
       "label": "困子",
       "items": [
         {
-          "id": "tac_待定困子棋局_L1-001",
-          "title": "待定困子棋局",
+          "id": "tac_困子_L1-003",
+          "title": "困子",
           "fen": "tactics/kunzi/fen/tac_待定困子棋局_L1-001.fen",
           "metadata": "tactics/kunzi/json/tac_待定困子棋局_L1-001.json",
           "solutions": [
@@ -5592,11 +5553,28 @@
           ],
           "originalId": "ta_kunzi_L1-001",
           "originalTitle": "kunzi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "困子",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定困子棋局_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定困子棋局_L1-003",
-          "title": "待定困子棋局",
+          "id": "tac_困子残局_L1-001",
+          "title": "困子残局",
           "fen": "tactics/kunzi/fen/tac_待定困子棋局_L1-003.fen",
           "metadata": "tactics/kunzi/json/tac_待定困子棋局_L1-003.json",
           "solutions": [
@@ -5610,11 +5588,28 @@
           ],
           "originalId": "ta_kunzi_L1-003",
           "originalTitle": "kunzi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "困子残局",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定困子棋局_L1-003"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定困子棋局_L1-004",
-          "title": "待定困子棋局",
+          "id": "tac_困子残局_L1-002",
+          "title": "困子残局",
           "fen": "tactics/kunzi/fen/tac_待定困子棋局_L1-004.fen",
           "metadata": "tactics/kunzi/json/tac_待定困子棋局_L1-004.json",
           "solutions": [
@@ -5628,11 +5623,28 @@
           ],
           "originalId": "ta_kunzi_L1-004",
           "originalTitle": "kunzi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "困子残局",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定困子棋局_L1-004"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定困子棋局_L1-005",
-          "title": "待定困子棋局",
+          "id": "tac_精彩困子残局_L1-001",
+          "title": "精彩困子残局",
           "fen": "tactics/kunzi/fen/tac_待定困子棋局_L1-005.fen",
           "metadata": "tactics/kunzi/json/tac_待定困子棋局_L1-005.json",
           "solutions": [
@@ -5646,11 +5658,28 @@
           ],
           "originalId": "ta_kunzi_L1-005",
           "originalTitle": "kunzi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "精彩困子残局",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定困子棋局_L1-005"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定困子棋局_L1-006",
-          "title": "待定困子棋局",
+          "id": "tac_趣味困子_L1-001",
+          "title": "趣味困子",
           "fen": "tactics/kunzi/fen/tac_待定困子棋局_L1-006.fen",
           "metadata": "tactics/kunzi/json/tac_待定困子棋局_L1-006.json",
           "solutions": [
@@ -5664,7 +5693,24 @@
           ],
           "originalId": "ta_kunzi_L1-006",
           "originalTitle": "kunzi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "趣味困子",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定困子棋局_L1-006"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -5859,26 +5905,8 @@
       "label": "弃子",
       "items": [
         {
-          "id": "tac_待定弃子棋局_L1-001",
-          "title": "待定弃子棋局",
-          "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-001.fen",
-          "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-001.json",
-          "solutions": [
-            "tactics/qizi/solutions/tac_待定弃子棋局_L1-001.txt"
-          ],
-          "explanations": [
-            "tactics/qizi/explanation/tac_待定弃子棋局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "tactics/qizi/pgn/tac_待定弃子棋局_L1-001.pgn"
-          ],
-          "originalId": "ta_qizi_L1-001",
-          "originalTitle": "qizi类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定弃子棋局_L1-002",
-          "title": "待定弃子棋局",
+          "id": "tac_弃子_L1-001",
+          "title": "弃子",
           "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-002.fen",
           "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-002.json",
           "solutions": [
@@ -5892,47 +5920,28 @@
           ],
           "originalId": "ta_qizi_L1-002",
           "originalTitle": "qizi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "弃子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "弃子",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定弃子棋局_L1-002"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定弃子棋局_L1-003",
-          "title": "待定弃子棋局",
-          "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-003.fen",
-          "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-003.json",
-          "solutions": [
-            "tactics/qizi/solutions/tac_待定弃子棋局_L1-003.txt"
-          ],
-          "explanations": [
-            "tactics/qizi/explanation/tac_待定弃子棋局_L1-003_exp.txt"
-          ],
-          "pgn": [
-            "tactics/qizi/pgn/tac_待定弃子棋局_L1-003.pgn"
-          ],
-          "originalId": "ta_qizi_L1-003",
-          "originalTitle": "qizi类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定弃子棋局_L1-004",
-          "title": "待定弃子棋局",
-          "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-004.fen",
-          "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-004.json",
-          "solutions": [
-            "tactics/qizi/solutions/tac_待定弃子棋局_L1-004.txt"
-          ],
-          "explanations": [
-            "tactics/qizi/explanation/tac_待定弃子棋局_L1-004_exp.txt"
-          ],
-          "pgn": [
-            "tactics/qizi/pgn/tac_待定弃子棋局_L1-004.pgn"
-          ],
-          "originalId": "ta_qizi_L1-004",
-          "originalTitle": "qizi类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定弃子棋局_L1-005",
-          "title": "待定弃子棋局",
+          "id": "tac_弃子摆脱_L1-001",
+          "title": "弃子摆脱",
           "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-005.fen",
           "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-005.json",
           "solutions": [
@@ -5946,11 +5955,28 @@
           ],
           "originalId": "ta_qizi_L1-005",
           "originalTitle": "qizi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "弃子"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "弃子摆脱",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定弃子棋局_L1-005"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定弃子棋局_L1-006",
-          "title": "待定弃子棋局",
+          "id": "tac_长弃子_L2-001",
+          "title": "长弃子",
           "fen": "tactics/qizi/fen/tac_待定弃子棋局_L1-006.fen",
           "metadata": "tactics/qizi/json/tac_待定弃子棋局_L1-006.json",
           "solutions": [
@@ -5964,7 +5990,24 @@
           ],
           "originalId": "ta_qizi_L1-006",
           "originalTitle": "qizi类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "弃子"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "长弃子",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定弃子棋局_L1-006"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -6062,8 +6105,8 @@
       "label": "腾挪",
       "items": [
         {
-          "id": "tac_待定腾挪棋局_L1-001",
-          "title": "待定腾挪棋局",
+          "id": "tac_腾挪_L1-001",
+          "title": "腾挪",
           "fen": "tactics/tengnuo/fen/tac_待定腾挪棋局_L1-001.fen",
           "metadata": "tactics/tengnuo/json/tac_待定腾挪棋局_L1-001.json",
           "solutions": [
@@ -6077,47 +6120,28 @@
           ],
           "originalId": "ta_tengnuo_L1-001",
           "originalTitle": "tengnuo类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "腾挪",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定腾挪棋局_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定腾挪棋局_L1-002",
-          "title": "待定腾挪棋局",
-          "fen": "tactics/tengnuo/fen/tac_待定腾挪棋局_L1-002.fen",
-          "metadata": "tactics/tengnuo/json/tac_待定腾挪棋局_L1-002.json",
-          "solutions": [
-            "tactics/tengnuo/solutions/tac_待定腾挪棋局_L1-002.txt"
-          ],
-          "explanations": [
-            "tactics/tengnuo/explanation/tac_待定腾挪棋局_L1-002_exp.txt"
-          ],
-          "pgn": [
-            "tactics/tengnuo/pgn/tac_待定腾挪棋局_L1-002.pgn"
-          ],
-          "originalId": "ta_tengnuo_L1-002",
-          "originalTitle": "tengnuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定腾挪棋局_L1-003",
-          "title": "待定腾挪棋局",
-          "fen": "tactics/tengnuo/fen/tac_待定腾挪棋局_L1-003.fen",
-          "metadata": "tactics/tengnuo/json/tac_待定腾挪棋局_L1-003.json",
-          "solutions": [
-            "tactics/tengnuo/solutions/tac_待定腾挪棋局_L1-003.txt"
-          ],
-          "explanations": [
-            "tactics/tengnuo/explanation/tac_待定腾挪棋局_L1-003_exp.txt"
-          ],
-          "pgn": [
-            "tactics/tengnuo/pgn/tac_待定腾挪棋局_L1-003.pgn"
-          ],
-          "originalId": "ta_tengnuo_L1-003",
-          "originalTitle": "tengnuo类残局",
-          "namingPending": true
-        },
-        {
-          "id": "tac_待定腾挪棋局_L2-001",
-          "title": "待定腾挪棋局",
+          "id": "tac_连续闪转腾挪_L2-001",
+          "title": "连续闪转腾挪",
           "fen": "tactics/tengnuo/fen/tac_待定腾挪棋局_L2-001.fen",
           "metadata": "tactics/tengnuo/json/tac_待定腾挪棋局_L2-001.json",
           "solutions": [
@@ -6131,7 +6155,24 @@
           ],
           "originalId": "ta_tengnuo_L2-001",
           "originalTitle": "tengnuo类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "腾挪"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "连续闪转腾挪",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [
+            "tac_待定腾挪棋局_L2-001"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -6365,8 +6406,8 @@
       "label": "迂回",
       "items": [
         {
-          "id": "tac_待定迂回棋局_L1-001",
-          "title": "待定迂回棋局",
+          "id": "tac_迂回_L1-003",
+          "title": "迂回",
           "fen": "tactics/yuhui/fen/tac_待定迂回棋局_L1-001.fen",
           "metadata": "tactics/yuhui/json/tac_待定迂回棋局_L1-001.json",
           "solutions": [
@@ -6380,11 +6421,28 @@
           ],
           "originalId": "ta_yuhui_L1-001",
           "originalTitle": "yuhui类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "迂回",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定迂回棋局_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定迂回棋局_L1-002",
-          "title": "待定迂回棋局",
+          "id": "tac_迂回_L1-004",
+          "title": "迂回",
           "fen": "tactics/yuhui/fen/tac_待定迂回棋局_L1-002.fen",
           "metadata": "tactics/yuhui/json/tac_待定迂回棋局_L1-002.json",
           "solutions": [
@@ -6398,11 +6456,28 @@
           ],
           "originalId": "ta_yuhui_L1-002",
           "originalTitle": "yuhui类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "迂回",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定迂回棋局_L1-002"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "tac_待定迂回棋局_L1-003",
-          "title": "待定迂回棋局",
+          "id": "tac_马炮争雄_L1-001",
+          "title": "马炮争雄",
           "fen": "tactics/yuhui/fen/tac_待定迂回棋局_L1-003.fen",
           "metadata": "tactics/yuhui/json/tac_待定迂回棋局_L1-003.json",
           "solutions": [
@@ -6416,7 +6491,24 @@
           ],
           "originalId": "ta_yuhui_L1-003",
           "originalTitle": "yuhui类残局",
-          "namingPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "调动与转换",
+              "category": "迂回"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "马炮争雄",
+          "type": "tactics",
+          "difficulty": "L1",
+          "previousIds": [
+            "tac_待定迂回棋局_L1-003"
+          ],
+          "boardSide": "red"
         }
       ]
     },

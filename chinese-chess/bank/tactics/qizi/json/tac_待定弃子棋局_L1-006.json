@@ -1,11 +1,11 @@
 {
-  "geneId": "tac_待定弃子棋局_L1-006",
+  "geneId": "tac_长弃子_L2-001",
   "displayInfo": {
-    "chineseName": "待定弃子棋局",
+    "chineseName": "长弃子",
     "originalName": "qizi类残局"
   },
   "metadata": {
-    "difficulty": "L1",
+    "difficulty": "L2",
     "sequence": 1,
     "verified": false
   },
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "ta_qizi_L1-006",
-  "namingPending": true
+  "classifications": [
+    {
+      "family": "tactics",
+      "group": "调动与转换",
+      "category": "弃子"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "tac_长弃子_L2-001",
+  "title": "长弃子",
+  "label": "长弃子",
+  "type": "tactics",
+  "difficulty": "L2",
+  "previousIds": [
+    "tac_待定弃子棋局_L1-006"
+  ],
+  "boardSide": "red",
+  "fen": "2bakr3/4a4/4b3n/p1p1RNn2/8p/2C6/P5P1c/9/5RCr1/2BAKAB2 w - - 0 1",
+  "firstMover": "w"
 }

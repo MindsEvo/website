@@ -5,7 +5,7 @@
   "difficulty": "L1",
   "sequence": 1,
   "verified": false,
-  "firstMover": "w",
+  "firstMover": "b",
   "pieces": {
     "K": 1,
     "k": 1,
@@ -13,14 +13,15 @@
     "a": 2,
     "E": 2,
     "e": 2,
-    "H": 2,
-    "h": 2,
-    "R": 2,
-    "r": 2,
-    "C": 2,
+    "H": 1,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 1,
     "c": 2,
-    "P": 3,
+    "P": 2,
     "p": 4
   },
-  "fen": "1r1akabr1/9/2n4c1/p1C1p3p/5nb2/7R1/Pcp1P3P/4C1N2/2N6/1RBAKAB2 w - - 0 1"
+  "fen": "2ra1k3/4a2PC/4bc3/p5R1N/2b1p1p2/9/P6c1/2p6/4A4/2BAK1B2 b - - 0 1",
+  "boardSide": "red"
 }

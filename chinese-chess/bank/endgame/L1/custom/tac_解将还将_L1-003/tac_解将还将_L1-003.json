@@ -1,0 +1,27 @@
+{
+  "id": "tac_解将还将_L1-003",
+  "title": "解将还将",
+  "type": "tactics",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 0,
+    "a": 1,
+    "E": 2,
+    "e": 1,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 1,
+    "P": 2,
+    "p": 1
+  },
+  "fen": "2b6/3kaRC2/9/9/p6cr/4P4/8P/4B4/9/4K1B2 w - - 0 1",
+  "boardSide": "red"
+}
