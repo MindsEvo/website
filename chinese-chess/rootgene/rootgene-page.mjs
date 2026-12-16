@@ -1,4 +1,4 @@
-import { BLACK, RED, createGame, createInitialBoard, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, undoMove, redoMove, parseFen, toFen } from '../core.mjs';
+import { BLACK, RED, createGame, createInitialBoard, getEngineHistory, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, undoMove, redoMove, parseFen, toFen } from '../core.mjs';
 import { PUZZLE_BANK_BASE, loadPuzzleBank, renderPuzzleBank } from '../shared/puzzle-bank.mjs';
 import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
@@ -1350,7 +1350,7 @@ async function requestEngineMove() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: engineAbort.signal,
-      body: JSON.stringify({ fen: toFen(game), side: game.turn, settings: loadEngineSettings() })
+      body: JSON.stringify({ fen: toFen(game), history: getEngineHistory(game), side: game.turn, settings: loadEngineSettings() })
     });
     const result = await response.json();
     if (token !== engineToken) return;

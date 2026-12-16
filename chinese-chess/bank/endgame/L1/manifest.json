@@ -1072,11 +1072,17 @@
           "label": "巧妙的双杯献酒",
           "fen": "custom/at_巧妙的双杯献酒_L1-001/at_巧妙的双杯献酒_L1-001.fen",
           "metadata": "custom/at_巧妙的双杯献酒_L1-001/at_巧妙的双杯献酒_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_巧妙的双杯献酒_L1-001/at_巧妙的双杯献酒_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_巧妙的双杯献酒_L1-001/at_巧妙的双杯献酒_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -1160,7 +1166,9 @@
           "label": "精彩的双杯献酒",
           "fen": "custom/at_精彩的双杯献酒_L1-001/at_精彩的双杯献酒_L1-001.fen",
           "metadata": "custom/at_精彩的双杯献酒_L1-001/at_精彩的双杯献酒_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_精彩的双杯献酒_L1-001/at_精彩的双杯献酒_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1204,8 +1212,12 @@
           "label": "经典的铁门栓",
           "fen": "custom/at_经典的铁门栓_L1-001/at_经典的铁门栓_L1-001.fen",
           "metadata": "custom/at_经典的铁门栓_L1-001/at_经典的铁门栓_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_经典的铁门栓_L1-001/at_经典的铁门栓_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_经典的铁门栓_L1-001/at_经典的铁门栓_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -1226,8 +1238,12 @@
           "label": "引离弃子铁门栓",
           "fen": "custom/at_引离弃子铁门栓_L1-001/at_引离弃子铁门栓_L1-001.fen",
           "metadata": "custom/at_引离弃子铁门栓_L1-001/at_引离弃子铁门栓_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_引离弃子铁门栓_L1-001/at_引离弃子铁门栓_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_引离弃子铁门栓_L1-001/at_引离弃子铁门栓_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -1336,8 +1352,12 @@
           "label": "弃子平顶冠绝杀",
           "fen": "custom/at_弃子平顶冠绝杀_L1-001/at_弃子平顶冠绝杀_L1-001.fen",
           "metadata": "custom/at_弃子平顶冠绝杀_L1-001/at_弃子平顶冠绝杀_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_弃子平顶冠绝杀_L1-001/at_弃子平顶冠绝杀_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_弃子平顶冠绝杀_L1-001/at_弃子平顶冠绝杀_L1-001_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -1541,7 +1561,9 @@
           "label": "经典双马饮泉杀",
           "fen": "custom/at_经典双马饮泉杀_L1-001/at_经典双马饮泉杀_L1-001.fen",
           "metadata": "custom/at_经典双马饮泉杀_L1-001/at_经典双马饮泉杀_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_经典双马饮泉杀_L1-001/at_经典双马饮泉杀_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1607,7 +1629,9 @@
           "label": "弃车白脸钓鱼马",
           "fen": "custom/at_弃车白脸钓鱼马_L1-001/at_弃车白脸钓鱼马_L1-001.fen",
           "metadata": "custom/at_弃车白脸钓鱼马_L1-001/at_弃车白脸钓鱼马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_弃车白脸钓鱼马_L1-001/at_弃车白脸钓鱼马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1657,7 +1681,9 @@
           "label": "弃子引入钓鱼马",
           "fen": "custom/at_弃子引入钓鱼马_L1-001/at_弃子引入钓鱼马_L1-001.fen",
           "metadata": "custom/at_弃子引入钓鱼马_L1-001/at_弃子引入钓鱼马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_弃子引入钓鱼马_L1-001/at_弃子引入钓鱼马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1679,7 +1705,9 @@
           "label": "经典钓鱼马",
           "fen": "custom/at_经典钓鱼马_L1-001/at_经典钓鱼马_L1-001.fen",
           "metadata": "custom/at_经典钓鱼马_L1-001/at_经典钓鱼马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_经典钓鱼马_L1-001/at_经典钓鱼马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1749,7 +1777,9 @@
           "label": "弃子引离钓鱼马",
           "fen": "custom/at_弃子引离钓鱼马_L1-001/at_弃子引离钓鱼马_L1-001.fen",
           "metadata": "custom/at_弃子引离钓鱼马_L1-001/at_弃子引离钓鱼马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_弃子引离钓鱼马_L1-001/at_弃子引离钓鱼马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1771,7 +1801,9 @@
           "label": "经典钓鱼马",
           "fen": "custom/at_经典钓鱼马_L1-002/at_经典钓鱼马_L1-002.fen",
           "metadata": "custom/at_经典钓鱼马_L1-002/at_经典钓鱼马_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_经典钓鱼马_L1-002/at_经典钓鱼马_L1-002-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1815,7 +1847,9 @@
           "label": "经典引入钓鱼马",
           "fen": "custom/at_经典引入钓鱼马_L1-001/at_经典引入钓鱼马_L1-001.fen",
           "metadata": "custom/at_经典引入钓鱼马_L1-001/at_经典引入钓鱼马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_经典引入钓鱼马_L1-001/at_经典引入钓鱼马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -1826,7 +1860,7 @@
             {
               "family": "attacking",
               "group": "马类",
-              "category": "金钩钓玉"
+              "category": "挂角马"
             }
           ],
           "lessonSections": [
@@ -1837,11 +1871,15 @@
           "label": "弃车引离金钩钓玉",
           "fen": "custom/at_弃车引离金钩钓玉_L1-001/at_弃车引离金钩钓玉_L1-001.fen",
           "metadata": "custom/at_弃车引离金钩钓玉_L1-001/at_弃车引离金钩钓玉_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_弃车引离金钩钓玉_L1-001/at_弃车引离金钩钓玉_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -1896,7 +1934,12 @@
             {
               "family": "attacking",
               "group": "马类",
-              "category": "金钩钓玉"
+              "category": "八角马"
+            },
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "挂角马"
             }
           ],
           "lessonSections": [
@@ -1911,7 +1954,9 @@
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -3402,11 +3447,15 @@
           "label": "卧槽马",
           "fen": "custom/at_卧槽马_L1-001/at_卧槽马_L1-001.fen",
           "metadata": "custom/at_卧槽马_L1-001/at_卧槽马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_卧槽马_L1-001/at_卧槽马_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -3424,30 +3473,12 @@
           "label": "卧槽马",
           "fen": "custom/at_卧槽马_L1-002/at_卧槽马_L1-002.fen",
           "metadata": "custom/at_卧槽马_L1-002/at_卧槽马_L1-002.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "挂角马"
-            }
+          "solutions": [
+            "custom/at_卧槽马_L1-002/at_卧槽马_L1-002-001.txt"
           ],
-          "lessonSections": [
-            "observation"
+          "explanations": [
+            "custom/at_卧槽马_L1-002/at_卧槽马_L1-002_exp-001.txt"
           ],
-          "id": "at_挂角马_L1-002",
-          "title": "挂角马",
-          "label": "挂角马",
-          "fen": "custom/at_挂角马_L1-002/at_挂角马_L1-002.fen",
-          "metadata": "custom/at_挂角马_L1-002/at_挂角马_L1-002.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3468,30 +3499,12 @@
           "label": "挂角马",
           "fen": "custom/at_挂角马_L1-003/at_挂角马_L1-003.fen",
           "metadata": "custom/at_挂角马_L1-003/at_挂角马_L1-003.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "钓鱼马"
-            }
+          "solutions": [
+            "custom/at_挂角马_L1-003/at_挂角马_L1-003-001.txt"
           ],
-          "lessonSections": [
-            "observation"
+          "explanations": [
+            "custom/at_挂角马_L1-003/at_挂角马_L1-003_exp-001.txt"
           ],
-          "id": "at_钓鱼马_L1-002",
-          "title": "钓鱼马",
-          "label": "钓鱼马",
-          "fen": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.fen",
-          "metadata": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3512,76 +3525,12 @@
           "label": "高钓马",
           "fen": "custom/at_高钓马_L1-001/at_高钓马_L1-001.fen",
           "metadata": "custom/at_高钓马_L1-001/at_高钓马_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_高钓马_L1-001/at_高钓马_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_高钓马_L1-001/at_高钓马_L1-001_exp-001.txt"
           ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "拔簧马"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_拨簧马_L1-001",
-          "title": "拨簧马",
-          "label": "拨簧马",
-          "fen": "custom/at_拨簧马_L1-001/at_拨簧马_L1-001.fen",
-          "metadata": "custom/at_拨簧马_L1-001/at_拨簧马_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "拔簧马"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_拨簧马_L1-002",
-          "title": "拨簧马",
-          "label": "拨簧马",
-          "fen": "custom/at_拨簧马_L1-002/at_拨簧马_L1-002.fen",
-          "metadata": "custom/at_拨簧马_L1-002/at_拨簧马_L1-002.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "双马饮泉"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_双马饮泉_L1-003",
-          "title": "双马饮泉",
-          "label": "双马饮泉",
-          "fen": "custom/at_双马饮泉_L1-003/at_双马饮泉_L1-003.fen",
-          "metadata": "custom/at_双马饮泉_L1-003/at_双马饮泉_L1-003.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3699,7 +3648,9 @@
           "label": "空头跑",
           "fen": "custom/at_空头跑_L1-001/at_空头跑_L1-001.fen",
           "metadata": "custom/at_空头跑_L1-001/at_空头跑_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_空头跑_L1-001/at_空头跑_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
@@ -3801,30 +3752,6 @@
           "classifications": [
             {
               "family": "attacking",
-              "group": "炮类",
-              "category": "铁门栓"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_铁门栓_L1-001",
-          "title": "铁门栓",
-          "label": "铁门栓",
-          "fen": "custom/at_铁门栓_L1-001/at_铁门栓_L1-001.fen",
-          "metadata": "custom/at_铁门栓_L1-001/at_铁门栓_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_铁门栓_L1-001/铁门栓_exp-001.txt"
-          ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
               "group": "综合与特殊类",
               "category": "闷杀"
             }
@@ -3843,28 +3770,6 @@
           "explanations": [
             "custom/at_闷杀_L1-001/at_闷杀_L1-001_exp-001.txt"
           ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "炮碾丹砂"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_炮碾丹砂_L1-001",
-          "title": "炮碾丹砂",
-          "label": "炮碾丹砂",
-          "fen": "custom/at_炮碾丹砂_L1-001/at_炮碾丹砂_L1-001.fen",
-          "metadata": "custom/at_炮碾丹砂_L1-001/at_炮碾丹砂_L1-001.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -3963,52 +3868,12 @@
           "label": "卧槽马",
           "fen": "custom/at_卧槽马_L1-003/at_卧槽马_L1-003.fen",
           "metadata": "custom/at_卧槽马_L1-003/at_卧槽马_L1-003.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "挂角马"
-            }
+          "solutions": [
+            "custom/at_卧槽马_L1-003/at_卧槽马_L1-003-001.txt"
           ],
-          "lessonSections": [
-            "observation"
+          "explanations": [
+            "custom/at_卧槽马_L1-003/at_卧槽马_L1-003_exp-001.txt"
           ],
-          "id": "at_挂角马_L1-004",
-          "title": "挂角马",
-          "label": "挂角马",
-          "fen": "custom/at_挂角马_L1-004/at_挂角马_L1-004.fen",
-          "metadata": "custom/at_挂角马_L1-004/at_挂角马_L1-004.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "钓鱼马"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_钓鱼马_L1-003",
-          "title": "钓鱼马",
-          "label": "钓鱼马",
-          "fen": "custom/at_钓鱼马_L1-003/at_钓鱼马_L1-003.fen",
-          "metadata": "custom/at_钓鱼马_L1-003/at_钓鱼马_L1-003.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -4029,7 +3894,9 @@
           "label": "高钓马",
           "fen": "custom/at_高钓马_L1-002/at_高钓马_L1-002.fen",
           "metadata": "custom/at_高钓马_L1-002/at_高钓马_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_高钓马_L1-002/at_高钓马_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/at_高钓马_L1-002/高钓马_exp-001.txt"
           ],
@@ -4077,7 +3944,9 @@
           "label": "拔簧马",
           "fen": "custom/at_拔簧马_L1-003/at_拔簧马_L1-003.fen",
           "metadata": "custom/at_拔簧马_L1-003/at_拔簧马_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_拔簧马_L1-003/at_拔簧马_L1-003-001.txt"
+          ],
           "explanations": [
             "custom/at_拔簧马_L1-003/at_拔簧马_L1-003_exp-001.txt"
           ],
@@ -4090,7 +3959,7 @@
             {
               "family": "attacking",
               "group": "马类",
-              "category": "侧面虎"
+              "category": "高钓马"
             }
           ],
           "lessonSections": [
@@ -4101,20 +3970,24 @@
           "label": "侧面虎",
           "fen": "custom/at_侧面虎_L1-001/at_侧面虎_L1-001.fen",
           "metadata": "custom/at_侧面虎_L1-001/at_侧面虎_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_侧面虎_L1-001/at_侧面虎_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_侧面虎_L1-001/at_侧面虎_L1-001_exp-001.txt"
           ],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
             {
               "family": "attacking",
               "group": "马类",
-              "category": "白马现蹄"
+              "category": "挂角马"
             }
           ],
           "lessonSections": [
@@ -4129,29 +4002,9 @@
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "马类",
-              "category": "双马饮泉"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_双马饮泉_L1-005",
-          "title": "双马饮泉",
-          "label": "双马饮泉",
-          "fen": "custom/at_双马饮泉_L1-005/at_双马饮泉_L1-005.fen",
-          "metadata": "custom/at_双马饮泉_L1-005/at_双马饮泉_L1-005.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -4297,7 +4150,9 @@
           "label": "空头炮",
           "fen": "custom/at_空头炮_L1-004/at_空头炮_L1-004.fen",
           "metadata": "custom/at_空头炮_L1-004/at_空头炮_L1-004.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_空头炮_L1-004/at_空头炮_L1-004-001.txt"
+          ],
           "explanations": [
             "custom/at_空头炮_L1-004/at_空头炮_L1-004_exp-001.txt"
           ],
@@ -4321,7 +4176,9 @@
           "label": "平顶冠",
           "fen": "custom/at_平顶冠_L1-001/at_平顶冠_L1-001.fen",
           "metadata": "custom/at_平顶冠_L1-001/at_平顶冠_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_平顶冠_L1-001/at_平顶冠_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_平顶冠_L1-001/at_平顶冠_L1-001_exp-001.txt"
           ],
@@ -4345,32 +4202,12 @@
           "label": "铁门栓",
           "fen": "custom/at_铁门栓_L1-002/at_铁门栓_L1-002.fen",
           "metadata": "custom/at_铁门栓_L1-002/at_铁门栓_L1-002.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_铁门栓_L1-002/at_铁门栓_L1-002-001.txt"
+          ],
           "explanations": [
             "custom/at_铁门栓_L1-002/at_铁门栓_L1-002_exp-001.txt"
           ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "炮类",
-              "category": "炮碾丹砂"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_炮辗丹砂_L1-001",
-          "title": "炮辗丹砂",
-          "label": "炮辗丹砂",
-          "fen": "custom/at_炮辗丹砂_L1-001/at_炮辗丹砂_L1-001.fen",
-          "metadata": "custom/at_炮辗丹砂_L1-001/at_炮辗丹砂_L1-001.json",
-          "solutions": [],
-          "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -4391,7 +4228,9 @@
           "label": "双杯献酒",
           "fen": "custom/at_双杯献酒_L1-001/at_双杯献酒_L1-001.fen",
           "metadata": "custom/at_双杯献酒_L1-001/at_双杯献酒_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_双杯献酒_L1-001/at_双杯献酒_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_双杯献酒_L1-001/at_双杯献酒_L1-001_exp-001.txt"
           ],
@@ -4666,7 +4505,7 @@
             {
               "family": "attacking",
               "group": "马类",
-              "category": "钓鱼马"
+              "category": "高钓马"
             }
           ],
           "lessonSections": [
@@ -4687,7 +4526,8 @@
           "previousIds": [
             "tac_吸引_L1-001"
           ],
-          "boardSide": "red"
+          "boardSide": "red",
+          "comprehensiveSections": null
         },
         {
           "lessonSections": [
@@ -8483,12 +8323,464 @@
           "label": "空头跑",
           "fen": "custom/at_空头跑_L1-003/at_空头跑_L1-003.fen",
           "metadata": "custom/at_空头跑_L1-003/at_空头跑_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_空头跑_L1-003/at_空头跑_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/at_空头跑_L1-003/at_空头跑_L1-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_空头跑_L1-004",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L1-004/at_空头跑_L1-004.fen",
+          "metadata": "custom/at_空头跑_L1-004/at_空头跑_L1-004.json",
+          "solutions": [
+            "custom/at_空头跑_L1-004/at_空头跑_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/at_空头跑_L1-004/at_空头跑_L1-004_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_空头跑_L2-002",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L2-002/at_空头跑_L2-002.fen",
+          "metadata": "custom/at_空头跑_L2-002/at_空头跑_L2-002.json",
+          "solutions": [
+            "custom/at_空头跑_L2-002/at_空头跑_L2-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_空头跑_L1-005"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "空头炮"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_空头跑_L1-006",
+          "title": "空头跑",
+          "label": "空头跑",
+          "fen": "custom/at_空头跑_L1-006/at_空头跑_L1-006.fen",
+          "metadata": "custom/at_空头跑_L1-006/at_空头跑_L1-006.json",
+          "solutions": [
+            "custom/at_空头跑_L1-006/at_空头跑_L1-006-001.txt"
+          ],
+          "explanations": [
+            "custom/at_空头跑_L1-006/at_空头跑_L1-006_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "平顶冠"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_平顶冠_L1-002",
+          "title": "平顶冠",
+          "label": "平顶冠",
+          "fen": "custom/at_平顶冠_L1-002/at_平顶冠_L1-002.fen",
+          "metadata": "custom/at_平顶冠_L1-002/at_平顶冠_L1-002.json",
+          "solutions": [
+            "custom/at_平顶冠_L1-002/at_平顶冠_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_平顶冠_L1-002/at_平顶冠_L1-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "炮碾丹砂"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_炮碾丹砂_L1-002",
+          "title": "炮碾丹砂",
+          "label": "炮碾丹砂",
+          "fen": "custom/at_炮碾丹砂_L1-002/at_炮碾丹砂_L1-002.fen",
+          "metadata": "custom/at_炮碾丹砂_L1-002/at_炮碾丹砂_L1-002.json",
+          "solutions": [
+            "custom/at_炮碾丹砂_L1-002/at_炮碾丹砂_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_炮碾丹砂_L1-002/at_炮碾丹砂_L1-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "炮碾丹砂"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_炮碾丹砂_L1-003",
+          "title": "炮碾丹砂",
+          "label": "炮碾丹砂",
+          "fen": "custom/at_炮碾丹砂_L1-003/at_炮碾丹砂_L1-003.fen",
+          "metadata": "custom/at_炮碾丹砂_L1-003/at_炮碾丹砂_L1-003.json",
+          "solutions": [
+            "custom/at_炮碾丹砂_L1-003/at_炮碾丹砂_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/at_炮碾丹砂_L1-003/at_炮碾丹砂_L1-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "炮碾丹砂"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_炮碾丹砂_L1-004",
+          "title": "炮碾丹砂",
+          "label": "炮碾丹砂",
+          "fen": "custom/at_炮碾丹砂_L1-004/at_炮碾丹砂_L1-004.fen",
+          "metadata": "custom/at_炮碾丹砂_L1-004/at_炮碾丹砂_L1-004.json",
+          "solutions": [
+            "custom/at_炮碾丹砂_L1-004/at_炮碾丹砂_L1-004-001.txt"
+          ],
+          "explanations": [
+            "custom/at_炮碾丹砂_L1-004/at_炮碾丹砂_L1-004_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "炮碾丹砂"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_炮碾丹砂_L1-005",
+          "title": "炮碾丹砂",
+          "label": "炮碾丹砂",
+          "fen": "custom/at_炮碾丹砂_L1-005/at_炮碾丹砂_L1-005.fen",
+          "metadata": "custom/at_炮碾丹砂_L1-005/at_炮碾丹砂_L1-005.json",
+          "solutions": [
+            "custom/at_炮碾丹砂_L1-005/at_炮碾丹砂_L1-005-001.txt"
+          ],
+          "explanations": [
+            "custom/at_炮碾丹砂_L1-005/at_炮碾丹砂_L1-005_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "双杯献酒"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_双杯献酒_L1-002",
+          "title": "双杯献酒",
+          "label": "双杯献酒",
+          "fen": "custom/at_双杯献酒_L1-002/at_双杯献酒_L1-002.fen",
+          "metadata": "custom/at_双杯献酒_L1-002/at_双杯献酒_L1-002.json",
+          "solutions": [
+            "custom/at_双杯献酒_L1-002/at_双杯献酒_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_双杯献酒_L1-002/at_双杯献酒_L1-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "双杯献酒"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_双杯献酒_L1-003",
+          "title": "双杯献酒",
+          "label": "双杯献酒",
+          "fen": "custom/at_双杯献酒_L1-003/at_双杯献酒_L1-003.fen",
+          "metadata": "custom/at_双杯献酒_L1-003/at_双杯献酒_L1-003.json",
+          "solutions": [
+            "custom/at_双杯献酒_L1-003/at_双杯献酒_L1-003-001.txt"
+          ],
+          "explanations": [
+            "custom/at_双杯献酒_L1-003/at_双杯献酒_L1-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "高钓马"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_高钓马_L2-002",
+          "title": "高钓马",
+          "label": "高钓马",
+          "fen": "custom/at_高钓马_L2-002/at_高钓马_L2-002.fen",
+          "metadata": "custom/at_高钓马_L2-002/at_高钓马_L2-002.json",
+          "solutions": [
+            "custom/at_高钓马_L2-002/at_高钓马_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_高钓马_L2-002/at_高钓马_L2-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "钓鱼马"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_钓鱼马_L2-001",
+          "title": "钓鱼马",
+          "label": "钓鱼马",
+          "fen": "custom/at_钓鱼马_L2-001/at_钓鱼马_L2-001.fen",
+          "metadata": "custom/at_钓鱼马_L2-001/at_钓鱼马_L2-001.json",
+          "solutions": [
+            "custom/at_钓鱼马_L2-001/at_钓鱼马_L2-001-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_高钓马_L2-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "钓鱼马"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_钓鱼马_L1-002",
+          "title": "钓鱼马",
+          "label": "钓鱼马",
+          "fen": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.fen",
+          "metadata": "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002.json",
+          "solutions": [
+            "custom/at_钓鱼马_L1-002/at_钓鱼马_L1-002-001.txt"
+          ],
           "explanations": [],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual",
           "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "钓鱼马"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_钓鱼马_L2-002",
+          "title": "钓鱼马",
+          "label": "钓鱼马",
+          "fen": "custom/at_钓鱼马_L2-002/at_钓鱼马_L2-002.fen",
+          "metadata": "custom/at_钓鱼马_L2-002/at_钓鱼马_L2-002.json",
+          "solutions": [
+            "custom/at_钓鱼马_L2-002/at_钓鱼马_L2-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "双马饮泉"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_双马饮泉_L2-001",
+          "title": "双马饮泉",
+          "label": "双马饮泉",
+          "fen": "custom/at_双马饮泉_L2-001/at_双马饮泉_L2-001.fen",
+          "metadata": "custom/at_双马饮泉_L2-001/at_双马饮泉_L2-001.json",
+          "solutions": [
+            "custom/at_双马饮泉_L2-001/at_双马饮泉_L2-001-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_双马饮泉_L1-003"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "马类",
+              "category": "双马饮泉"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_双马饮泉_L2-002",
+          "title": "双马饮泉",
+          "label": "双马饮泉",
+          "fen": "custom/at_双马饮泉_L2-002/at_双马饮泉_L2-002.fen",
+          "metadata": "custom/at_双马饮泉_L2-002/at_双马饮泉_L2-002.json",
+          "solutions": [
+            "custom/at_双马饮泉_L2-002/at_双马饮泉_L2-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_双马饮泉_L1-005"
+          ]
         }
       ]
     }

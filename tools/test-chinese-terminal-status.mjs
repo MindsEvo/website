@@ -46,11 +46,12 @@ test('shared move feedback names the perpetual checker as the loser', () => {
       assert.equal(core.makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(core.makeMove(game, { row: 2, col: 4 }, { row: 2, col: 3 }), true);
 
   const feedback = getLessonMoveFeedback(game);
   assert.equal(feedback.state.type, 'forfeit');
   assert.equal(feedback.state.loser, core.RED);
-  assert.equal(feedback.text, '红方因长将或长捉判负，黑方获胜');
+  assert.equal(feedback.text, '红方因长将判负，黑方获胜');
 });
 
 test('piece-move duel practice ends with the shared draw and forfeit messages', () => {
@@ -81,7 +82,8 @@ test('piece-move duel practice ends with the shared draw and forfeit messages', 
       assert.equal(core.makeMove(context.game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(core.makeMove(context.game, { row: 2, col: 4 }, { row: 2, col: 3 }), true);
   result = context.practiceDuelStatus();
   assert.equal(result.finished, true);
-  assert.equal(result.text, '红方因长将或长捉判负，黑方获胜');
+  assert.equal(result.text, '红方因长将判负，黑方获胜');
 });

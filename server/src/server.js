@@ -207,7 +207,7 @@ app.post("/api/v1/chinese-chess/engine/ai-ai/move", async (req, res) => {
   if (side !== "red" && side !== "black") return res.status(400).json({ ok: false, error: "side must be red or black." });
 
   try {
-    return res.json(await getPikafishMove({ fen, side, settings: body.settings || {} }));
+    return res.json(await getPikafishMove({ fen, side, history: body.history, settings: body.settings || {} }));
   } catch (error) {
     const unavailable = /not found/i.test(String(error && error.message ? error.message : error));
     const invalidRequest = /invalid|must contain|must be|does not match/i.test(String(error && error.message ? error.message : error));

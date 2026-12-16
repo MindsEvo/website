@@ -102,22 +102,6 @@
           "originalId": "at_2HA-2C2A_L1-001"
         },
         {
-          "id": "at_卧槽马高掉马闷杀_L2-001",
-          "title": "卧槽马，高掉马，闷杀",
-          "fen": "attacking/L1/horse/fen/at_卧槽马高掉马闷杀_L2-001.fen",
-          "metadata": "attacking/L1/horse/json/at_卧槽马高掉马闷杀_L2-001.json",
-          "solutions": [
-            "attacking/L1/horse/solutions/at_卧槽马高掉马闷杀_L2-001.txt"
-          ],
-          "explanations": [
-            "attacking/L1/horse/explanation/at_卧槽马高掉马闷杀_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/horse/pgn/at_卧槽马高掉马闷杀_L2-001.pgn"
-          ],
-          "originalId": "at_2HCA-2RP2A_L2-001"
-        },
-        {
           "id": "at_马后炮_L2-001",
           "title": "马后炮",
           "fen": "attacking/L1/horse/fen/at_驱离马后炮_L2-001.fen",
@@ -203,22 +187,6 @@
           "boardSide": "red"
         },
         {
-          "id": "at_卧槽马和兵_L1-001",
-          "title": "卧槽马和兵",
-          "fen": "attacking/L1/horse/fen/at_卧槽马和兵_L1-001.fen",
-          "metadata": "attacking/L1/horse/json/at_卧槽马和兵_L1-001.json",
-          "solutions": [
-            "attacking/L1/horse/solutions/at_卧槽马和兵_L1-001-1.txt"
-          ],
-          "explanations": [
-            "attacking/L1/horse/explanation/at_卧槽马和兵_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/horse/pgn/at_卧槽马和兵_L1-001.pgn"
-          ],
-          "originalId": "at_HP2AE-RCAE_L1-001"
-        },
-        {
           "id": "at_拔簧马_L1-001",
           "title": "拔簧马",
           "fen": "attacking/L1/horse/fen/at_拔簧马_L1-001.fen",
@@ -249,38 +217,6 @@
             "attacking/L1/horse/pgn/at_挂角马_L2-001.pgn"
           ],
           "originalId": "at_HPAE-R2A_L2-001"
-        },
-        {
-          "id": "at_挂角马_L1-001",
-          "title": "挂角马",
-          "fen": "attacking/L1/horse/fen/at_挂角马_L1-001.fen",
-          "metadata": "attacking/L1/horse/json/at_挂角马_L1-001.json",
-          "solutions": [
-            "attacking/L1/horse/solutions/at_挂角马_L1-001.txt"
-          ],
-          "explanations": [
-            "attacking/L1/horse/explanation/at_挂角马_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/horse/pgn/at_挂角马_L1-001.pgn"
-          ],
-          "originalId": "at_RH2A2E-RCA_L1-001"
-        },
-        {
-          "id": "at_卧槽马和车_L1-001",
-          "title": "卧槽马和车",
-          "fen": "attacking/L1/horse/fen/at_卧槽马和车_L1-001.fen",
-          "metadata": "attacking/L1/horse/json/at_卧槽马和车_L1-001.json",
-          "solutions": [
-            "attacking/L1/horse/solutions/at_卧槽马和车_L1-001-1.txt"
-          ],
-          "explanations": [
-            "attacking/L1/horse/explanation/at_卧槽马和车_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/horse/pgn/at_卧槽马和车_L1-001.pgn"
-          ],
-          "originalId": "at_RH2AE-RC2AE_L1-001"
         },
         {
           "id": "at_高掉马_L1-001",
@@ -368,23 +304,6 @@
             "attacking/L1/others/pgn/at_闷宫_L1-001.pgn"
           ],
           "originalId": "at_ORCPAE-2RP2A2E_L1-001"
-        },
-        {
-          "id": "at_空头炮_L1-002",
-          "title": "空头炮",
-          "fen": "attacking/L1/others/fen/at_空头炮_L1-002.fen",
-          "metadata": "attacking/L1/others/json/at_空头炮_L1-002.json",
-          "solutions": [
-            "attacking/L1/others/solutions/at_空头炮_L1-002.txt"
-          ],
-          "explanations": [
-            "attacking/L1/others/explanation/at_空头炮_L1-002_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L1/others/pgn/at_空头炮_L1-002.pgn"
-          ],
-          "originalId": "at_ORCPAE-R2A_L1-001",
-          "originalTitle": "空头跑"
         }
       ]
     },
@@ -1063,7 +982,23 @@
           "pgn": [
             "attacking/L3/others/pgn/at_炮碾丹砂_L3-002.pgn"
           ],
-          "originalId": "at_OR2C2A-2HP2A2E_L3-002"
+          "originalId": "at_OR2C2A-2HP2A2E_L3-002",
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "夹车炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "炮碾丹砂",
+          "type": "attacking",
+          "difficulty": "L3",
+          "previousIds": [],
+          "boardSide": "red"
         },
         {
           "id": "at_闷杀_L3-001",

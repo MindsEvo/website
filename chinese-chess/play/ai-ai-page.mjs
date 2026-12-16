@@ -1,4 +1,4 @@
-import { BLACK, RED, createGame, createGameFromFen, getGameStatus, isTerminalGameStatus, getPieceLabel, makeMove, undoMove, redoMove, toFen } from '../core.mjs';
+import { BLACK, RED, createGame, createGameFromFen, getEngineHistory, getGameStatus, isTerminalGameStatus, getPieceLabel, makeMove, undoMove, redoMove, toFen } from '../core.mjs';
 import {
   appendStandardPositionMark,
   createStandardBoardArtwork,
@@ -121,7 +121,7 @@ async function startDuel() {
       sideSettings[side] = getSideSettings(side === 'red' ? 'Red' : 'Black');
       const response = await fetch('http://localhost:8787/api/v1/chinese-chess/engine/ai-ai/move', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fen: toFen(game), side, settings: sideSettings[side] })
+        body: JSON.stringify({ fen: toFen(game), history: getEngineHistory(game), side, settings: sideSettings[side] })
       });
       if (!response.ok) throw new Error(await readError(response));
       const result = await response.json();
@@ -152,7 +152,8 @@ function drawReason(reason) {
   return ({
     repetition: '三次循环双方着法均允许',
     'mutual-repetition': '三次循环双方均未变着',
-    'perpetual-attack': '长将或长捉',
+    'perpetual-attack': '长捉',
+    'perpetual-check': '长将',
     'natural-limit': '连续60回合无吃子',
     'no-material': '双方均无可取胜棋子'
   })[reason] || '棋例裁定';
@@ -216,7 +217,11 @@ function updateAnalysis(side, result) {
   const percentage = Math.round(Math.max(5, Math.min(95, 50 + redScore * 8)));
   advantageFill.style.width = `${percentage}%`;
   advantagePercent.textContent = `${percentage}%`;
-  advantageText.textContent = `${sideName(side)}已走 ${result.bestMove || ''} · ${info.depth || result.settings.depth} 层`;
+  const repetition = getGameStatus(game).repetition;
+  const notice = repetition
+    ? ` · 循环待判，${repetition.loser ? sideName(repetition.loser) : '双方'}可变着`
+    : result.avoidedRepetitionLoss ? ' · 已避开循环判负' : '';
+  advantageText.textContent = `${sideName(side)}已走 ${result.bestMove || ''} · ${info.depth || result.settings.depth} 层${notice}`;
   statusLines[0].textContent = `红方: ${game.turn === RED ? '思考中' : '完成'}`;
   statusLines[1].textContent = `黑方: ${game.turn === BLACK ? '思考中' : '完成'}`;
   statusLines[2].textContent = `着法: ${Math.ceil(game.history.length / 2)} 回合`;

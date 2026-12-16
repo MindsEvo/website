@@ -2,6 +2,7 @@ import {
   BLACK,
   RED,
   createGame,
+  getEngineHistory,
   getGameStatus,
   isTerminalGameStatus,
   getLegalMoves,
@@ -218,7 +219,7 @@ async function requestEngineMove() {
     const response = await fetch('http://localhost:8787/api/v1/chinese-chess/engine/ai-ai/move', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fen: toFen(game), side: game.turn === RED ? 'red' : 'black', settings }),
+      body: JSON.stringify({ fen: toFen(game), history: getEngineHistory(game), side: game.turn === RED ? 'red' : 'black', settings }),
       signal: engineAbortController.signal
     });
     const result = await response.json();
@@ -267,6 +268,10 @@ function scoreText(score) {
 
 function updateTurnStatus() {
   const status = getGameStatus(game);
+  if (status.repetition) {
+    analysisStatus.textContent = `循环待判，${status.repetition.loser ? sideName(status.repetition.loser) : '双方'}可变着。`;
+    return;
+  }
   if (status.type === 'playing') {
     analysisStatus.textContent = game.turn === humanSide ? `轮到${sideName(humanSide)}走棋。` : `${sideName(game.turn)}准备应手。`;
     return;
@@ -290,7 +295,8 @@ function drawReason(reason) {
   return ({
     repetition: '三次循环双方着法均允许',
     'mutual-repetition': '三次循环双方均未变着',
-    'perpetual-attack': '长将或长捉',
+    'perpetual-attack': '长捉',
+    'perpetual-check': '长将',
     'natural-limit': '连续60回合无吃子',
     'no-material': '双方均无可取胜棋子',
     agreement: '双方同意'

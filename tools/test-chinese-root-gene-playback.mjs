@@ -200,7 +200,8 @@ test('switching modes after a perpetual check preserves the recording and explai
       assert.equal(core.makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
-  assert.equal(core.getGameStatus(game).reason, 'perpetual-attack');
+  assert.equal(core.makeMove(game, { row: 8, col: 1 }, { row: 9, col: 1 }), true);
+  assert.equal(core.getGameStatus(game).reason, 'perpetual-check');
   context.game = game;
   context.turn = game.turn;
   context.recording = true;
@@ -219,8 +220,8 @@ test('switching modes after a perpetual check preserves the recording and explai
     assert.equal(context.activeMode, mode);
     assert.equal(context.recording, true);
     assert.equal(core.toFen(game), before);
-    assert.equal(game.history.length, 8);
-    assert.match(context.status.message, /黑方因长将或长捉判负，红方获胜/);
+    assert.equal(game.history.length, 9);
+    assert.match(context.status.message, /黑方因长将判负，红方获胜/);
     assert.match(context.status.message, /切换模式不会继续对局；请上一步（必要时多退几步）或重置/);
     assert.doesNotMatch(context.status.message, /黑方走棋/);
   }

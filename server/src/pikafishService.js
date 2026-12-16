@@ -60,6 +60,28 @@ function parseXiangqiMove(move) {
   };
 }
 
+async function validateHistory(history, fen) {
+  if (history === undefined) return null;
+  if (!history || typeof history !== 'object' || Array.isArray(history)
+    || !Array.isArray(history.moves) || history.moves.length > 4096) {
+    throw new Error('Invalid Xiangqi move history.');
+  }
+  const origin = validateFen(history.fen);
+  const core = await import('../../chinese-chess/core.mjs');
+  const game = core.createGame(core.parseFen(origin));
+  for (const text of history.moves) {
+    if (typeof text !== 'string' || !/^[a-i][0-9][a-i][0-9]$/.test(text)) {
+      throw new Error('Invalid Xiangqi history move.');
+    }
+    const move = parseXiangqiMove(text);
+    if (!core.makeMove(game, move.from, move.to)) throw new Error('Invalid Xiangqi history: illegal move.');
+  }
+  if (core.toFen(game) !== core.toFen(core.parseFen(fen))) {
+    throw new Error('Invalid Xiangqi history: final position does not match FEN.');
+  }
+  return { fen: origin, moves: history.moves, game, core };
+}
+
 class PikafishService {
   constructor() {
     this.process = null;
@@ -220,9 +242,10 @@ class PikafishService {
     return config;
   }
 
-  getBestMove({ fen, side = 'red', settings = {} }) {
+  getBestMove({ fen, side = 'red', history, settings = {} }) {
     return this._enqueue(async () => {
       const normalizedFen = validateFen(fen);
+      const validatedHistory = await validateHistory(history, normalizedFen);
       if (side !== 'red' && side !== 'black') throw new Error('side must be red or black.');
       const fenTurn = normalizedFen.split(/\s+/)[1];
       if ((side === 'red' && fenTurn !== 'w') || (side === 'black' && fenTurn !== 'b')) {
@@ -231,24 +254,39 @@ class PikafishService {
       await this.start();
       const config = await this._configure({ ...this.configBySide[side], ...settings });
       this.configBySide[side] = { ...config };
+      const position = validatedHistory
+        ? `${validatedHistory.fen}${validatedHistory.moves.length ? ` moves ${validatedHistory.moves.join(' ')}` : ''}`
+        : normalizedFen;
+      const result = await this._searchPosition({ position, fen: normalizedFen, side, config });
+      if (!validatedHistory || !result.move) return result;
+      const safe = validatedHistory.core.getRepetitionSafeMoves(validatedHistory.game, result.move);
+      if (safe === null) return result;
+      if (!safe.length) return { ...result, repetitionWarning: '没有可避免循环判负的合法着法。' };
+      const alternative = await this._searchPosition({ position, fen: normalizedFen, side, config, searchMoves: safe });
+      if (!alternative.bestMove || !safe.includes(alternative.bestMove)) {
+        throw new Error('Pikafish could not select an alternative to repetition loss.');
+      }
+      return { ...alternative, avoidedRepetitionLoss: true };
+    });
+  }
 
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          if (!this.search) return;
-          this.search = null;
-          try { this._send('stop'); } catch {}
-          reject(new Error('Pikafish search timed out.'));
-        }, Math.max(10000, config.movetime + 8000));
-        this.search = { resolve, reject, timer, lines: new Map(), side, fen: normalizedFen, settings: config };
-        try {
-          this._send(`position fen ${normalizedFen}`);
-          this._send(`go movetime ${config.movetime} depth ${config.depth}`);
-        } catch (error) {
-          clearTimeout(timer);
-          this.search = null;
-          reject(error);
-        }
-      });
+  _searchPosition({ position, fen, side, config, searchMoves = [] }) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (!this.search) return;
+        this.search = null;
+        try { this._send('stop'); } catch {}
+        reject(new Error('Pikafish search timed out.'));
+      }, Math.max(10000, config.movetime + 8000));
+      this.search = { resolve, reject, timer, lines: new Map(), side, fen, settings: config };
+      try {
+        this._send(`position fen ${position}`);
+        this._send(`go movetime ${config.movetime} depth ${config.depth}${searchMoves.length ? ` searchmoves ${searchMoves.join(' ')}` : ''}`);
+      } catch (error) {
+        clearTimeout(timer);
+        this.search = null;
+        reject(error);
+      }
     });
   }
 
@@ -285,6 +323,7 @@ class PikafishService {
 const service = new PikafishService();
 
 module.exports = {
+  PikafishService,
   getPikafishStatus: () => service.getStatus(),
   getPikafishMove: request => service.getBestMove(request),
   configurePikafishSides: settings => service.configureSides(settings),

@@ -84,5 +84,25 @@
       }
     ]
   },
-  "originalId": "at_OR2C2A-2HP2A2E_L3-002"
+  "originalId": "at_OR2C2A-2HP2A2E_L3-002",
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "炮类",
+      "category": "夹车炮"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_炮碾丹砂_L3-002",
+  "title": "炮碾丹砂",
+  "label": "炮碾丹砂",
+  "type": "attacking",
+  "difficulty": "L3",
+  "previousIds": [],
+  "boardSide": "red",
+  "fen": "1nbak1CR1/4a3C/4b4/9/9/9/9/5pn2/9/3AKA3 w - - 0 1",
+  "firstMover": "w"
 }

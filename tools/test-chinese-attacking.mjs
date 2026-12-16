@@ -22,6 +22,25 @@ const manifest = JSON.parse(await readFile(new URL('manifest.json', bank), 'utf8
 const customManifest = JSON.parse(await readFile(new URL('endgame/L1/manifest.json', bank), 'utf8'));
 const catalog = JSON.parse(await readFile(new URL('classifications.json', bank), 'utf8'));
 assert.deepEqual(catalog.groups.attacking, ATTACKING_GROUPS);
+assert.ok(!ATTACKING_GROUPS.马类.includes('白马现蹄'));
+const whiteHorse = customManifest.categories.flatMap(category => category.items)
+  .find(puzzle => puzzle.id === 'at_白马现蹄_L1-001');
+assert.ok(whiteHorse);
+assert.ok(selectAttackingPuzzles(customManifest, '挂角马', '马类').includes(whiteHorse));
+const legacyWhiteHorse = { id: 'legacy-white-horse', title: '白马现蹄' };
+assert.deepEqual(selectAttackingPuzzles({ categories: [
+  { family: 'attacking', items: [legacyWhiteHorse] }
+] }, '挂角马', '马类'), [legacyWhiteHorse]);
+assert.ok(!ATTACKING_GROUPS.马类.includes('金钩钓玉'));
+const goldenHookPuzzles = customManifest.categories.flatMap(category => category.items)
+  .filter(puzzle => puzzle.title.includes('金钩钓玉'));
+assert.ok(goldenHookPuzzles.length > 0);
+const cornerHorsePuzzles = selectAttackingPuzzles(customManifest, '挂角马', '马类');
+for (const puzzle of goldenHookPuzzles) assert.ok(cornerHorsePuzzles.includes(puzzle));
+const legacyGoldenHook = { id: 'legacy-golden-hook', title: '经典金钩钓玉' };
+assert.deepEqual(selectAttackingPuzzles({ categories: [
+  { family: 'attacking', items: [legacyGoldenHook] }
+] }, '挂角马', '马类'), [legacyGoldenHook]);
 for (const category of [...manifest.categories, ...customManifest.categories]) {
   for (const puzzle of category.items) {
     for (const classification of puzzle.classifications || []) {
@@ -62,6 +81,15 @@ assert.equal(selectAttackingPuzzles(manifest, '待定')
   .some(puzzle => puzzle.title === '大刀剜心'), false);
 assert.ok(selectAttackingPuzzles(manifest, '空头炮').some(puzzle => puzzle.title === '空头炮'));
 assert.ok(selectAttackingPuzzles(manifest, '高钓马').some(puzzle => puzzle.title === '高掉马'));
+assert.ok(!ATTACKING_GROUPS.马类.includes('侧面虎'));
+const sideTiger = customManifest.categories.flatMap(category => category.items)
+  .find(puzzle => puzzle.id === 'at_侧面虎_L1-001');
+assert.ok(sideTiger);
+assert.ok(selectAttackingPuzzles(customManifest, '高钓马', '马类').includes(sideTiger));
+const legacySideTiger = { id: 'legacy-side-tiger', title: '侧面虎' };
+assert.deepEqual(selectAttackingPuzzles({ categories: [
+  { family: 'attacking', items: [legacySideTiger] }
+] }, '高钓马', '马类'), [legacySideTiger]);
 assert.ok(selectAttackingPuzzles(manifest, '重炮').some(puzzle => puzzle.title === '连环炮（重炮）'));
 
 let playable = 0;

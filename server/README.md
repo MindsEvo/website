@@ -185,19 +185,38 @@ manifest. The shared bank loader merges these entries into the appropriate
 family/level for the editor and all three play modes. Restart the local API
 after updating the writer to enable the expanded ID format.
 
-The shared Xiangqi game core automatically adjudicates a repeated three-cycle
-position, a unilateral repeated check or direct chase of a rook/unprotected
-piece, a bare-generals position, and 60 consecutive full moves without captures
-(with no more than ten checking moves per side). The manual two-player page
-also offers draw by agreement. This is an automatic-play adaptation of the
+The shared Xiangqi game core detects three occurrences of the same move within
+two identical complete position cycles, counting the entering move only when
+its preceding position also matches. A unilateral perpetual checker loses
+when their third repeated checking move is made. For the supported direct
+chases of a rook or inadequately protected piece, and for allowed repetitions,
+the core allows two more rounds for a deviation before adjudicating. It also
+detects bare generals and 60 consecutive full moves without captures (with no
+more than ten checking moves per side). The manual two-player page also offers
+draw by agreement. This is an automatic-play adaptation of the
 [Chinese Xiangqi Association-approved 2020 rules](https://cnchess.net/rules/rules2020.html),
 including the [draw conditions](https://cnchess.net/rules/ChapterOneSection4.html),
 [repetition adjudication](https://cnchess.net/rules/ChapterFiveSection23.html),
 and [cycle definitions](https://cnchess.net/rules/ChapterSixSection24.html).
 It does not emulate tournament referee claims or cover every expert judgment
-case in long-kill, compound chase, exchange and material-valuation examples;
-those complex positions should be referred to a human arbiter rather than
+case in long-kill, compound chase, exchange and material-valuation examples.
+It does not enforce the competition-specific 25-round draw restriction or
+referee claims; the two-round waiting period and the chase classifier are
+simplifications, and a deviation ends the current automatic pending cycle.
+Those complex positions should be referred to a human arbiter rather than
 treated as a complete automatic implementation of the official examples.
+
+Root-gene, endgame, human-AI and AI-AI engine requests include the available
+starting FEN and move history. The service validates and replays that history
+against the current FEN before sending it to Pikafish; FEN-only diagnostics
+remain supported but cannot assess earlier repetitions. If the returned move
+would cause the moving side a recognized perpetual-check or already-pending
+chase loss immediately or after an opponent reply, the service searches again
+among safe legal moves.
+If none exist it retains the move and returns a warning. This guard does not
+adjudicate all types of long chase or guarantee a winning alternative. Reloading
+a standalone FEN does not restore history that was not saved with it.
+Restart the local API after changing the engine service.
 
 ```powershell
 node web\tools\test-chinese-root-gene-service.mjs

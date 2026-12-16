@@ -98,6 +98,62 @@ export function toFen(state) {
   return `${ranks.join('/')} ${state.turn === RED ? 'w' : 'b'} - - 0 1`;
 }
 
+export function getEngineHistory(state) {
+  const positions = getHistoryPositions(state);
+  const moves = state.history.map(({ from, to }) => formatEngineMove(from, to));
+  return { fen: toFen(positions[0]), moves };
+}
+
+function formatEngineMove(from, to) {
+  return `${String.fromCharCode(97 + from.col)}${9 - from.row}${String.fromCharCode(97 + to.col)}${9 - to.row}`;
+}
+
+export function getRepetitionSafeMoves(state, candidate) {
+  if (state.history.length < 8) return null;
+  const game = createGame({ board: state.board, turn: state.turn });
+  game.history = [...state.history];
+  const side = game.turn;
+  const pendingChase = getGameStatus(game).repetition?.loser === side;
+  const losesByRepetition = status => status.loser === side
+    && (status.reason === 'perpetual-check' || (pendingChase && status.reason === 'perpetual-attack'));
+  const risksLoss = (from, to) => {
+    if (!makeMove(game, from, to)) throw new Error('引擎返回的着法不合法。');
+    let status = getGameStatus(game);
+    let risk = losesByRepetition(status);
+    if (!risk && (status.type === 'check' || (pendingChase && status.repetition?.loser === side))) {
+      for (let row = 0; row < ROWS && !risk; row += 1) {
+        for (let col = 0; col < COLS && !risk; col += 1) {
+          const piece = game.board[row][col];
+          if (!piece || colorOf(piece) !== game.turn) continue;
+          const fromReply = { row, col };
+          for (const toReply of getLegalMoves(game, fromReply)) {
+            makeMove(game, fromReply, toReply);
+            status = getGameStatus(game);
+            risk = losesByRepetition(status);
+            undoMove(game);
+            if (risk) break;
+          }
+        }
+      }
+    }
+    undoMove(game);
+    return risk;
+  };
+  if (!risksLoss(candidate.from, candidate.to)) return null;
+  const safe = [];
+  for (let row = 0; row < ROWS; row += 1) {
+    for (let col = 0; col < COLS; col += 1) {
+      const piece = game.board[row][col];
+      if (!piece || colorOf(piece) !== side) continue;
+      const from = { row, col };
+      for (const to of getLegalMoves(game, from)) {
+        if (!risksLoss(from, to)) safe.push(formatEngineMove(from, to));
+      }
+    }
+  }
+  return safe;
+}
+
 export function getPieceLabel(piece) {
   return piece ? PIECE_LABELS[piece] : '';
 }
@@ -160,6 +216,9 @@ export function getGameStatus(state) {
   }
   const repetition = getRepetitionResult(state);
   if (repetition) {
+    if (repetition.type === 'pending') {
+      return { type: inCheck ? 'check' : 'playing', turn: state.turn, winner: null, inCheck, repetition };
+    }
     return {
       type: repetition.type,
       turn: state.turn,
@@ -189,26 +248,34 @@ export function agreeToDraw(state) {
 }
 
 function getRepetitionResult(state) {
-  if (state.history.length < 8) return null;
+  if (state.history.length < 9) return null;
   const positions = getHistoryPositions(state);
-  const current = positionKey(positions.at(-1));
-  const occurrences = [];
-  for (let index = positions.length - 1; index >= 0; index -= 1) {
-    if (positionKey(positions[index]) === current) occurrences.push(index);
-  }
-  if (occurrences.length < 3) return null;
-  for (let latest = 0; latest < occurrences.length - 2; latest += 1) {
-    const end = occurrences[latest];
-    for (let middleIndex = latest + 1; middleIndex < occurrences.length - 1; middleIndex += 1) {
-      const middle = occurrences[middleIndex];
+  const last = positions.length - 1;
+  for (let end = Math.max(9, last - 4); end <= last; end += 1) {
+    const current = positionKey(positions[end]);
+    for (let middle = end - 1; middle >= 1; middle -= 1) {
+      if (positionKey(positions[middle]) !== current) continue;
       const period = end - middle;
-      if (period <= 0) continue;
-      for (let startIndex = middleIndex + 1; startIndex < occurrences.length; startIndex += 1) {
-        const start = occurrences[startIndex];
-        if (middle - start !== period || !samePositionCycle(positions, start, middle, end)) continue;
-        const result = adjudicateRepetition(state, positions, start, end);
-        if (result) return result;
+      const start = middle - period;
+      if (start < 1 || positionKey(positions[start]) !== current
+        || positionKey(positions[start - 1]) !== positionKey(positions[middle - 1])
+        || !samePositionCycle(positions, start, middle, end)) continue;
+      const result = adjudicateRepetition(state, positions, start, end);
+      if (!result) continue;
+      if (result.reason === 'perpetual-check') {
+        if (end === last && state.history[end - 1].turn === result.loser) return result;
+        continue;
       }
+      let unchanged = true;
+      for (let offset = 1; offset <= last - end; offset += 1) {
+        if (positionKey(positions[end + offset]) !== positionKey(positions[start + (offset % period)])) {
+          unchanged = false;
+          break;
+        }
+      }
+      if (!unchanged) continue;
+      if (last - end < 4) return { type: 'pending', loser: result.loser || null, remainingPlies: 4 - (last - end) };
+      return result;
     }
   }
   return null;
@@ -265,6 +332,15 @@ function adjudicateRepetition(state, positions, start, end) {
   };
   const forbidden = side => checksBySide[side].length > 0
     && (checking(side) || chased(side));
+  const checkers = sides.filter(checking);
+  if (checkers.length === 1) {
+    return {
+      type: 'forfeit',
+      loser: checkers[0],
+      winner: checkers[0] === RED ? BLACK : RED,
+      reason: 'perpetual-check'
+    };
+  }
   const offenders = sides.filter(forbidden);
   if (offenders.length === 1) {
     return {

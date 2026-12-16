@@ -7,8 +7,10 @@ import {
   createEmptyBoard,
   createGame,
   createGameFromFen,
+  getEngineHistory,
   getGameStatus,
   getLegalMoves,
+  getRepetitionSafeMoves,
   isInCheck,
   isTerminalGameStatus,
   makeMove,
@@ -162,7 +164,7 @@ test('all terminal Xiangqi outcomes are recognized consistently', () => {
   assert.equal(isTerminalGameStatus(null), false);
 });
 
-test('three identical full-position cycles are drawn when both sides use allowed moves', () => {
+test('allowed repetitions give two rounds to vary before a draw', () => {
   const game = position([['K', 9, 4], ['k', 0, 3], ['R', 8, 0], ['r', 1, 8]]);
   const cycle = [
     [[8, 0], [7, 0]], [[1, 8], [2, 8]],
@@ -173,8 +175,14 @@ test('three identical full-position cycles are drawn when both sides use allowed
       assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(getGameStatus(game).type, 'playing');
+  assert.equal(makeMove(game, { row: 8, col: 0 }, { row: 7, col: 0 }), true);
+  assert.equal(getGameStatus(game).repetition.remainingPlies, 4);
+  for (const [from, to] of [...cycle.slice(1), cycle[0]]) {
+    assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
+  }
   assert.deepEqual(getGameStatus(game), {
-    type: 'draw', turn: RED, winner: null, inCheck: false, reason: 'repetition'
+    type: 'draw', turn: BLACK, winner: null, inCheck: false, reason: 'repetition'
   });
 });
 
@@ -203,8 +211,10 @@ test('a repeated unilateral perpetual check is adjudicated as a loss', () => {
       assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(getGameStatus(game).type, 'playing');
+  assert.equal(makeMove(game, { row: 2, col: 4 }, { row: 2, col: 3 }), true);
   assert.deepEqual(getGameStatus(game), {
-    type: 'forfeit', turn: RED, loser: RED, winner: BLACK, inCheck: false, reason: 'perpetual-attack'
+    type: 'forfeit', turn: BLACK, loser: RED, winner: BLACK, inCheck: true, reason: 'perpetual-check'
   });
   assert.equal(undoMove(game), true);
   assert.notEqual(getGameStatus(game).type, 'forfeit');
@@ -223,12 +233,16 @@ test('a perpetual checker is reported as the loser even when the other side move
       assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(getGameStatus(game).type, 'check');
+  assert.equal(makeMove(game, { row: 0, col: 3 }, { row: 0, col: 4 }), true);
+  assert.notEqual(getGameStatus(game).type, 'forfeit');
+  assert.equal(makeMove(game, { row: 2, col: 3 }, { row: 2, col: 4 }), true);
   assert.deepEqual(getGameStatus(game), {
-    type: 'forfeit', turn: BLACK, loser: RED, winner: BLACK, inCheck: true, reason: 'perpetual-attack'
+    type: 'forfeit', turn: BLACK, loser: RED, winner: BLACK, inCheck: true, reason: 'perpetual-check'
   });
 });
 
-test('a repeated chase of an unprotected piece is adjudicated as a loss', () => {
+test('a repeated chase allows two rounds to vary before a loss', () => {
   const game = position([['K', 9, 5], ['k', 0, 3], ['R', 5, 0], ['h', 5, 3], ['r', 1, 8]]);
   const cycle = [
     [[5, 0], [5, 1]], [[1, 8], [2, 8]],
@@ -239,9 +253,33 @@ test('a repeated chase of an unprotected piece is adjudicated as a loss', () => 
       assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
     }
   }
+  assert.equal(makeMove(game, { row: 5, col: 0 }, { row: 5, col: 1 }), true);
+  assert.equal(getGameStatus(game).repetition.loser, RED);
+  const varied = createGame({ board: game.board, turn: game.turn });
+  varied.history = [...game.history];
+  assert.equal(makeMove(varied, { row: 1, col: 8 }, { row: 1, col: 7 }), true);
+  assert.equal(getGameStatus(varied).repetition, undefined);
+  for (const [from, to] of cycle.slice(1)) {
+    assert.equal(makeMove(game, { row: from[0], col: from[1] }, { row: to[0], col: to[1] }), true);
+  }
+  const safe = getRepetitionSafeMoves(game, { from: { row: 5, col: 0 }, to: { row: 5, col: 1 } });
+  assert.ok(safe.length > 0);
+  assert.ok(!safe.includes('a4b4'));
+  assert.equal(makeMove(game, { row: 5, col: 0 }, { row: 5, col: 1 }), true);
   assert.deepEqual(getGameStatus(game), {
-    type: 'forfeit', turn: RED, loser: RED, winner: BLACK, inCheck: false, reason: 'perpetual-attack'
+    type: 'forfeit', turn: BLACK, loser: RED, winner: BLACK, inCheck: false, reason: 'perpetual-attack'
   });
+});
+
+test('engine history reconstructs captured pieces and follows undo', () => {
+  const game = position([['K', 9, 5], ['k', 0, 3], ['R', 5, 0], ['r', 5, 2]]);
+  const origin = toFen(game);
+  assert.equal(makeMove(game, { row: 5, col: 0 }, { row: 5, col: 2 }), true);
+  assert.deepEqual(getEngineHistory(game), { fen: origin, moves: ['a4c4'] });
+  assert.equal(undoMove(game), true);
+  assert.deepEqual(getEngineHistory(game), { fen: origin, moves: [] });
+  assert.equal(redoMove(game), true);
+  assert.deepEqual(getEngineHistory(game), { fen: origin, moves: ['a4c4'] });
 });
 
 test('60 consecutive rounds without a capture are automatically drawn', () => {

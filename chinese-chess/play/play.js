@@ -168,7 +168,9 @@ function renderStatus(status) {
     turnDetail.textContent = '缺少一方将帅';
   } else {
     turnText.textContent = game.history.length === 0 ? `${side}先行` : `${side}走棋`;
-    turnDetail.textContent = status.type === 'check' ? `${side}被将军` : `${side}回合`;
+    turnDetail.textContent = status.repetition
+      ? `循环待判，${status.repetition.loser ? (status.repetition.loser === RED ? '红方' : '黑方') : '双方'}可变着`
+      : status.type === 'check' ? `${side}被将军` : `${side}回合`;
   }
 }
 
@@ -177,7 +179,8 @@ function drawReason(reason) {
     agreement: '双方同意',
     repetition: '三次循环，双方着法均允许',
     'mutual-repetition': '三次循环，双方均为禁止着法',
-    'perpetual-attack': '三次循环，长将或长捉判负',
+    'perpetual-attack': '长捉判负',
+    'perpetual-check': '长将判负',
     'natural-limit': '连续60回合无吃子',
     'no-material': '双方均无可取胜棋子'
   })[reason] || '依规则裁定';

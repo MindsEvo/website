@@ -3,7 +3,7 @@ import { explicitClassificationMatches } from '../classification-match.mjs';
 export const ATTACKING_GROUPS = {
   将帅类: ['白脸将'],
   车类: ['双车错', '双车胁士', '三车闹士', '大刀剜心', '海底捞月', '车马冷着', '车炮抽杀'],
-  马类: ['卧槽马', '挂角马', '钓鱼马', '高钓马', '八角马', '拔簧马', '侧面虎', '白马现蹄', '双马饮泉', '金钩钓玉'],
+  马类: ['卧槽马', '挂角马', '钓鱼马', '高钓马', '八角马', '拔簧马', '双马饮泉'],
   炮类: ['重炮', '闷宫杀', '马后炮', '夹车炮', '天地炮', '空头炮', '平顶冠', '铁门栓', '炮碾丹砂', '双杯献酒'],
   兵卒类: ['二鬼拍门', '送佛归殿', '三进兵', '小鬼坐龙庭', '老兵搜山'],
   综合与特殊类: ['三子归边', '臣压君', '双照将', '闷杀', '困毙', '车马炮帅组合', '独特的位置结构', '车马帅协同']
@@ -24,9 +24,9 @@ export const ATTACKING_ROOTS = [
   { id: 'cc.mate.kongtoupao', name: '空头炮', knowledge: '利用中路炮线形成威胁', aliases: ['空头炮', '空头跑'] },
   { id: 'cc.mate.mengongsha', name: '闷宫杀', knowledge: '限制将帅活动空间', aliases: ['闷宫'] },
   { id: 'cc.mate.wocaoma', name: '卧槽马', knowledge: '马占据关键攻击位置', aliases: ['卧槽马'] },
-  { id: 'cc.mate.guajiaoma', name: '挂角马', knowledge: '马控制九宫角位', aliases: ['挂角马'] },
+  { id: 'cc.mate.guajiaoma', name: '挂角马', knowledge: '马控制九宫角位', aliases: ['挂角马', '白马现蹄', '金钩钓玉'] },
   { id: 'cc.mate.diaoyuma', name: '钓鱼马', knowledge: '利用特殊马位封锁将门', aliases: ['钓鱼马'] },
-  { id: 'cc.mate.gaodiaoma', name: '高钓马', knowledge: '高位马控制与侧翼攻击', aliases: ['高钓马', '高掉马'] },
+  { id: 'cc.mate.gaodiaoma', name: '高钓马', knowledge: '高位马控制与侧翼攻击', aliases: ['高钓马', '高掉马', '侧面虎'] },
   { id: 'cc.mate.bahuangma', name: '拔簧马', knowledge: '利用马的特殊位置和战术配合', aliases: ['拔簧马'] },
   { id: 'cc.mate.tiemenshuan', name: '铁门栓', knowledge: '封锁关键线路，形成杀势', aliases: ['铁门栓'] },
   { id: 'cc.mate.shuangchecuo', name: '双车错', knowledge: '双车交替攻击', aliases: ['双车错'] },
@@ -45,8 +45,7 @@ export const ATTACKING_ROOTS = [
   { id: 'cc.mate.songfoguidian', name: '送佛归殿', knowledge: '兵卒推进、限制与最终将杀', aliases: ['送佛归殿'] },
   ...[
     ['shuangchexieshi', '双车胁士'], ['sanchechaoshi', '三车闹士'],
-    ['cemianhu', '侧面虎'], ['baimaxianti', '白马现蹄'],
-    ['jingoudiaoyu', '金钩钓玉'], ['pingdingguan', '平顶冠'],
+    ['pingdingguan', '平顶冠'],
     ['shuangbeixianjiu', '双杯献酒'], ['xiaoguizuolongting', '小鬼坐龙庭'],
     ['laobingsoushan', '老兵搜山'], ['sanziguibian', '三子归边'],
     ['chenyajun', '臣压君'], ['shuangzhaojiang', '双照将'],

@@ -1,0 +1,27 @@
+{
+  "id": "at_平顶冠_L1-002",
+  "title": "平顶冠",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 2,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 0,
+    "h": 0,
+    "R": 1,
+    "r": 1,
+    "C": 2,
+    "c": 2,
+    "P": 4,
+    "p": 4
+  },
+  "fen": "4k1b2/3PaR3/Cc1ab4/4p3p/2p6/P5P2/7cP/B3C4/3r1p3/3AKAB2 w - - 0 1",
+  "boardSide": "red"
+}

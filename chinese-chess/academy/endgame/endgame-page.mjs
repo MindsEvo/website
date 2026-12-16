@@ -1,4 +1,4 @@
-import { createInitialBoard, createGame, createGameFromFen, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, parseFen, undoMove, redoMove, toFen, RED } from '../../core.mjs';
+import { createInitialBoard, createGame, createGameFromFen, getEngineHistory, getGameStatus, isTerminalGameStatus, getLegalMoves, getPieceLabel, makeMove, parseFen, undoMove, redoMove, toFen, RED } from '../../core.mjs';
 import {
   appendStandardPositionMark,
   createStandardBoardArtwork,
@@ -938,7 +938,7 @@ async function requestEngineMove() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: engineAbort.signal,
-      body: JSON.stringify({ fen: toFen(game), side: game.turn, settings: loadEngineSettings() })
+      body: JSON.stringify({ fen: toFen(game), history: getEngineHistory(game), side: game.turn, settings: loadEngineSettings() })
     });
     const result = await response.json();
     if (token !== engineToken) return;

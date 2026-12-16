@@ -19,6 +19,10 @@ export function getLessonMoveFeedback(game) {
   } else if (state.inCheck) {
     messages.push(`将军，${side}应将`);
   }
+  if (state.repetition) {
+    const required = state.repetition.loser === RED ? '红方' : state.repetition.loser === 'black' ? '黑方' : '双方';
+    messages.push(`循环待判，${required}可变着；不变将按规则裁定`);
+  }
   return {
     state,
     text: messages.join('；'),
@@ -33,7 +37,8 @@ function drawReason(reason) {
     agreement: '双方同意',
     repetition: '三次循环双方着法均允许',
     'mutual-repetition': '三次循环双方均未变着',
-    'perpetual-attack': '长将或长捉',
+    'perpetual-attack': '长捉',
+    'perpetual-check': '长将',
     'natural-limit': '连续60回合无吃子',
     'no-material': '双方均无可取胜棋子'
   })[reason] || '依规则裁定';
