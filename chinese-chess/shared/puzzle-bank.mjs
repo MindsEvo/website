@@ -78,21 +78,24 @@ export function renderPuzzleBank(container, manifest, query, selectedId, onSelec
   let visibleFamilies = 0;
 
   for (const familyName of familyOrder) {
+    const levelQuery = ['attacking', 'tactics'].includes(familyName) && /^l[123]$/.test(normalizedQuery);
+    const matchesLevel = (item, category) => getCoursePuzzleLevel(item, category.level).toLocaleLowerCase() === normalizedQuery;
     const sourceCategories = manifest.categories
       .filter(category => category.family === familyName)
       .map(category => ({ ...category, items: category.items.filter(item => !item.classifications) }));
     const classifiedEntries = manifest.categories.flatMap(category => category.items.flatMap(item =>
       (item.classifications || []).filter(entry => entry.family === familyName
-        && (!normalizedQuery || `${item.title} ${item.id} ${entry.group} ${entry.category} ${PIECE_LABELS[ENDGAME_GROUP_KEYS[entry.group]] || ''} ${getCoursePuzzleLevel(item, category.level)} ${Object.entries(OPENING_SUBGROUPS).filter(([, types]) => entry.family === 'opening' && types.includes(entry.category)).map(([name]) => name).join(' ')}`.toLocaleLowerCase().includes(normalizedQuery)))
+        && (!normalizedQuery || (levelQuery ? matchesLevel(item, category)
+          : `${item.title} ${item.id} ${entry.group} ${entry.category} ${PIECE_LABELS[ENDGAME_GROUP_KEYS[entry.group]] || ''} ${getCoursePuzzleLevel(item, category.level)} ${Object.entries(OPENING_SUBGROUPS).filter(([, types]) => entry.family === 'opening' && types.includes(entry.category)).map(([name]) => name).join(' ')}`.toLocaleLowerCase().includes(normalizedQuery))))
         .map(entry => ({ category, item, entry }))));
     const categories = sourceCategories
       .map(category => ({
         ...category,
-        items: category.items.filter(item => !normalizedQuery
-          || (['tactics', 'opening'].includes(familyName) && '待定'.includes(normalizedQuery)
+        items: category.items.filter(item => !normalizedQuery || (levelQuery ? matchesLevel(item, category)
+          : ((['tactics', 'opening'].includes(familyName) && '待定'.includes(normalizedQuery)
             && (item.namingPending || item.classificationPending))
-          || `${item.title} ${item.id} ${category.label} ${category.familyLabel} ${category.level} ${category.key}`
-            .toLocaleLowerCase().includes(normalizedQuery))
+          || `${item.title} ${item.id} ${category.label} ${category.familyLabel} ${category.level} ${getCoursePuzzleLevel(item, category.level)} ${category.key}`
+            .toLocaleLowerCase().includes(normalizedQuery))))
       }))
       .filter(category => category.items.length > 0);
     if (familyName === 'attacking' && normalizedQuery) {
@@ -153,13 +156,23 @@ export function renderPuzzleBank(container, manifest, query, selectedId, onSelec
       }
     }
 
-    if (familyName === 'attacking') {
-      renderAttackingGroups(family, categories, classifiedEntries, selectedId, onSelect);
-      continue;
-    }
-
-    if (familyName === 'tactics') {
-      renderTacticsGroups(family, categories, classifiedEntries, selectedId, onSelect);
+    if (familyName === 'attacking' || familyName === 'tactics') {
+      const renderGroups = familyName === 'attacking' ? renderAttackingGroups : renderTacticsGroups;
+      const levelOf = (item, category) => {
+        const level = getCoursePuzzleLevel(item, category.level);
+        return ['L1', 'L2', 'L3'].includes(level) ? level : 'ungraded';
+      };
+      for (const levelName of ['L1', 'L2', 'L3', 'ungraded']) {
+        const levelCategories = categories.map(category => ({
+          ...category, items: category.items.filter(item => levelOf(item, category) === levelName)
+        })).filter(category => category.items.length);
+        const levelEntries = classifiedEntries.filter(({ item, category }) => levelOf(item, category) === levelName);
+        if ((normalizedQuery || levelName === 'ungraded') && !levelCategories.length && !levelEntries.length) continue;
+        const level = branch(LEVEL_LABELS[levelName] || '未分级', true, 'tree-level');
+        family.append(level);
+        if (!levelCategories.length && !levelEntries.length) appendEmptyNote(level, '当前级别暂无棋局文件。');
+        else renderGroups(level, levelCategories, levelEntries, selectedId, onSelect);
+      }
       continue;
     }
 

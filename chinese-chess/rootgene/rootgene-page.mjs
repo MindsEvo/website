@@ -220,7 +220,9 @@ function selectedClassification(existing = null) {
   const unchangedPrimary = existing?.classifications?.[0]
     && ['family', 'group', 'category'].every(key => existing.classifications[0][key] === primary[key])
     && getCoursePuzzleLevel(existing) === geneLevel.value;
-  const lessonSections = unchangedPrimary && existing.lessonSections?.length ? [...existing.lessonSections] : [geneType.value === 'opening'
+  const preserveSections = !['attacking', 'tactics'].includes(geneType.value)
+    && unchangedPrimary && existing.lessonSections?.length;
+  const lessonSections = preserveSections ? [...existing.lessonSections] : [geneType.value === 'opening'
     ? (geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation')
     : (geneLevel.value === 'L1' ? 'observation' : 'practice')];
   const comprehensiveSections = comprehensiveSection.value === 'both' ? ['observation', 'practice']

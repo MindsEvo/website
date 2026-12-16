@@ -32,9 +32,7 @@ export const TACTICS_SOURCE_LABELS = {
 };
 
 export function selectTacticsPuzzlesForSection(puzzles, section) {
-  const selected = puzzles.filter(puzzle => Array.isArray(puzzle.lessonSections) && puzzle.lessonSections.length
-    ? puzzle.lessonSections.includes(section)
-    : selectCoursePuzzlesForSection([puzzle], section).length > 0);
+  const selected = selectCoursePuzzlesForSection(puzzles, section);
   return selected.sort((first, second) => getCoursePuzzleLevel(first).localeCompare(getCoursePuzzleLevel(second)));
 }
 

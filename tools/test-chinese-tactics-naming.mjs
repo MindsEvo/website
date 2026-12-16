@@ -23,8 +23,8 @@ assert.deepEqual(pendingDoubleThreats.map(puzzle => puzzle.id), [
 ]);
 for (const puzzle of pendingDoubleThreats) {
   assert.deepEqual(puzzle.lessonSections, ['practice']);
-  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'observation'), []);
-  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'practice'), [puzzle]);
+  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'observation'), [puzzle]);
+  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'practice'), []);
 }
 for (const category of categories) {
   const key = category.key.split('/').at(-1);
@@ -83,11 +83,11 @@ const customObservation = { id: 'tac_马捉双_L1-001', lessonSections: ['observ
 assert.deepEqual(selectTacticsPuzzlesForSection([customObservation], 'observation'), [customObservation]);
 assert.deepEqual(selectTacticsPuzzlesForSection([customObservation], 'practice'), []);
 const pendingFork = puzzles.find(puzzle => puzzle.id === 'tac_待定捉双棋局_L1-003');
-assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'practice'), [pendingFork]);
-assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'observation'), []);
+assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'practice'), []);
+assert.deepEqual(selectTacticsPuzzlesForSection([pendingFork], 'observation'), [pendingFork]);
 const harderPractice = { id: 'tac_进阶捉双_L2-001', lessonSections: ['practice'] };
 const easierPractice = { id: 'tac_简单捉双_L1-001', lessonSections: ['practice'] };
-assert.deepEqual(selectTacticsPuzzlesForSection([harderPractice, easierPractice], 'practice'), [easierPractice, harderPractice]);
+assert.deepEqual(selectTacticsPuzzlesForSection([harderPractice, easierPractice], 'practice'), [harderPractice]);
 const legacyObservation = { id: 'tac_旧例_L1-001' };
 assert.deepEqual(selectTacticsPuzzlesForSection([legacyObservation], 'observation'), [legacyObservation]);
 const simpleForkOrder = [
@@ -120,21 +120,18 @@ assert.deepEqual(doubleThreats.map(puzzle => puzzle.id), [
 ]);
 for (const puzzle of doubleThreats) {
   assert.deepEqual(puzzle.lessonSections, ['practice']);
-  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'observation'), []);
-  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'practice'), [puzzle]);
+  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'observation'), [puzzle]);
+  assert.deepEqual(selectTacticsPuzzlesForSection([puzzle], 'practice'), []);
 }
 assert.deepEqual(selectTacticsPuzzlesForSection([horseFork], 'observation'), [horseFork]);
 assert.deepEqual(selectTacticsPuzzlesForSection([horseFork], 'practice'), []);
 assert.deepEqual(selectTacticsPuzzlesForSection([cannonFork], 'observation'), [cannonFork]);
 assert.deepEqual(selectTacticsPuzzlesForSection([cannonFork], 'practice'), []);
-assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'observation'), []);
-assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'practice'), [genericFork]);
+assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'observation'), [genericFork]);
+assert.deepEqual(selectTacticsPuzzlesForSection([genericFork], 'practice'), []);
 const forkExamples = customManifest.categories.find(category => category.key === 'custom').items
   .filter(puzzle => puzzle.classifications?.some(entry => entry.family === 'tactics' && entry.category === '捉双'));
-const practiceForkOrder = [
-  'tac_捉双战术_L1-001',
-  'tac_双子捉双_L2-001'
-];
+const practiceForkOrder = ['tac_双子捉双_L2-001'];
 assert.deepEqual(selectTacticsPuzzlesForSection(forkExamples, 'observation')
   .map(puzzle => puzzle.id).filter(id => simpleForkOrder.includes(id)), simpleForkOrder);
 assert.deepEqual(selectTacticsPuzzlesForSection(forkExamples, 'practice')

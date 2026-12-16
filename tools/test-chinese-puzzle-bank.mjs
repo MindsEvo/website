@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collapsePuzzleBank, groupEndgameEntries, loadPuzzleBank, pairedExplanation, renderPuzzleBank } from '../chinese-chess/shared/puzzle-bank.mjs';
+import { selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-puzzle-levels.mjs';
+import { selectTacticsPuzzlesForSection } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
+
+test('attack and tactics lessons follow levels despite older section overrides', () => {
+  const l1 = { id: 'tac_测试_L1-001', lessonSections: ['practice'] };
+  const l2 = { id: 'tac_测试_L2-001', lessonSections: ['observation'] };
+  const l3 = { id: 'at_测试_L3-001', lessonSections: ['observation'] };
+  for (const select of [selectCoursePuzzlesForSection, selectTacticsPuzzlesForSection]) {
+    assert.deepEqual(select([l3, l1, l2], 'observation'), [l1]);
+    assert.deepEqual(select([l2, l3, l1], 'practice'), [l2, l3]);
+  }
+});
 
 test('classified endgames join existing level and piece groups without duplicating leaves', () => {
   const cannon = { key: 'endgame/L2/cannon', family: 'endgame', level: 'L2', label: '炮类', items: [{ id: 'eg_旧题_L2-001' }] };
@@ -43,14 +55,16 @@ test('attack classifications render in teaching group and method alongside exist
       { family: 'attacking', group: '炮类', category: '重炮' },
       { family: 'attacking', group: '炮类', category: '马后炮' }
     ] };
-    const source = { key: 'attacking/L1/cannon', family: 'attacking', level: 'L1', items: [original] };
+    const source = { key: 'attacking/L2/cannon', family: 'attacking', level: 'L2', items: [original] };
     const custom = { key: 'endgame/L2/custom', family: 'endgame', level: 'L2', items: [item] };
     const container = new Element('div');
     let selected;
     renderPuzzleBank(container, { categories: [source, custom] }, '', '', (category, puzzle) => { selected = [category, puzzle]; });
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const family = find(container, '攻杀基因');
-    const group = find(family, '炮类');
+    const level1 = find(family, 'L1 基础');
+    const level2 = find(family, 'L2 组合');
+    const group = find(level2, '炮类');
     const cannon = find(group, '重炮');
     const horse = find(group, '马后炮');
     assert.ok(cannon && horse);
@@ -60,12 +74,19 @@ test('attack classifications render in teaching group and method alongside exist
     branches[0].open = true;
     collapsePuzzleBank(container);
     assert.ok(branches.every(branch => !branch.open));
-    assert.deepEqual(cannon.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [original.id, item.id]);
+    assert.deepEqual(find(find(level1, '炮类'), '重炮').children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [original.id]);
+    assert.deepEqual(cannon.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [item.id]);
     assert.equal(horse.children.find(child => child.dataset.puzzleId).dataset.puzzleId, item.id);
     cannon.children.find(child => child.dataset.puzzleId === item.id).click();
     assert.equal(selected[1], item);
     assert.equal(selected[0].key, custom.key);
     assert.equal(family.children.some(child => child.querySelector?.('summary')?.textContent.includes('→')), false);
+    const filtered = new Element('div');
+    renderPuzzleBank(filtered, { categories: [source, custom] }, 'L2', '', () => {});
+    const filteredFamily = find(filtered, '攻杀基因');
+    assert.equal(find(filteredFamily, 'L1 基础'), undefined);
+    assert.ok(find(find(find(filteredFamily, 'L2 组合'), '炮类'), '重炮')
+      .children.some(child => child.dataset.puzzleId === item.id));
   } finally { globalThis.document = originalDocument; }
 });
 
@@ -86,13 +107,22 @@ test('tactics with unresolved classifications appear under 待定', () => {
   globalThis.document = { createElement: tag => new Element(tag) };
   try {
     const pendingTactic = { id: 'tac_待归类_L1-001', title: '待归类棋局', classificationPending: true };
+    const advancedTactic = { id: 'tac_待归类_L3-001', title: '高级待归类棋局', classificationPending: true };
+    const ungradedTactic = { id: 'tac_未分级', title: '未分级棋局', classificationPending: true };
     const container = new Element('div');
     renderPuzzleBank(container, { categories: [
-      { key: 'tactics/L1/custom', family: 'tactics', level: 'L1', items: [pendingTactic] }
+      { key: 'tactics/L1/custom', family: 'tactics', level: 'L1', items: [pendingTactic, advancedTactic] },
+      { key: 'tactics/custom', family: 'tactics', items: [ungradedTactic] }
     ] }, '', '', () => {});
     const family = container.children.find(child => child.querySelector('summary')?.textContent.startsWith('战术基因'));
-    const pending = family.children.find(child => child.querySelector('summary')?.textContent.startsWith('待定'));
+    const level = family.children.find(child => child.querySelector('summary')?.textContent.startsWith('L1'));
+    const pending = level.children.find(child => child.querySelector('summary')?.textContent.startsWith('待定'));
     assert.ok(pending?.children.some(child => child.dataset.puzzleId === pendingTactic.id));
+    assert.ok(!pending.children.some(child => child.dataset.puzzleId === advancedTactic.id));
+    const advanced = family.children.find(child => child.querySelector('summary')?.textContent.startsWith('L3'));
+    assert.ok(advanced.children.some(child => child.children.some(leaf => leaf.dataset.puzzleId === advancedTactic.id)));
+    const ungraded = family.children.find(child => child.querySelector('summary')?.textContent === '未分级');
+    assert.ok(ungraded.children.some(child => child.children.some(leaf => leaf.dataset.puzzleId === ungradedTactic.id)));
   } finally { globalThis.document = originalDocument; }
 });
 
@@ -130,8 +160,9 @@ test('tactics preserve merged flash attacks and separate deflection from attract
     ] }, '', '', () => {});
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const family = find(container, '战术基因');
-    const merged = find(find(family, '得子'), '闪击抽吃');
-    const positionControl = find(family, '位控与诱导');
+    const level = find(family, 'L1 基础');
+    const merged = find(find(level, '得子'), '闪击抽吃');
+    const positionControl = find(level, '位控与诱导');
     const induced = find(positionControl, '吸引');
     const deflected = find(positionControl, '引离');
     assert.deepEqual(merged.children.filter(child => child.dataset.puzzleId).map(child => child.dataset.puzzleId), [flash.id, classified.id]);
@@ -160,7 +191,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
     const item = { id: 'eg_新棋_L2-001', title: '新棋', classifications: [
       { family: 'endgame', group: '炮', category: '双炮杀王' },
       { family: 'tactics', group: '位控与诱导', category: '困子' },
-      { family: 'opening', group: '先手主流开局', category: '中炮对屏风马' }
+      { family: 'opening', group: '炮类', category: '中炮对屏风马' }
     ] };
     const pendingTactic = { id: 'tac_待归类_L1-001', title: '待归类棋局', classificationPending: true };
     const manifest = { categories: [
@@ -176,15 +207,15 @@ test('classified endgame, tactics and opening use their teaching categories', ()
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent.startsWith(text));
     const paths = [
       ['残局基因', 'L2 组合', '炮类', '双炮杀王'],
-      ['战术基因', '位控与诱导', '困子'],
-      ['开局基因', '先手主流开局', '中炮类', '中炮对屏风马']
+      ['战术基因', 'L2 组合', '位控与诱导', '困子'],
+      ['开局基因', '炮类', '中炮', '中炮对屏风马']
     ];
     for (const path of paths) {
       const branch = path.reduce((parent, name) => find(parent, name), container);
       assert.ok(branch?.children.some(child => child.dataset.puzzleId === item.id), path.join(' → '));
     }
     const tactics = find(container, '战术基因');
-    const pending = find(tactics, '待定');
+    const pending = find(find(tactics, 'L1 基础'), '待定');
     assert.ok(pending?.children.some(child => child.dataset.puzzleId === pendingTactic.id));
   } finally { globalThis.document = originalDocument; }
 });
