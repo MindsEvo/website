@@ -41,6 +41,7 @@ export const OPENING_KNOWLEDGE_CATEGORIES = Object.fromEntries(
   Object.entries(OPENING_GROUPS).map(([group, types]) =>
     [group, types.flatMap(type => OPENING_SUBGROUPS[type] || [type])])
 );
+OPENING_KNOWLEDGE_CATEGORIES.炮类.push('五六炮对屏风马', '五六炮对反宫马');
 
 export const OPENING_ROOTS = [
   { id: 'cc.opening.central.screen', name: '中炮对屏风马', knowledge: '中炮进攻与双马稳健防守；屏风马不是顺炮。', puzzles: ['oc_待定中炮对屏风马棋局_L1-003'] },
@@ -92,6 +93,15 @@ export const OPENING_ROOTS = [
 ];
 
 export const OPENING_CATEGORIES = Object.fromEntries(OPENING_ROOTS.map(root => [root.name, root.puzzles]));
+
+export function selectOpeningPuzzlesForSection(items, section) {
+  return items.filter(item => {
+    const thinking = item.classifications?.some(entry => entry.family === 'opening' && entry.group in OPENING_THINKING_GROUPS);
+    return item.lessonSections?.length
+      ? item.lessonSections.includes(section)
+      : section === 'practice' ? thinking : section === 'observation' && !thinking;
+  });
+}
 
 export function selectOpeningPuzzles(manifest, name, groupName) {
   const items = manifest.categories.flatMap(category => category.items.map(puzzle => ({ puzzle, family: category.family })));

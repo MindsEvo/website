@@ -1,5 +1,5 @@
 // Each question examines a practical opening choice and explains its tradeoffs.
-export const OPENING_QUESTIONS = {
+export const OPENING_QUESTIONS_BY_TOPIC = {
   '主动权与先手意识': [
     { id: 'initiative-1', text: '红方中炮开局，黑方正在顺利出马。红方可再走一次炮制造小威胁，也可出尚未活动的车。怎样判断？', options: ['只要能威胁对方，就连续走炮', '先比较炮的威胁能否迫使对方被动，再衡量出车的长期收益', '必须立即交换中炮', '先手方无需考虑黑方计划'], answer: 1, explanation: '抢先手不等于连续攻击。若黑方能顺便出子化解炮的威胁，重复走炮反而可能失去节奏；有效出车通常增加后续选择。' },
     { id: 'initiative-2', text: '黑方一步出马同时捉住己方无保护的炮，此时应先做什么？', options: ['继续原计划，不理会捉炮', '立刻退炮，不考虑其他应法', '计算是否真会失炮，再比较保炮兼出子、反击等应法', '立即弃炮换一个卒'], answer: 2, explanation: '先核实威胁，再寻找一着多用的办法。反击有时可以争得更大收益，但不能忽略可能的实际损失。' },
@@ -31,3 +31,5 @@ export const OPENING_QUESTIONS = {
     { id: 'value-3', text: '开局十回合后，己方多一卒却出车落后；对方子力协调、主动权较强。应依据什么评价？', options: ['多一卒就必然优势', '综合比较物质、出子速度、活动空间、将门安全和主动权', '谁先走完十回合谁更好', '只看布局名称'], answer: 1, explanation: '多卒有收益，却未必足以补偿发展落后与被动防守。开局评价应结合眼前战术与后续计划。' }
   ]
 };
+
+export const OPENING_QUESTIONS = OPENING_QUESTIONS_BY_TOPIC;

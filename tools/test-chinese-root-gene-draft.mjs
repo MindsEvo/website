@@ -8,9 +8,10 @@ import { formatRecordedNotation, formatSolutionNotation } from '../chinese-chess
 import { parsePuzzleName } from '../chinese-chess/rootgene/puzzle-name.mjs';
 import { describeLocalServiceError, readServiceResponse } from '../chinese-chess/rootgene/service-response.mjs';
 import { getCoursePuzzleLevel } from '../chinese-chess/academy/course-puzzle-levels.mjs';
+import { OPENING_THINKING_GROUPS } from '../chinese-chess/academy/opening/opening-catalog.mjs';
 
 const source = await readFile(new URL('../chinese-chess/rootgene/rootgene-page.mjs', import.meta.url), 'utf8');
-const functions = ['validateBoard', 'toggleRecording', 'updateRecording', 'selectedClassification', 'deletePuzzle', 'savePuzzleWhileBusy', 'saveMaterial', 'manageClassification', 'initializePage', 'reloadForPuzzle', 'renderDirectory', 'directoryBranchKey'];
+const functions = ['validateBoard', 'toggleRecording', 'updateRecording', 'openingSectionForPuzzle', 'selectedClassification', 'deletePuzzle', 'savePuzzleWhileBusy', 'saveMaterial', 'manageClassification', 'initializePage', 'reloadForPuzzle', 'renderDirectory', 'directoryBranchKey'];
 const implementations = functions.map(name => {
   const start = source.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'));
   assert.notEqual(start, -1, `${name} exists`);
@@ -46,7 +47,8 @@ function createEditor() {
     TYPES: { endgame: { prefix: 'eg' } },
     geneType: { value: 'endgame' }, geneLevel: { value: 'L1' }, geneName: { value: '测试记录' },
     geneGroup: { value: '兵卒' }, geneCategory: { value: '单兵对王' },
-    classificationGroups: {}, validClassification: () => true,
+    classificationGroups: {}, validClassification: () => true, OPENING_THINKING_GROUPS,
+    comprehensivePhase: { value: '' }, comprehensiveSection: { value: '' }, openingSection: { value: 'observation' },
     solutionText: element('solutionText'), explanationText: element('explanationText'),
     solutionStatus: element('solutionStatus'), explanationStatus: element('explanationStatus'),
     statusText: element('rootGeneStatus'), recordButton: element('recordButton'),
@@ -492,6 +494,25 @@ test('saving an existing puzzle preserves its related classifications without du
   await context.savePuzzleWhileBusy();
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].body.classifications, [related, other]);
+});
+
+test('opening section requires matching classification and preserves thinking tags', () => {
+  const { context } = createEditor();
+  const thinking = { family: 'opening', group: '主动权与先手意识', category: '基础思维' };
+  const knowledge = { family: 'opening', group: '炮类', category: '中炮对屏风马' };
+  context.geneType.value = 'opening';
+  context.geneGroup.value = thinking.group;
+  context.geneCategory.value = thinking.category;
+  context.openingSection.value = 'practice';
+  assert.deepEqual(Array.from(context.selectedClassification().lessonSections), ['practice']);
+  context.geneGroup.value = knowledge.group;
+  context.geneCategory.value = knowledge.category;
+  assert.throws(() => context.selectedClassification(), /需要关联六大思维/);
+  context.openingSection.value = 'both';
+  const result = context.selectedClassification({ classifications: [thinking], lessonSections: ['practice'] });
+  assert.deepEqual(Array.from(result.lessonSections), ['observation', 'practice']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.classifications)), [knowledge, thinking]);
+  assert.equal(context.openingSectionForPuzzle({ classifications: [thinking] }, thinking), 'practice');
 });
 
 test('a new puzzle does not inherit classifications from an unrelated loaded puzzle', async () => {

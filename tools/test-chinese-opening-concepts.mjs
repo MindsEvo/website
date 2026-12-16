@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { OPENING_ANNOTATIONS } from '../chinese-chess/academy/opening/opening-annotations.mjs';
-import { OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_ROOTS, OPENING_THINKING_GROUPS, selectOpeningPuzzles } from '../chinese-chess/academy/opening/opening-catalog.mjs';
+import { OPENING_GROUPS, OPENING_SUBGROUPS, OPENING_ROOTS, OPENING_THINKING_GROUPS, selectOpeningPuzzles, selectOpeningPuzzlesForSection } from '../chinese-chess/academy/opening/opening-catalog.mjs';
 import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 
 function assertAcyclicSubgroups(type, ancestors = new Set()) {
@@ -24,7 +24,7 @@ for (const name of pawnSubgroups) {
   assert.ok(OPENING_ROOTS.some(root => root.name === name), `Missing pawn opening root: ${name}`);
 }
 const fairyPawnIds = ['oc_仙人指路对飞象_L1-001', 'oc_仙人指路车炮配合经典_L1-002', 'oc_仙人指路侧翼空间经典_L1-003'];
-const fairyPawnItems = selectOpeningPuzzles(manifest, '仙人指路对飞象');
+const fairyPawnItems = selectOpeningPuzzlesForSection(selectOpeningPuzzles(manifest, '仙人指路对飞象'), 'observation');
 assert.deepEqual(fairyPawnItems.map(item => item.id).sort(), [...fairyPawnIds].sort(), 'Fairy Pawn lessons must contain three historical games');
 const counterPawnIds = ['oc_duibing_wang_shang_001', 'oc_duibing_xie_zhang_002', 'oc_duibing_zhu_tao_003'];
 assert.deepEqual(selectOpeningPuzzles(manifest, '对兵转中炮').map(item => item.id).sort(), counterPawnIds.sort(), 'Counter Pawn to Central Cannon must retain three historical games');
@@ -90,9 +90,9 @@ const turtleBackItems = manifest.categories.filter(category => category.family =
   .flatMap(category => category.items)
   .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '龟背炮'));
 assert.equal(turtleBackItems.length, 3, 'Turtle-Back Cannon lesson count changed');
-const screenHorseItems = manifest.categories.filter(category => category.family === 'opening')
+const screenHorseItems = selectOpeningPuzzlesForSection(manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
-  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '屏风马'));
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '屏风马')), 'observation');
 assert.equal(screenHorseItems.length, 6, 'Screen Horse lesson count changed');
 const counterPalaceHorseItems = manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
@@ -110,9 +110,9 @@ const edgeHorseItems = manifest.categories.filter(category => category.family ==
   .flatMap(category => category.items)
   .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '边马'));
 assert.equal(edgeHorseItems.length, 3, 'Edge Horse lesson count changed');
-const flyingElephantItems = manifest.categories.filter(category => category.family === 'opening')
+const flyingElephantItems = selectOpeningPuzzlesForSection(manifest.categories.filter(category => category.family === 'opening')
   .flatMap(category => category.items)
-  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '象类'));
+  .filter(item => item.classifications?.some(entry => entry.family === 'opening' && entry.group === '象类')), 'observation');
 assert.equal(flyingElephantItems.length, 18, 'Flying Elephant lesson count changed');
 const annotatedMandarinDuckItems = mandarinDuckItems.filter(item => item.id.startsWith('oc_yuanyang_central_'));
 assert.equal(annotatedMandarinDuckItems.length, 3, 'Historical Mandarin Duck Cannon lessons changed');

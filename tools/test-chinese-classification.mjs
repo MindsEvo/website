@@ -105,6 +105,7 @@ for (const [group, methods] of Object.entries(ATTACKING_GROUPS)) {
       for (const [group, names] of Object.entries(groups)) {
         const categories = group === '待定' ? ['待定'] : names.flatMap(name =>
           family === 'opening' ? OPENING_SUBGROUPS[name] || [name] : [name]);
+        if (family === 'opening' && group === '炮类') categories.push('五六炮对屏风马', '五六炮对反宫马');
         assert.deepEqual(CLASSIFICATION_GROUPS[family][group], categories);
         for (const category of categories) {
           const classification = { family, group, category };

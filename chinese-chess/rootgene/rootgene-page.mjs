@@ -40,6 +40,8 @@ const geneType = document.getElementById('geneType');
 const geneLevel = document.getElementById('geneLevel');
 const geneGroup = document.getElementById('geneGroup');
 const geneCategory = document.getElementById('geneCategory');
+const openingSection = document.getElementById('openingSection');
+const openingSectionField = document.getElementById('openingSectionField');
 const comprehensivePhase = document.getElementById('comprehensivePhase');
 const comprehensiveSection = document.getElementById('comprehensiveSection');
 const bankTree = document.getElementById('bankTree');
@@ -156,9 +158,18 @@ geneType.addEventListener('change', () => {
   changeGeneSelection();
   populateGroups();
   syncComprehensiveControls();
+  syncOpeningControls();
 });
 geneLevel.addEventListener('change', changeGeneSelection);
-geneGroup.addEventListener('change', () => { populateCategories(); updateNameFormat(); syncComprehensiveControls(); });
+openingSection.addEventListener('change', updateNameFormat);
+geneGroup.addEventListener('change', () => {
+  if (geneType.value === 'opening' && geneGroup.value && openingSection.value !== 'both') {
+    openingSection.value = geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation';
+  }
+  populateCategories();
+  updateNameFormat();
+  syncComprehensiveControls();
+});
 geneCategory.addEventListener('change', syncComprehensiveControls);
 bankSearch.addEventListener('input', renderDirectory);
 for (const [id, action] of [
@@ -172,6 +183,7 @@ for (const [id, action] of [
 
 renderPalette();
 populateGroups();
+syncOpeningControls();
 updateNameFormat();
 renderBoard();
 initializePage();
@@ -208,23 +220,47 @@ function syncComprehensiveControls() {
   if (isPrimary) comprehensivePhase.value = geneCategory.value;
 }
 
+function syncOpeningControls() {
+  openingSectionField.hidden = geneType.value !== 'opening';
+  updateNameFormat();
+}
+
+function openingSectionForPuzzle(item, primary) {
+  const sections = item?.lessonSections;
+  if (sections?.includes('observation') && sections.includes('practice')) return 'both';
+  return sections?.[0] || (primary?.group in OPENING_THINKING_GROUPS ? 'practice' : 'observation');
+}
+
 function selectedClassification(existing = null) {
   const primary = { family: geneType.value, group: geneGroup.value, category: geneCategory.value };
   if (!validClassification(primary, classificationGroups)) throw new Error('请选择主分类的组分类和子分类。');
   const related = (existing?.classifications || []).slice(1)
     .filter(entry => entry.family !== 'comprehensive')
     .filter(entry => entry.family !== primary.family || entry.group !== primary.group || entry.category !== primary.category);
+  const previous = existing?.classifications?.[0];
+  if (primary.family === 'opening' && previous?.family === 'opening'
+      && previous.group in OPENING_THINKING_GROUPS
+      && (previous.group !== primary.group || previous.category !== primary.category)) {
+    related.push(previous);
+  }
+  if (primary.family === 'opening') {
+    const openingClassifications = [primary, ...related].filter(entry => entry.family === 'opening');
+    const hasThinking = openingClassifications.some(entry => entry.group in OPENING_THINKING_GROUPS);
+    const hasKnowledge = openingClassifications.some(entry => !(entry.group in OPENING_THINKING_GROUPS));
+    if (openingSection.value !== 'observation' && !hasThinking) throw new Error('开局思维需要关联六大思维主题之一。');
+    if (openingSection.value !== 'practice' && !hasKnowledge) throw new Error('开局知识库需要关联具体开局分类。');
+  }
   if (primary.family !== 'comprehensive' && comprehensivePhase.value) {
     related.push({ family: 'comprehensive', group: '综合运用', category: comprehensivePhase.value });
   }
   const unchangedPrimary = existing?.classifications?.[0]
     && ['family', 'group', 'category'].every(key => existing.classifications[0][key] === primary[key])
     && getCoursePuzzleLevel(existing) === geneLevel.value;
-  const preserveSections = !['attacking', 'tactics'].includes(geneType.value)
+  const preserveSections = !['attacking', 'tactics', 'opening'].includes(geneType.value)
     && unchangedPrimary && existing.lessonSections?.length;
-  const lessonSections = preserveSections ? [...existing.lessonSections] : [geneType.value === 'opening'
-    ? (geneGroup.value in OPENING_THINKING_GROUPS ? 'practice' : 'observation')
-    : (geneLevel.value === 'L1' ? 'observation' : 'practice')];
+  const lessonSections = geneType.value === 'opening'
+    ? (openingSection.value === 'both' ? ['observation', 'practice'] : [openingSection.value])
+    : preserveSections ? [...existing.lessonSections] : [geneLevel.value === 'L1' ? 'observation' : 'practice'];
   const comprehensiveSections = comprehensiveSection.value === 'both' ? ['observation', 'practice']
     : comprehensiveSection.value ? [comprehensiveSection.value] : null;
   return { classifications: [primary, ...related], lessonSections, comprehensiveSections };
@@ -945,7 +981,9 @@ function reloadForPuzzle(category, item) {
   const savedSections = materialPuzzle?.comprehensiveSections;
   const savedSection = savedSections?.length === 2 ? 'both' : savedSections?.[0] || '';
   const changedComprehensive = comprehensivePhase.value !== savedPhase || comprehensiveSection.value !== savedSection;
-  if ((changedBoard || changedMaterials || changedComprehensive)
+  const changedOpeningSection = materialPuzzle?.classifications?.[0]?.family === 'opening'
+    && openingSection.value !== openingSectionForPuzzle(materialPuzzle, materialPuzzle.classifications[0]);
+  if ((changedBoard || changedMaterials || changedComprehensive || changedOpeningSection)
     && !window.confirm(`载入 ${item.title || item.id} 将刷新页面，未保存的局面、分类、棋谱和解说会丢失。确定继续吗？`)) return;
   for (const branch of bankTree.querySelectorAll('details')) {
     bankBranchState.set(directoryBranchKey(branch), branch.open);
@@ -997,6 +1035,8 @@ async function loadSavedPuzzle(category, item) {
     selectedSavedId = item.rootGene === 'manual' ? item.id : '';
     const primary = item.classifications?.[0] || inferClassification(category, item);
     if (primary) geneType.value = primary.family;
+    openingSection.value = openingSectionForPuzzle(item, primary);
+    syncOpeningControls();
     populateGroups(primary?.group);
     populateCategories(primary?.category);
     comprehensivePhase.value = item.classifications?.find(entry => entry.family === 'comprehensive')?.category || '';
@@ -1042,7 +1082,8 @@ function renderPalette() {
 
 function updateNameFormat() {
   const sectionLabel = geneType.value === 'opening'
-    ? (geneGroup.value in OPENING_THINKING_GROUPS ? '开局思维' : '开局知识库')
+    ? (openingSection.value === 'both' ? '开局知识库和开局思维'
+      : openingSection.value === 'practice' ? '开局思维' : '开局知识库')
     : (geneLevel.value === 'L1' ? '动态观察' : '操作练习');
   document.getElementById('nameFormat').textContent = `编号：${TYPES[geneType.value].prefix}_名称_${geneLevel.value}-序号；${sectionLabel}`;
 }

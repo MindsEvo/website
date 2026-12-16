@@ -39,6 +39,7 @@
             <button id="deleteClassificationCategory" type="button">删除子类</button>
           </div>
           <label class="select-line"><span>参考级别:</span><select id="geneLevel" aria-label="参考级别"><option value="L1">L1</option><option value="L2">L2</option><option value="L3">L3</option></select></label>
+          <label class="select-line" id="openingSectionField" hidden><span>开局展示:</span><select id="openingSection" aria-label="开局展示"><option value="observation">开局知识库</option><option value="practice">开局思维</option><option value="both">两者均显示</option></select></label>
           <label class="select-line"><span>综合阶段:</span><select id="comprehensivePhase" aria-label="综合阶段"><option value="">不关联</option><option value="开局">开局</option><option value="中局">中局</option><option value="残局">残局</option></select></label>
           <label class="select-line"><span>综合展示:</span><select id="comprehensiveSection" aria-label="综合展示"><option value="">按级别默认</option><option value="observation">动态观察</option><option value="practice">操作练习</option><option value="both">两者均显示</option></select></label>
           <label for="geneName">棋局名称或完整编号</label>
@@ -138,8 +139,8 @@
       <li>棋盘上下朝向与先手分别保存：交换红黑只改变视角，不改变行棋顺序；载入时恢复保存的朝向和红先／黑先，旧棋局默认红方在下。新开标准对局仍默认红先，切换手动、人机或 AI-AI 不重置当前行棋方。</li>
       <li>黑先棋谱第一回合红方为空，文本以 <code>1. ... 黑方着法</code> 表示，播放时从黑方开始；空位不算一步棋。已有无空位标记的黑先棋谱仍按起始局面播放。修改先手后须核对并保存起始局面，不能只修改棋谱。</li>
       <li>在右侧目录搜索并载入棋局时页面会整体刷新，保留搜索内容、目录展开状态和当前棋局高亮。未保存的局面、棋谱或解说会在刷新前提示确认。选择棋子和棋盘交叉点可摆放局面，重置恢复载入或保存的局面。</li>
-      <li>选择主类型、组分类、子分类和级别；也可新增、重命名分类。删除分类前需先迁移关联棋局。普通课程 L1 进入动态观察，L2/L3 进入操作练习；开局按传统分类进入知识库，按六大思维维度进入开局思维，与级别无关。保存和分类维护需要保持本地服务（端口 8787）运行；如未连接，请在 VS Code 运行“Start MindsEvo local engine server”任务。</li>
-      <li>残局、攻杀、战术和开局的分类与对应教学页面共用；残局、攻杀和战术的题库目录先按级别显示，再按教学分类展开；开局目录不按级别分组。已有的关联分类暂时保留，同一棋局仍可能显示在多个分类中。开局知识库与开局思维使用不同分类，后者以六大维度记录学习覆盖情况。</li>
+      <li>选择主类型、组分类、子分类和级别；也可新增、重命名分类。删除分类前需先迁移关联棋局。普通课程 L1 进入动态观察，L2/L3 进入操作练习；开局通过“开局展示”选择知识库或开局思维，与级别无关。保存和分类维护需要保持本地服务（端口 8787）运行；如未连接，请在 VS Code 运行“Start MindsEvo local engine server”任务。</li>
+      <li>残局、攻杀和战术目录先按级别显示，再按教学分类展开；开局目录不按级别分组。开局知识库按具体布局分类，开局思维和问答按六个思维主题分类。选择展示入口时须有对应分类；已有的关联分类保留，同一棋局可关联不同主题。</li>
       <li>要删除棋局，请先从题库目录载入，再点击“删除已载入棋局”并核对确认。删除会移除题库记录和专属的局面、棋谱、解说等文件；其他棋局共用的文件会保留。操作不可撤销。</li>
       <li>战术按“得子”“位控与诱导”（位置控制与诱导）、“调动与转换”（子力调动与攻守转换）三个教学目标组织；“引离”和“吸引”分别设置，并与基本战术教学目录对应。“困毙”归入“位控与诱导”，区别于限制单个棋子的“困子”。闪击、闪将和抽吃原分类合并为“闪击抽吃”。已有棋局按原目录和题名大致归类，具体教学归属由编辑者核实调整。</li>
       <li>综合运用可新建棋局，也可载入已有棋局后选择“综合阶段”并保存，原分类和材料保留。综合展示默认 L1 为动态观察、L2/L3 为操作练习，也可单独指定，不改变原课程入口。</li>

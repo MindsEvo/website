@@ -180,7 +180,13 @@ export function initEndgamePage(config) {
         course.sectionGroups = Object.fromEntries(Object.entries(config.sectionGroups).map(([section, templates]) => [
           section, Object.fromEntries(Object.entries(templates).map(([group, types]) => {
             if (section === 'quiz' && config.quizQuestions) return [group, types];
-            const known = new Set(types.flatMap(type => config.sectionSubgroups?.[section]?.[type] || [type]));
+            const known = new Set();
+            const visit = type => {
+              if (known.has(type)) return;
+              known.add(type);
+              for (const child of config.sectionSubgroups?.[section]?.[type] || []) visit(child);
+            };
+            types.forEach(visit);
             const assigned = new Set(Object.values(templates).flatMap(items => items));
             const additions = (activeClassificationGroups[group] || []).filter(name => !known.has(name)
               && !assigned.has(name)
@@ -211,7 +217,7 @@ function renderMenus(row) {
     menu.className = 'endgame-menu';
     const summary = document.createElement('summary');
     summary.textContent = piece;
-    summary.setAttribute('aria-label', `${SECTION_LABELS[section]}：${piece}`);
+    summary.setAttribute('aria-label', `${course?.sectionLabels?.[section] || SECTION_LABELS[section]}：${piece}`);
     const options = document.createElement('div');
     options.className = 'endgame-menu-options';
     if (section === 'quiz' && quizQuestions?.[piece]?.length) {
@@ -334,7 +340,7 @@ function renderCourseOptions(options, types, section, groupName) {
       button.textContent = '问答题目待录入';
       button.addEventListener('click', () => {
         document.getElementById('endgameQuestionList').textContent = `${groupName}：问答题目待录入`;
-        document.getElementById('endgameAnswerArea').textContent = '此思维维度暂未录入问答题目。';
+        document.getElementById('endgameAnswerArea').textContent = '此分类暂未录入问答题目。';
         status.textContent = `${groupName}：问答题目待录入`;
       });
       content.append(button);
