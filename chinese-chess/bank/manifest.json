@@ -150,7 +150,22 @@
             "attacking/L1/horse/pgn/at_马炮巧胜_L2-001.pgn"
           ],
           "originalId": "at_HCE-H2P2A_L2-001",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "炮类",
+              "category": "马后炮"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "马炮巧胜",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [],
+          "boardSide": "red"
         },
         {
           "id": "at_马炮兵白脸将_L2-002",
@@ -608,7 +623,22 @@
             "attacking/L2/others/pgn/at_凤凰三点头_L2-001.pgn"
           ],
           "originalId": "at_OH2CP-RHA_L2-001",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "凤凰三点头",
+          "type": "attacking",
+          "difficulty": "L2",
+          "previousIds": [],
+          "boardSide": "red"
         },
         {
           "id": "at_马后炮_L1-001",
@@ -694,8 +724,8 @@
           ]
         },
         {
-          "id": "at_待定攻杀棋局_L2-001",
-          "title": "待定攻杀棋局",
+          "id": "comp_车炮组合_L2-001",
+          "title": "车炮组合",
           "fen": "attacking/L2/rook/fen/at_待定攻杀棋局_L2-001.fen",
           "metadata": "attacking/L2/rook/json/at_待定攻杀棋局_L2-001.json",
           "solutions": [
@@ -709,7 +739,24 @@
           ],
           "originalId": "at_2RC-2RC3P2A2E_L2-001",
           "originalTitle": "非常巧妙的杀法",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "comprehensive",
+              "group": "综合运用",
+              "category": "残局"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "车炮组合",
+          "type": "comprehensive",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_待定攻杀棋局_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
           "id": "at_大刀剜心_L2-002",
@@ -736,24 +783,6 @@
           "lessonSections": [
             "practice"
           ]
-        },
-        {
-          "id": "at_待定攻杀棋局_L2-002",
-          "title": "待定攻杀棋局",
-          "fen": "attacking/L2/rook/fen/at_待定攻杀棋局_L2-002.fen",
-          "metadata": "attacking/L2/rook/json/at_待定攻杀棋局_L2-002.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_待定攻杀棋局_L2-002.txt"
-          ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_待定攻杀棋局_L2-002_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_待定攻杀棋局_L2-002.pgn"
-          ],
-          "originalId": "at_2RC2A2E-2RH2CP2A2E_L2-001",
-          "originalTitle": "rook类残局",
-          "classificationPending": true
         },
         {
           "id": "at_铁门栓_L1-003",
@@ -791,40 +820,6 @@
           "boardSide": "red"
         },
         {
-          "id": "at_弃子巧杀_L2-001",
-          "title": "弃子巧杀",
-          "fen": "attacking/L2/rook/fen/at_弃子巧杀_L2-001.fen",
-          "metadata": "attacking/L2/rook/json/at_弃子巧杀_L2-001.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_弃子巧杀_L2-001.txt"
-          ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_弃子巧杀_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_弃子巧杀_L2-001.pgn"
-          ],
-          "originalId": "at_2RCP-RC2P2E_L2-001",
-          "classificationPending": true
-        },
-        {
-          "id": "at_弃车巧妙绝杀_L2-001",
-          "title": "弃车巧妙绝杀",
-          "fen": "attacking/L2/rook/fen/at_弃车巧妙绝杀_L2-001.fen",
-          "metadata": "attacking/L2/rook/json/at_弃车巧妙绝杀_L2-001.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_弃车巧妙绝杀_L2-001.txt"
-          ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_弃车巧妙绝杀_L2-001_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_弃车巧妙绝杀_L2-001.pgn"
-          ],
-          "originalId": "at_2RPAE-2RP2AE_L2-001",
-          "classificationPending": true
-        },
-        {
           "id": "at_海底捞月_L2-001",
           "title": "海底捞月",
           "fen": "attacking/L2/rook/fen/at_海底捞月_L2-001.fen",
@@ -841,7 +836,7 @@
           "originalId": "at_RC-R_L2-001"
         },
         {
-          "id": "at_献车炮兵发威_L2-001",
+          "id": "comp_献车炮兵发威_L2-001",
           "title": "献车炮兵发威",
           "fen": "attacking/L2/rook/fen/at_献车炮兵发威_L2-001.fen",
           "metadata": "attacking/L2/rook/json/at_献车炮兵发威_L2-001.json",
@@ -855,28 +850,27 @@
             "attacking/L2/rook/pgn/at_献车炮兵发威_L2-001.pgn"
           ],
           "originalId": "at_RCP-2RP2A_L2-001",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "comprehensive",
+              "group": "综合运用",
+              "category": "残局"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "献车炮兵发威",
+          "type": "comprehensive",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_献车炮兵发威_L2-001"
+          ],
+          "boardSide": "red"
         },
         {
-          "id": "at_待定攻杀棋局_L2-003",
-          "title": "待定攻杀棋局",
-          "fen": "attacking/L2/rook/fen/at_待定攻杀棋局_L2-003.fen",
-          "metadata": "attacking/L2/rook/json/at_待定攻杀棋局_L2-003.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_待定攻杀棋局_L2-003.txt"
-          ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_待定攻杀棋局_L2-003_exp.txt"
-          ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_待定攻杀棋局_L2-003.pgn"
-          ],
-          "originalId": "at_RCP-R2C3P2A2E_L2-001",
-          "originalTitle": "经典的杀法",
-          "classificationPending": true
-        },
-        {
-          "id": "at_弃车巧杀_L2-001",
+          "id": "comp_弃车巧杀_L2-001",
           "title": "弃车巧杀",
           "fen": "attacking/L2/rook/fen/at_弃车巧杀_L2-001.fen",
           "metadata": "attacking/L2/rook/json/at_弃车巧杀_L2-001.json",
@@ -890,24 +884,24 @@
             "attacking/L2/rook/pgn/at_弃车巧杀_L2-001.pgn"
           ],
           "originalId": "at_RCP2E-RHP2A_L2-001",
-          "classificationPending": true
-        },
-        {
-          "id": "at_车炮兵巧杀_L2-001",
-          "title": "车炮兵巧杀",
-          "fen": "attacking/L2/rook/fen/at_车炮兵巧杀_L2-001.fen",
-          "metadata": "attacking/L2/rook/json/at_车炮兵巧杀_L2-001.json",
-          "solutions": [
-            "attacking/L2/rook/solutions/at_车炮兵巧杀_L2-001.txt"
+          "classifications": [
+            {
+              "family": "comprehensive",
+              "group": "综合运用",
+              "category": "残局"
+            }
           ],
-          "explanations": [
-            "attacking/L2/rook/explanation/at_车炮兵巧杀_L2-001_exp.txt"
+          "lessonSections": [
+            "practice"
           ],
-          "pgn": [
-            "attacking/L2/rook/pgn/at_车炮兵巧杀_L2-001.pgn"
+          "comprehensiveSections": null,
+          "label": "弃车巧杀",
+          "type": "comprehensive",
+          "difficulty": "L2",
+          "previousIds": [
+            "at_弃车巧杀_L2-001"
           ],
-          "originalId": "at_RCPAE-RHCP2A2E_L2-001",
-          "classificationPending": true
+          "boardSide": "red"
         },
         {
           "id": "at_弃子引离白脸将_L2-002",

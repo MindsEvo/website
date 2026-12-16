@@ -3,9 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { CLASSIFICATION_GROUPS, validClassification } from '../chinese-chess/academy/classification.mjs';
 import { ATTACKING_GROUPS, selectAttackingPuzzles } from '../chinese-chess/academy/attacking/attacking-catalog.mjs';
 import { selectTacticsPuzzles } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
-import { TACTICS_GROUPS } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
+import { TACTICS_GROUPS, selectTacticsPuzzlesForSection } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
 import { OPENING_GROUPS, OPENING_SUBGROUPS, selectOpeningPuzzles } from '../chinese-chess/academy/opening/opening-catalog.mjs';
 import { selectCoursePuzzlesForSection } from '../chinese-chess/academy/course-puzzle-levels.mjs';
+import { createGameFromFen, getGameStatus, makeMove } from '../chinese-chess/core.mjs';
+import { buildNotationPlayback } from '../chinese-chess/shared/notation-playback.mjs';
 
 const classifications = [
   { family: 'tactics', group: '位控与诱导', category: '困子' },
@@ -36,15 +38,35 @@ for (const item of manualTactics) {
     if (entry.family === 'tactics') assert.ok(validClassification(entry), `${item.id}: ${entry.group} → ${entry.category}`);
   }
 }
-const unresolvedStalemate = manualTactics.find(item => item.id === 'tac_精彩的困毙_L1-001');
-assert.equal(unresolvedStalemate.classificationPending, true);
-assert.equal(unresolvedStalemate.classifications, undefined);
+const stalemateIds = ['tac_精彩的困毙_L1-001', 'tac_困毙_L1-001', 'tac_困毙_L1-002'];
+const stalemates = manualTactics.filter(item => stalemateIds.includes(item.id));
+assert.equal(stalemates.length, stalemateIds.length);
+for (const item of stalemates) {
+  assert.equal(item.classificationPending, undefined);
+  assert.deepEqual(item.classifications, [{ family: 'tactics', group: '位控与诱导', category: '困毙' }]);
+}
+const movedStalemate = stalemates.find(item => item.id === 'tac_困毙_L1-002');
+assert.ok(movedStalemate.previousIds.includes('at_困毙_L1-001'));
+assert.equal(movedStalemate.solutions.length, 1);
+assert.equal(movedStalemate.explanations.length, 1);
+const stalemateBank = { categories: [{ key: 'tactics/L1/custom', family: 'tactics', items: stalemates }] };
+assert.deepEqual(selectTacticsPuzzles(stalemateBank, '困毙', '位控与诱导'), stalemates);
+assert.deepEqual(selectTacticsPuzzlesForSection(stalemates, 'observation'), stalemates);
+assert.deepEqual(selectTacticsPuzzles(stalemateBank, '待定'), []);
+assert.ok(!ATTACKING_GROUPS.综合与特殊类.includes('困毙'));
+const customBank = new URL('../chinese-chess/bank/endgame/L1/', import.meta.url);
+const migratedFen = await readFile(new URL(movedStalemate.fen, customBank), 'utf8');
+const migratedSolution = await readFile(new URL(movedStalemate.solutions[0], customBank), 'utf8');
+assert.ok((await readFile(new URL(movedStalemate.explanations[0], customBank), 'utf8')).length > 0);
+const playback = buildNotationPlayback(migratedFen, migratedSolution);
+const migratedGame = createGameFromFen(migratedFen);
+for (const move of playback.moves) makeMove(migratedGame, move.from, move.to);
+assert.equal(getGameStatus(migratedGame).type, 'stalemate');
 for (const id of [
   'tac_借力_L1-001',
   'tac_接力_L1-001',
   'tac_等着_L1-001',
   'tac_等着_L1-002',
-  'tac_困毙_L1-001',
   'tac_串打_L1-001',
   'tac_串打_L1-002'
 ]) {

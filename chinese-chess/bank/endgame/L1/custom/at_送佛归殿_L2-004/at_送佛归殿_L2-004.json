@@ -1,0 +1,27 @@
+{
+  "id": "at_送佛归殿_L2-004",
+  "title": "送佛归殿",
+  "type": "attacking",
+  "difficulty": "L2",
+  "sequence": 4,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 1,
+    "a": 2,
+    "E": 2,
+    "e": 2,
+    "H": 1,
+    "h": 2,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 1,
+    "p": 2
+  },
+  "fen": "2baka3/4n4/4b4/N1p6/1nPR5/9/3C5/4B4/5pr2/2BAK4 w - - 0 1",
+  "boardSide": "red"
+}

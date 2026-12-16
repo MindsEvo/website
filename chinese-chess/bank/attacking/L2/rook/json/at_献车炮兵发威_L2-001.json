@@ -1,11 +1,11 @@
 {
-  "geneId": "at_献车炮兵发威_L2-001",
+  "geneId": "comp_献车炮兵发威_L2-001",
   "displayInfo": {
     "chineseName": "献车炮兵发威"
   },
   "metadata": {
     "difficulty": "L2",
-    "sequence": 3,
+    "sequence": 1,
     "verified": false
   },
   "pieces": {
@@ -85,5 +85,26 @@
     ]
   },
   "originalId": "at_RCP-2RP2A_L2-001",
-  "classificationPending": true
+  "classifications": [
+    {
+      "family": "comprehensive",
+      "group": "综合运用",
+      "category": "残局"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "comp_献车炮兵发威_L2-001",
+  "title": "献车炮兵发威",
+  "label": "献车炮兵发威",
+  "type": "comprehensive",
+  "difficulty": "L2",
+  "previousIds": [
+    "at_献车炮兵发威_L2-001"
+  ],
+  "boardSide": "red",
+  "fen": "3a5/4ak3/9/3R5/5P3/r8/9/7C1/r2p5/4K4 w - - 0 1",
+  "firstMover": "w"
 }

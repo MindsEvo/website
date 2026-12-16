@@ -1,0 +1,27 @@
+{
+  "id": "at_小鬼坐龙庭_L1-003",
+  "title": "小鬼坐龙庭",
+  "type": "attacking",
+  "difficulty": "L1",
+  "sequence": 3,
+  "verified": false,
+  "firstMover": "w",
+  "pieces": {
+    "K": 1,
+    "k": 1,
+    "A": 2,
+    "a": 2,
+    "E": 0,
+    "e": 0,
+    "H": 0,
+    "h": 2,
+    "R": 1,
+    "r": 1,
+    "C": 1,
+    "c": 0,
+    "P": 1,
+    "p": 0
+  },
+  "fen": "3a1k3/9/4Pa3/C8/4r1n2/7R1/4n4/9/4A4/3AK4 w - - 0 1",
+  "boardSide": "red"
+}

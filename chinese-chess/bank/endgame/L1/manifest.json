@@ -1041,6 +1041,13 @@
           "rootGene": "manual"
         },
         {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困毙"
+            }
+          ],
           "lessonSections": [
             "observation"
           ],
@@ -1053,8 +1060,7 @@
           "explanations": [],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual",
-          "classificationPending": true
+          "rootGene": "manual"
         },
         {
           "classifications": [
@@ -3685,52 +3691,6 @@
             {
               "family": "attacking",
               "group": "兵卒类",
-              "category": "二鬼拍门"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_二鬼拍门_L1-002",
-          "title": "二鬼拍门",
-          "label": "二鬼拍门",
-          "fen": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.fen",
-          "metadata": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002_exp-001.txt"
-          ],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "兵卒类",
-              "category": "送佛归殿"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "at_送佛归殿_L1-001",
-          "title": "送佛归殿",
-          "label": "送佛归殿",
-          "fen": "custom/at_送佛归殿_L1-001/at_送佛归殿_L1-001.fen",
-          "metadata": "custom/at_送佛归殿_L1-001/at_送佛归殿_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "attacking",
-              "group": "兵卒类",
               "category": "送佛归殿"
             }
           ],
@@ -3742,8 +3702,12 @@
           "label": "送佛归殿",
           "fen": "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002.fen",
           "metadata": "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_送佛归殿_L1-002/at_送佛归殿_L1-002_exp-001.txt"
+          ],
           "type": "attacking",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -4280,7 +4244,9 @@
           "label": "送佛归殿",
           "fen": "custom/at_送佛归殿_L1-003/at_送佛归殿_L1-003.fen",
           "metadata": "custom/at_送佛归殿_L1-003/at_送佛归殿_L1-003.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_送佛归殿_L1-003/at_送佛归殿_L1-003-001.txt"
+          ],
           "explanations": [
             "custom/at_送佛归殿_L1-003/at_送佛归殿_L1-003_exp-001.txt"
           ],
@@ -4304,7 +4270,9 @@
           "label": "小鬼坐龙庭",
           "fen": "custom/at_小鬼坐龙庭_L1-001/at_小鬼坐龙庭_L1-001.fen",
           "metadata": "custom/at_小鬼坐龙庭_L1-001/at_小鬼坐龙庭_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/at_小鬼坐龙庭_L1-001/at_小鬼坐龙庭_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/at_小鬼坐龙庭_L1-001/at_小鬼坐龙庭_L1-001_exp-001.txt"
           ],
@@ -4321,20 +4289,25 @@
             }
           ],
           "lessonSections": [
-            "observation"
+            "practice"
           ],
-          "id": "at_老兵搜山_L1-001",
+          "id": "at_老兵搜山_L2-001",
           "title": "老兵搜山",
           "label": "老兵搜山",
-          "fen": "custom/at_老兵搜山_L1-001/at_老兵搜山_L1-001.fen",
-          "metadata": "custom/at_老兵搜山_L1-001/at_老兵搜山_L1-001.json",
-          "solutions": [],
-          "explanations": [
-            "custom/at_老兵搜山_L1-001/at_老兵搜山_L1-001_exp-001.txt"
+          "fen": "custom/at_老兵搜山_L2-001/at_老兵搜山_L2-001.fen",
+          "metadata": "custom/at_老兵搜山_L2-001/at_老兵搜山_L2-001.json",
+          "solutions": [
+            "custom/at_老兵搜山_L2-001/at_老兵搜山_L2-001-001.txt"
           ],
+          "explanations": [],
           "type": "attacking",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red",
+          "previousIds": [
+            "at_老兵搜山_L1-001"
+          ]
         },
         {
           "classifications": [
@@ -4433,28 +4406,32 @@
         {
           "classifications": [
             {
-              "family": "attacking",
-              "group": "综合与特殊类",
+              "family": "tactics",
+              "group": "位控与诱导",
               "category": "困毙"
             }
           ],
           "lessonSections": [
             "observation"
           ],
-          "id": "at_困毙_L1-001",
+          "id": "tac_困毙_L1-002",
           "title": "困毙",
           "label": "困毙",
-          "fen": "custom/at_困毙_L1-001/at_困毙_L1-001.fen",
-          "metadata": "custom/at_困毙_L1-001/at_困毙_L1-001.json",
+          "fen": "custom/tac_困毙_L1-002/tac_困毙_L1-002.fen",
+          "metadata": "custom/tac_困毙_L1-002/tac_困毙_L1-002.json",
           "solutions": [
-            "custom/at_困毙_L1-001/at_困毙_L1-001-001.txt"
+            "custom/tac_困毙_L1-002/tac_困毙_L1-002-001.txt"
           ],
           "explanations": [
-            "custom/at_困毙_L1-001/at_困毙_L1-001_exp-001.txt"
+            "custom/tac_困毙_L1-002/tac_困毙_L1-002_exp-001.txt"
           ],
-          "type": "attacking",
+          "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "previousIds": [
+            "at_困毙_L1-001"
+          ],
+          "boardSide": "red"
         },
         {
           "classifications": [
@@ -5064,6 +5041,13 @@
           "rootGene": "manual"
         },
         {
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困毙"
+            }
+          ],
           "lessonSections": [
             "observation"
           ],
@@ -5078,8 +5062,7 @@
           ],
           "type": "tactics",
           "difficulty": "L1",
-          "rootGene": "manual",
-          "classificationPending": true
+          "rootGene": "manual"
         },
         {
           "classifications": [
@@ -8781,6 +8764,374 @@
           "previousIds": [
             "at_双马饮泉_L1-005"
           ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "二鬼拍门"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_二鬼拍门_L1-002",
+          "title": "二鬼拍门",
+          "label": "二鬼拍门",
+          "fen": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.fen",
+          "metadata": "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002.json",
+          "solutions": [
+            "custom/at_二鬼拍门_L1-002/at_二鬼拍门_L1-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "二鬼拍门"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_二鬼拍门_L2-001",
+          "title": "二鬼拍门",
+          "label": "二鬼拍门",
+          "fen": "custom/at_二鬼拍门_L2-001/at_二鬼拍门_L2-001.fen",
+          "metadata": "custom/at_二鬼拍门_L2-001/at_二鬼拍门_L2-001.json",
+          "solutions": [
+            "custom/at_二鬼拍门_L2-001/at_二鬼拍门_L2-001-001.txt"
+          ],
+          "explanations": [
+            "custom/at_二鬼拍门_L2-001/at_二鬼拍门_L2-001_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_二鬼拍门_L1-004"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "二鬼拍门"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_二鬼拍门_L2-002",
+          "title": "二鬼拍门",
+          "label": "二鬼拍门",
+          "fen": "custom/at_二鬼拍门_L2-002/at_二鬼拍门_L2-002.fen",
+          "metadata": "custom/at_二鬼拍门_L2-002/at_二鬼拍门_L2-002.json",
+          "solutions": [
+            "custom/at_二鬼拍门_L2-002/at_二鬼拍门_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_二鬼拍门_L2-002/at_二鬼拍门_L2-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_二鬼拍门_L1-005"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "二鬼拍门"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_二鬼拍门_L2-003",
+          "title": "二鬼拍门",
+          "label": "二鬼拍门",
+          "fen": "custom/at_二鬼拍门_L2-003/at_二鬼拍门_L2-003.fen",
+          "metadata": "custom/at_二鬼拍门_L2-003/at_二鬼拍门_L2-003.json",
+          "solutions": [
+            "custom/at_二鬼拍门_L2-003/at_二鬼拍门_L2-003-001.txt"
+          ],
+          "explanations": [
+            "custom/at_二鬼拍门_L2-003/at_二鬼拍门_L2-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_二鬼拍门_L1-006"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_送佛归殿_L2-002",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L2-002/at_送佛归殿_L2-002.fen",
+          "metadata": "custom/at_送佛归殿_L2-002/at_送佛归殿_L2-002.json",
+          "solutions": [
+            "custom/at_送佛归殿_L2-002/at_送佛归殿_L2-002-001.txt"
+          ],
+          "explanations": [
+            "custom/at_送佛归殿_L2-002/at_送佛归殿_L2-002_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_送佛归殿_L1-001"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_送佛归殿_L2-003",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L2-003/at_送佛归殿_L2-003.fen",
+          "metadata": "custom/at_送佛归殿_L2-003/at_送佛归殿_L2-003.json",
+          "solutions": [
+            "custom/at_送佛归殿_L2-003/at_送佛归殿_L2-003-001.txt"
+          ],
+          "explanations": [
+            "custom/at_送佛归殿_L2-003/at_送佛归殿_L2-003_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_送佛归殿_L1-004"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_送佛归殿_L2-004",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L2-004/at_送佛归殿_L2-004.fen",
+          "metadata": "custom/at_送佛归殿_L2-004/at_送佛归殿_L2-004.json",
+          "solutions": [
+            "custom/at_送佛归殿_L2-004/at_送佛归殿_L2-004-001.txt"
+          ],
+          "explanations": [
+            "custom/at_送佛归殿_L2-004/at_送佛归殿_L2-004_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "送佛归殿"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_送佛归殿_L2-005",
+          "title": "送佛归殿",
+          "label": "送佛归殿",
+          "fen": "custom/at_送佛归殿_L2-005/at_送佛归殿_L2-005.fen",
+          "metadata": "custom/at_送佛归殿_L2-005/at_送佛归殿_L2-005.json",
+          "solutions": [
+            "custom/at_送佛归殿_L2-005/at_送佛归殿_L2-005-001.txt"
+          ],
+          "explanations": [
+            "custom/at_送佛归殿_L2-005/at_送佛归殿_L2-005_exp-001.txt"
+          ],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "小鬼坐龙庭"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_小鬼坐龙庭_L1-002",
+          "title": "小鬼坐龙庭",
+          "label": "小鬼坐龙庭",
+          "fen": "custom/at_小鬼坐龙庭_L1-002/at_小鬼坐龙庭_L1-002.fen",
+          "metadata": "custom/at_小鬼坐龙庭_L1-002/at_小鬼坐龙庭_L1-002.json",
+          "solutions": [
+            "custom/at_小鬼坐龙庭_L1-002/at_小鬼坐龙庭_L1-002-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "小鬼坐龙庭"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_小鬼坐龙庭_L1-003",
+          "title": "小鬼坐龙庭",
+          "label": "小鬼坐龙庭",
+          "fen": "custom/at_小鬼坐龙庭_L1-003/at_小鬼坐龙庭_L1-003.fen",
+          "metadata": "custom/at_小鬼坐龙庭_L1-003/at_小鬼坐龙庭_L1-003.json",
+          "solutions": [
+            "custom/at_小鬼坐龙庭_L1-003/at_小鬼坐龙庭_L1-003-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "小鬼坐龙庭"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_小鬼坐龙庭_L1-004",
+          "title": "小鬼坐龙庭",
+          "label": "小鬼坐龙庭",
+          "fen": "custom/at_小鬼坐龙庭_L1-004/at_小鬼坐龙庭_L1-004.fen",
+          "metadata": "custom/at_小鬼坐龙庭_L1-004/at_小鬼坐龙庭_L1-004.json",
+          "solutions": [
+            "custom/at_小鬼坐龙庭_L1-004/at_小鬼坐龙庭_L1-004-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L1",
+          "rootGene": "manual",
+          "boardSide": "red"
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "老兵搜山"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_老兵搜山_L2-002",
+          "title": "老兵搜山",
+          "label": "老兵搜山",
+          "fen": "custom/at_老兵搜山_L2-002/at_老兵搜山_L2-002.fen",
+          "metadata": "custom/at_老兵搜山_L2-002/at_老兵搜山_L2-002.json",
+          "solutions": [],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red",
+          "previousIds": [
+            "at_老兵搜山_L1-002"
+          ]
+        },
+        {
+          "classifications": [
+            {
+              "family": "attacking",
+              "group": "兵卒类",
+              "category": "老兵搜山"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "id": "at_老兵搜山_L2-003",
+          "title": "老兵搜山",
+          "label": "老兵搜山",
+          "fen": "custom/at_老兵搜山_L2-003/at_老兵搜山_L2-003.fen",
+          "metadata": "custom/at_老兵搜山_L2-003/at_老兵搜山_L2-003.json",
+          "solutions": [
+            "custom/at_老兵搜山_L2-003/老兵搜山-001.txt"
+          ],
+          "explanations": [],
+          "type": "attacking",
+          "difficulty": "L2",
+          "rootGene": "manual",
+          "boardSide": "red"
         }
       ]
     }

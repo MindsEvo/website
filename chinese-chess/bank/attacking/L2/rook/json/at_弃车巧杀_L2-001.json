@@ -1,5 +1,5 @@
 {
-  "geneId": "at_弃车巧杀_L2-001",
+  "geneId": "comp_弃车巧杀_L2-001",
   "displayInfo": {
     "chineseName": "弃车巧杀"
   },
@@ -85,5 +85,26 @@
     ]
   },
   "originalId": "at_RCP2E-RHP2A_L2-001",
-  "classificationPending": true
+  "classifications": [
+    {
+      "family": "comprehensive",
+      "group": "综合运用",
+      "category": "残局"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "comp_弃车巧杀_L2-001",
+  "title": "弃车巧杀",
+  "label": "弃车巧杀",
+  "type": "comprehensive",
+  "difficulty": "L2",
+  "previousIds": [
+    "at_弃车巧杀_L2-001"
+  ],
+  "boardSide": "red",
+  "fen": "3ak1r2/1P3R3/3a5/9/9/9/7n1/3p5/9/2B1CKB2 w - - 0 1",
+  "firstMover": "w"
 }

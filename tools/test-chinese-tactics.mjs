@@ -11,8 +11,8 @@ const classificationCatalog = JSON.parse(await readFile(new URL('classifications
 assert.deepEqual(classificationCatalog.groups.tactics, TACTICS_GROUPS);
 assert.deepEqual(Object.keys(TACTICS_GROUPS), ['得子', '位控与诱导', '调动与转换']);
 const tactics = Object.values(TACTICS_GROUPS).flat();
-assert.equal(tactics.length, 21);
-assert.equal(new Set(tactics).size, 21);
+assert.equal(tactics.length, 23);
+assert.equal(new Set(tactics).size, 23);
 assert.deepEqual(Object.keys(TACTICS_QUESTIONS), ['得子', '位控与诱导', '调动与转换']);
 assert.equal(Object.values(TACTICS_QUESTIONS).flat().length, 18);
 for (const tactic of Object.keys(TACTICS_CATEGORIES)) assert.ok(tactics.includes(tactic));
@@ -41,4 +41,4 @@ for (const category of manifest.categories.filter(category => category.family ==
 }
 assert.equal(count, 55);
 assert.equal(notationContent('// 1. 车一平二 将5退1\n# END'), '');
-console.log(`Validated 3 groups, 21 tactics, ${sourceCategories.length} mapped source categories, ${count} positions and ${placeholders} explicitly unfilled solution files.`);
+console.log(`Validated 3 groups, 23 tactics, ${sourceCategories.length} mapped source categories, ${count} positions and ${placeholders} explicitly unfilled solution files.`);

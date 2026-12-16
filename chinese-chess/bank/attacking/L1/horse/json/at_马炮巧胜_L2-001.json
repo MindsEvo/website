@@ -86,5 +86,24 @@
     ]
   },
   "originalId": "at_HCE-H2P2A_L2-001",
-  "classificationPending": true
+  "classifications": [
+    {
+      "family": "attacking",
+      "group": "炮类",
+      "category": "马后炮"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "at_马炮巧胜_L2-001",
+  "title": "马炮巧胜",
+  "label": "马炮巧胜",
+  "type": "attacking",
+  "difficulty": "L2",
+  "previousIds": [],
+  "boardSide": "red",
+  "fen": "1C1a5/4a4/5k3/6N2/9/9/9/Bnp6/5p3/4K4 w - - 0 1",
+  "firstMover": "w"
 }

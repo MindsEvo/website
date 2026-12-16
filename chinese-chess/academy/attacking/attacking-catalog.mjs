@@ -6,7 +6,7 @@ export const ATTACKING_GROUPS = {
   马类: ['卧槽马', '挂角马', '钓鱼马', '高钓马', '八角马', '拔簧马', '双马饮泉'],
   炮类: ['重炮', '闷宫杀', '马后炮', '夹车炮', '天地炮', '空头炮', '平顶冠', '铁门栓', '炮碾丹砂', '双杯献酒'],
   兵卒类: ['二鬼拍门', '送佛归殿', '三进兵', '小鬼坐龙庭', '老兵搜山'],
-  综合与特殊类: ['三子归边', '臣压君', '双照将', '闷杀', '困毙', '车马炮帅组合', '独特的位置结构', '车马帅协同']
+  综合与特殊类: ['三子归边', '臣压君', '双照将', '闷杀', '车马炮帅组合', '独特的位置结构', '车马帅协同']
 };
 
 export const ATTACKING_UNITS = {
@@ -15,7 +15,7 @@ export const ATTACKING_UNITS = {
   马类: '认识关键马位、马腿和协同攻杀。',
   炮类: '理解炮架、炮线和多子配合。',
   兵卒类: '学习兵卒推进、控制将门和配合攻杀。',
-  综合与特殊类: '认识多子协同及困毙等特殊终局。'
+  综合与特殊类: '认识多子协同及特殊攻杀。'
 };
 
 export const ATTACKING_ROOTS = [
@@ -49,7 +49,7 @@ export const ATTACKING_ROOTS = [
     ['shuangbeixianjiu', '双杯献酒'], ['xiaoguizuolongting', '小鬼坐龙庭'],
     ['laobingsoushan', '老兵搜山'], ['sanziguibian', '三子归边'],
     ['chenyajun', '臣压君'], ['shuangzhaojiang', '双照将'],
-    ['mensha', '闷杀'], ['kunbi', '困毙'],
+    ['mensha', '闷杀'],
     ['chemapaoshuaizuhe', '车马炮帅组合'], ['duteweizhijiegou', '独特的位置结构'],
     ['chemashuaixietong', '车马帅协同']
   ].map(([id, name]) => ({ id: `cc.mate.${id}`, name, knowledge: name, aliases: [name] }))
