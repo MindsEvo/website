@@ -321,6 +321,13 @@ async function loadBank() {
     renderBankTree();
     const count = bankManifest.categories.reduce((total, category) => total + category.items.length, 0);
     document.getElementById('bankCount').textContent = `${count} 局`;
+    const requestedId = new URLSearchParams(window.location.search).get('question');
+    if (requestedId) {
+      const category = bankManifest.categories.find(entry => entry.items.some(item => item.id === requestedId));
+      const puzzle = category?.items.find(item => item.id === requestedId);
+      if (puzzle) await loadPuzzle(category, puzzle);
+      else ruleNote.textContent = `题库中未找到棋局：${requestedId}`;
+    }
   } catch (error) {
     bankTree.replaceChildren();
     const message = document.createElement('p');

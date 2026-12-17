@@ -14,7 +14,7 @@ import { TACTICS_GROUPS, selectTacticsPuzzles } from '../academy/tactics/tactics
 export const PUZZLE_BANK_BASE = '../bank/';
 
 const FAMILY_ORDER = ['endgame', 'attacking', 'tactics', 'opening', 'comprehensive'];
-const FAMILY_LABELS = {
+export const FAMILY_LABELS = {
   endgame: '残局基因 (endgame)',
   attacking: '攻杀基因 (attacking)',
   tactics: '战术基因 (tactics)',
