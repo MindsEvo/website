@@ -498,7 +498,7 @@ test('saving an existing puzzle preserves its related classifications without du
 
 test('opening section requires matching classification and preserves thinking tags', () => {
   const { context } = createEditor();
-  const thinking = { family: 'opening', group: '主动权与先手意识', category: '基础思维' };
+  const thinking = { family: 'opening', group: '主动与先手', category: '基础思维' };
   const knowledge = { family: 'opening', group: '炮类', category: '中炮对屏风马' };
   context.geneType.value = 'opening';
   context.geneGroup.value = thinking.group;

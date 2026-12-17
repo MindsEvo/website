@@ -4558,7 +4558,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "主动权与先手意识",
+      "label": "主动与先手",
       "items": [
         {
           "id": "oc_顺炮巡河车争先_L1-004",
@@ -4574,7 +4574,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "主动权与先手意识",
+              "group": "主动与先手",
               "category": "基础思维"
             },
             {
@@ -4601,7 +4601,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "主动权与先手意识",
+              "group": "主动与先手",
               "category": "基础思维"
             },
             {
@@ -4628,7 +4628,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "主动权与先手意识",
+              "group": "主动与先手",
               "category": "基础思维"
             },
             {
@@ -4655,7 +4655,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "主动权与先手意识",
+              "group": "主动与先手",
               "category": "基础思维"
             },
             {
@@ -4682,7 +4682,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "主动权与先手意识",
+              "group": "主动与先手",
               "category": "基础思维"
             },
             {
@@ -4702,7 +4702,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "中央控制与空间意识",
+      "label": "中央与空间",
       "items": [
         {
           "id": "oc_中炮巡河炮控点_L1-001",
@@ -4718,7 +4718,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "中央控制与空间意识",
+              "group": "中央与空间",
               "category": "基础思维"
             },
             {
@@ -4745,7 +4745,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "中央控制与空间意识",
+              "group": "中央与空间",
               "category": "基础思维"
             },
             {
@@ -4772,7 +4772,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "中央控制与空间意识",
+              "group": "中央与空间",
               "category": "基础思维"
             },
             {
@@ -4799,7 +4799,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "中央控制与空间意识",
+              "group": "中央与空间",
               "category": "基础思维"
             },
             {
@@ -4826,7 +4826,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "中央控制与空间意识",
+              "group": "中央与空间",
               "category": "基础思维"
             },
             {
@@ -4846,7 +4846,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "子力发展与协调",
+      "label": "发展与协调",
       "items": [
         {
           "id": "oc_巡河炮双马协同_L1-001",
@@ -4862,7 +4862,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "子力发展与协调",
+              "group": "发展与协调",
               "category": "基础思维"
             },
             {
@@ -4889,7 +4889,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "子力发展与协调",
+              "group": "发展与协调",
               "category": "基础思维"
             },
             {
@@ -4916,7 +4916,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "子力发展与协调",
+              "group": "发展与协调",
               "category": "基础思维"
             },
             {
@@ -4943,7 +4943,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "子力发展与协调",
+              "group": "发展与协调",
               "category": "基础思维"
             },
             {
@@ -4970,7 +4970,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "子力发展与协调",
+              "group": "发展与协调",
               "category": "基础思维"
             },
             {
@@ -4990,7 +4990,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "结构与布局意识",
+      "label": "结构与布局",
       "items": [
         {
           "id": "oc_左三步虎阵形_L1-001",
@@ -5006,7 +5006,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "结构与布局意识",
+              "group": "结构与布局",
               "category": "基础思维"
             }
           ],
@@ -5028,7 +5028,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "结构与布局意识",
+              "group": "结构与布局",
               "category": "基础思维"
             },
             {
@@ -5055,7 +5055,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "结构与布局意识",
+              "group": "结构与布局",
               "category": "基础思维"
             },
             {
@@ -5082,7 +5082,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "结构与布局意识",
+              "group": "结构与布局",
               "category": "基础思维"
             },
             {
@@ -5109,7 +5109,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "结构与布局意识",
+              "group": "结构与布局",
               "category": "基础思维"
             },
             {
@@ -5129,7 +5129,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "安全与风险控制",
+      "label": "安全与风险",
       "items": [
         {
           "id": "oc_巡河炮攻守风险_L1-001",
@@ -5145,7 +5145,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "安全与风险控制",
+              "group": "安全与风险",
               "category": "基础思维"
             },
             {
@@ -5172,7 +5172,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "安全与风险控制",
+              "group": "安全与风险",
               "category": "基础思维"
             },
             {
@@ -5199,7 +5199,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "安全与风险控制",
+              "group": "安全与风险",
               "category": "基础思维"
             },
             {
@@ -5226,7 +5226,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "安全与风险控制",
+              "group": "安全与风险",
               "category": "基础思维"
             },
             {
@@ -5253,7 +5253,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "安全与风险控制",
+              "group": "安全与风险",
               "category": "基础思维"
             },
             {
@@ -5273,7 +5273,7 @@
       "family": "opening",
       "familyLabel": "布局基因",
       "level": "L1",
-      "label": "效率与价值判断",
+      "label": "效率与价值",
       "items": [
         {
           "id": "oc_顺炮中兵时机_L1-001",
@@ -5289,7 +5289,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "效率与价值判断",
+              "group": "效率与价值",
               "category": "基础思维"
             },
             {
@@ -5316,7 +5316,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "效率与价值判断",
+              "group": "效率与价值",
               "category": "基础思维"
             },
             {
@@ -5343,7 +5343,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "效率与价值判断",
+              "group": "效率与价值",
               "category": "基础思维"
             },
             {
@@ -5370,7 +5370,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "效率与价值判断",
+              "group": "效率与价值",
               "category": "基础思维"
             },
             {
@@ -5397,7 +5397,7 @@
           "classifications": [
             {
               "family": "opening",
-              "group": "效率与价值判断",
+              "group": "效率与价值",
               "category": "基础思维"
             },
             {

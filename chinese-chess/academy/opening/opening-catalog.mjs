@@ -29,12 +29,12 @@ export const OPENING_SUBGROUPS = {
 };
 
 export const OPENING_THINKING_GROUPS = {
-  '主动权与先手意识': ['基础思维'],
-  '中央控制与空间意识': ['基础思维'],
-  '子力发展与协调': ['基础思维'],
-  '结构与布局意识': ['基础思维'],
-  '安全与风险控制': ['基础思维'],
-  '效率与价值判断': ['基础思维']
+  '主动与先手': ['基础思维'],
+  '中央与空间': ['基础思维'],
+  '发展与协调': ['基础思维'],
+  '结构与布局': ['基础思维'],
+  '安全与风险': ['基础思维'],
+  '效率与价值': ['基础思维']
 };
 
 export const OPENING_KNOWLEDGE_CATEGORIES = Object.fromEntries(
