@@ -1,6 +1,6 @@
 {
-  "id": "eg_三高兵胜单马双士_L1-001",
-  "title": "三高兵胜单马双士",
+  "id": "eg_三高兵难胜马双士_L1-001",
+  "title": "三高兵难胜马双士",
   "type": "endgame",
   "difficulty": "L1",
   "sequence": 1,
@@ -22,5 +22,9 @@
     "P": 3,
     "p": 0
   },
-  "fen": "3aka3/9/4n4/2P1P1P2/9/9/9/9/9/4K4 w - - 0 1"
+  "fen": "3a5/4ak3/9/2P1P1P2/2n6/9/9/9/9/4K4 w - - 0 1",
+  "boardSide": "red",
+  "previousIds": [
+    "eg_三高兵胜马双士_L1-001"
+  ]
 }

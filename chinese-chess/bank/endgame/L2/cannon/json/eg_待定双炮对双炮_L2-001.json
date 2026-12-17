@@ -1,11 +1,11 @@
 {
-  "geneId": "eg_待定双炮对双炮_L2-001",
+  "geneId": "eg_臣压君_L1-001",
   "displayInfo": {
-    "chineseName": "待定双炮对双炮",
+    "chineseName": "臣压君",
     "originalName": "cannon类残局"
   },
   "metadata": {
-    "difficulty": "L2",
+    "difficulty": "L1",
     "sequence": 1,
     "verified": false
   },
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "eg_2C-2C_L2-001",
-  "classificationPending": true
+  "classifications": [
+    {
+      "family": "endgame",
+      "group": "炮",
+      "category": "双炮杀王"
+    }
+  ],
+  "lessonSections": [
+    "observation"
+  ],
+  "comprehensiveSections": null,
+  "id": "eg_臣压君_L1-001",
+  "title": "臣压君",
+  "label": "臣压君",
+  "type": "endgame",
+  "difficulty": "L1",
+  "previousIds": [
+    "eg_待定双炮对双炮_L2-001"
+  ],
+  "boardSide": "red",
+  "fen": "2b2k3/5c3/c8/9/9/9/9/3C5/9/1C2K4 w - - 0 1",
+  "firstMover": "w"
 }

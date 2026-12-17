@@ -1589,20 +1589,7 @@
       "familyLabel": "残局基因",
       "level": "L2",
       "label": "其他",
-      "items": [
-        {
-          "id": "eg_待定示例残局_L2-001",
-          "title": "待定示例残局",
-          "fen": "endgame/L2/eg_待定示例残局_L2-001.fen",
-          "metadata": "endgame/L2/eg_待定示例残局_L2-001.json",
-          "solutions": [],
-          "explanations": [],
-          "pgn": [],
-          "originalId": "示例题目",
-          "originalTitle": "残局题目-示例题目",
-          "classificationPending": true
-        }
-      ]
+      "items": []
     },
     {
       "key": "endgame/L2/cannon",
@@ -1612,8 +1599,8 @@
       "label": "炮类",
       "items": [
         {
-          "id": "eg_待定双炮对双炮_L2-001",
-          "title": "待定双炮对双炮",
+          "id": "eg_臣压君_L1-001",
+          "title": "臣压君",
           "fen": "endgame/L2/cannon/fen/eg_待定双炮对双炮_L2-001.fen",
           "metadata": "endgame/L2/cannon/json/eg_待定双炮对双炮_L2-001.json",
           "solutions": [
@@ -1627,7 +1614,24 @@
           ],
           "originalId": "eg_2C-2C_L2-001",
           "originalTitle": "cannon类残局",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "炮",
+              "category": "双炮杀王"
+            }
+          ],
+          "lessonSections": [
+            "observation"
+          ],
+          "comprehensiveSections": null,
+          "label": "臣压君",
+          "type": "endgame",
+          "difficulty": "L1",
+          "previousIds": [
+            "eg_待定双炮对双炮_L2-001"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -1830,8 +1834,8 @@
       "label": "其他",
       "items": [
         {
-          "id": "eg_待定炮兵残局_L3-003",
-          "title": "待定炮兵残局",
+          "id": "eg_炮兵铁门栓_L3-001",
+          "title": "炮兵铁门栓",
           "fen": "endgame/L3/others/fen/eg_待定炮兵残局_L3-003.fen",
           "metadata": "endgame/L3/others/json/eg_待定炮兵残局_L3-003.json",
           "solutions": [
@@ -1845,7 +1849,24 @@
           ],
           "originalId": "eg_OCP-P2AE_L3-003",
           "originalTitle": "others类残局",
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "endgame",
+              "group": "炮",
+              "category": "炮兵杀王"
+            }
+          ],
+          "lessonSections": [
+            "practice"
+          ],
+          "comprehensiveSections": null,
+          "label": "炮兵铁门栓",
+          "type": "endgame",
+          "difficulty": "L3",
+          "previousIds": [
+            "eg_待定炮兵残局_L3-003"
+          ],
+          "boardSide": "red"
         }
       ]
     },
@@ -2469,25 +2490,6 @@
       "label": "中炮",
       "items": [
         {
-          "id": "oc_待定中炮开局_L1-001",
-          "title": "待定中炮开局",
-          "fen": "opening/classic/zhongpao/fen/oc_待定中炮开局_L1-001.fen",
-          "metadata": "opening/classic/zhongpao/json/oc_待定中炮开局_L1-001.json",
-          "solutions": [
-            "opening/classic/zhongpao/solutions/oc_待定中炮开局_L1-001.txt"
-          ],
-          "explanations": [
-            "opening/classic/zhongpao/explanation/oc_待定中炮开局_L1-001_exp.txt"
-          ],
-          "pgn": [
-            "opening/classic/zhongpao/pgn/oc_待定中炮开局_L1-001.pgn"
-          ],
-          "originalId": "oc_zhongpao_L1-001",
-          "originalTitle": "经典中炮布局-L1-001",
-          "namingPending": true,
-          "classificationPending": true
-        },
-        {
           "id": "oc_弃车十三招_L1-002",
           "title": "弃车十三招 《橘中秘》",
           "fen": "opening/classic/zhongpao/fen/oc_弃车十三招_L1-002.fen",
@@ -2815,19 +2817,6 @@
           "lessonSections": [
             "observation"
           ]
-        },
-        {
-          "id": "oc_待定棋局_L1-200",
-          "title": "待定棋局",
-          "fen": "opening/classic/zhongpao/fen/oc_待定棋局_L1-200.fen",
-          "metadata": "opening/classic/zhongpao/json/oc_待定棋局_L1-200.json",
-          "solutions": [],
-          "explanations": [],
-          "pgn": [],
-          "originalId": "oc_zhongpao_L1-200",
-          "originalTitle": "oc_zhongpao_L1-200",
-          "namingPending": true,
-          "classificationPending": true
         }
       ]
     },
@@ -6680,9 +6669,21 @@
           "originalTitle": "cannon类残局",
           "previousId": "eg_待定双炮对马双士_L2-001",
           "lessonSections": [
-            "observation"
+            "practice"
           ],
-          "classificationPending": true
+          "classifications": [
+            {
+              "family": "tactics",
+              "group": "位控与诱导",
+              "category": "困毙"
+            }
+          ],
+          "comprehensiveSections": null,
+          "label": "双炮对马双士",
+          "type": "tactics",
+          "difficulty": "L2",
+          "previousIds": [],
+          "boardSide": "red"
         }
       ]
     },

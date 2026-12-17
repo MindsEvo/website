@@ -14,6 +14,57 @@ test('attack and tactics lessons follow levels despite older section overrides',
   }
 });
 
+test('comprehensive directory groups phases before levels and retains unclassified records', () => {
+  class Element {
+    constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.textContent = ''; }
+    append(...children) { this.children.push(...children); }
+    setAttribute() {}
+    addEventListener(type, handler) { if (type === 'click') this.click = handler; }
+    querySelector(selector) { return selector === 'summary' ? this.children.find(child => child.tagName === 'summary') : null; }
+    querySelectorAll(selector) {
+      return selector === 'details'
+        ? this.children.flatMap(child => [...(child.tagName === 'details' ? [child] : []), ...child.querySelectorAll(selector)])
+        : [];
+    }
+  }
+  const originalDocument = globalThis.document;
+  globalThis.document = { createElement: tag => new Element(tag) };
+  try {
+    const phase = category => ({ family: 'comprehensive', group: '综合运用', category });
+    const game = { id: 'comp_组合_L2-001', title: '组合', classifications: [phase('残局'), phase('残局')] };
+    const other = { id: 'tac_战术_L1-001', title: '战术', classifications: [phase('中局')] };
+    const unclassified = { id: 'comp_待整理_L3-001', title: '待整理' };
+    const ungraded = { id: 'comp_未分级', title: '未分级', classifications: [phase('开局')] };
+    const source = { key: 'attacking/L1/rook', family: 'attacking', level: 'L1', items: [game, other] };
+    const legacy = { key: 'attacking/legacy', family: 'attacking', items: [ungraded] };
+    const custom = { key: 'comprehensive/L3/custom', family: 'comprehensive', level: 'L3', items: [unclassified] };
+    const container = new Element('div');
+    let selected;
+    renderPuzzleBank(container, { categories: [source, legacy, custom] }, '', game.id, (category, item) => { selected = [category, item]; });
+    const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent === text);
+    const family = find(container, '综合基因 (comprehensive)');
+    assert.deepEqual(family.children.filter(child => child.tagName === 'details').map(child => child.querySelector('summary').textContent),
+      ['开局', '中局', '残局', '待分类']);
+    for (const name of ['开局', '中局', '残局']) {
+      const branch = find(family, name);
+      for (const level of ['L1 基础', 'L2 组合', 'L3 复杂']) assert.ok(find(branch, level));
+    }
+    assert.ok(find(find(family, '开局'), '未分级').children.some(child => child.dataset.puzzleId === ungraded.id));
+    assert.ok(find(find(family, '中局'), 'L1 基础').children.some(child => child.dataset.puzzleId === other.id));
+    const leaves = find(find(family, '残局'), 'L2 组合').children.filter(child => child.dataset.puzzleId === game.id);
+    assert.equal(leaves.length, 1);
+    leaves[0].click();
+    assert.equal(selected[0], source);
+    assert.equal(selected[1], game);
+    assert.ok(find(find(family, '待分类'), 'L3 复杂').children.some(child => child.dataset.puzzleId === unclassified.id));
+    const filtered = new Element('div');
+    renderPuzzleBank(filtered, { categories: [source, legacy, custom] }, 'l2', '', () => {});
+    const filteredFamily = find(filtered, '综合基因 (comprehensive)');
+    assert.ok(find(find(filteredFamily, '残局'), 'L2 组合').children.some(child => child.dataset.puzzleId === game.id));
+    assert.equal(find(filteredFamily, '中局'), undefined);
+  } finally { globalThis.document = originalDocument; }
+});
+
 test('classified endgames join existing level and piece groups without duplicating leaves', () => {
   const cannon = { key: 'endgame/L2/cannon', family: 'endgame', level: 'L2', label: '炮类', items: [{ id: 'eg_旧题_L2-001' }] };
   const custom = { key: 'endgame/L2/custom', family: 'endgame', level: 'L2', items: [] };

@@ -2661,38 +2661,25 @@
           "lessonSections": [
             "observation"
           ],
-          "id": "eg_三高兵胜马双士_L1-001",
-          "title": "三高兵胜马双士",
-          "label": "三高兵胜马双士",
-          "fen": "custom/eg_三高兵胜马双士_L1-001/eg_三高兵胜马双士_L1-001.fen",
-          "metadata": "custom/eg_三高兵胜马双士_L1-001/eg_三高兵胜马双士_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "id": "eg_三高兵难胜马双士_L1-001",
+          "title": "三高兵难胜马双士",
+          "label": "三高兵难胜马双士",
+          "fen": "custom/eg_三高兵难胜马双士_L1-001/eg_三高兵难胜马双士_L1-001.fen",
+          "metadata": "custom/eg_三高兵难胜马双士_L1-001/eg_三高兵难胜马双士_L1-001.json",
+          "solutions": [
+            "custom/eg_三高兵难胜马双士_L1-001/eg_三高兵难胜马双士_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/eg_三高兵难胜马双士_L1-001/eg_三高兵难胜马双士_L1-001_exp-001.txt"
+          ],
           "type": "endgame",
           "difficulty": "L1",
-          "rootGene": "manual"
-        },
-        {
-          "classifications": [
-            {
-              "family": "endgame",
-              "group": "兵卒",
-              "category": "三高兵"
-            }
-          ],
-          "lessonSections": [
-            "observation"
-          ],
-          "id": "eg_三高兵胜单马双士_L1-001",
-          "title": "三高兵胜单马双士",
-          "label": "三高兵胜单马双士",
-          "fen": "custom/eg_三高兵胜单马双士_L1-001/eg_三高兵胜单马双士_L1-001.fen",
-          "metadata": "custom/eg_三高兵胜单马双士_L1-001/eg_三高兵胜单马双士_L1-001.json",
-          "solutions": [],
-          "explanations": [],
-          "type": "endgame",
-          "difficulty": "L1",
-          "rootGene": "manual"
+          "rootGene": "manual",
+          "comprehensiveSections": null,
+          "boardSide": "red",
+          "previousIds": [
+            "eg_三高兵胜马双士_L1-001"
+          ]
         },
         {
           "classifications": [
@@ -2824,8 +2811,12 @@
           "label": "单马例平过单河卒",
           "fen": "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001.fen",
           "metadata": "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/eg_单马例平过单河卒_L1-001/eg_单马例平过单河卒_L1-001_exp-001.txt"
+          ],
           "type": "endgame",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -2892,8 +2883,12 @@
           "label": "双炮无法取胜双象",
           "fen": "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001.fen",
           "metadata": "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001.json",
-          "solutions": [],
-          "explanations": [],
+          "solutions": [
+            "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001-001.txt"
+          ],
+          "explanations": [
+            "custom/eg_双炮无法取胜双象_L1-001/eg_双炮无法取胜双象_L1-001_exp-001.txt"
+          ],
           "type": "endgame",
           "difficulty": "L1",
           "rootGene": "manual"
@@ -2914,7 +2909,9 @@
           "label": "双炮胜士象全",
           "fen": "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001.fen",
           "metadata": "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/eg_双炮胜士象全_L1-001/eg_双炮胜士象全_L1-001_exp-001.txt"
           ],
@@ -2938,7 +2935,9 @@
           "label": "单车胜缺一象",
           "fen": "custom/eg_单车胜缺一象_L1-001/eg_单车胜缺一象_L1-001.fen",
           "metadata": "custom/eg_单车胜缺一象_L1-001/eg_单车胜缺一象_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/eg_单车胜缺一象_L1-001/eg_单车胜缺一象_L1-001-001.txt"
+          ],
           "explanations": [],
           "type": "endgame",
           "difficulty": "L1",
@@ -3008,7 +3007,9 @@
           "label": "单车对马双象",
           "fen": "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001.fen",
           "metadata": "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001-001.txt"
+          ],
           "explanations": [
             "custom/eg_单车对马双象_L1-001/eg_单车对马双象_L1-001_exp-001.txt"
           ],
@@ -3056,7 +3057,9 @@
           "label": "单车对马炮",
           "fen": "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001.fen",
           "metadata": "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001.json",
-          "solutions": [],
+          "solutions": [
+            "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001-001.txt"
+          ],
           "explanations": [
             "custom/eg_单车对马炮_L3-001/eg_单车对马炮_L3-001_exp-001.txt"
           ],

@@ -1,7 +1,7 @@
 {
-  "geneId": "eg_待定炮兵残局_L3-003",
+  "geneId": "eg_炮兵铁门栓_L3-001",
   "displayInfo": {
-    "chineseName": "待定炮兵残局",
+    "chineseName": "炮兵铁门栓",
     "originalName": "others类残局"
   },
   "metadata": {
@@ -86,5 +86,26 @@
     ]
   },
   "originalId": "eg_OCP-P2AE_L3-003",
-  "classificationPending": true
+  "classifications": [
+    {
+      "family": "endgame",
+      "group": "炮",
+      "category": "炮兵杀王"
+    }
+  ],
+  "lessonSections": [
+    "practice"
+  ],
+  "comprehensiveSections": null,
+  "id": "eg_炮兵铁门栓_L3-001",
+  "title": "炮兵铁门栓",
+  "label": "炮兵铁门栓",
+  "type": "endgame",
+  "difficulty": "L3",
+  "previousIds": [
+    "eg_待定炮兵残局_L3-003"
+  ],
+  "boardSide": "red",
+  "fen": "3ak4/4aP3/9/p8/2b6/9/7C1/9/9/4K4 w - - 0 1",
+  "firstMover": "w"
 }
