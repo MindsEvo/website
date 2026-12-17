@@ -16,6 +16,7 @@
 .lesson-nav-item.is-current span { color: #258f7e; }
 .lesson-nav-item:focus-visible, .lesson-options button:focus-visible { outline: 2px solid #e1795c; outline-offset: 1px; }
 .lesson-board-panel { min-width: 0; padding: 11px 12px 9px; }
+.mobile-course-back { display: none; }
 .lesson-board-head { max-width: 680px; min-height: 44px; margin: 0 auto 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lesson-board-head .turn-indicator { gap: 8px; }
 .lesson-board-head .turn-indicator strong { font-size: 12px; }
@@ -123,6 +124,10 @@
   .rules-heading .back-link { padding: 6px 7px; font-size: 9px; }
   .rules-layout { grid-template-columns: 1fr; gap: 8px; }
   .lesson-nav, .lesson-board-panel, .lesson-content { grid-column: 1; grid-row: auto; }
+  .rules-layout.is-mobile-catalog .lesson-board-panel,
+  .rules-layout.is-mobile-catalog .lesson-content { display: none; }
+  .rules-layout.is-mobile-lesson .lesson-nav { display: none; }
+  .rules-layout.is-mobile-lesson .mobile-course-back { display: block; }
   .lesson-nav { padding: 8px; }
   .lesson-nav-title { margin-bottom: 6px; }
   .lesson-nav-item { min-height: 31px; }
@@ -132,6 +137,7 @@
   .lesson-board-panel { padding: 9px 8px 8px; }
   .lesson-board-stage { padding: 4px; }
   .lesson-content { padding: 13px; }
+  .mobile-course-back { width: 100%; min-height: 38px; margin: 0 0 8px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 13px; font-weight: 800; text-align: left; padding: 0 10px; cursor: pointer; }
 }
 @media (max-width: 380px) {
   .rules-heading { align-items: flex-start; }

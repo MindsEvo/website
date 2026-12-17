@@ -41,6 +41,10 @@ const confirmScoreButton = document.getElementById('lessonConfirmScore');
 const resumeButton = document.getElementById('lessonResume');
 const resultText = document.getElementById('lessonScoreResult');
 const lessonCoordinates = document.getElementById('lessonCoordinates');
+const rulesLayout = document.querySelector('.rules-layout');
+const mobileCourseBack = document.getElementById('mobileCourseBack');
+const mobileLayout = window.matchMedia('(max-width: 680px)');
+let mobileCourseView = 'catalog';
 
 const LESSONS = [
   {
@@ -166,6 +170,16 @@ undoButton.addEventListener('click', () => {
   showFeedback('已撤销上一步。');
 });
 document.getElementById('lessonResetButton').addEventListener('click', resetLesson);
+mobileCourseBack.addEventListener('click', () => {
+  boardLesson.leave();
+  libertiesLesson.leave();
+  mobileCourseView = 'catalog';
+  updateMobileCourseView();
+  const currentLessonButton = document.querySelector('.lesson-nav-item.is-current');
+  if (currentLessonButton) currentLessonButton.focus();
+});
+if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', updateMobileCourseView);
+else mobileLayout.addListener(updateMobileCourseView);
 confirmScoreButton.addEventListener('click', () => {
   if (!game.scoring) return;
   finalScore = calculateAreaScore(game.board, game.size, deadStones);
@@ -183,11 +197,26 @@ resumeButton.addEventListener('click', () => {
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  if (next === lesson && mobileLayout.matches) {
+    mobileCourseView = 'lesson';
+    updateMobileCourseView();
+    mobileCourseBack.focus();
+    return;
+  }
   boardLesson.leave();
   libertiesLesson.leave();
   lesson = next;
   variant = next.options?.[0]?.id || '';
+  mobileCourseView = 'lesson';
+  updateMobileCourseView();
   resetLesson();
+  if (mobileLayout.matches) mobileCourseBack.focus();
+}
+
+function updateMobileCourseView() {
+  rulesLayout.classList.remove('is-mobile-catalog', 'is-mobile-lesson');
+  if (!mobileLayout.matches) return;
+  rulesLayout.classList.add(mobileCourseView === 'lesson' ? 'is-mobile-lesson' : 'is-mobile-catalog');
 }
 
 function resetLesson() {
@@ -238,6 +267,7 @@ function renderContent() {
     button.addEventListener('click', () => {
       variant = option.id;
       resetLesson();
+      updateMobileCourseView();
     });
     options.append(button);
   }
