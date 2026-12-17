@@ -299,27 +299,11 @@ node web\tools\test-chinese-attacking.mjs
 ## Chinese chess basic opening
 
 `chinese-chess/academy/opening/index.html` reuses the standard lesson board,
-controls and material panels. All three sections share three root group buttons,
-12 category submenus and 25 type submenus (the complete user-confirmed list).
-The shared controller supports the extra category level without changing the
-tactics or attacking menu structures. Each opening type has a separate RootGene ID.
-Screen-horse and palcorner-horse defences are not labelled as same-direction or
-opposite-direction cannons. The requested corner-cannon sequence is retained as
-course content with a note that its precise definition still needs verification.
-
-Only observation connects the four existing L1 source positions. The pending
-menu also lists three records whose names or classifications need verification.
-Explicit mappings based on the original notation connect
-`oc_待定中炮对屏风马棋局_L1-003` to central-cannon versus screen-horse
-(38 legal moves), and `oc_弃车十三招_L1-002` to
-same-direction cannons with first-side cross rook versus second-side direct rook.
-The latter source's `卒7进1` becomes illegal later in the sequence: its board and
-original notation remain visible, but playback reports the error and is disabled.
-The parser now accepts fullwidth digits in Chinese notation, without modifying
-source files. Other types remain unconnected; generic or unidentified middle-cannon
-bank positions are not arbitrarily assigned to a specific opening type.
-Practice and question practice remain placeholders. The learning center, intro and
-legacy `module.html?module=opening` entry points open this page.
+controls and material panels. The knowledge base groups demonstrations by opening
+system, while opening thinking and questions follow six thinking themes. Opening
+examples and commentary are intended to illustrate ideas rather than prescribe
+fixed sequences. The learning center, intro and legacy
+`module.html?module=opening` entry points open this page.
 
 ```powershell
 node web\tools\test-chinese-opening.mjs

@@ -249,8 +249,7 @@ test('classified endgame, tactics and opening use their teaching categories', ()
       { key: 'endgame/L2/custom', family: 'endgame', level: 'L2', items: [item] },
       { key: 'tactics/L1/custom', family: 'tactics', level: 'L1', items: [pendingTactic] },
       { key: 'opening/L1/other', family: 'opening', level: 'L1', items: [
-        { id: 'oc_待定中炮对屏风马棋局_L1-003', title: '原题' },
-        { id: 'oc_弃车十三招_L1-002', title: '弃车十三招' }
+        { id: 'oc_待定中炮对屏风马棋局_L1-003', title: '原题' }
       ] }
     ] };
     const container = new Element('div');

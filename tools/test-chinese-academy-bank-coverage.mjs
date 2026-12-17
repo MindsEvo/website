@@ -1,27 +1,25 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { selectAttackingPuzzles, ATTACKING_ROOTS } from '../chinese-chess/academy/attacking/attacking-catalog.mjs';
-import { selectOpeningPuzzles, OPENING_ROOTS } from '../chinese-chess/academy/opening/opening-catalog.mjs';
-import { TACTICS_CATEGORIES, selectTacticsPuzzles } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
+import { selectOpeningPuzzles, OPENING_ROOTS, OPENING_THINKING_GROUPS } from '../chinese-chess/academy/opening/opening-catalog.mjs';
+import { TACTICS_GROUPS, selectTacticsPuzzles } from '../chinese-chess/academy/tactics/tactics-catalog.mjs';
 
 const manifest = JSON.parse(await readFile(new URL('../chinese-chess/bank/manifest.json', import.meta.url), 'utf8'));
+const checks = [
+  ['attacking', selectAttackingPuzzles, ATTACKING_ROOTS.map(root => [root.name])],
+  ['tactics', selectTacticsPuzzles, Object.entries(TACTICS_GROUPS).flatMap(([group, names]) => names.map(name => [name, group]))],
+  ['opening', selectOpeningPuzzles, [
+    ...OPENING_ROOTS.map(root => [root.name]),
+    ...Object.entries(OPENING_THINKING_GROUPS).flatMap(([group, names]) => names.map(name => [name, group]))
+  ]]
+];
 
-const attackingSource = manifest.categories.filter(category => category.family === 'attacking')
-  .flatMap(category => category.items);
-const attackingLessons = new Set(ATTACKING_ROOTS.flatMap(root =>
-  selectAttackingPuzzles(manifest, root.name).map(puzzle => puzzle.id)));
-assert.equal(attackingLessons.size, attackingSource.length, 'all source attack puzzles appear in lessons');
-
-const tacticsSource = manifest.categories.filter(category => category.family === 'tactics')
-  .flatMap(category => category.items);
-const tacticsLessons = new Set([...Object.keys(TACTICS_CATEGORIES), '待定'].flatMap(name =>
-  selectTacticsPuzzles(manifest, name).map(puzzle => puzzle.id)));
-assert.equal(tacticsLessons.size, tacticsSource.length, 'all source tactics puzzles appear in lessons');
-
-const openingSource = manifest.categories.filter(category => category.family === 'opening')
-  .flatMap(category => category.items);
-const openingLessons = new Set([...OPENING_ROOTS.map(root => root.name), '待定'].flatMap(name =>
-  selectOpeningPuzzles(manifest, name).map(puzzle => puzzle.id)));
-assert.equal(openingLessons.size, openingSource.length, 'all source opening puzzles appear in lessons');
-
-console.log(`Validated lesson coverage: ${attackingLessons.size} attack, ${tacticsLessons.size} tactics, ${openingLessons.size} opening positions.`);
+for (const [family, select, paths] of checks) {
+  const source = manifest.categories.filter(category => category.family === family)
+    .flatMap(category => category.items)
+    .filter(item => !item.classifications?.length || item.classifications.some(entry => entry.family === family));
+  const selected = new Set([...paths, ['待定']].flatMap(args => select(manifest, ...args).map(item => item.id)));
+  const missing = source.filter(item => !selected.has(item.id)).map(item => item.id);
+  assert.deepEqual(missing, [], `${family}: source puzzles missing from teaching categories`);
+  console.log(`Validated ${source.length} ${family} positions in their teaching categories.`);
+}

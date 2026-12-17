@@ -79,7 +79,7 @@ assert.ok(unique.size > 0);
 assert.ok(selectAttackingPuzzles(manifest, '大刀剜心').length > 0);
 assert.equal(selectAttackingPuzzles(manifest, '待定')
   .some(puzzle => puzzle.title === '大刀剜心'), false);
-assert.ok(selectAttackingPuzzles(manifest, '空头炮').some(puzzle => puzzle.title === '空头炮'));
+assert.ok(selectAttackingPuzzles(customManifest, '空头炮').some(puzzle => puzzle.title === '空头炮'));
 assert.ok(selectAttackingPuzzles(manifest, '高钓马').some(puzzle => puzzle.title === '高掉马'));
 assert.ok(!ATTACKING_GROUPS.马类.includes('侧面虎'));
 const sideTiger = customManifest.categories.flatMap(category => category.items)
@@ -90,7 +90,7 @@ const legacySideTiger = { id: 'legacy-side-tiger', title: '侧面虎' };
 assert.deepEqual(selectAttackingPuzzles({ categories: [
   { family: 'attacking', items: [legacySideTiger] }
 ] }, '高钓马', '马类'), [legacySideTiger]);
-assert.ok(selectAttackingPuzzles(manifest, '重炮').some(puzzle => puzzle.title === '连环炮（重炮）'));
+assert.ok(selectAttackingPuzzles(manifest, '重炮').some(puzzle => puzzle.title === '重炮'));
 
 let playable = 0;
 let placeholders = 0;

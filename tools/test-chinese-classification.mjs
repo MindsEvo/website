@@ -113,7 +113,7 @@ for (const [group, methods] of Object.entries(ATTACKING_GROUPS)) {
           for (const level of ['L1', 'L2', 'L3']) {
             const item = { id: `eg_测试_${level}-001`, title: '测试', classifications: [classification] };
             const originals = family === 'opening' ? [
-              { id: 'oc_待定中炮对屏风马棋局_L1-003' }, { id: 'oc_弃车十三招_L1-002' }
+              { id: 'oc_待定中炮对屏风马棋局_L1-003' }
             ] : [];
             const bank = { categories: [{ family: 'endgame', items: [item] }, { family: 'opening', items: originals }] };
             const selected = select(bank, category).filter(entry => entry === item);
