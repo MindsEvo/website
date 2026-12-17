@@ -12,6 +12,7 @@ import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
 import { getPlayEngineSettings } from '../shared/engine-settings.mjs';
 import { bindPlayModeSession, restorePlayModeSession } from '../shared/play-mode-session.mjs';
+import { createLearningSession } from '../records/session.mjs';
 
 applyBoardStyle();
 onBoardStyleChange(() => {});
@@ -24,6 +25,9 @@ const statusLines = document.querySelectorAll('.search-box p');
 const candidateBox = document.querySelector('.candidates-box .waiting-card');
 const sideLabel = document.querySelector('.ai-ai-page .human-ai-side-label');
 const modeSession = restorePlayModeSession();
+const learning = createLearningSession(modeSession?.learningId, message => {
+  document.getElementById('recordsStatus').textContent = message;
+});
 let game = modeSession?.game || createGame();
 let boardSide = modeSession?.boardSide || RED;
 let runToken = 0;
@@ -59,7 +63,7 @@ bindPlayModeSession(document.getElementById('aiAiControlPanel'), () => ({
   game, initialFen: baseFen, selectedPuzzle, recording: false, recordingStart: 0,
   solution: modeSession?.solution || '', explanation: modeSession?.explanation || '',
   solutionVariant: modeSession?.solutionVariant, boardSide,
-  humanSide: modeSession?.humanSide
+  humanSide: modeSession?.humanSide, learningId: learning.id
 }), stopDuel);
 
 renderBoard();
@@ -127,6 +131,7 @@ async function startDuel() {
       const result = await response.json();
       if (token !== runToken) break;
       if (!result.move || !makeMove(game, result.move.from, result.move.to)) throw new Error(`${sideName(game.turn)}引擎返回了无效着法。`);
+      learning.sync(game, selectedPuzzle, baseFen);
 
       const announcement = playMoveSound();
       renderBoard();
@@ -172,6 +177,7 @@ function resetDuel() {
   runToken += 1;
   duelRunning = false;
   game = createGameFromFen(baseFen);
+  learning.reset(game, selectedPuzzle, baseFen);
   controlPanel.setPlaying(false);
   renderBoard();
   advantageText.textContent = '等待引擎启动...';
@@ -193,6 +199,7 @@ function undoDuel() {
   if (game.history.length < 2) return;
   undoMove(game);
   undoMove(game);
+  learning.sync(game, selectedPuzzle, baseFen);
   renderBoard();
   advantageText.textContent = '已悔去最近一回合。';
 }
@@ -201,6 +208,7 @@ function redoDuel() {
   stopDuel();
   if (!redoMove(game)) return;
   if (game.turn === BLACK) redoMove(game);
+  learning.sync(game, selectedPuzzle, baseFen);
   renderBoard();
   advantageText.textContent = '已重做最近一回合。';
   audio.move(game);

@@ -2,82 +2,52 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f3f6fa" />
-  <title>我的记录 | 象棋智能学习系统</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>我的记录 | 中国象棋</title>
   <link rel="stylesheet" href="../chinese-chess.css" />
   <link rel="stylesheet" href="./records.css" />
 </head>
-<body class="records-page">
+<body>
   <header class="topbar">
-    <a class="brand" href="../index.html" aria-label="返回中国象棋首页">
-      <img src="../../logo.png" alt="" />
-      <span>中国象棋</span>
-    </a>
-    <nav class="top-actions" aria-label="主导航">
-      <a class="nav-link" href="../index.html">系统首页</a>
-      <a class="nav-link nav-link-muted" href="../play/index.html">对弈模式</a>
-    </nav>
+    <a class="brand" href="../index.html"><img src="../../logo.png" alt="" /><span>中国象棋</span></a>
+    <nav class="top-actions" aria-label="主导航"><a class="nav-link" href="../index.html">系统首页</a><a class="nav-link nav-link-muted" href="../play/index.html">对弈模式</a></nav>
   </header>
-
   <main class="records-shell">
-    <header class="records-heading">
+    <header class="records-heading"><div><h1>我的记录</h1><p>记录保存在当前浏览器。对弈页载入题库棋局或开始自由对弈后计入学习次数；教学页面暂不计入。</p></div><a class="back-link" href="../index.html">← 返回系统首页</a></header>
+    <div class="user-toolbar">
+      <span id="userAvatar" class="avatar" aria-hidden="true"></span>
+      <label>当前用户 <select id="userSelect" aria-label="当前用户"></select></label>
+      <button id="manageUsers" type="button">用户管理</button>
+    </div>
+    <p id="pageStatus" role="status" aria-live="polite"></p>
+    <div class="records-layout">
       <div>
-        <p class="eyebrow"><span class="eyebrow-mark"></span> 对局归档 · 本机保存</p>
-        <h1>我的记录</h1>
-        <p>查看棋谱答案与解说的保存方式；集中对局记录列表尚未接入。</p>
+        <section class="records-panel" aria-label="学习概览"><dl id="periodStats" class="period-stats"></dl><p class="hint">本周和本月分别为最近 7 天和 30 天。</p></section>
+        <section class="records-panel"><h2>学习统计</h2><div class="table-scroll"><table><thead><tr><th>分类</th><th>L1</th><th>L2</th><th>L3</th><th>未分级</th><th>总计</th></tr></thead><tbody id="categoryStats"></tbody></table></div></section>
+        <section class="records-panel"><div class="section-heading"><h2>学习趋势</h2><label>周期 <select id="trendPeriod"><option value="week">按周</option><option value="month">按月</option></select></label></div><div id="trend" class="trend" role="img"></div><p id="trendStatus" class="hint"></p></section>
+        <section class="records-panel"><h2>分类分布</h2><div id="categoryDistribution"></div></section>
       </div>
-      <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> 返回系统首页</a>
-    </header>
-
-    <section class="records-summary" aria-label="记录状态">
-      <article class="record-metric record-metric-pending">
-        <span>对局记录列表</span><strong>待接入</strong><small>尚未汇总历史对局</small>
-      </article>
-      <article class="record-metric record-metric-local">
-        <span>浏览器本机保存</span><strong>可用</strong><small>按题目与版本保存草稿</small>
-      </article>
-      <article class="record-metric record-metric-export">
-        <span>棋谱导出</span><strong>TXT</strong><small>保存时下载文本文件</small>
-      </article>
-    </section>
-
-    <div class="records-grid">
-      <section class="records-panel saved-games-panel" aria-labelledby="savedGamesTitle">
-        <div class="records-panel-heading">
-          <div><p class="section-kicker">历史对局</p><h2 id="savedGamesTitle">对局记录</h2></div>
-          <span class="records-state">列表待接入</span>
-        </div>
-        <div class="records-empty-state">
-          <span class="empty-record-icon" aria-hidden="true">谱</span>
-          <strong>集中对局记录暂不可用</strong>
-          <p>棋局保存与个人复盘列表尚未接入。</p>
-        </div>
-      </section>
-
-      <section class="records-panel storage-panel" aria-labelledby="storageTitle">
-        <div class="records-panel-heading">
-          <div><p class="section-kicker">当前保存方式</p><h2 id="storageTitle">本机草稿与导出</h2></div>
-        </div>
-        <div class="storage-list">
-          <article class="storage-row">
-            <span class="storage-index">01</span>
-            <div><strong>棋谱答案</strong><p>按题目和版本写入浏览器本机存储，并可下载为文本文件。</p></div>
-            <span class="storage-format">TXT</span>
-          </article>
-          <article class="storage-row">
-            <span class="storage-index">02</span>
-            <div><strong>解说内容</strong><p>与棋谱分开保存为本机草稿，也可单独下载。</p></div>
-            <span class="storage-format">TXT</span>
-          </article>
-          <article class="storage-row">
-            <span class="storage-index">03</span>
-            <div><strong>手动记录</strong><p>对弈页可将本局着法整理到棋谱编辑区。</p></div>
-            <span class="storage-format storage-local">本机</span>
-          </article>
-        </div>
-      </section>
+      <aside class="records-panel">
+        <h2>学习推荐</h2>
+        <p class="hint">智能推荐后续单独实现；可按条件自主选题。</p>
+        <form id="recommendForm" class="recommend-form">
+          <label>题目类型 <select id="recommendCategory"></select></label>
+          <label>难度级别 <select id="recommendLevel"><option value="">全部</option><option>L1</option><option>L2</option><option>L3</option><option>未分级</option></select></label>
+          <label>子分类 <select id="recommendSubcategory"></select></label>
+          <label>推荐数量 <input id="recommendCount" type="number" min="1" max="10" value="3" required /></label>
+          <div class="buttons"><button type="submit" id="generateRecommendations" disabled>自主选题</button><button type="button" id="clearRecommendations">清空</button></div>
+        </form>
+        <p id="recommendationStatus" role="status" aria-live="polite"></p>
+        <ol id="recommendationList"></ol>
+      </aside>
     </div>
   </main>
+  <dialog id="usersDialog" aria-labelledby="usersTitle">
+    <form id="usersForm"><div class="section-heading"><h2 id="usersTitle">用户管理</h2><button type="button" id="closeUsers" aria-label="关闭">×</button></div>
+      <div id="userEditors"></div><p id="userError" role="alert"></p>
+      <div class="buttons"><button type="button" id="cancelUsers">取消</button><button type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./records.mjs"></script>
 </body>
 </html>

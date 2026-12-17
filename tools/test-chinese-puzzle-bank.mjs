@@ -40,7 +40,7 @@ test('comprehensive directory groups phases before levels and retains unclassifi
     const custom = { key: 'comprehensive/L3/custom', family: 'comprehensive', level: 'L3', items: [unclassified] };
     const container = new Element('div');
     let selected;
-    renderPuzzleBank(container, { categories: [source, legacy, custom] }, '', game.id, (category, item) => { selected = [category, item]; });
+    renderPuzzleBank(container, { categories: [source, legacy, custom] }, '', game.id, (category, item, family) => { selected = [category, item, family]; });
     const find = (element, text) => element.children.find(child => child.querySelector?.('summary')?.textContent === text);
     const family = find(container, '综合基因 (comprehensive)');
     assert.deepEqual(family.children.filter(child => child.tagName === 'details').map(child => child.querySelector('summary').textContent),
@@ -56,6 +56,7 @@ test('comprehensive directory groups phases before levels and retains unclassifi
     leaves[0].click();
     assert.equal(selected[0], source);
     assert.equal(selected[1], game);
+    assert.equal(selected[2], 'comprehensive');
     assert.ok(find(find(family, '待分类'), 'L3 复杂').children.some(child => child.dataset.puzzleId === unclassified.id));
     const filtered = new Element('div');
     renderPuzzleBank(filtered, { categories: [source, legacy, custom] }, 'l2', '', () => {});

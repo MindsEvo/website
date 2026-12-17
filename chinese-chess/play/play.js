@@ -27,6 +27,7 @@ import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
 import { buildNotationPlayback } from '../shared/notation-playback.mjs';
 import { bindPlayModeSession, restorePlayModeSession } from '../shared/play-mode-session.mjs';
+import { createLearningSession } from '../records/session.mjs';
 
 applyBoardStyle();
 onBoardStyleChange(() => {});
@@ -66,6 +67,9 @@ const puzzleDetails = document.getElementById('puzzleDetails');
 const puzzleDetailsContent = document.getElementById('puzzleDetailsContent');
 
 const modeSession = restorePlayModeSession();
+const learning = createLearningSession(modeSession?.learningId, message => {
+  document.getElementById('recordsStatus').textContent = message;
+});
 let game = modeSession?.game || createGame();
 let selectedSquare = null;
 let legalTargets = [];
@@ -100,12 +104,13 @@ bindPlayModeSession(document.getElementById('playControlPanel'), () => ({
   game, initialFen, selectedPuzzle, recording: false, recordingStart: 0,
   solution: solutionText.value, explanation: explanationText.value,
   solutionVariant: solutionVariant.value, boardSide: controlPanel.getSide(),
-  humanSide: modeSession?.humanSide
+  humanSide: modeSession?.humanSide, learningId: learning.id
 }), stopPlayback);
 
 function doUndo() {
   audio.stop();
   if (!undoMove(game)) return;
+  learning.sync(game, selectedPuzzle, initialFen);
   selectedSquare = null;
   legalTargets = [];
   ruleNote.textContent = '已悔棋。';
@@ -114,6 +119,7 @@ function doUndo() {
 
 function doRedo() {
   if (!redoMove(game)) return;
+  learning.sync(game, selectedPuzzle, initialFen);
   selectedSquare = null;
   legalTargets = [];
   ruleNote.textContent = '已重做。';
@@ -143,6 +149,7 @@ function offerDraw() {
   if (status.type !== 'playing' && status.type !== 'check') return;
   if (!window.confirm('请双方确认：是否接受和棋提议？')) return;
   agreeToDraw(game);
+  learning.sync(game, selectedPuzzle, initialFen);
   ruleNote.textContent = '双方同意和棋。';
   render();
 }
@@ -228,6 +235,7 @@ function handleSquareClick(position) {
 
   if (selectedSquare && legalTargets.some(target => sameSquare(target, position))) {
     makeMove(game, selectedSquare, position);
+    learning.sync(game, selectedPuzzle, initialFen);
     selectedSquare = null;
     legalTargets = [];
     const lastMove = game.history.at(-1);
@@ -321,11 +329,16 @@ async function loadBank() {
     renderBankTree();
     const count = bankManifest.categories.reduce((total, category) => total + category.items.length, 0);
     document.getElementById('bankCount').textContent = `${count} 局`;
-    const requestedId = new URLSearchParams(window.location.search).get('question');
+    const parameters = new URLSearchParams(window.location.search);
+    const requestedId = parameters.get('question');
     if (requestedId) {
       const category = bankManifest.categories.find(entry => entry.items.some(item => item.id === requestedId));
       const puzzle = category?.items.find(item => item.id === requestedId);
-      if (puzzle) await loadPuzzle(category, puzzle);
+      if (puzzle) {
+        const family = parameters.get('family');
+        const belongs = family === category.family || puzzle.classifications?.some(entry => entry.family === family);
+        await loadPuzzle(category, puzzle, belongs ? family : undefined);
+      }
       else ruleNote.textContent = `题库中未找到棋局：${requestedId}`;
     }
   } catch (error) {
@@ -346,7 +359,7 @@ function renderBankTree() {
   renderPuzzleBank(bankTree, bankManifest, query, selectedPuzzle?.id, loadPuzzle);
 }
 
-async function loadPuzzle(category, puzzle) {
+async function loadPuzzle(category, puzzle, recordFamily) {
   audio.stop();
   stopPlayback();
   try {
@@ -355,7 +368,8 @@ async function loadPuzzle(category, puzzle) {
     game = createGameFromFen(fenText);
     controlPanel.setSide(puzzle.boardSide === 'black' ? 'black' : 'red');
     initialFen = fenText.trim();
-    selectedPuzzle = { ...puzzle, category, base };
+    selectedPuzzle = { ...puzzle, category, base, recordFamily };
+    learning.start(selectedPuzzle, initialFen);
     selectedSquare = null;
     legalTargets = [];
     positionTitle.textContent = puzzle.title;
@@ -419,6 +433,7 @@ async function loadPuzzleDetails(puzzle, category) {
     const text = await fetchText(puzzle.base + puzzle.metadata);
     if (token !== metadataLoadToken || selectedPuzzle?.id !== puzzle.id) return;
     const metadata = parsePuzzleMetadata(text);
+    learning.setDifficulty(metadata?.metadata?.difficulty);
     renderPuzzleDetails(metadata, puzzle, category);
   } catch (error) {
     if (token !== metadataLoadToken || selectedPuzzle?.id !== puzzle.id) return;
@@ -533,6 +548,7 @@ function resetPosition() {
   audio.stop();
   stopPlayback();
   game = initialFen ? createGameFromFen(initialFen) : createGame();
+  learning.reset(game, selectedPuzzle, initialFen);
   selectedSquare = null;
   legalTargets = [];
   ruleNote.textContent = '局面已重置。';

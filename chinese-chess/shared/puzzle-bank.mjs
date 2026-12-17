@@ -68,7 +68,7 @@ export async function loadPuzzleBank(base = PUZZLE_BANK_BASE) {
   return manifest;
 }
 
-export function renderPuzzleBank(container, manifest, query, selectedId, onSelect) {
+export function renderPuzzleBank(container, manifest, query, selectedId, selectPuzzle) {
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const knownFamilies = new Set(FAMILY_ORDER);
   const extraFamilies = [...new Set(manifest.categories.map(category => category.family))]
@@ -78,6 +78,7 @@ export function renderPuzzleBank(container, manifest, query, selectedId, onSelec
   let visibleFamilies = 0;
 
   for (const familyName of familyOrder) {
+    const onSelect = (category, item) => selectPuzzle(category, item, familyName);
     const levelQuery = ['attacking', 'tactics', 'comprehensive'].includes(familyName) && /^l[123]$/.test(normalizedQuery);
     const matchesLevel = (item, category) => getCoursePuzzleLevel(item, category.level).toLocaleLowerCase() === normalizedQuery;
     const sourceCategories = manifest.categories

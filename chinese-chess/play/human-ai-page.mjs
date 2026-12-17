@@ -25,6 +25,7 @@ import { mountBoardControlPanel } from '../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../shared/board-audio.mjs';
 import { bindPlayModeSession, restorePlayModeSession } from '../shared/play-mode-session.mjs';
 import { getPlayEngineSettings } from '../shared/engine-settings.mjs';
+import { createLearningSession } from '../records/session.mjs';
 
 applyBoardStyle();
 onBoardStyleChange(() => {});
@@ -43,6 +44,9 @@ const evaluationText = document.getElementById('humanEvaluationText');
 const engineStatus = document.getElementById('humanEngineStatus');
 
 const modeSession = restorePlayModeSession();
+const learning = createLearningSession(modeSession?.learningId, message => {
+  document.getElementById('recordsStatus').textContent = message;
+});
 let game = modeSession?.game || createGame();
 let initialFen = modeSession?.initialFen || toFen(game);
 let selected = null;
@@ -100,7 +104,7 @@ bindPlayModeSession(document.getElementById('humanControlPanel'), () => ({
   game, selectedPuzzle, recording: false, recordingStart: 0, humanSide,
   initialFen,
   solution: modeSession?.solution || '', explanation: modeSession?.explanation || '',
-  solutionVariant: modeSession?.solutionVariant, boardSide: controlPanel.getSide()
+  solutionVariant: modeSession?.solutionVariant, boardSide: controlPanel.getSide(), learningId: learning.id
 }), pauseEngine);
 
 
@@ -175,6 +179,7 @@ async function handleSquareClick(position) {
 
   if (selected && legalTargets.some(target => sameSquare(target, position))) {
     makeMove(game, selected, position);
+    learning.sync(game, selectedPuzzle, initialFen);
     const playedGame = game;
     const token = requestToken;
     const announcement = playMoveSound();
@@ -226,6 +231,7 @@ async function requestEngineMove() {
     if (!response.ok) throw new Error(result.error || `引擎请求失败 (${response.status})`);
     if (token !== requestToken) return;
     if (!result.move || !makeMove(game, result.move.from, result.move.to)) throw new Error('引擎返回的着法无法应用。');
+    learning.sync(game, selectedPuzzle, initialFen);
     playMoveSound();
     updateAnalysis(result);
     analysisStatus.textContent = `轮到${sideName(humanSide)}走棋。`;
@@ -310,6 +316,7 @@ function undoTurn() {
   requestToken += 1;
   undoMove(game);
   if (game.history.length && game.turn !== humanSide) undoMove(game);
+  learning.sync(game, selectedPuzzle, initialFen);
   selected = null;
   legalTargets = [];
   renderBoard();
@@ -320,6 +327,7 @@ function redoTurn() {
   if (engineThinking) return;
   const replayed = redoMove(game);
   if (replayed && game.turn !== humanSide) redoMove(game);
+  if (replayed) learning.sync(game, selectedPuzzle, initialFen);
   selected = null;
   legalTargets = [];
   renderBoard();
@@ -341,6 +349,7 @@ function resetGame() {
   selected = null;
   legalTargets = [];
   selectedPuzzle = null;
+  learning.reset(game, selectedPuzzle, initialFen);
   analysisStatus.textContent = engineReady ? '你执红方，请先走棋。' : '请先连接 Pikafish 引擎。';
   analysisDepth.textContent = '深度: - 层';
   analysisNodes.textContent = '节点: -';
