@@ -616,6 +616,7 @@
   </main>
 
   <link rel="stylesheet" href="../course-guidance.css">
+  <script src="../../../shared/notation-scroll.js"></script>
   <script src="../course-guidance.js"></script>
   <script src="../../shared/control-panel.js"></script>
   <link rel="stylesheet" href="../../shared/academy-duel.css">
@@ -1120,7 +1121,7 @@
           el.classList.toggle('current', Number(el.dataset.line) === lineIdx);
         });
         var current = solutionLines.querySelector('.solution-line.current');
-        if (current) current.scrollIntoView({ block: 'nearest' });
+        globalThis.scrollNotationIntoView(solutionLines, current);
       }
 
       function showPopup(html) {

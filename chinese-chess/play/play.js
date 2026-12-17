@@ -28,6 +28,7 @@ import { createBoardAudio } from '../shared/board-audio.mjs';
 import { buildNotationPlayback } from '../shared/notation-playback.mjs';
 import { bindPlayModeSession, restorePlayModeSession } from '../shared/play-mode-session.mjs';
 import { createLearningSession } from '../records/session.mjs';
+import '../../shared/notation-scroll.js';
 
 applyBoardStyle();
 onBoardStyleChange(() => {});
@@ -637,7 +638,7 @@ function highlightSolutionMove(index) {
     highlightedMove,
     document.createTextNode(solutionText.value.slice(range.end))
   );
-  highlightedMove.scrollIntoView({ block: 'nearest' });
+  globalThis.scrollNotationIntoView(solutionPlayback, highlightedMove);
 }
 
 function clearSolutionMoveHighlight() {

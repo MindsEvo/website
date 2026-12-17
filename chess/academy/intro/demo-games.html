@@ -416,6 +416,7 @@
     </section>
   </main>
 
+  <script src="../../../shared/notation-scroll.js"></script>
   <script src="./data/classic-games/games-data.js"></script>
   <script>
     (function () {
@@ -822,7 +823,7 @@
           el.classList.toggle('current', Number(el.dataset.line) === lineIdx);
         });
         var current = solutionLines.querySelector('.solution-line.current');
-        if (current) current.scrollIntoView({ block: 'nearest' });
+        globalThis.scrollNotationIntoView(solutionLines, current);
       }
 
       function showPopup(html) {

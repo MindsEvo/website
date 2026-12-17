@@ -12,6 +12,7 @@ import { mountBoardControlPanel } from '../../shared/board-control-panel.mjs';
 import { buildNotationPlayback, notationContent } from '../../shared/notation-playback.mjs';
 import { getLessonMoveFeedback } from '../../shared/lesson-move-feedback.mjs';
 import { createBoardAudio } from '../../shared/board-audio.mjs';
+import '../../../shared/notation-scroll.js';
 import { getCoursePuzzleLevel, selectCoursePuzzlesForSection } from '../course-puzzle-levels.mjs';
 import { loadPuzzleBank } from '../../shared/puzzle-bank.mjs';
 import { loadEngineSettings } from '../../shared/engine-settings.mjs';
@@ -819,15 +820,7 @@ function showStep(value, speak = false) {
     button.setAttribute('aria-current', index === step - 1 ? 'step' : 'false');
   });
   const currentMoveButton = buttons[step - 1];
-  if (currentMoveButton && course?.classificationFamily === 'opening') {
-    const notation = document.getElementById('endgameNotation');
-    const listBounds = notation.getBoundingClientRect();
-    const moveBounds = currentMoveButton.getBoundingClientRect();
-    if (moveBounds.top < listBounds.top) notation.scrollTop -= listBounds.top - moveBounds.top;
-    else if (moveBounds.bottom > listBounds.bottom) notation.scrollTop += moveBounds.bottom - listBounds.bottom;
-  } else {
-    currentMoveButton?.scrollIntoView({ block: 'nearest' });
-  }
+  globalThis.scrollNotationIntoView(document.getElementById('endgameNotation'), currentMoveButton);
   panel.controls.undo.disabled = step === 0;
   panel.controls.redo.disabled = step === playback.moves.length;
   status.textContent = `${selectedPuzzle.title} · ${selectedPuzzle.courseDisplaySequence ?? selectedPuzzle.id.slice(-3)} · ${step}/${playback.moves.length} 着${step ? `：${playback.moves[step - 1].notation}` : '，可单步或自动播放'}`;

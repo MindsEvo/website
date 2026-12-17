@@ -10,6 +10,7 @@ import {
 import { applyBoardStyle, onBoardStyleChange } from '../../board-style.mjs';
 import { mountBoardControlPanel } from '../../shared/board-control-panel.mjs';
 import { createBoardAudio } from '../../shared/board-audio.mjs';
+import '../../../shared/notation-scroll.js';
 
 const GAMES = [
   { title: '弃马十三着', value: '弃子、诱导、连续进攻', available: true },
@@ -491,7 +492,7 @@ function updateDemo() {
     button.closest('.classic-move-row')?.classList.toggle('is-current', active);
     if (active) currentMoveButton = button;
   });
-  currentMoveButton?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  globalThis.scrollNotationIntoView(document.getElementById('classicMoveList'), currentMoveButton);
 
   const moveExplanation = error
     ? error
