@@ -5,7 +5,6 @@ import {
   createEmptyBoard,
   createGame,
   finishScoring,
-  getGroupInfo,
   getGroupStones,
   passTurn,
   playStone,
@@ -13,6 +12,8 @@ import {
   resumeAfterScoring,
   undoMove
 } from '../core.mjs';
+import { createBoardLesson } from './board-lesson.mjs';
+import { createLibertiesLesson } from './liberties-lesson.mjs';
 
 const boardElement = document.getElementById('lessonBoard');
 const turnDot = document.getElementById('lessonTurnDot');
@@ -39,12 +40,13 @@ const neutralScoreText = document.getElementById('lessonNeutralScore');
 const confirmScoreButton = document.getElementById('lessonConfirmScore');
 const resumeButton = document.getElementById('lessonResume');
 const resultText = document.getElementById('lessonScoreResult');
+const lessonCoordinates = document.getElementById('lessonCoordinates');
 
 const LESSONS = [
   {
     id: 'board', title: '棋盘与落子', focus: '规则理解与空间观察',
-    intro: '围棋子落在横线与竖线的交叉点上。黑方先行，双方轮流落一子；落下的棋子不会移动。',
-    task: '在棋盘上任选几个交叉点落子，观察先后顺序与棋子位置。',
+    intro: '围棋棋盘用字母和数字标记交叉点，棋子落在交叉点上。黑方先行，双方轮流落一子；落下的棋子不会移动。',
+    task: '用坐标描述棋子位置，再观察黑白双方的落子顺序。',
     explanation: '同一个交叉点只能有一颗棋子。落子后，后续变化只会通过提子改变棋盘。',
     setup: () => createGame(9)
   },
@@ -123,8 +125,35 @@ let game = lesson.setup();
 let variant = 'forbidden';
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
+let excludedLiberties = new Set();
+let incorrectPoint = null;
+let highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
 let deadStones = new Set();
 let finalScore = null;
+const boardLesson = createBoardLesson({
+  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, incorrect, highlights }) {
+    game = createGame(size, { board, turn });
+    selectedGroup = selected || new Set();
+    highlightedLiberties = liberties || new Set();
+    excludedLiberties = notLiberties || new Set();
+    incorrectPoint = incorrect;
+    highlightedBoardFeatures = highlights || { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
+    render();
+  },
+  setFeedback: showFeedback
+});
+const libertiesLesson = createLibertiesLesson({
+  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, incorrect }) {
+    game = createGame(size, { board, turn });
+    selectedGroup = selected;
+    highlightedLiberties = liberties;
+    excludedLiberties = notLiberties || new Set();
+    incorrectPoint = incorrect;
+    highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
+    render();
+  },
+  setFeedback: showFeedback
+});
 
 for (const button of document.querySelectorAll('[data-lesson]')) {
   button.addEventListener('click', () => selectLesson(button.dataset.lesson));
@@ -154,20 +183,38 @@ resumeButton.addEventListener('click', () => {
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  boardLesson.leave();
+  libertiesLesson.leave();
   lesson = next;
   variant = next.options?.[0]?.id || '';
   resetLesson();
 }
 
 function resetLesson() {
+  const isBoard = lesson.id === 'board';
+  const isLiberties = lesson.id === 'liberties';
+  const isInteractive = isBoard || isLiberties;
+  document.getElementById('legacyLessonContent').hidden = isInteractive;
+  document.getElementById('boardLessonContent').hidden = !isBoard;
+  document.getElementById('libertyContent').hidden = !isLiberties;
+  document.getElementById('lessonGameControls').hidden = isInteractive;
+  document.getElementById('boardLessonControls').hidden = !isBoard;
+  document.getElementById('libertyControls').hidden = !isLiberties;
+  lessonCoordinates.hidden = !isInteractive;
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup(variant);
   selectedGroup = new Set();
   highlightedLiberties = new Set();
+  excludedLiberties = new Set();
+  incorrectPoint = null;
+  highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   deadStones = new Set();
   finalScore = null;
   renderContent();
   render();
-  showFeedback(initialFeedback());
+  if (isBoard) boardLesson.enter();
+  else if (isLiberties) libertiesLesson.enter();
+  else showFeedback(initialFeedback());
 }
 
 function renderContent() {
@@ -228,16 +275,13 @@ function handlePoint(row, col) {
   }
   if (game.finished) return;
 
+  if (lesson.id === 'board') {
+    boardLesson.handlePoint(row, col);
+    return;
+  }
+
   if (lesson.id === 'liberties') {
-    const info = getGroupInfo(game.board, row, col);
-    if (!info.stones.length) {
-      showFeedback('这个交叉点没有棋子。点击一块黑棋或白棋查看整串的气。');
-      return;
-    }
-    selectedGroup = new Set(info.stones.map(pointKey));
-    highlightedLiberties = new Set(info.liberties.map(pointKey));
-    render();
-    showFeedback(`${colorName(game.board[row][col])}棋串由 ${info.stones.length} 颗棋子组成，共有 ${info.liberties.length} 口气。`);
+    libertiesLesson.handlePoint(row, col);
     return;
   }
 
@@ -306,12 +350,9 @@ function toggleDeadGroup(row, col) {
   }
 }
 
-function pointKey(point) {
-  return `${point.row},${point.col}`;
-}
-
 function renderBoard() {
   boardElement.replaceChildren();
+  lessonCoordinates.replaceChildren();
   boardElement.style.setProperty('--size', game.size);
   boardElement.setAttribute('aria-label', `${game.size} 路基础规则练习棋盘`);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -325,23 +366,63 @@ function renderBoard() {
     appendLine(svg, margin, offset, 1000 - margin, offset);
     appendLine(svg, offset, margin, offset, 1000 - margin);
   }
-  for (const point of [2, 4, 6]) {
+  if (highlightedBoardFeatures.horizontal !== null) {
+    const offset = margin + highlightedBoardFeatures.horizontal * step;
+    appendFeatureLine(svg, margin, offset, 1000 - margin, offset);
+  }
+  if (highlightedBoardFeatures.vertical !== null) {
+    const offset = margin + highlightedBoardFeatures.vertical * step;
+    appendFeatureLine(svg, offset, margin, offset, 1000 - margin);
+  }
+  if (highlightedBoardFeatures.border) {
+    const border = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    border.setAttribute('x', margin);
+    border.setAttribute('y', margin);
+    border.setAttribute('width', 1000 - margin * 2);
+    border.setAttribute('height', 1000 - margin * 2);
+    border.setAttribute('fill', 'none');
+    border.setAttribute('stroke', '#e45745');
+    border.setAttribute('stroke-width', '14');
+    border.setAttribute('stroke-dasharray', '24 15');
+    border.setAttribute('opacity', '.78');
+    svg.append(border);
+  }
+  const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const stars = ['board', 'liberties'].includes(lesson.id)
+    ? starPoints.flatMap(row => starPoints.map(col => [row, col]))
+    : starPoints.map(point => [point, point]);
+  for (const [row, col] of stars) {
     const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    star.setAttribute('cx', margin + point * step);
-    star.setAttribute('cy', margin + point * step);
+    star.setAttribute('cx', margin + col * step);
+    star.setAttribute('cy', margin + row * step);
     star.setAttribute('r', '8');
     star.setAttribute('fill', '#3d3324');
     svg.append(star);
   }
-  for (let col = 0; col < game.size; col += 1) {
-    addBoardCoordinate(coordinateName(col), `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
+  const highlightedCoordinateColumns = new Set();
+  const highlightedCoordinateRows = new Set();
+  for (const point of highlightedBoardFeatures.coordinates || []) {
+    const [row, col] = point.split(',').map(Number);
+    highlightedCoordinateColumns.add(col);
+    highlightedCoordinateRows.add(row);
   }
-  for (let row = 0; row < game.size; row += 1) {
-    addBoardCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (['board', 'liberties'].includes(lesson.id)) {
+      const columnClass = highlightedCoordinateColumns.has(index) ? 'is-highlighted' : '';
+      const rowClass = highlightedCoordinateRows.has(index) ? 'is-highlighted' : '';
+      addBoardCoordinate(coordinateName(index), position, '-10px', columnClass);
+      addBoardCoordinate(coordinateName(index), position, 'calc(100% + 10px)', columnClass);
+      addBoardCoordinate(String(game.size - index), '-10px', position, rowClass);
+      addBoardCoordinate(String(game.size - index), 'calc(100% + 10px)', position, rowClass);
+    } else {
+      addBoardCoordinate(coordinateName(index), position, '1.2%', 'file-coordinate');
+      addBoardCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
   }
   boardElement.append(svg);
 
-  const liberties = new Set(highlightedLiberties);
+  const liberties = new Map([...highlightedLiberties].map((point, index) => [point, index + 1]));
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
       const key = `${row},${col}`;
@@ -351,7 +432,10 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}`);
+      const featurePoint = highlightedBoardFeatures.intersections?.has(key);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${selectedGroup.has(key) ? '，目标棋串' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? '，重点交叉点' : ''}${key === incorrectPoint ? '，选择错误' : ''}`);
+      if (featurePoint) button.classList.add('lesson-feature-point');
+      if (excludedLiberties.has(key)) button.setAttribute('aria-description', '斜向相邻，不算气');
       if (selectedGroup.has(key)) button.classList.add('group-selected');
       if (deadStones.has(key)) button.classList.add('dead-selected');
       button.disabled = game.finished || (game.scoring ? !stone : false);
@@ -370,7 +454,23 @@ function renderBoard() {
       if (liberties.has(key) && !stone) {
         const liberty = document.createElement('span');
         liberty.className = 'liberty-mark';
+        liberty.textContent = liberties.get(key);
+        liberty.setAttribute('aria-hidden', 'true');
         button.append(liberty);
+      }
+      if (key === incorrectPoint) {
+        const wrongMark = document.createElement('span');
+        wrongMark.className = 'liberty-wrong-mark';
+        wrongMark.textContent = '×';
+        wrongMark.setAttribute('aria-hidden', 'true');
+        button.append(wrongMark);
+      }
+      if (excludedLiberties.has(key)) {
+        const excludedMark = document.createElement('span');
+        excludedMark.className = 'liberty-not-mark';
+        excludedMark.textContent = '×';
+        excludedMark.setAttribute('aria-hidden', 'true');
+        button.append(excludedMark);
       }
       if (deadStones.has(key)) {
         const deadMark = document.createElement('span');
@@ -407,6 +507,19 @@ function appendLine(svg, x1, y1, x2, y2) {
   svg.append(line);
 }
 
+function appendFeatureLine(svg, x1, y1, x2, y2) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1);
+  line.setAttribute('y1', y1);
+  line.setAttribute('x2', x2);
+  line.setAttribute('y2', y2);
+  line.setAttribute('stroke', '#e45745');
+  line.setAttribute('stroke-width', '14');
+  line.setAttribute('stroke-linecap', 'round');
+  line.setAttribute('opacity', '.72');
+  svg.append(line);
+}
+
 function addBoardCoordinate(text, left, top, className) {
   const label = document.createElement('span');
   label.className = `board-coordinate ${className}`;
@@ -414,7 +527,7 @@ function addBoardCoordinate(text, left, top, className) {
   label.style.left = left;
   label.style.top = top;
   label.setAttribute('aria-hidden', 'true');
-  boardElement.append(label);
+  (lesson.id === 'liberties' ? lessonCoordinates : boardElement).append(label);
 }
 
 function showFeedback(text, state = '') {
@@ -486,8 +599,8 @@ function render() {
   renderBoard();
   renderScore();
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = game.scoring ? '终局数子' : game.finished ? '本节完成' : `${colorName(game.turn)}方行棋`;
-  boardHint.textContent = '9 路练习棋盘';
+  turnText.textContent = lesson.id === 'liberties' ? '观察与练习' : game.scoring ? '终局数子' : game.finished ? '本节完成' : `${colorName(game.turn)}方行棋`;
+  boardHint.textContent = `${game.size} 路练习棋盘`;
   counter.textContent = `${String(index + 1).padStart(2, '0')} / 08`;
   progressText.textContent = `第 ${index + 1} 节 / 共 8 节`;
   progressFill.style.width = `${((index + 1) / 8) * 100}%`;

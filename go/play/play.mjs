@@ -3,6 +3,7 @@ import { applyEngineMove, toEnginePosition } from '../ai-adapter.mjs';
 import { analyzePosition, getEngineInfo, initializeEngine } from '../engine-dist/go-engine.js';
 
 const boardElement = document.getElementById('goBoard');
+const boardCoordinates = document.getElementById('boardCoordinates');
 const turnStone = document.getElementById('turnStone');
 const turnText = document.getElementById('turnText');
 const gameModeTitle = document.getElementById('gameModeTitle');
@@ -298,6 +299,7 @@ function render() {
 
 function renderBoard() {
   boardElement.replaceChildren();
+  boardCoordinates.replaceChildren();
   boardElement.style.setProperty('--size', game.size);
   boardElement.setAttribute('aria-label', `${game.size} 路围棋棋盘`);
 
@@ -311,6 +313,11 @@ function renderBoard() {
     const offset = margin + index * step;
     addLine(grid, margin, offset, 1000 - margin, offset);
     addLine(grid, offset, margin, offset, 1000 - margin);
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    addCoordinate(coordinateName(index), position, '-10px');
+    addCoordinate(coordinateName(index), position, 'calc(100% + 10px)');
+    addCoordinate(game.size - index, '-10px', position);
+    addCoordinate(game.size - index, 'calc(100% + 10px)', position);
   }
   for (const row of starPoints(game.size)) {
     for (const col of starPoints(game.size)) {
@@ -360,6 +367,15 @@ function renderBoard() {
       boardElement.append(button);
     }
   }
+}
+
+function addCoordinate(text, left, top) {
+  const label = document.createElement('span');
+  label.className = 'board-coordinate';
+  label.style.left = left;
+  label.style.top = top;
+  label.textContent = text;
+  boardCoordinates.append(label);
 }
 
 function handleIntersection(row, col) {

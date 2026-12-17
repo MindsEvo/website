@@ -61,8 +61,10 @@ button { font: inherit; }
 .black-stone { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #5f6872, #111923 72%); box-shadow: 0 1px 2px rgba(0,0,0,.32); }
 .white-stone { border: 1px solid #aeb8bf; border-radius: 50%; background: radial-gradient(circle at 34% 27%, #fff, #e1e5e6 78%); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
 .board-size-label { margin-left: auto; color: #81909b; font-size: 10px; }
-.board-stage { width: min(100%, 620px); margin: 0 auto; padding: 6px; border: 1px solid #d1b276; border-radius: 3px; background: linear-gradient(135deg, #f0d7a1, var(--wood) 52%, #e1bc79); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24), 0 3px 8px rgba(74,54,22,.12); }
+.board-stage { --coordinate-space: 20px; position: relative; width: min(100%, 620px); margin: 0 auto; padding: var(--coordinate-space); border: 1px solid #d1b276; border-radius: 3px; background: linear-gradient(135deg, #f0d7a1, var(--wood) 52%, #e1bc79); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24), 0 3px 8px rgba(74,54,22,.12); }
 .go-board { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: linear-gradient(140deg, rgba(255,255,255,.12), transparent 42%, rgba(139,91,30,.05)); touch-action: manipulation; }
+.board-coordinates { position: absolute; inset: var(--coordinate-space); pointer-events: none; color: #59492f; font: 600 11px/1 Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.board-coordinate { position: absolute; transform: translate(-50%, -50%); }
 .go-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .intersection { position: absolute; z-index: 1; width: calc(100% / var(--size)); aspect-ratio: 1; padding: 0; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .intersection:hover:not(:disabled)::before { position: absolute; width: 25%; aspect-ratio: 1; border-radius: 50%; background: rgba(24,40,58,.17); content: ""; }
@@ -136,7 +138,7 @@ button { font: inherit; }
   .tool-button { min-width: 29px; height: 29px; padding: 0 6px; }
   .pass-tool { min-width: 60px; }
   .tool-help { font-size: 8px; }
-  .board-stage { padding: 4px; }
+  .board-stage { --coordinate-space: 18px; }
   .game-sidebar { display: block; }
   .move-section { border-top: 1px solid var(--line); border-left: 0; }
   .move-list { min-height: 95px; max-height: 200px; }

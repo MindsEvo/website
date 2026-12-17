@@ -50,17 +50,49 @@
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="lessonBoard" role="group" aria-label="基础规则练习棋盘"></div>
+          <div class="board-coordinates" id="lessonCoordinates" aria-hidden="true" hidden></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="练习棋局操作">
+        <div class="lesson-board-controls" id="lessonGameControls" role="group" aria-label="练习棋局操作">
           <button type="button" class="tool-button pass-tool" id="lessonPassButton"><span class="tool-icon" aria-hidden="true">Ⅱ</span><span>停着</span></button>
           <span class="lesson-captures"><span>黑提 <b id="lessonBlackCaptures">0</b></span><span>白提 <b id="lessonWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="lessonUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="lessonResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
+        <div id="boardLessonControls" class="liberty-controls" role="group" aria-label="棋盘与落子课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="boardLessonSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="boardLessonSpeed">1.00x</output></label>
+          <fieldset class="liberty-sizes"><legend>棋盘</legend>
+            <button type="button" data-board-size="9" aria-pressed="true">9路</button>
+            <button type="button" data-board-size="13" aria-pressed="false">13路</button>
+            <button type="button" data-board-size="19" aria-pressed="false">19路</button>
+          </fieldset>
+          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
+        </div>
+        <div id="libertyControls" class="liberty-controls" role="group" aria-label="教学播放与棋盘设置" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="libertySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="libertySpeed">1.00x</output></label>
+          <fieldset class="liberty-sizes"><legend>棋盘</legend>
+            <button type="button" data-board-size="9" aria-pressed="true">9路</button>
+            <button type="button" data-board-size="13" aria-pressed="false">13路</button>
+            <button type="button" data-board-size="19" aria-pressed="false">19路</button>
+          </fieldset>
+          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
+        </div>
         <p class="rule-note" id="lessonFeedback" role="status" aria-live="polite">选择一个交叉点试着落子。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="legacyLessonContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="lessonTitle">棋盘与落子</h2>
         <p class="lesson-intro" id="lessonIntro"></p>
@@ -89,6 +121,58 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="progressText">第 1 节 / 共 8 节</strong></div>
           <div class="progress-track"><span id="progressFill"></span></div>
+        </div>
+        </div>
+        <div id="boardLessonContent" hidden>
+          <div class="content-kicker">基础规则 · 互动课程</div>
+          <h2>棋盘与落子</h2>
+          <p class="lesson-intro">先认识棋盘坐标：用横向字母和纵向数字描述交叉点，再观察棋盘的线、边和角，练习按坐标落子。</p>
+          <p class="board-lesson-note"><strong>比赛与练习：</strong>正式比赛的标准棋盘是19路。本系统提供9路、13路和19路，建议从9路开始，逐步过渡到13路、19路。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="boardDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="boardPracticePrompt">选择一道练习，按提示在棋盘上落子。</p>
+            <div class="liberty-buttons" id="boardPractices"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="boardQuizzes"></div>
+            <div id="boardQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="libertyContent" hidden>
+          <div class="content-kicker">基础规则 · 互动样板</div>
+          <h2>气与棋串</h2>
+          <p class="lesson-intro">先看一看，再动手找气，最后回答问题。橙色圈表示要观察的棋子，绿色数字表示气，红叉表示选错。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="libertyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <div class="liberty-buttons" id="libertyPractices"></div>
+            <label class="liberty-example-picker" id="libertyExamplePicker" hidden>
+              <span>选择例子</span>
+              <select id="libertyPracticeExample" aria-label="选择练习例子"></select>
+            </label>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="libertyQuizzes"></div>
+            <div id="libertyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <details class="liberty-sources">
+            <summary>延伸学习资料</summary>
+            <a href="https://www.bilibili.com/video/BV1TM411h7Zb?p=2" target="_blank" rel="noopener noreferrer">少儿围棋：棋子的气（视频）</a>
+            <a href="https://www.britgo.org/intro/intro2.html" target="_blank" rel="noopener noreferrer">英国围棋协会：围棋入门（英文）</a>
+          </details>
         </div>
       </aside>
     </div>
