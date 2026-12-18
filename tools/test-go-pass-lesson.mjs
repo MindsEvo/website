@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import { createPassLesson } from '../go/academy/pass-lesson.mjs';
+
+class Element {
+  constructor() {
+    this.children = [];
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+    this.value = '';
+    this.textContent = '';
+    const classes = new Set();
+    this.classList = {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      contains: name => classes.has(name)
+    };
+  }
+  append(child) { this.children.push(child); }
+  replaceChildren(...children) { this.children = children; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+  click() { this.listeners.click?.(); }
+  querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
+}
+
+const ids = Object.fromEntries([
+  'passContent', 'passControls', 'passQuestion', 'passPracticePrompt', 'passPhase',
+  'passDemos', 'passPractices', 'passQuizzes'
+].map(id => [id, new Element()]));
+const controls = ids.passControls;
+const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'resume', 'confirm']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(actions)) button.dataset.action = action;
+const volume = { value: '80' };
+const speed = new Element();
+speed.value = '5';
+const speedValue = new Element();
+controls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return speed;
+  if (selector === '[data-speed-value]') return speedValue;
+  return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+const sizeButtons = [9, 13, 19].map(size => {
+  const button = new Element();
+  button.dataset.boardSize = String(size);
+  return button;
+});
+controls.querySelectorAll = () => sizeButtons;
+ids.passContent.querySelectorAll = () => [...ids.passDemos.children, ...ids.passPractices.children, ...ids.passQuizzes.children];
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+const spoken = [];
+const timers = new Map();
+let nextTimer = 0;
+globalThis.window = {
+  speechSynthesis: { cancel() {}, speak(utterance) { spoken.push(utterance); } },
+  setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
+  clearTimeout(id) { timers.delete(id); }
+};
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
+let board;
+let feedback;
+const lesson = createPassLesson({
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const control = button => controls.listeners.click({ target: { closest: () => button } });
+const help = action => ids.passContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+
+lesson.enter();
+assert.equal(board.board.flat().filter(Boolean).length, 0);
+assert.equal(spoken.length, 0);
+ids.passDemos.children[0].click();
+assert.equal(board.turn, 'B');
+assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
+speed.value = '10';
+speed.listeners.input();
+assert.equal(spoken.at(-1).rate, 1.6);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+const next = [...timers.values()][0];
+timers.clear();
+next();
+assert.equal(board.turn, 'W');
+assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
+assert.match(spoken.at(-1).text, /没有结束/);
+
+ids.passPractices.children[0].click();
+const beforePass = board.board.map(row => [...row]);
+lesson.handlePoint(8, 8);
+assert.equal(board.incorrect, '8,8');
+assert.equal(feedback.state, 'error');
+control(actions.pass);
+assert.deepEqual(board.board, beforePass);
+assert.equal(board.turn, 'W');
+assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
+assert.equal(actions.pass.disabled, true);
+lesson.handlePoint(4, 3);
+assert.equal(board.incorrect, '4,3');
+assert.equal(feedback.state, 'error');
+lesson.handlePoint(4, 4);
+assert.equal(board.board[4][4], 'W');
+assert.equal(board.turn, 'B');
+assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
+assert.equal(feedback.state, 'success');
+assert.match(spoken.at(-1).text, /E5/);
+control(actions.reset);
+control(actions.pass);
+help('answer');
+assert.equal(board.board[4][4], 'W');
+assert.match(feedback.text, /参考答案/);
+assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
+
+ids.passQuizzes.children[1].click();
+assert.equal(board.highlights.intersections.has('4,4'), true);
+ids.passQuestion.children[2].click();
+assert.equal(feedback.state, 'error');
+assert.equal(ids.passQuestion.children[2].classList.contains('answer-incorrect'), true);
+assert.equal(board.board[4][4], 'W');
+ids.passQuestion.children[1].click();
+assert.equal(feedback.state, 'success');
+assert.equal(ids.passQuestion.children[1].disabled, true);
+
+for (const sizeButton of sizeButtons) {
+  control(sizeButton);
+  const size = Number(sizeButton.dataset.boardSize);
+  const middle = Math.floor(size / 2);
+  ids.passPractices.children[0].click();
+  control(actions.pass);
+  lesson.handlePoint(middle, middle);
+  assert.equal(board.board[middle][middle], 'W');
+  assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
+
+  ids.passPractices.children[1].click();
+  control(actions.pass);
+  assert.equal(board.turn, 'W');
+  assert.equal(board.scoring, false);
+  assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
+  control(actions.pass);
+  assert.equal(board.scoring, true);
+  assert.equal(board.finished, false);
+  assert.match(ids.passPhase.textContent, /2 次 · 数子阶段/);
+  assert.match(feedback.text, /还没有宣布胜负/);
+
+  ids.passPractices.children[2].click();
+  assert.equal(board.scoring, true);
+  control(actions.resume);
+  assert.equal(board.scoring, false);
+  assert.equal(board.finished, false);
+  assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
+
+  ids.passPractices.children[3].click();
+  assert.equal(board.scoring, true);
+  control(actions.confirm);
+  assert.equal(board.scoring, false);
+  assert.equal(board.finished, true);
+  assert.match(ids.passPhase.textContent, /已确认结束（示意）/);
+  assert.match(feedback.text, /不计算胜负/);
+  control(actions.reset);
+  assert.equal(board.scoring, true);
+  assert.equal(board.finished, false);
+}
+ids.passDemos.children[2].click();
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+lesson.leave();
+assert.equal(timers.size, 0);
+console.log('Go pass lesson passed: demonstrations, pass counting, scoring, resume, quizzes and board sizes.');

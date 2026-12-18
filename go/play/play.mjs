@@ -1,6 +1,7 @@
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createGame, finishScoring, getGroupStones, playStone, passTurn, undoMove, redoMove, resumeAfterScoring } from '../core.mjs';
 import { applyEngineMove, toEnginePosition } from '../ai-adapter.mjs';
 import { analyzePosition, getEngineInfo, initializeEngine } from '../engine-dist/go-engine.js';
+import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 
 const boardElement = document.getElementById('goBoard');
 const boardCoordinates = document.getElementById('boardCoordinates');
@@ -9,6 +10,8 @@ const turnText = document.getElementById('turnText');
 const gameModeTitle = document.getElementById('gameModeTitle');
 const gameStatus = document.getElementById('gameStatus');
 const boardSizeLabel = document.getElementById('boardSizeLabel');
+const boardSizeSelect = document.getElementById('boardSizeSelect');
+const komiSelect = document.getElementById('komiSelect');
 const blackCaptures = document.getElementById('blackCaptures');
 const whiteCaptures = document.getElementById('whiteCaptures');
 const moveCount = document.getElementById('moveCount');
@@ -29,7 +32,10 @@ const neutralAreaScore = document.getElementById('neutralAreaScore');
 const scoreResultElement = document.getElementById('scoreResult');
 const confirmScoreButton = document.getElementById('confirmScoreButton');
 const resumeGameButton = document.getElementById('resumeGameButton');
-let game = createGame(9);
+const initialSettings = loadGoSettings();
+let game = createGame(initialSettings.size);
+let komi = initialSettings.komi;
+populateKomiOptions(komiSelect);
 let mode = 'manual';
 let engineInitPromise = null;
 let aiRequestToken = 0;
@@ -45,7 +51,7 @@ aiAiModeButton.addEventListener('click', () => setMode('ai-ai'));
 aiRunButton.addEventListener('click', toggleAiAutoplay);
 confirmScoreButton.addEventListener('click', () => {
   if (!game.scoring) return;
-  finalScore = calculateAreaScore(game.board, game.size, deadStones);
+  finalScore = calculateAreaScore(game.board, game.size, deadStones, komi);
   finishScoring(game);
   render();
   ruleNote.textContent = resultText(finalScore);
@@ -59,18 +65,33 @@ resumeGameButton.addEventListener('click', () => {
   maybeRequestAiMove();
 });
 
-document.querySelectorAll('[data-size]').forEach(button => {
-  button.addEventListener('click', () => {
-    const size = Number(button.dataset.size);
-    if (!BOARD_SIZES.includes(size) || size === game.size) return;
-    cancelAiWork();
-    aiAutoplay = false;
-    deadStones.clear();
-    finalScore = null;
-    game = createGame(size);
-    render();
-    ruleNote.textContent = `已开始新的 ${size} 路棋局。切换棋盘尺寸会重置当前棋局。`;
-  });
+boardSizeSelect.addEventListener('change', () => {
+  const size = Number(boardSizeSelect.value);
+  if (!BOARD_SIZES.includes(size)) throw new Error('不支持的棋盘尺寸。');
+  if (size === game.size) return;
+  cancelAiWork();
+  aiAutoplay = false;
+  deadStones.clear();
+  finalScore = null;
+  game = createGame(size);
+  komi = defaultKomi(size);
+  const saved = saveGoSettings(size, komi);
+  render();
+  ruleNote.textContent = `已开始新的 ${size} 路棋局，白贴 ${komi} 目。切换棋盘尺寸会重置当前棋局。${saved ? '' : '设置未能保存到其他页面。'}`;
+});
+
+komiSelect.addEventListener('change', () => {
+  const value = Number(komiSelect.value);
+  if (!KOMI_OPTIONS.includes(value)) throw new Error('不支持的贴目设置。');
+  if (isKomiLocked()) {
+    komiSelect.value = String(komi);
+    ruleNote.textContent = '棋局开始后贴目已锁定，请先重新开始棋局。';
+    return;
+  }
+  komi = value;
+  const saved = saveGoSettings(game.size, komi);
+  render();
+  ruleNote.textContent = `本局白贴 ${komi} 目。${saved ? '' : '设置未能保存到其他页面。'}`;
 });
 
 passButton.addEventListener('click', () => {
@@ -207,6 +228,10 @@ function isAiControlledTurn() {
   return isAiTurn() || isAiAiRunning();
 }
 
+function isKomiLocked() {
+  return game.moves.length > 0 || game.redoStack.length > 0 || game.scoring || game.finished || aiAutoplay || Boolean(cancelActiveAiRequest);
+}
+
 function maybeRequestAiMove() {
   if (!isAiControlledTurn() || !engineInitPromise || cancelActiveAiRequest) return;
   const token = ++aiRequestToken;
@@ -231,7 +256,7 @@ function maybeRequestAiMove() {
   ruleNote.textContent = '本地 AI 正在思考…';
   render();
   const movingColor = game.turn;
-  analyzePosition(toEnginePosition(game), signal).then(analysis => {
+  analyzePosition(toEnginePosition(game, komi), signal).then(analysis => {
     if (token !== aiRequestToken || !isAiControlledTurn()) return;
     const result = applyEngineMove(game, analysis);
     if (!result) throw new Error('引擎未返回合法着法');
@@ -292,9 +317,10 @@ function render() {
   aiRunButton.querySelector('.tool-icon').textContent = aiAutoplay ? 'Ⅱ' : '▶';
   aiRunButton.querySelector('span:last-child').textContent = aiAutoplay ? '暂停 AI' : game.moves.length ? '继续 AI' : '开始 AI';
   boardSizeLabel.textContent = `${game.size} 路`;
-  document.querySelectorAll('[data-size]').forEach(button => {
-    button.setAttribute('aria-pressed', String(Number(button.dataset.size) === game.size));
-  });
+  boardSizeSelect.value = String(game.size);
+  komiSelect.value = String(komi);
+  komiSelect.disabled = isKomiLocked();
+  komiSelect.title = komiSelect.disabled ? '对局开始后锁定，请重新开始后修改' : '选择白方贴目';
 }
 
 function renderBoard() {
@@ -416,7 +442,7 @@ function renderScorePanel() {
   const visible = game.scoring || Boolean(finalScore);
   scorePanel.hidden = !visible;
   if (!visible) return;
-  const score = finalScore || calculateAreaScore(game.board, game.size, deadStones);
+  const score = finalScore || calculateAreaScore(game.board, game.size, deadStones, komi);
   blackAreaScore.textContent = `${score.blackArea} 目`;
   whiteAreaScore.textContent = `${score.whiteArea} + ${score.komi.toFixed(1)} = ${score.whiteScore.toFixed(1)} 目`;
   neutralAreaScore.textContent = `${score.neutralPoints} 目`;
@@ -442,7 +468,7 @@ function toggleDeadGroup(row, col) {
 
 function resultText(score) {
   if (!score.winner) return `和棋：黑 ${score.blackScore.toFixed(1)} 目，白 ${score.whiteScore.toFixed(1)} 目。`;
-  return `${colorName(score.winner)}方胜 ${score.difference.toFixed(1)} 目（黑 ${score.blackScore.toFixed(1)}，白 ${score.whiteScore.toFixed(1)}，含 7.5 贴目）。`;
+  return `${colorName(score.winner)}方胜 ${score.difference.toFixed(1)} 目（黑 ${score.blackScore.toFixed(1)}，白 ${score.whiteScore.toFixed(1)}，含 ${score.komi.toFixed(1)} 贴目）。`;
 }
 
 function renderMoves() {

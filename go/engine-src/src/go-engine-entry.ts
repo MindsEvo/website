@@ -21,6 +21,7 @@ export function analyzePosition(args: {
   board: BoardState;
   currentPlayer: Player;
   moveHistory: Move[];
+  komi: number;
   previousBoard?: BoardState;
   previousPreviousBoard?: BoardState;
 }, signal?: { aborted: boolean; addAbortListener(listener: () => void): () => void }): Promise<Awaited<ReturnType<typeof client.analyze>>> {
@@ -29,7 +30,6 @@ export function analyzePosition(args: {
     signal,
     modelUrl,
     rules: 'chinese',
-    komi: 7.5,
     visits: 64,
     maxTimeMs: 1800,
     batchSize: 8,

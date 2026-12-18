@@ -38,6 +38,10 @@ button { font: inherit; }
 .mode-option.is-active { cursor: default; }
 .mode-option:not(:disabled):not(.is-active) { cursor: pointer; }
 .size-picker button { min-width: 44px; }
+.size-control label { display: inline-flex; align-items: center; gap: 5px; }
+.size-control select { min-height: 31px; max-width: 84px; border: 1px solid #dfe6e9; border-radius: 4px; background: #f4f7f8; color: #526675; font: inherit; font-size: 12px; }
+.size-control select:focus-visible { outline: 2px solid #e1795c; outline-offset: 2px; }
+.size-control select:disabled { color: #7d8b91; background: #edf1f1; }
 .segmented-control button:focus-visible, .tool-button:focus-visible, .intersection:focus-visible { outline: 2px solid #e1795c; outline-offset: 2px; }
 .control-panel-tools { min-height: 37px; display: flex; align-items: center; gap: 5px; }
 .tool-button { min-width: 32px; height: 29px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #dfe6e9; border-radius: 4px; background: #fff; color: #526675; font-size: 10px; font-weight: 800; cursor: pointer; }
@@ -127,7 +131,7 @@ button { font: inherit; }
   .back-link { padding: 6px 7px; font-size: 9px; }
   .board-panel { padding: 9px 8px 9px; }
   .go-control-panel { margin-bottom: 5px; padding-bottom: 6px; }
-  .control-panel-row { min-height: 39px; gap: 5px; }
+  .control-panel-row { min-height: 39px; flex-wrap: wrap; gap: 5px; }
   .mode-control, .size-control { gap: 4px; }
   .control-label { font-size: 8px; }
   .segmented-control { min-height: 29px; padding: 2px; }

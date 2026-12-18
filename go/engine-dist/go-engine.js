@@ -1,4 +1,4 @@
-function y() {
+function f() {
   try {
     const i = globalThis.Worker;
     return typeof i == "function" ? i : null;
@@ -14,12 +14,12 @@ class l extends Error {
 }
 class m {
   constructor() {
-    if (this.nextId = 1, this.pendingInit = null, this.pending = /* @__PURE__ */ new Map(), this.pendingEval = /* @__PURE__ */ new Map(), this.pendingEvalBatch = /* @__PURE__ */ new Map(), this.backend = null, this.modelName = null, this.lastLoggedBackendNote = null, this.backendNote = null, this.lastLoggedEngineLabel = null, this.lastHumanPolicyError = null, this.crashed = null, !y())
+    if (this.nextId = 1, this.pendingInit = null, this.pending = /* @__PURE__ */ new Map(), this.pendingEval = /* @__PURE__ */ new Map(), this.pendingEvalBatch = /* @__PURE__ */ new Map(), this.backend = null, this.modelName = null, this.lastLoggedBackendNote = null, this.backendNote = null, this.lastLoggedEngineLabel = null, this.lastHumanPolicyError = null, this.crashed = null, !f())
       throw new Error("Browser Worker API is unavailable; KataGo analysis cannot run in this browser context.");
     try {
       this.worker = new Worker(new URL(
         /* @vite-ignore */
-        "" + new URL("assets/worker-C8Wf116G.js", import.meta.url).href,
+        "" + new URL("assets/worker-96dVMhkp.js", import.meta.url).href,
         import.meta.url
       ), { type: "module" });
     } catch (e) {
@@ -126,8 +126,8 @@ class m {
     if (this.pendingInit) return this.pendingInit.promise;
     if (this.crashed) return Promise.reject(this.crashed);
     let t, o;
-    const r = new Promise((a, f) => {
-      t = a, o = f;
+    const r = new Promise((a, y) => {
+      t = a, o = y;
     });
     this.pendingInit = { promise: r, resolve: t, reject: o };
     const s = { type: "katago:init", modelUrl: e, backend: n };
@@ -287,7 +287,6 @@ function P(i, e) {
     signal: e,
     modelUrl: h,
     rules: "chinese",
-    komi: 7.5,
     visits: 64,
     maxTimeMs: 1800,
     batchSize: 8,

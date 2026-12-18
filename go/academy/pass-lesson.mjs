@@ -1,0 +1,419 @@
+import { BLACK, WHITE, createEmptyBoard, createGame, finishScoring, passTurn, playStone, resumeAfterScoring } from '../core.mjs';
+
+const demos = [
+  { label: '一次停着', stages: [0, 1] },
+  { label: '落子后重新计数', stages: [1, 2] },
+  { label: '连续停着进入数子', stages: [2, 3, 4] },
+  { label: '有争议时恢复对弈', stages: [4, 6] },
+  { label: '确认结果后结束', stages: [4, 5] }
+];
+
+const practices = [
+  { label: '停着后继续落子', stage: 0, actions: ['pass', 'point'] },
+  { label: '双方连续停着', stage: 2, actions: ['pass', 'pass'] },
+  { label: '恢复对弈', stage: 4, actions: ['resume'] },
+  { label: '确认结果', stage: 4, actions: ['confirm'] }
+];
+
+const quizzes = [
+  {
+    label: '一次停着', stage: 0, result: 1,
+    question: '黑方停着一次后，棋局立即结束吗？',
+    answers: ['没有结束，轮到白方', '立即结束，直接宣布胜负'], correct: 0
+  },
+  {
+    label: '落子后计数', stage: 1, result: 2,
+    question: '黑方停着后，白方选择落子，连续停着次数怎样变化？',
+    answers: ['清零，棋局继续', '仍然算一次，下一次停着就结束'], correct: 0
+  },
+  {
+    label: '连续停着', stage: 3, result: 4,
+    question: '黑白双方连续停着后，本系统进入什么阶段？',
+    answers: ['立即自动宣布胜负', '进入数子，先确认死活和结果'], correct: 1
+  },
+  {
+    label: '死活有争议', stage: 4, result: 6,
+    question: '进入数子后，双方对死活有争议，可以怎么办？',
+    answers: ['恢复对弈，继续处理', '必须立即确认结果'], correct: 0
+  }
+];
+
+const key = (row, col) => `${row},${col}`;
+
+export function createPassLesson({ setBoard, setFeedback }) {
+  const content = document.getElementById('passContent');
+  const controls = document.getElementById('passControls');
+  const prompt = document.getElementById('passPracticePrompt');
+  const questionElement = document.getElementById('passQuestion');
+  const phaseElement = document.getElementById('passPhase');
+  const playButton = controls.querySelector('[data-action="play"]');
+  const voiceButton = controls.querySelector('[data-action="voice"]');
+  const speed = controls.querySelector('[data-setting="speed"]');
+  const volume = controls.querySelector('[data-setting="volume"]');
+  const speedValue = controls.querySelector('[data-speed-value]');
+  let size = 9;
+  let mode = 'none';
+  let index = 0;
+  let step = 0;
+  let practiceStep = 0;
+  let complete = false;
+  let game;
+  let playing = false;
+  let voice = true;
+  let sequence = 0;
+  let timer = null;
+  let activeSpeech = null;
+
+  function rate() {
+    const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
+    return value <= 5 ? 0.55 + (value - 1) * (0.45 / 4) : 1 + (value - 5) * (0.6 / 5);
+  }
+
+  function point() {
+    const middle = Math.floor(size / 2);
+    return [middle, middle];
+  }
+
+  function coordinate([row, col]) {
+    return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
+  }
+
+  function apply(gameState, action) {
+    let ok;
+    if (action === 'pass') ok = passTurn(gameState);
+    else if (action === 'point') ok = playStone(gameState, ...point());
+    else if (action === 'resume') ok = resumeAfterScoring(gameState);
+    else if (action === 'confirm') ok = finishScoring(gameState);
+    else throw new Error('未知的停着课程操作。');
+    if (!ok) throw new Error(`停着课程示例操作不合法：${action}。`);
+  }
+
+  function makeGame(stage) {
+    const board = createEmptyBoard(size);
+    const [row, col] = point();
+    board[row][col - 1] = BLACK;
+    board[row][col + 1] = WHITE;
+    const gameState = createGame(size, { board, turn: BLACK });
+    if (stage >= 1) apply(gameState, 'pass');
+    if (stage >= 2) apply(gameState, 'point');
+    if (stage >= 3) apply(gameState, 'pass');
+    if (stage >= 4) apply(gameState, 'pass');
+    if (stage === 5) apply(gameState, 'confirm');
+    if (stage === 6) apply(gameState, 'resume');
+    return gameState;
+  }
+
+  function publish(gameState, wrong = null, markPoint = false) {
+    const last = gameState.lastMove;
+    setBoard({
+      size, board: gameState.board, turn: gameState.turn, scoring: gameState.scoring, finished: gameState.finished,
+      selected: last ? new Set([key(last.row, last.col)]) : new Set(), liberties: new Set(), incorrect: wrong,
+      highlights: { horizontal: null, vertical: null, border: false,
+        intersections: markPoint ? new Set([key(...point())]) : new Set(), coordinates: new Set() }
+    });
+    const phase = gameState.finished ? '已确认结束（示意）' : gameState.scoring ? '数子阶段' : '对弈中';
+    phaseElement.textContent = `连续停着：${gameState.consecutivePasses} 次 · ${phase}`;
+  }
+
+  function description(stage) {
+    switch (stage) {
+      case 0: return '这是规则示例。轮到黑方，可以落子，也可以选择停着，把这一手让给白方。';
+      case 1: return '黑方停着一次，棋局没有结束。连续停着是一次，现在轮到白方。';
+      case 2: return `白方在 ${coordinate(point())} 落子，连续停着次数清零，棋局继续，轮到黑方。`;
+      case 3: return '假设双方认为不必继续落子。黑方先停着一次，现在轮到白方，棋局还没有结束。';
+      case 4: return '白方接着停着，双方连续停着两次，进入数子阶段。先确认死活和结果，还没有宣布胜负。';
+      case 5: return '假设双方已经确认死活和数子结果。确认结果后，这局棋才正式结束。这里只演示流程，不计算胜负。';
+      case 6: return '如果双方对死活有争议，可以恢复对弈，继续处理棋局；连续停着次数重新归零。';
+      default: throw new Error('未知的停着课程步骤。');
+    }
+  }
+
+  function stop() {
+    playing = false;
+    sequence += 1;
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    activeSpeech = null;
+    playButton.textContent = '▶ 播放';
+  }
+
+  function speak(text, kind, token, onEnd, onError) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-CN';
+    utterance.volume = Number(volume.value) / 100;
+    utterance.rate = rate();
+    activeSpeech = { text, kind };
+    utterance.onend = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onEnd?.();
+    };
+    utterance.onerror = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onError?.();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function say(text, state = '') {
+    setFeedback(text, state);
+    if (!voice) return;
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`, state);
+      return;
+    }
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    speak(text, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
+  }
+
+  function updateButtons() {
+    for (const button of content.querySelectorAll('[data-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+    }
+    for (const button of controls.querySelectorAll('[data-board-size]')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
+    }
+    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demos[index].stages.length - 1;
+    playButton.disabled = mode !== 'demo';
+    const expected = mode === 'practice' && !complete ? practices[index].actions[practiceStep] : null;
+    for (const action of ['pass', 'resume', 'confirm']) {
+      controls.querySelector(`[data-action="${action}"]`).disabled = expected !== action;
+    }
+  }
+
+  function showDemo() {
+    const stage = demos[index].stages[step];
+    publish(makeGame(stage), null, stage === 1 && index === 1);
+    const text = description(stage);
+    setFeedback(`${step + 1} / ${demos[index].stages.length}：${text}`);
+    updateButtons();
+    return text;
+  }
+
+  function scheduleNext(token) {
+    if (!playing || token !== sequence) return;
+    if (step === demos[index].stages.length - 1) {
+      stop();
+      return;
+    }
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (!playing || token !== sequence) return;
+      step += 1;
+      narrate(showDemo());
+    }, 900 / rate());
+  }
+
+  function narrate(text) {
+    const token = sequence;
+    if (!voice) {
+      scheduleNext(token);
+      return;
+    }
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
+      scheduleNext(token);
+      return;
+    }
+    speak(text, 'demo', token, () => scheduleNext(token), () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      scheduleNext(token);
+    });
+  }
+
+  function start() {
+    if (mode !== 'demo') return;
+    stop();
+    if (step === demos[index].stages.length - 1) step = 0;
+    playing = true;
+    playButton.textContent = 'Ⅱ 暂停';
+    narrate(showDemo());
+  }
+
+  function practiceText() {
+    if (index === 0) return practiceStep === 0
+      ? '轮到黑方，请点击“停着”。'
+      : `轮到白方，请在 ${coordinate(point())} 落子，看看连续停着次数怎样变化。`;
+    if (index === 1) return '假设双方认为不必再落子，请让黑白双方连续停着。';
+    if (index === 2) return '双方对死活有争议，请选择“恢复对弈”。';
+    return '假设双方已确认死活和数子结果，请选择“确认结束”（本题只模拟流程）。';
+  }
+
+  function showPractice() {
+    game = makeGame(practices[index].stage);
+    practiceStep = 0;
+    complete = false;
+    prompt.textContent = practiceText();
+    publish(game);
+    say(prompt.textContent);
+    updateButtons();
+  }
+
+  function showQuiz() {
+    const quiz = quizzes[index];
+    publish(makeGame(quiz.stage), null, index === 1);
+    questionElement.replaceChildren();
+    const question = document.createElement('p');
+    question.textContent = index === 1 ? `${quiz.question}（${coordinate(point())}）` : quiz.question;
+    questionElement.append(question);
+    quiz.answers.forEach((answer, answerIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = answer;
+      button.addEventListener('click', () => {
+        const correct = answerIndex === quiz.correct;
+        for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
+        button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
+        publish(makeGame(quiz.result));
+        say(`${correct ? '答对了！' : '再想一想。'}${description(quiz.result)}`, correct ? 'success' : 'error');
+        if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
+      });
+      questionElement.append(button);
+    });
+    setFeedback('请选择一个答案。');
+    updateButtons();
+  }
+
+  function select(nextMode, nextIndex = 0) {
+    stop();
+    mode = nextMode;
+    index = nextIndex;
+    step = 0;
+    complete = false;
+    questionElement.replaceChildren();
+    if (mode === 'demo') start();
+    else if (mode === 'practice') showPractice();
+    else if (mode === 'quiz') showQuiz();
+    else {
+      setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      phaseElement.textContent = '请选择学习内容';
+      prompt.textContent = '选择一道练习，体验停着和终局流程。';
+      setFeedback('请选择一个动态观察主题，或选择一道练习题。');
+      updateButtons();
+    }
+  }
+
+  function completeAction(action) {
+    if (mode !== 'practice' || complete || practices[index].actions[practiceStep] !== action) return;
+    apply(game, action);
+    practiceStep += 1;
+    complete = practiceStep === practices[index].actions.length;
+    publish(game);
+    if (complete) {
+      const resultStages = [2, 4, 6, 5];
+      prompt.textContent = '练习完成。点击重置可以再试一次。';
+      say(`答对了！${description(resultStages[index])}`, 'success');
+    } else {
+      prompt.textContent = practiceText();
+      const text = action === 'pass' && index === 0 ? `${description(1)}${prompt.textContent}` : `${description(3)}${prompt.textContent}`;
+      say(text);
+    }
+    updateButtons();
+  }
+
+  for (const [id, items, itemMode] of [
+    ['passDemos', demos, 'demo'], ['passPractices', practices, 'practice'], ['passQuizzes', quizzes, 'quiz']
+  ]) {
+    items.forEach((item, itemIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.dataset.mode = itemMode;
+      button.dataset.index = itemIndex;
+      button.addEventListener('click', () => select(itemMode, itemIndex));
+      document.getElementById(id).append(button);
+    });
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.boardSize) {
+      size = Number(button.dataset.boardSize);
+      select(mode, index);
+      return;
+    }
+    const action = button.dataset.action;
+    if (action === 'reset') select(mode, index);
+    if (action === 'play') {
+      if (playing) stop();
+      else start();
+    }
+    if (action === 'previous' || action === 'next') {
+      stop();
+      step += action === 'next' ? 1 : -1;
+      narrate(showDemo());
+    }
+    if (action === 'voice') {
+      const wasPlaying = playing;
+      stop();
+      voice = !voice;
+      voiceButton.setAttribute('aria-pressed', String(voice));
+      voiceButton.textContent = voice ? '语音开' : '语音关';
+      if (wasPlaying) {
+        playing = true;
+        playButton.textContent = 'Ⅱ 暂停';
+        narrate(showDemo());
+      }
+    }
+    if (['pass', 'resume', 'confirm'].includes(action)) completeAction(action);
+  });
+
+  speed.addEventListener('input', () => {
+    speedValue.textContent = `${rate().toFixed(2)}x`;
+    if (!activeSpeech) return;
+    const { text, kind } = activeSpeech;
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    activeSpeech = null;
+    speak(text, kind, token, kind === 'demo' && playing ? () => scheduleNext(token) : null, () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      if (kind === 'demo' && playing) scheduleNext(token);
+    });
+  });
+
+  content.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    if (mode !== 'practice') {
+      say('请先选择一道操作练习。');
+      return;
+    }
+    if (action === 'hint') {
+      say(practiceText());
+    } else if (action === 'answer') {
+      while (practiceStep < practices[index].actions.length) {
+        apply(game, practices[index].actions[practiceStep]);
+        practiceStep += 1;
+      }
+      complete = true;
+      publish(game);
+      const resultStages = [2, 4, 6, 5];
+      say(`参考答案：${description(resultStages[index])}点击重置可以再试一次。`);
+      updateButtons();
+    }
+  });
+
+  speedValue.textContent = `${rate().toFixed(2)}x`;
+  return {
+    enter() {
+      size = 9;
+      select('none');
+    },
+    leave: stop,
+    handlePoint(row, col) {
+      if (mode !== 'practice' || complete) return;
+      const expected = practices[index].actions[practiceStep];
+      if (expected !== 'point' || row !== point()[0] || col !== point()[1]) {
+        publish(game, key(row, col));
+        say(expected === 'point' ? `请在 ${coordinate(point())} 落子，再观察停着次数。` : `请先按提示操作。${practiceText()}`, 'error');
+        return;
+      }
+      completeAction('point');
+    }
+  };
+}

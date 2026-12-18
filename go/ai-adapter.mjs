@@ -2,13 +2,15 @@ import { BLACK, WHITE, playStone, passTurn } from './core.mjs';
 
 const engineColor = color => color === BLACK ? 'black' : 'white';
 
-export function toEnginePosition(game) {
+export function toEnginePosition(game, komi) {
+  if (!Number.isFinite(komi)) throw new Error('AI 分析需要有效的贴目。');
   const toBoard = board => board.map(row => row.map(stone => (
     stone === BLACK ? 'black' : stone === WHITE ? 'white' : null
   )));
 
   return {
     board: toBoard(game.board),
+    komi,
     currentPlayer: engineColor(game.turn),
     moveHistory: game.moves.map(move => ({
       x: move.pass ? -1 : move.col,

@@ -14,6 +14,13 @@ import {
 } from '../core.mjs';
 import { createBoardLesson } from './board-lesson.mjs';
 import { createLibertiesLesson } from './liberties-lesson.mjs';
+import { createCaptureLesson } from './capture-lesson.mjs';
+import { createSuicideLesson } from './suicide-lesson.mjs';
+import { createKoLesson } from './ko-lesson.mjs';
+import { createPassLesson } from './pass-lesson.mjs';
+import { createScoreLesson } from './score-lesson.mjs';
+import { createPracticeLesson } from './practice-lesson.mjs';
+import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
 const boardElement = document.getElementById('lessonBoard');
 const turnDot = document.getElementById('lessonTurnDot');
@@ -80,18 +87,14 @@ const LESSONS = [
     intro: '在本系统采用的规则中，不能下出让自己整块棋串无气、又没有提掉对方棋子的着法。',
     task: '选择一个练习情境，然后尝试目标交叉点。先预测是否合法，再观察规则检查结果。',
     explanation: '若落子同时提掉对方棋串，落子后腾出的空点会成为己方的气，因此那不是自杀着。',
-    options: [
-      { id: 'forbidden', label: '自杀禁入', description: '黑在四颗白棋围住的中心落子应被禁止。' },
-      { id: 'capture', label: '提子后可落', description: '黑占白棋最后一口气并提子，这一手合法。' }
-    ],
-    setup: variant => createGame(9, { board: variant === 'capture' ? suicideCapturePuzzle() : suicidePuzzle(), turn: BLACK })
+    setup: () => createGame(9)
   },
   {
     id: 'ko', title: '打劫', focus: '理解重复局面的限制',
     intro: '单劫中，提劫的一方不能让对手立即回提并还原刚才的棋盘局面。通常要先到别处找劫材、应劫，再回来争劫。',
     task: '黑先在 B7 提劫；随后试着让白棋立即在 B8 回提，观察规则如何阻止局面立刻重复。',
     explanation: '打劫不是禁止以后再提回，而是禁止立即还原同一个局面。此处练习的是单劫规则。',
-    setup: () => createGame(9, { board: koPuzzle(), turn: BLACK })
+    setup: () => createGame(9)
   },
   {
     id: 'pass', title: '停着与终局', focus: '区分回合结束与对局结束',
@@ -102,18 +105,10 @@ const LESSONS = [
   },
   {
     id: 'score', title: '数子与胜负', focus: '比较地盘并作出判断',
-    intro: '本系统采用中国数子法：计算棋盘上的棋子与被一方单独包围的空点。双方都接触到的中立点不计，白方另加 7.5 目贴目。',
-    task: '双方已停着。点击被包围的白棋标记死棋，观察死棋移除后，黑白地盘和胜负如何变化。',
+    intro: '本系统采用中国数子法：计算棋盘上的棋子与被一方单独包围的空点。双方都接触到的中立点不计，白方另加所选贴目。',
+    task: '观察棋子、围空、中立点和贴目，再练习确认死棋和比较胜负。',
     explanation: '死棋需要从终局局面中移除后再数子。提子数不另加到中国数子法的面积分中。',
-    setup: () => {
-      const board = createEmptyBoard(9);
-      for (const [row, col] of [[0, 1], [1, 0], [1, 2], [2, 1]]) board[row][col] = BLACK;
-      board[8][8] = WHITE;
-      const game = createGame(9, { board, turn: BLACK });
-      passTurn(game);
-      passTurn(game);
-      return game;
-    }
+    setup: () => createGame(9)
   },
   {
     id: 'practice', title: '综合练习', focus: '观察、预测、验证与说明',
@@ -131,9 +126,14 @@ let selectedGroup = new Set();
 let highlightedLiberties = new Set();
 let excludedLiberties = new Set();
 let incorrectPoint = null;
+let incorrectDescription = '选择错误';
 let highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
 let deadStones = new Set();
+let highlightedTerritory = new Map();
 let finalScore = null;
+let lessonKomi = defaultKomi(9);
+let practiceFreePlay = false;
+let practiceFreeSettings = null;
 const boardLesson = createBoardLesson({
   setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, incorrect, highlights }) {
     game = createGame(size, { board, turn });
@@ -158,6 +158,58 @@ const libertiesLesson = createLibertiesLesson({
   },
   setFeedback: showFeedback
 });
+const captureLesson = createCaptureLesson({
+  setBoard({ size, board, turn = BLACK, selected, liberties, incorrect }) {
+    game = createGame(size, { board, turn });
+    selectedGroup = selected || new Set();
+    highlightedLiberties = liberties || new Set();
+    excludedLiberties = new Set();
+    incorrectPoint = incorrect;
+    highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
+    render();
+  },
+  setFeedback: showFeedback
+});
+function setRuleLessonBoard({ size, board, turn = BLACK, selected, liberties, incorrect, highlights, markedDead, territory, incorrectDescription: description = '选择错误' }) {
+  game = createGame(size, { board, turn });
+  selectedGroup = selected || new Set();
+  highlightedLiberties = liberties || new Set();
+  excludedLiberties = new Set();
+  incorrectPoint = incorrect;
+  incorrectDescription = description;
+  deadStones = markedDead || new Set();
+  highlightedTerritory = territory || new Map();
+  highlightedBoardFeatures = highlights || { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
+  render();
+}
+const suicideLesson = createSuicideLesson({ setBoard: setRuleLessonBoard, setFeedback: showFeedback });
+const koLesson = createKoLesson({ setBoard: setRuleLessonBoard, setFeedback: showFeedback });
+const passLesson = createPassLesson({
+  setBoard(state) {
+    setRuleLessonBoard(state);
+    turnDot.hidden = Boolean(state.scoring || state.finished);
+    if (state.scoring) turnText.textContent = '数子阶段';
+    else if (state.finished) turnText.textContent = '模拟终局';
+  },
+  setFeedback: showFeedback
+});
+const scoreLesson = createScoreLesson({
+  setBoard(state) {
+    setRuleLessonBoard(state);
+    turnDot.hidden = true;
+    turnText.textContent = '数子示意';
+  },
+  setFeedback: showFeedback
+});
+const practiceLesson = createPracticeLesson({
+  setBoard(state) {
+    setRuleLessonBoard(state);
+    turnDot.hidden = Boolean(state.scoring || state.finished);
+    if (state.scoring) turnText.textContent = '数子阶段（示意）';
+    else if (state.finished) turnText.textContent = '模拟终局';
+  },
+  setFeedback: showFeedback
+});
 
 for (const button of document.querySelectorAll('[data-lesson]')) {
   button.addEventListener('click', () => selectLesson(button.dataset.lesson));
@@ -173,16 +225,32 @@ document.getElementById('lessonResetButton').addEventListener('click', resetLess
 mobileCourseBack.addEventListener('click', () => {
   boardLesson.leave();
   libertiesLesson.leave();
+  captureLesson.leave();
+  suicideLesson.leave();
+  koLesson.leave();
+  passLesson.leave();
+  scoreLesson.leave();
+  practiceLesson.leave();
   mobileCourseView = 'catalog';
   updateMobileCourseView();
   const currentLessonButton = document.querySelector('.lesson-nav-item.is-current');
   if (currentLessonButton) currentLessonButton.focus();
 });
+document.getElementById('practiceFreeButton').addEventListener('click', () => {
+  practiceFreeSettings = practiceLesson.getSettings();
+  practiceLesson.leave();
+  practiceFreePlay = true;
+  resetLesson();
+});
+document.getElementById('practiceReturnButton').addEventListener('click', () => {
+  practiceFreePlay = false;
+  resetLesson();
+});
 if (mobileLayout.addEventListener) mobileLayout.addEventListener('change', updateMobileCourseView);
 else mobileLayout.addListener(updateMobileCourseView);
 confirmScoreButton.addEventListener('click', () => {
   if (!game.scoring) return;
-  finalScore = calculateAreaScore(game.board, game.size, deadStones);
+  finalScore = calculateAreaScore(game.board, game.size, deadStones, lessonKomi);
   finishScoring(game);
   render();
   showFeedback(formatScore(finalScore), 'success');
@@ -205,7 +273,14 @@ function selectLesson(id) {
   }
   boardLesson.leave();
   libertiesLesson.leave();
+  captureLesson.leave();
+  suicideLesson.leave();
+  koLesson.leave();
+  passLesson.leave();
+  scoreLesson.leave();
+  practiceLesson.leave();
   lesson = next;
+  practiceFreePlay = false;
   variant = next.options?.[0]?.id || '';
   mobileCourseView = 'lesson';
   updateMobileCourseView();
@@ -222,27 +297,63 @@ function updateMobileCourseView() {
 function resetLesson() {
   const isBoard = lesson.id === 'board';
   const isLiberties = lesson.id === 'liberties';
-  const isInteractive = isBoard || isLiberties;
+  const isCapture = lesson.id === 'capture';
+  const isSuicide = lesson.id === 'suicide';
+  const isKo = lesson.id === 'ko';
+  const isPass = lesson.id === 'pass';
+  const isScore = lesson.id === 'score';
+  const isPractice = lesson.id === 'practice';
+  const isPracticeInteractive = isPractice && !practiceFreePlay;
+  const isInteractive = isBoard || isLiberties || isCapture || isSuicide || isKo || isPass || isScore || isPracticeInteractive;
   document.getElementById('legacyLessonContent').hidden = isInteractive;
   document.getElementById('boardLessonContent').hidden = !isBoard;
   document.getElementById('libertyContent').hidden = !isLiberties;
+  document.getElementById('captureContent').hidden = !isCapture;
+  document.getElementById('suicideContent').hidden = !isSuicide;
+  document.getElementById('koContent').hidden = !isKo;
+  document.getElementById('passContent').hidden = !isPass;
+  document.getElementById('scoreContent').hidden = !isScore;
+  document.getElementById('practiceContent').hidden = !isPracticeInteractive;
+  document.getElementById('practiceFreeBack').hidden = !isPractice || !practiceFreePlay;
+  document.getElementById('scoreSummary').hidden = true;
+  document.getElementById('practiceSummary').hidden = true;
   document.getElementById('lessonGameControls').hidden = isInteractive;
   document.getElementById('boardLessonControls').hidden = !isBoard;
   document.getElementById('libertyControls').hidden = !isLiberties;
-  lessonCoordinates.hidden = !isInteractive;
-  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
+  document.getElementById('captureControls').hidden = !isCapture;
+  document.getElementById('suicideControls').hidden = !isSuicide;
+  document.getElementById('koControls').hidden = !isKo;
+  document.getElementById('passControls').hidden = !isPass;
+  document.getElementById('scoreControls').hidden = !isScore;
+  document.getElementById('practiceControls').hidden = !isPracticeInteractive;
+  lessonCoordinates.hidden = !isInteractive && !isPractice;
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive || isPractice);
   game = lesson.setup(variant);
+  if (isPractice) {
+    const settings = practiceFreePlay ? practiceFreeSettings : loadGoSettings();
+    if (practiceFreePlay) game = createGame(settings.size);
+    lessonKomi = settings.komi;
+  }
   selectedGroup = new Set();
   highlightedLiberties = new Set();
   excludedLiberties = new Set();
   incorrectPoint = null;
+  incorrectDescription = '选择错误';
+  turnDot.hidden = false;
   highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   deadStones = new Set();
+  highlightedTerritory = new Map();
   finalScore = null;
   renderContent();
   render();
   if (isBoard) boardLesson.enter();
   else if (isLiberties) libertiesLesson.enter();
+  else if (isCapture) captureLesson.enter();
+  else if (isSuicide) suicideLesson.enter();
+  else if (isKo) koLesson.enter();
+  else if (isPass) passLesson.enter();
+  else if (isScore) scoreLesson.enter();
+  else if (isPracticeInteractive) practiceLesson.enter();
   else showFeedback(initialFeedback());
 }
 
@@ -280,9 +391,7 @@ function renderContent() {
 function initialFeedback() {
   if (lesson.id === 'score') return '双方已停着。观察当前分区，再试着标记白棋为死棋。';
   if (lesson.id === 'liberties') return '点击任一棋子，查看它所在棋串的共同气。';
-  if (lesson.id === 'ko') return '轮到黑方；目标是 B7。';
   if (lesson.id === 'capture') return '轮到黑方；白棋仅剩 E4 一口气。';
-  if (lesson.id === 'suicide') return lesson.options[0].description;
   return '选择棋盘交叉点开始练习。';
 }
 
@@ -315,36 +424,34 @@ function handlePoint(row, col) {
     return;
   }
 
-  if (lesson.id === 'capture' && !(row === 5 && col === 4)) {
-    showFeedback('先预测白棋最后一口气在哪里。提示：它在棋串的正下方。');
+  if (lesson.id === 'capture') {
+    captureLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'suicide') {
+    suicideLesson.handlePoint(row, col);
     return;
   }
   if (lesson.id === 'ko') {
-    const target = game.turn === BLACK ? [2, 1] : [1, 1];
-    if (row !== target[0] || col !== target[1]) {
-      showFeedback(game.turn === BLACK ? '本题先在 B7 提劫。' : '观察刚才被提的位置：白方若立即在 B8 回提，会还原刚才的局面。');
-      return;
-    }
-  }
-  if (lesson.id === 'suicide' && variant === 'forbidden' && !(row === 4 && col === 4)) {
-    showFeedback('请试中心点 E5：四周都是白棋，黑棋落下后会不会有气？');
+    koLesson.handlePoint(row, col);
     return;
   }
-  if (lesson.id === 'suicide' && variant === 'capture' && !(row === 5 && col === 4)) {
-    showFeedback('请在 E4 落子，堵住白棋最后一口气并提掉它。');
+  if (lesson.id === 'pass') {
+    passLesson.handlePoint(row, col);
     return;
   }
-
+  if (lesson.id === 'score') {
+    scoreLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'practice' && !practiceFreePlay) {
+    practiceLesson.handlePoint(row, col);
+    return;
+  }
   const capturedBefore = game.captures[game.turn];
   const movingColor = game.turn;
   if (!playStone(game, row, col)) {
-    if (lesson.id === 'suicide' && variant === 'forbidden' && row === 4 && col === 4) {
-      showFeedback('这手不合法：黑棋落下后没有气，也没有提掉白棋，因此是自杀着。');
-    } else if (lesson.id === 'ko' && game.turn === WHITE && row === 1 && col === 1) {
-      showFeedback('规则阻止了立即回提：这会还原刚才的棋盘局面。白方需要先到别处应对。');
-    } else {
-      showFeedback('这手不合法。先检查交叉点是否已占用，以及棋串落子后是否还有气。');
-    }
+    showFeedback('这手不合法。先检查交叉点是否已占用，以及棋串落子后是否还有气。');
     return;
   }
 
@@ -356,12 +463,6 @@ function handlePoint(row, col) {
     showFeedback(`正确，白方整串被提走，共 ${captured} 子。` , 'success');
   } else if (lesson.id === 'capture') {
     showFeedback('这手合法，但还没有提子。可以重置本节，再找白棋的最后一口气。');
-  } else if (lesson.id === 'suicide' && variant === 'capture' && captured > 0) {
-    showFeedback(`这手合法：黑棋提掉白棋 ${captured} 子后获得了气。`, 'success');
-  } else if (lesson.id === 'suicide') {
-    showFeedback('落子合法。观察棋串和气的变化，再试着完成本节目标。');
-  } else if (lesson.id === 'ko' && movingColor === BLACK) {
-    showFeedback('黑方提劫成功。轮到白方；立即在 B8 回提会被单劫规则禁止。');
   } else if (lesson.id === 'practice' && game.moves.filter(move => !move.pass).length >= 4) {
     showFeedback('已完成四手合法落子。还可以继续练习，或双方停着后进入数子。', 'success');
   } else {
@@ -372,12 +473,20 @@ function handlePoint(row, col) {
 function toggleDeadGroup(row, col) {
   const group = getGroupStones(game.board, row, col);
   if (!group.length) return;
-  const keys = group.map(pointKey);
+  const keys = group.map(({ row: groupRow, col: groupCol }) => `${groupRow},${groupCol}`);
   const remove = keys.every(key => deadStones.has(key));
   for (const key of keys) {
     if (remove) deadStones.delete(key);
     else deadStones.add(key);
   }
+}
+
+function clearScoringMarks() {
+  deadStones.clear();
+  finalScore = null;
+  selectedGroup.clear();
+  highlightedLiberties.clear();
+  incorrectPoint = null;
 }
 
 function renderBoard() {
@@ -418,7 +527,7 @@ function renderBoard() {
     svg.append(border);
   }
   const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
-  const stars = ['board', 'liberties'].includes(lesson.id)
+  const stars = ['board', 'liberties', 'capture', 'suicide', 'ko', 'pass', 'score', 'practice'].includes(lesson.id)
     ? starPoints.flatMap(row => starPoints.map(col => [row, col]))
     : starPoints.map(point => [point, point]);
   for (const [row, col] of stars) {
@@ -438,7 +547,7 @@ function renderBoard() {
   }
   for (let index = 0; index < game.size; index += 1) {
     const position = `${4 + (92 * index / (game.size - 1))}%`;
-    if (['board', 'liberties'].includes(lesson.id)) {
+    if (['board', 'liberties', 'capture', 'suicide', 'ko', 'pass', 'score', 'practice'].includes(lesson.id)) {
       const columnClass = highlightedCoordinateColumns.has(index) ? 'is-highlighted' : '';
       const rowClass = highlightedCoordinateRows.has(index) ? 'is-highlighted' : '';
       addBoardCoordinate(coordinateName(index), position, '-10px', columnClass);
@@ -463,7 +572,9 @@ function renderBoard() {
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
       const featurePoint = highlightedBoardFeatures.intersections?.has(key);
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${selectedGroup.has(key) ? '，目标棋串' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? '，重点交叉点' : ''}${key === incorrectPoint ? '，选择错误' : ''}`);
+      const owner = highlightedTerritory.get(key);
+      const ownerLabel = owner === BLACK ? '黑方空点' : owner === WHITE ? '白方空点' : owner === 'neutral' ? '中立点' : '';
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，目标棋串' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? '，重点交叉点' : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
       if (featurePoint) button.classList.add('lesson-feature-point');
       if (excludedLiberties.has(key)) button.setAttribute('aria-description', '斜向相邻，不算气');
       if (selectedGroup.has(key)) button.classList.add('group-selected');
@@ -475,6 +586,12 @@ function renderBoard() {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
+      }
+      if (owner && !stone) {
+        const areaMark = document.createElement('span');
+        areaMark.className = `score-area-mark ${owner === BLACK ? 'score-area-black' : owner === WHITE ? 'score-area-white' : 'score-area-neutral'}`;
+        areaMark.setAttribute('aria-hidden', 'true');
+        button.append(areaMark);
       }
       if (game.lastMove?.row === row && game.lastMove?.col === col) {
         const lastMark = document.createElement('span');
@@ -516,7 +633,8 @@ function renderBoard() {
 function renderScore() {
   scorePanel.hidden = !game.scoring && !game.finished;
   if (scorePanel.hidden) return;
-  const score = calculateAreaScore(game.board, game.size, deadStones);
+  const score = calculateAreaScore(game.board, game.size, deadStones, lessonKomi);
+  document.getElementById('lessonKomi').textContent = `白贴 ${score.komi} 目`;
   blackScoreText.textContent = `${score.blackArea} 目`;
   whiteScoreText.textContent = `${score.whiteArea} + ${score.komi.toFixed(1)} = ${score.whiteScore.toFixed(1)} 目`;
   neutralScoreText.textContent = `${score.neutralPoints} 目`;
@@ -575,7 +693,7 @@ function colorName(color) {
 
 function formatScore(score) {
   if (!score.winner) return `和棋：黑 ${score.blackScore.toFixed(1)} 目，白 ${score.whiteScore.toFixed(1)} 目。`;
-  return `${colorName(score.winner)}方胜 ${score.difference.toFixed(1)} 目（黑 ${score.blackScore.toFixed(1)}，白 ${score.whiteScore.toFixed(1)}，含 7.5 贴目）。`;
+  return `${colorName(score.winner)}方胜 ${score.difference.toFixed(1)} 目（黑 ${score.blackScore.toFixed(1)}，白 ${score.whiteScore.toFixed(1)}，含 ${score.komi.toFixed(1)} 贴目）。`;
 }
 
 function capturePuzzle() {
@@ -584,33 +702,6 @@ function capturePuzzle() {
   board[3][4] = BLACK;
   board[4][3] = BLACK;
   board[4][5] = BLACK;
-  return board;
-}
-
-function suicidePuzzle() {
-  const board = createEmptyBoard(9);
-  for (const [row, col] of [[3, 4], [4, 3], [4, 5], [5, 4]]) board[row][col] = WHITE;
-  return board;
-}
-
-function suicideCapturePuzzle() {
-  const board = createEmptyBoard(9);
-  board[4][4] = WHITE;
-  board[3][4] = BLACK;
-  board[4][3] = BLACK;
-  board[4][5] = BLACK;
-  return board;
-}
-
-function koPuzzle() {
-  const board = createEmptyBoard(9);
-  board[1][1] = WHITE;
-  board[0][1] = BLACK;
-  board[1][0] = BLACK;
-  board[1][2] = BLACK;
-  board[3][1] = WHITE;
-  board[2][0] = WHITE;
-  board[2][2] = WHITE;
   return board;
 }
 

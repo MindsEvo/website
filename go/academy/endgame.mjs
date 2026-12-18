@@ -10,8 +10,11 @@ import {
   playStone,
   undoMove
 } from '../core.mjs';
+import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
 const BOARD_SIZE = 9;
+const settings = loadGoSettings();
+const komi = settings.size === BOARD_SIZE ? settings.komi : defaultKomi(BOARD_SIZE);
 const COLUMNS = 'ABCDEFGHJ';
 const boardElement = document.getElementById('endgameBoard');
 const turnDot = document.getElementById('endgameTurnDot');
@@ -86,7 +89,7 @@ const LESSONS = [
   },
   {
     id: 'count', title: '终局数子', focus: '双方停着后确认地盘',
-    intro: '双方连续停着后进入数子。确认死棋与中立点后，按中国数子法统计双方地盘，白方另加 7.5 目贴目。',
+    intro: `双方连续停着后进入数子。确认死棋与中立点后，按中国数子法统计双方地盘，本例白方另加 ${komi} 目贴目。`,
     task: '双方依次点击“停着”两次，进入数子并查看黑白地盘、中立点与贴目。',
     explanation: '本练习局面没有待处理的死棋。真实对局若对死活有争议，应先协商或恢复对弈，再确认结果。',
     setup: () => createGame(BOARD_SIZE, { board: neutralStripBoard() }),
@@ -143,7 +146,7 @@ confirmScoreButton.addEventListener('click', () => {
   if (!game.scoring || !finishScoring(game)) return;
   completed = true;
   render();
-  showFeedback(formatScore(calculateAreaScore(game.board, game.size)), 'success');
+  showFeedback(formatScore(calculateAreaScore(game.board, game.size, new Set(), komi)), 'success');
 });
 
 function selectLesson(id) {
@@ -213,7 +216,7 @@ function handlePoint(row, col) {
     }
     highlightedStones = new Set([`${row},${col}`]);
     completed = true;
-    const score = calculateAreaScore(game.board, game.size);
+    const score = calculateAreaScore(game.board, game.size, new Set(), komi);
     render();
     showFeedback(`这个空点仍属中立。当前黑地 ${score.blackArea}、白地 ${score.whiteArea}、中立 ${score.neutralPoints} 点。`, 'success');
     return;
@@ -227,7 +230,7 @@ function handlePoint(row, col) {
     showFeedback(`本节关键点是 ${coordinateName(targetCol)}${game.size - targetRow}。`);
     return;
   }
-  const scoreBefore = lesson.result === 'area-value' ? calculateAreaScore(game.board, game.size) : null;
+  const scoreBefore = lesson.result === 'area-value' ? calculateAreaScore(game.board, game.size, new Set(), komi) : null;
   if (!playStone(game, row, col)) {
     showFeedback('这手不合法。检查目标点是否空着，以及落子后棋串是否有气。');
     return;
@@ -236,7 +239,7 @@ function handlePoint(row, col) {
   completed = true;
   render();
   if (lesson.result === 'area-value') {
-    const scoreAfter = calculateAreaScore(game.board, game.size);
+    const scoreAfter = calculateAreaScore(game.board, game.size, new Set(), komi);
     showFeedback(`黑方地盘从 ${scoreBefore.blackArea} 增至 ${scoreAfter.blackArea}，增加 ${scoreAfter.blackArea - scoreBefore.blackArea} 目；中立点减少 ${scoreBefore.neutralPoints - scoreAfter.neutralPoints} 个。`, 'success');
   } else {
     showFeedback('官子落子完成。比较局面时要继续考虑对方最有力的应手。', 'success');
@@ -294,7 +297,8 @@ function render() {
 }
 
 function renderScorePanel() {
-  const score = calculateAreaScore(game.board, game.size);
+  const score = calculateAreaScore(game.board, game.size, new Set(), komi);
+  document.getElementById('endgameKomi').textContent = `白贴 ${score.komi} 目`;
   blackAreaText.textContent = `${score.blackArea} 目`;
   whiteAreaText.textContent = `${score.whiteArea} + ${score.komi} = ${score.whiteScore} 目`;
   neutralText.textContent = `${score.neutralPoints} 目`;

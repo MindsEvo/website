@@ -1,0 +1,417 @@
+import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+
+const examples = [
+  {
+    label: '中央禁入点', anchor: 'center', move: [0, 0],
+    stones: [[-1, 0, WHITE], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    legal: false,
+    reason: '黑棋落下后没有气，也不能提走白棋，因此这里是黑方禁入点。'
+  },
+  {
+    label: '边上禁入点', anchor: 'top', move: [0, 0],
+    stones: [[0, -1, WHITE], [0, 1, WHITE], [1, 0, WHITE]],
+    legal: false,
+    reason: '棋盘外没有气；黑棋落下后无气，也不能提子，因此这里是黑方禁入点。'
+  },
+  {
+    label: '角上禁入点', anchor: 'corner', move: [0, 0],
+    stones: [[0, 1, WHITE], [1, 0, WHITE]],
+    legal: false,
+    reason: '角上只有两个相邻交叉点。黑棋落下后无气，也不能提子，因此这里是黑方禁入点。'
+  },
+  {
+    label: '提子后可以落', anchor: 'center', move: [1, 0],
+    stones: [[0, 0, WHITE], [-1, 0, BLACK], [0, -1, BLACK], [0, 1, BLACK],
+      [1, -1, WHITE], [1, 1, WHITE], [2, 0, WHITE]],
+    legal: true, captures: 1,
+    reason: '黑棋占住白棋最后一口气，先提走白棋；腾出的交叉点成为黑棋的气，所以这手可以落。'
+  },
+  {
+    label: '连入有气的棋串', anchor: 'center', move: [0, 0],
+    stones: [[-1, 0, BLACK], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    legal: true, captures: 0,
+    reason: '黑棋连入已有的黑棋串，整串仍有气，所以这手可以落。要看整个棋串的气，不能只看新棋子四周。'
+  },
+  {
+    label: '换一方来看', anchor: 'center', move: [0, 0], turn: WHITE,
+    stones: [[-1, 0, WHITE], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    legal: true, captures: 0,
+    reason: '同一个空点对黑方是禁入点，但白棋落下后连入有气的白棋串，可以落子。禁入点要看行棋方和当前局面。'
+  }
+];
+
+const demos = [
+  { label: '什么是禁入点', example: 0 },
+  { label: '边和角上的禁入点', examples: [1, 2] },
+  { label: '提子后可以落', example: 3 },
+  { label: '连成棋串与行棋方', examples: [4, 5] }
+];
+
+const quizzes = [
+  {
+    label: '判断禁入点', example: 0,
+    question: '轮到黑方，这个点能落子吗？',
+    answers: ['不能，黑棋无气且不能提子', '可以，交叉点是空的就能落'],
+    correct: 0
+  },
+  {
+    label: '提子例外', example: 3,
+    question: '轮到黑方，这个点能落子吗？',
+    answers: ['不能，四周没有空点', '可以，落子同时提走白棋'],
+    correct: 1
+  },
+  {
+    label: '角上的禁入点', example: 2,
+    question: '轮到黑方，这个角上的点能落子吗？',
+    answers: ['可以，棋盘外还有气', '不能，落子后无气且不能提子'],
+    correct: 1
+  },
+  {
+    label: '连入己方棋串', example: 4,
+    question: '轮到黑方，这个点四周都没有空点，还能落子吗？',
+    answers: ['可以，连入的黑棋串仍有气', '不能，四周没有空点就一定禁入'],
+    correct: 0
+  },
+  {
+    label: '换白方行棋', example: 5,
+    question: '换成白方行棋，白棋能落在圈出的点吗？',
+    answers: ['不能，这个点永远禁止落子', '可以，白棋连成的棋串仍有气'],
+    correct: 1
+  }
+];
+
+const key = (row, col) => `${row},${col}`;
+
+export function createSuicideLesson({ setBoard, setFeedback }) {
+  const content = document.getElementById('suicideContent');
+  const controls = document.getElementById('suicideControls');
+  const prompt = document.getElementById('suicidePracticePrompt');
+  const questionElement = document.getElementById('suicideQuestion');
+  const playButton = controls.querySelector('[data-action="play"]');
+  const voiceButton = controls.querySelector('[data-action="voice"]');
+  const speed = controls.querySelector('[data-setting="speed"]');
+  const volume = controls.querySelector('[data-setting="volume"]');
+  const speedValue = controls.querySelector('[data-speed-value]');
+  let size = 9;
+  let mode = 'none';
+  let index = 0;
+  let step = 0;
+  let complete = false;
+  let playing = false;
+  let voice = true;
+  let sequence = 0;
+  let timer = null;
+  let activeSpeech = null;
+
+  function rate() {
+    const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
+    return value <= 5 ? 0.55 + (value - 1) * (0.45 / 4) : 1 + (value - 5) * (0.6 / 5);
+  }
+
+  function position(example) {
+    const middle = Math.floor(size / 2);
+    const row = example.anchor === 'center' ? middle : 0;
+    const col = example.anchor === 'corner' ? 0 : middle;
+    const board = createEmptyBoard(size);
+    for (const [dr, dc, color] of example.stones) board[row + dr][col + dc] = color;
+    return { board, move: [row + example.move[0], col + example.move[1]] };
+  }
+
+  function coordinate([row, col]) {
+    return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
+  }
+
+  function publish(example, result = false, wrong = null, markPoint = false) {
+    const layout = position(example);
+    const color = example.turn || BLACK;
+    const game = createGame(size, { board: layout.board, turn: color });
+    const selected = new Set();
+    const liberties = new Set();
+    if (result) {
+      const legal = playStone(game, ...layout.move);
+      if (legal !== example.legal) throw new Error('禁入点示例的合法性与规则不符。');
+      if (legal) {
+        if (game.captures[color] !== example.captures) throw new Error('禁入点示例的提子数量不正确。');
+        selected.add(key(...layout.move));
+        for (const point of getGroupInfo(game.board, ...layout.move).liberties) {
+          liberties.add(key(point.row, point.col));
+        }
+      }
+    }
+    setBoard({
+      size, board: game.board, turn: game.turn, selected, liberties,
+      incorrect: wrong || (result && !example.legal ? key(...layout.move) : null),
+      incorrectDescription: result && !example.legal ? '禁入点' : '选择错误',
+      highlights: { horizontal: null, vertical: null, border: false,
+        intersections: markPoint && !result ? new Set([key(...layout.move)]) : new Set(), coordinates: new Set() }
+    });
+    return layout;
+  }
+
+  function stop() {
+    playing = false;
+    sequence += 1;
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    activeSpeech = null;
+    playButton.textContent = '▶ 播放';
+  }
+
+  function speak(text, kind, token, onEnd, onError) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-CN';
+    utterance.volume = Number(volume.value) / 100;
+    utterance.rate = rate();
+    activeSpeech = { text, kind };
+    utterance.onend = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onEnd?.();
+    };
+    utterance.onerror = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onError?.();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function say(text, state = '') {
+    setFeedback(text, state);
+    if (!voice) return;
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`, state);
+      return;
+    }
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    speak(text, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
+  }
+
+  function demoExamples() {
+    return demos[index].examples || [demos[index].example];
+  }
+
+  function demoLength() {
+    return demoExamples().length * 2;
+  }
+
+  function updateButtons() {
+    for (const button of content.querySelectorAll('[data-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+    }
+    for (const button of controls.querySelectorAll('[data-board-size]')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
+    }
+    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demoLength() - 1;
+    playButton.disabled = mode !== 'demo';
+  }
+
+  function showDemo() {
+    const example = examples[demoExamples()[Math.floor(step / 2)]];
+    const result = step % 2 === 1;
+    const layout = publish(example, result, null, true);
+    const text = result
+      ? `${coordinate(layout.move)}：${example.reason}`
+      : `轮到${example.turn === WHITE ? '白' : '黑'}方。观察圈出的 ${coordinate(layout.move)}，想一想能不能落在这里。`;
+    setFeedback(`${step + 1} / ${demoLength()}：${text}`);
+    updateButtons();
+    return text;
+  }
+
+  function scheduleNext(token) {
+    if (!playing || token !== sequence) return;
+    if (step === demoLength() - 1) {
+      stop();
+      return;
+    }
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (!playing || token !== sequence) return;
+      step += 1;
+      narrate(showDemo());
+    }, 900 / rate());
+  }
+
+  function narrate(text) {
+    const token = sequence;
+    if (!voice) {
+      scheduleNext(token);
+      return;
+    }
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
+      scheduleNext(token);
+      return;
+    }
+    speak(text, 'demo', token, () => scheduleNext(token), () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      scheduleNext(token);
+    });
+  }
+
+  function start(restartAtEnd = true) {
+    if (mode !== 'demo') return;
+    stop();
+    if (restartAtEnd && step === demoLength() - 1) step = 0;
+    playing = true;
+    playButton.textContent = 'Ⅱ 暂停';
+    narrate(showDemo());
+  }
+
+  function showPractice() {
+    const example = examples[index];
+    complete = false;
+    prompt.textContent = example.legal
+      ? index === 3 ? '轮到黑方，请找出可以提子的落点。' : '轮到黑方，请找出圈住的空点中，连入己方棋串后仍有气的落点。'
+      : '轮到黑方，请找出黑棋不能落子的空交叉点。';
+    publish(example);
+    say(prompt.textContent);
+    updateButtons();
+  }
+
+  function showQuiz() {
+    const quiz = quizzes[index];
+    const example = examples[quiz.example];
+    const layout = publish(example, false, null, true);
+    questionElement.replaceChildren();
+    const question = document.createElement('p');
+    question.textContent = `${quiz.question}（${coordinate(layout.move)}）`;
+    questionElement.append(question);
+    quiz.answers.forEach((answer, answerIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = answer;
+      button.addEventListener('click', () => {
+        const correct = answerIndex === quiz.correct;
+        for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
+        button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
+        publish(example, true);
+        say(`${correct ? '答对了！' : '再想一想。'}${coordinate(layout.move)}：${example.reason}`, correct ? 'success' : 'error');
+        if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
+      });
+      questionElement.append(button);
+    });
+    setFeedback('请选择一个答案。');
+    updateButtons();
+  }
+
+  function select(nextMode, nextIndex = 0) {
+    stop();
+    mode = nextMode;
+    index = nextIndex;
+    step = 0;
+    complete = false;
+    questionElement.replaceChildren();
+    if (mode === 'demo') start();
+    else if (mode === 'practice') showPractice();
+    else if (mode === 'quiz') showQuiz();
+    else {
+      setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      prompt.textContent = '选择一道练习，判断黑棋的落点。';
+      setFeedback('请选择一个动态观察主题，或选择一道练习题。');
+      updateButtons();
+    }
+  }
+
+  for (const [id, items, itemMode] of [
+    ['suicideDemos', demos, 'demo'], ['suicidePractices', examples.slice(0, 5), 'practice'], ['suicideQuizzes', quizzes, 'quiz']
+  ]) {
+    items.forEach((item, itemIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.dataset.mode = itemMode;
+      button.dataset.index = itemIndex;
+      button.addEventListener('click', () => select(itemMode, itemIndex));
+      document.getElementById(id).append(button);
+    });
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.boardSize) {
+      size = Number(button.dataset.boardSize);
+      select(mode, index);
+      return;
+    }
+    const action = button.dataset.action;
+    if (action === 'reset') select(mode, index);
+    if (action === 'play') {
+      if (playing) stop();
+      else start();
+    }
+    if (action === 'previous' || action === 'next') {
+      stop();
+      step += action === 'next' ? 1 : -1;
+      narrate(showDemo());
+    }
+    if (action === 'voice') {
+      const wasPlaying = playing;
+      stop();
+      voice = !voice;
+      voiceButton.setAttribute('aria-pressed', String(voice));
+      voiceButton.textContent = voice ? '语音开' : '语音关';
+      if (wasPlaying) {
+        playing = true;
+        playButton.textContent = 'Ⅱ 暂停';
+        narrate(showDemo());
+      }
+    }
+  });
+
+  speed.addEventListener('input', () => {
+    speedValue.textContent = `${rate().toFixed(2)}x`;
+    if (!activeSpeech) return;
+    const { text, kind } = activeSpeech;
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    activeSpeech = null;
+    speak(text, kind, token, kind === 'demo' && playing ? () => scheduleNext(token) : null, () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      if (kind === 'demo' && playing) scheduleNext(token);
+    });
+  });
+
+  content.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    if (mode !== 'practice') {
+      say('请先选择一道操作练习。');
+      return;
+    }
+    const example = examples[index];
+    if (action === 'hint') {
+      say(index === 3 ? '看看白棋有没有只剩一口气。提掉白棋后，黑棋会有气吗？' : example.legal ? '找找被棋子围住的空点，落下后连成的黑棋串还有气吗？' : '找空交叉点，检查黑棋落下后有没有气，能不能提走白棋。');
+    } else if (action === 'answer') {
+      const layout = publish(example, true);
+      complete = true;
+      say(`参考答案：${coordinate(layout.move)}。${example.reason}点击重置可以再试一次。`);
+    }
+  });
+
+  speedValue.textContent = `${rate().toFixed(2)}x`;
+  return {
+    enter() {
+      size = 9;
+      select('none');
+    },
+    leave: stop,
+    handlePoint(row, col) {
+      if (mode !== 'practice' || complete) return;
+      const example = examples[index];
+      const layout = position(example);
+      if (row !== layout.move[0] || col !== layout.move[1]) {
+        publish(example, false, key(row, col));
+        say(index === 3 ? '这不是本题要求的提子点，再找找白棋的最后一口气。' : example.legal ? '这不是本题要求的落点，再找找可以连入的棋串。' : '这不是本题指定的禁入点，再检查黑棋落子后有没有气。', 'error');
+        return;
+      }
+      publish(example, true);
+      complete = true;
+      say(`答对了！${coordinate(layout.move)}：${example.reason}`, 'success');
+    }
+  };
+}

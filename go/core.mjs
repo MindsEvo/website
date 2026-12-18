@@ -103,7 +103,7 @@ export function getGroupInfo(board, row, col) {
   };
 }
 
-export function calculateAreaScore(board, size, deadStones = new Set(), komi = 7.5) {
+function analyzeArea(board, size, deadStones) {
   validateSize(size);
   validateBoard(board, size);
   const scoredBoard = cloneBoard(board);
@@ -115,6 +115,7 @@ export function calculateAreaScore(board, size, deadStones = new Set(), komi = 7
   let blackArea = 0;
   let whiteArea = 0;
   let neutralPoints = 0;
+  const ownership = createEmptyBoard(size);
   const visited = new Set();
 
   for (let row = 0; row < size; row += 1) {
@@ -153,12 +154,23 @@ export function calculateAreaScore(board, size, deadStones = new Set(), komi = 7
         }
       }
 
-      if (borderingColors.size === 1 && borderingColors.has(BLACK)) blackArea += region.length;
-      else if (borderingColors.size === 1 && borderingColors.has(WHITE)) whiteArea += region.length;
+      const owner = borderingColors.size === 1 ? [...borderingColors][0] : 'neutral';
+      if (owner === BLACK) blackArea += region.length;
+      else if (owner === WHITE) whiteArea += region.length;
       else neutralPoints += region.length;
+      for (const point of region) ownership[point.row][point.col] = owner;
     }
   }
 
+  return { blackArea, whiteArea, neutralPoints, ownership };
+}
+
+export function getAreaOwnership(board, size, deadStones = new Set()) {
+  return analyzeArea(board, size, deadStones).ownership;
+}
+
+export function calculateAreaScore(board, size, deadStones = new Set(), komi = 7.5) {
+  const { blackArea, whiteArea, neutralPoints } = analyzeArea(board, size, deadStones);
   const blackScore = blackArea;
   const whiteScore = whiteArea + komi;
   const difference = Math.abs(blackScore - whiteScore);

@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { createSuicideLesson } from '../go/academy/suicide-lesson.mjs';
+
+class Element {
+  constructor() {
+    this.children = [];
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+    this.value = '';
+    this.textContent = '';
+    const classes = new Set();
+    this.classList = {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      contains: name => classes.has(name)
+    };
+  }
+  append(child) { this.children.push(child); }
+  replaceChildren(...children) { this.children = children; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+  click() { this.listeners.click?.(); }
+  querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
+}
+
+const ids = Object.fromEntries([
+  'suicideContent', 'suicideControls', 'suicideQuestion', 'suicidePracticePrompt',
+  'suicideDemos', 'suicidePractices', 'suicideQuizzes'
+].map(id => [id, new Element()]));
+const controls = ids.suicideControls;
+const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(actions)) button.dataset.action = action;
+const volume = { value: '80' };
+const speed = new Element();
+speed.value = '5';
+const speedValue = new Element();
+controls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return speed;
+  if (selector === '[data-speed-value]') return speedValue;
+  return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+const sizeButtons = [9, 13, 19].map(size => {
+  const button = new Element();
+  button.dataset.boardSize = String(size);
+  return button;
+});
+controls.querySelectorAll = () => sizeButtons;
+ids.suicideContent.querySelectorAll = () => [
+  ...ids.suicideDemos.children, ...ids.suicidePractices.children, ...ids.suicideQuizzes.children
+];
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+const spoken = [];
+globalThis.window = {
+  speechSynthesis: { cancel() {}, speak(utterance) { spoken.push(utterance); } },
+  setTimeout, clearTimeout
+};
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
+let board;
+let feedback;
+const lesson = createSuicideLesson({
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const control = button => controls.listeners.click({ target: { closest: () => button } });
+const help = action => ids.suicideContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+
+lesson.enter();
+assert.equal(board.board.flat().filter(Boolean).length, 0);
+assert.equal(spoken.length, 0);
+ids.suicideDemos.children[0].click();
+assert.equal(board.highlights.intersections.has('4,4'), true);
+assert.match(spoken.at(-1).text, /E5/);
+speed.value = '10';
+speed.listeners.input();
+assert.equal(spoken.at(-1).rate, 1.6);
+control(actions.next);
+assert.equal(board.board[4][4], null);
+assert.equal(board.incorrect, '4,4');
+assert.match(feedback.text, /禁入点/);
+
+ids.suicidePractices.children[0].click();
+lesson.handlePoint(8, 8);
+assert.equal(board.incorrect, '8,8');
+assert.equal(feedback.state, 'error');
+assert.match(spoken.at(-1).text, /再检查/);
+lesson.handlePoint(4, 4);
+assert.equal(board.board[4][4], null);
+assert.equal(board.turn, 'B');
+assert.equal(feedback.state, 'success');
+help('answer');
+assert.match(feedback.text, /参考答案：E5/);
+control(actions.reset);
+assert.equal(board.incorrect, null);
+help('hint');
+assert.match(spoken.at(-1).text, /提走白棋/);
+
+ids.suicideQuizzes.children[3].click();
+assert.equal(board.highlights.intersections.has('4,4'), true);
+ids.suicideQuestion.children[2].click();
+assert.equal(feedback.state, 'error');
+assert.equal(ids.suicideQuestion.children[2].classList.contains('answer-incorrect'), true);
+ids.suicideQuestion.children[1].click();
+assert.equal(feedback.state, 'success');
+assert.equal(ids.suicideQuestion.children[1].disabled, true);
+assert.equal(board.board[4][4], 'B');
+assert.ok(board.liberties.size > 0);
+
+ids.suicideQuizzes.children[4].click();
+assert.equal(board.turn, 'W');
+ids.suicideQuestion.children[2].click();
+assert.equal(board.board[4][4], 'W');
+assert.match(feedback.text, /行棋方和当前局面/);
+
+for (const sizeButton of sizeButtons) {
+  control(sizeButton);
+  const size = Number(sizeButton.dataset.boardSize);
+  const middle = Math.floor(size / 2);
+  const moves = [[middle, middle], [0, middle], [0, 0], [middle + 1, middle], [middle, middle]];
+  for (const [i, move] of moves.entries()) {
+    ids.suicidePractices.children[i].click();
+    const before = board.board.map(row => [...row]);
+    lesson.handlePoint(...move);
+    assert.equal(feedback.state, 'success');
+    if (i < 3) {
+      assert.deepEqual(board.board, before);
+      assert.equal(board.incorrect, move.join(','));
+    } else {
+      assert.equal(board.board[move[0]][move[1]], 'B');
+      assert.ok(board.liberties.size > 0);
+      if (i === 3) assert.equal(board.board[middle][middle], null);
+    }
+  }
+  control(actions.reset);
+  assert.equal(board.board[middle][middle], null);
+  assert.equal(board.turn, 'B');
+}
+lesson.leave();
+console.log('Go suicide lesson passed: demonstrations, feedback, legal exceptions, quizzes and board sizes.');
