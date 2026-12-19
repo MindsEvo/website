@@ -1,4 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, playStone, undoMove } from '../core.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs';
 
 const BOARD_SIZE = 19;
 const COLUMNS = 'ABCDEFGHJKLMNOPQRST';
@@ -97,6 +98,25 @@ let game = lesson.setup();
 let answered = false;
 let completed = false;
 let highlightedStones = new Set();
+let highlightedLiberties = new Set();
+let focusedPoints = new Set();
+let incorrectPoint = null;
+const interactiveKinds = [['corner', 'opening'], ['four-corners', 'fourCorners'], ['side', 'cornerSide'], ['lines', 'lineStudy'], ['influence', 'influenceTerritory']];
+const interactiveLessons = Object.fromEntries(interactiveKinds.map(([id, kind]) => [id, createShapeStudyLesson({
+  kind, fixedSize: BOARD_SIZE,
+  setBoard({ size, board, selected, liberties, focus, incorrect }) {
+    game = createGame(size, { board });
+    highlightedStones = selected || new Set();
+    highlightedLiberties = liberties || new Set();
+    focusedPoints = focus || new Set();
+    incorrectPoint = incorrect || null;
+    render();
+  },
+  setFeedback: showFeedback
+})]));
+window.addEventListener('pagehide', () => {
+  for (const interactive of Object.values(interactiveLessons)) interactive.leave();
+});
 
 document.querySelectorAll('[data-layout-lesson]').forEach(button => {
   button.addEventListener('click', () => selectLesson(button.dataset.layoutLesson));
@@ -128,18 +148,31 @@ document.getElementById('layoutResetButton').addEventListener('click', resetLess
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  interactiveLessons[lesson.id]?.leave();
   lesson = next;
   resetLesson();
 }
 
 function resetLesson() {
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  document.getElementById('layoutLegacyContent').hidden = isInteractive;
+  document.getElementById('layoutGameControls').hidden = isInteractive;
+  for (const [id, prefix] of interactiveKinds) {
+    document.getElementById(`${prefix}Content`).hidden = lesson.id !== id;
+    document.getElementById(`${prefix}Controls`).hidden = lesson.id !== id;
+  }
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup();
   answered = false;
   completed = false;
   highlightedStones = new Set();
+  highlightedLiberties = new Set();
+  focusedPoints = new Set();
+  incorrectPoint = null;
   renderContent();
   render();
-  showFeedback(startMessage());
+  if (isInteractive) interactiveLessons[lesson.id].enter();
+  else showFeedback(startMessage());
 }
 
 function renderContent() {
@@ -177,6 +210,10 @@ function startMessage() {
 }
 
 function handlePoint(row, col) {
+  if (interactiveLessons[lesson.id]) {
+    interactiveLessons[lesson.id].handlePoint(row, col);
+    return;
+  }
   if (completed) {
     showFeedback('本节已完成。可以悔棋重做，或切换到下一节。', 'success');
     return;
@@ -245,8 +282,10 @@ function handleSequenceMove(row, col) {
 
 function render() {
   renderBoard();
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  turnDot.hidden = isInteractive;
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = `${colorName(game.turn)}方行棋`;
+  turnText.textContent = isInteractive ? '观察与练习' : `${colorName(game.turn)}方行棋`;
   stateLabel.textContent = completed ? '本节完成' : lesson.sequence ? `第 ${game.moves.length + 1} 手` : '观察全盘';
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
@@ -278,8 +317,19 @@ function renderBoard() {
     }
   }
   boardElement.append(svg);
-  for (let col = 0; col < game.size; col += 1) addCoordinate(COLUMNS[col], `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
-  for (let row = 0; row < game.size; row += 1) addCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (isInteractive) {
+      addCoordinate(COLUMNS[index], position, '-10px', '');
+      addCoordinate(COLUMNS[index], position, 'calc(100% + 10px)', '');
+      addCoordinate(String(game.size - index), '-10px', position, '');
+      addCoordinate(String(game.size - index), 'calc(100% + 10px)', position, '');
+    } else {
+      addCoordinate(COLUMNS[index], position, '1.2%', 'file-coordinate');
+      addCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
+  }
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
@@ -290,13 +340,26 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${COLUMNS[col]} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}`);
-      if (highlightedStones.has(key)) button.classList.add('layout-last-move');
+      button.setAttribute('aria-label', `${COLUMNS[col]} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${isInteractive && focusedPoints.has(key) ? '，重点位置' : ''}${isInteractive && highlightedStones.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
+      if (highlightedStones.has(key)) button.classList.add(isInteractive ? 'layout-selected' : 'layout-last-move');
+      if (focusedPoints.has(key)) button.classList.add('layout-focus-point');
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
+      }
+      if (highlightedLiberties.has(key) && !stone) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-mark';
+        button.append(marker);
+      }
+      if (incorrectPoint === key) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-wrong-mark';
+        marker.textContent = '×';
+        marker.setAttribute('aria-hidden', 'true');
+        button.append(marker);
       }
       boardElement.append(button);
     }

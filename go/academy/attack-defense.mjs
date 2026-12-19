@@ -1,8 +1,10 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs';
 
 const boardElement = document.getElementById('adBoard');
 const turnDot = document.getElementById('adTurnDot');
 const turnText = document.getElementById('adTurnText');
+const boardHint = document.getElementById('adBoardHint');
 const stateLabel = document.getElementById('adStateLabel');
 const counter = document.getElementById('adCounter');
 const feedback = document.getElementById('adFeedback');
@@ -84,8 +86,27 @@ const LESSONS = [
 let lesson = LESSONS[0];
 let game = lesson.setup();
 let highlightedStones = new Set();
+let highlightedLiberties = new Set();
+let focusedPoints = new Set();
+let incorrectPoint = null;
 let answered = false;
 let completed = false;
+
+const interactiveLessons = Object.fromEntries(['attack', 'escape', 'connect', 'seal', 'sacrifice'].map(kind => [kind, createShapeStudyLesson({
+  kind,
+  setBoard({ size, board, selected, liberties, focus, incorrect }) {
+    game = createGame(size, { board });
+    highlightedStones = selected || new Set();
+    highlightedLiberties = liberties || new Set();
+    focusedPoints = focus || new Set();
+    incorrectPoint = incorrect || null;
+    render();
+  },
+  setFeedback: showFeedback
+})]));
+window.addEventListener('pagehide', () => {
+  for (const interactive of Object.values(interactiveLessons)) interactive.leave();
+});
 
 document.querySelectorAll('[data-ad-lesson]').forEach(button => {
   button.addEventListener('click', () => selectLesson(button.dataset.adLesson));
@@ -122,18 +143,31 @@ document.getElementById('adResetButton').addEventListener('click', resetLesson);
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  interactiveLessons[lesson.id]?.leave();
   lesson = next;
   resetLesson();
 }
 
 function resetLesson() {
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  document.getElementById('adLegacyContent').hidden = isInteractive;
+  document.getElementById('adGameControls').hidden = isInteractive;
+  for (const kind of Object.keys(interactiveLessons)) {
+    document.getElementById(`${kind}Content`).hidden = lesson.id !== kind;
+    document.getElementById(`${kind}Controls`).hidden = lesson.id !== kind;
+  }
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup();
   answered = false;
   completed = false;
   highlightedStones = new Set();
+  highlightedLiberties = new Set();
+  focusedPoints = new Set();
+  incorrectPoint = null;
   renderContent();
   render();
-  showFeedback(startMessage());
+  if (isInteractive) interactiveLessons[lesson.id].enter();
+  else showFeedback(startMessage());
 }
 
 function renderContent() {
@@ -171,6 +205,10 @@ function startMessage() {
 }
 
 function handlePoint(row, col) {
+  if (interactiveLessons[lesson.id]) {
+    interactiveLessons[lesson.id].handlePoint(row, col);
+    return;
+  }
   if (completed) {
     showFeedback('本题已完成。可以悔棋重做，或切换到下一节。', 'success');
     return;
@@ -206,8 +244,11 @@ function handlePoint(row, col) {
 
 function render() {
   renderBoard();
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  turnDot.hidden = isInteractive;
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = `${colorName(game.turn)}方行棋`;
+  turnText.textContent = isInteractive ? '观察与练习' : `${colorName(game.turn)}方行棋`;
+  boardHint.textContent = `${game.size} 路攻防练习`;
   stateLabel.textContent = completed ? '本题完成' : lesson.options && !answered ? '先作判断' : '局部观察';
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
@@ -217,6 +258,7 @@ function render() {
 function renderBoard() {
   boardElement.replaceChildren();
   boardElement.style.setProperty('--size', game.size);
+  boardElement.setAttribute('aria-label', `${game.size} 路攻防练习棋盘`);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('go-grid');
   svg.setAttribute('viewBox', '0 0 1000 1000');
@@ -228,17 +270,30 @@ function renderBoard() {
     addLine(svg, margin, offset, 1000 - margin, offset);
     addLine(svg, offset, margin, offset, 1000 - margin);
   }
-  for (const point of [2, 4, 6]) {
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const stars = isInteractive ? starPoints.flatMap(row => starPoints.map(col => [row, col])) : starPoints.map(point => [point, point]);
+  for (const [row, col] of stars) {
     const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    star.setAttribute('cx', margin + point * step);
-    star.setAttribute('cy', margin + point * step);
+    star.setAttribute('cx', margin + col * step);
+    star.setAttribute('cy', margin + row * step);
     star.setAttribute('r', '8');
     star.setAttribute('fill', '#3d3324');
     svg.append(star);
   }
   boardElement.append(svg);
-  for (let col = 0; col < game.size; col += 1) addCoordinate(coordinateName(col), `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
-  for (let row = 0; row < game.size; row += 1) addCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (isInteractive) {
+      addCoordinate(coordinateName(index), position, '-10px', '');
+      addCoordinate(coordinateName(index), position, 'calc(100% + 10px)', '');
+      addCoordinate(String(game.size - index), '-10px', position, '');
+      addCoordinate(String(game.size - index), 'calc(100% + 10px)', position, '');
+    } else {
+      addCoordinate(coordinateName(index), position, '1.2%', 'file-coordinate');
+      addCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
+  }
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
@@ -249,13 +304,26 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${highlightedStones.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
       if (highlightedStones.has(key)) button.classList.add('ad-selected');
+      if (focusedPoints.has(key)) button.classList.add('ad-focus-point');
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
+      }
+      if (highlightedLiberties.has(key) && !stone) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-mark';
+        button.append(marker);
+      }
+      if (incorrectPoint === key) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-wrong-mark';
+        marker.textContent = '×';
+        marker.setAttribute('aria-hidden', 'true');
+        button.append(marker);
       }
       boardElement.append(button);
     }

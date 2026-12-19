@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import { BLACK, WHITE, createGame, getGroupInfo, playStone } from '../go/core.mjs';
+import { findConnectionPoints } from '../go/academy/connection-points.mjs';
+import { createCutLesson } from '../go/academy/cut-lesson.mjs';
+import { defaultKomi } from '../go/settings.mjs';
+
+class Element {
+  constructor() {
+    this.children = [];
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+    this.value = '';
+    this.textContent = '';
+    const classes = new Set();
+    this.classList = {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      contains: name => classes.has(name)
+    };
+  }
+  append(child) { this.children.push(child); }
+  replaceChildren(...children) { this.children = children; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+  click() { if (!this.disabled) this.listeners.click?.(); }
+  querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
+}
+
+const ids = Object.fromEntries([
+  'cutContent', 'cutControls', 'cutPrompt', 'cutQuestion', 'cutDemos', 'cutPractices', 'cutQuizzes'
+].map(id => [id, new Element()]));
+const controls = ids.cutControls;
+const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(actions)) button.dataset.action = action;
+const volume = { value: '80' };
+const speed = new Element();
+speed.value = '5';
+const speedValue = new Element();
+const sizeSelect = new Element();
+controls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return speed;
+  if (selector === '[data-speed-value]') return speedValue;
+  if (selector === '[data-setting="board-size"]') return sizeSelect;
+  return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.cutContent.querySelectorAll = () => [...ids.cutDemos.children, ...ids.cutPractices.children, ...ids.cutQuizzes.children];
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+const storage = new Map();
+globalThis.localStorage = {
+  getItem: key => storage.has(key) ? storage.get(key) : null,
+  setItem: (key, value) => storage.set(key, value)
+};
+const spoken = [];
+const timers = new Map();
+let nextTimer = 0;
+globalThis.window = {
+  speechSynthesis: { cancel() {}, speak(utterance) { spoken.push(utterance); } },
+  setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
+  clearTimeout(id) { timers.delete(id); }
+};
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
+let board;
+let feedback;
+const lesson = createCutLesson({
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const control = action => controls.listeners.click({ target: { closest: () => actions[action] } });
+const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listeners.change(); };
+const help = action => ids.cutContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const practice = index => ids.cutPractices.children[index].click();
+const demo = index => ids.cutDemos.children[index].click();
+const point = (size, row, col, edge = false) => [(edge ? 0 : Math.floor(size / 2)) + row, Math.floor(size / 2) + col];
+const pointKey = (size, row, col, edge = false) => point(size, row, col, edge).join(',');
+
+lesson.enter();
+assert.equal(board.size, 9);
+assert.equal(board.board.flat().filter(Boolean).length, 0);
+assert.equal(spoken.length, 0);
+demo(0);
+speed.value = '10';
+speed.listeners.input();
+assert.equal(spoken.at(-1).rate, 1.6);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+control('next');
+assert.equal(timers.size, 0);
+assert.deepEqual([...board.focus], ['4,4']);
+control('next');
+assert.equal(board.board[4][4], WHITE);
+control('play');
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+lesson.leave();
+assert.equal(timers.size, 0);
+control('voice');
+
+for (const size of [9, 13, 19]) {
+  changeSize(size);
+  assert.equal(board.size, size);
+  if (size !== 9) assert.deepEqual(JSON.parse(storage.get('mindsevo.go.settings')), { size, komi: defaultKomi(size) });
+  const middle = Math.floor(size / 2);
+
+  for (let item = 0; item < 5; item += 1) {
+    const edge = item === 2;
+    const move = item < 3 ? [0, 0] : [1, 0];
+    practice(item);
+    const initial = board.board.map(row => [...row]);
+    lesson.handlePoint(...point(size, 3, 3));
+    assert.equal(feedback.state, 'error');
+    assert.deepEqual(board.board, initial);
+    help('hint');
+    assert.match(feedback.text, /提示/);
+    lesson.handlePoint(...point(size, ...move, edge));
+    assert.equal(feedback.state, 'success');
+    const [row, col] = point(size, ...move, edge);
+    assert.equal(board.board[row][col], item === 4 ? BLACK : WHITE);
+    assert.match(ids.cutPrompt.textContent, /练习完成/);
+    if (item === 4) {
+      assert.equal(board.selected.size, 3);
+      assert.equal(board.liberties.size, getGroupInfo(board.board, middle, middle).liberties.length);
+    } else {
+      const anchors = item === 3 ? [[0, 0], [1, 1]] : item === 1 ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
+      const state = createGame(size, { board: board.board, turn: BLACK });
+      assert.deepEqual(findConnectionPoints(state, ...anchors.map(anchor => point(size, ...anchor, edge))), []);
+      assert.match(feedback.text, /当前局面下不能一手/);
+    }
+    help('hint');
+    assert.match(feedback.text, /练习已完成/);
+    control('reset');
+    help('answer');
+    assert.deepEqual([...board.focus], [pointKey(size, ...move, edge)]);
+    assert.match(feedback.text, /参考答案/);
+  }
+
+  for (const [cut, connect] of [[[0, 1], [1, 0]], [[1, 0], [0, 1]]]) {
+    practice(5);
+    lesson.handlePoint(...point(size, ...cut));
+    assert.equal(feedback.state, 'success');
+    assert.equal(board.board[middle + cut[0]][middle + cut[1]], WHITE);
+    assert.match(ids.cutPrompt.textContent, /轮到黑方/);
+    lesson.handlePoint(...point(size, ...cut));
+    assert.equal(feedback.state, 'error');
+    assert.match(feedback.text, /不能落子/);
+    lesson.handlePoint(...point(size, ...connect));
+    assert.equal(board.board[middle + connect[0]][middle + connect[1]], BLACK);
+    assert.equal(board.selected.size, 3);
+    assert.match(ids.cutPrompt.textContent, /练习完成/);
+  }
+  practice(5);
+  help('answer');
+  assert.deepEqual([...board.focus].sort(), [pointKey(size, 0, 1), pointKey(size, 1, 0)].sort());
+  assert.match(feedback.text, /白 .+，黑 .+；或者白 .+，黑/);
+  practice(5);
+  lesson.handlePoint(...point(size, 0, 1));
+  help('answer');
+  assert.deepEqual([...board.focus], [pointKey(size, 1, 0)]);
+  assert.match(feedback.text, /黑方/);
+
+  for (let quiz = 0; quiz < 5; quiz += 1) {
+    ids.cutQuizzes.children[quiz].click();
+    const correct = [0, 1, 0, 1, 0][quiz];
+    ids.cutQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.cutQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+    assert.equal(ids.cutQuestion.children[1 + correct].disabled, true);
+    if (quiz === 1) assert.deepEqual([...board.focus], [pointKey(size, 1, 0)]);
+    if (quiz === 3) {
+      const state = createGame(size, { board: board.board, turn: WHITE });
+      assert.equal(playStone(state, middle, middle), false);
+    }
+  }
+
+  demo(1);
+  for (let step = 0; step < 5; step += 1) control('next');
+  assert.equal(board.selected.size, 5);
+  assert.equal(getGroupInfo(board.board, middle, middle - 1).stones.length, 5);
+  demo(2);
+  assert.equal(board.focus.size, 2);
+  control('next');
+  assert.equal(board.board[middle][middle + 1], WHITE);
+  assert.deepEqual([...board.focus], [pointKey(size, 1, 0)]);
+  control('next');
+  assert.equal(board.selected.size, 3);
+  demo(3);
+  control('next');
+  assert.equal(board.board[middle + 1][middle], WHITE);
+  demo(4);
+  control('next');
+  assert.match(feedback.text, /禁入点/);
+}
+lesson.enter();
+assert.equal(board.size, 19);
+lesson.leave();
+console.log('Go cut lesson passed: cutting, connection responses, legal moves, demonstrations and all board sizes.');

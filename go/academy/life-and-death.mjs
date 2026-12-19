@@ -1,8 +1,10 @@
-import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
+import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, undoMove } from '../core.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs';
 
 const boardElement = document.getElementById('lifeBoard');
 const turnDot = document.getElementById('lifeTurnDot');
 const turnText = document.getElementById('lifeTurnText');
+const boardHint = document.getElementById('lifeBoardHint');
 const stateLabel = document.getElementById('lifeStateLabel');
 const counter = document.getElementById('lifeCounter');
 const feedback = document.getElementById('lifeFeedback');
@@ -24,58 +26,23 @@ const LESSONS = [
     intro: '在常规围棋规则下，一块棋若确实有两个彼此分开的真眼，对方不能一手同时填掉两眼来提走整块棋。',
     task: '点击黑棋围出的两个空点，确认它们都是同一块棋的眼。',
     explanation: '这里演示的是“两个真眼”成立时的局部结论。棋盘其余部分和对杀条件不在本题讨论范围内。',
-    setup: () => createGame(9, { board: boardFrom([
-      [3, 3, BLACK], [5, 3, BLACK], [4, 2, BLACK], [4, 4, BLACK],
-      [3, 5, BLACK], [5, 5, BLACK], [4, 6, BLACK]
-    ]) }),
-    eyes: [[4, 3], [4, 5]]
+    setup: () => createGame(9)
   },
   {
-    id: 'false-eye', title: '辨认假眼', focus: '检查眼点的斜向缺陷',
-    intro: '眼点四邻同色还不够；内部眼点还要检查四个斜向位置。斜向有对方棋子时，这个眼形可能有缺陷。',
-    task: '判断 E5 是牢固真眼，还是需要继续检查的假眼形。然后点击 E5 查看斜向缺陷。',
-    explanation: '假眼的判断与所在位置、对角接触及整块棋的连接状况有关。此局面用于识别缺陷，不把单一规则扩展成整块棋的死活结论。',
-    options: [{ id: 'true-eye', label: '牢固真眼' }, { id: 'false-eye', label: '有缺陷的眼形' }],
-    answer: 'false-eye',
-    setup: () => createGame(9, { board: boardFrom([
-      [3, 4, BLACK], [5, 4, BLACK], [4, 3, BLACK], [4, 5, BLACK],
-      [3, 3, WHITE], [2, 4, BLACK], [2, 5, BLACK], [3, 5, BLACK], [5, 5, BLACK], [6, 5, BLACK]
-    ]) }),
-    target: [4, 4], vital: [3, 3]
+    id: 'false-eye', title: '辨认假眼',
+    setup: () => createGame(9)
   },
   {
-    id: 'one-eye', title: '一眼能否判活', focus: '区分眼与整块棋的外部状况',
-    intro: '有一个眼点，只能说明局部眼形存在；若棋块外部仍有气，或还需应对对方着手，就不能仅凭这一眼下死活结论。',
-    task: '点击 E5 观察眼点，再点击黑棋查看整块棋的气，比较眼与外部气的不同。',
-    explanation: '死活要看整块棋、眼形、外部气及双方后续着手。本例展示的是“信息不足以判定”，不是宣称所有单眼棋都能活。',
-    setup: () => createGame(9, { board: boardFrom([
-      [3, 4, BLACK], [5, 4, BLACK], [4, 3, BLACK], [4, 5, BLACK],
-      [3, 3, BLACK], [3, 5, BLACK], [5, 3, BLACK], [5, 5, BLACK]
-    ]) }),
-    eyes: [[4, 4]]
+    id: 'one-eye', title: '一眼能否判活',
+    setup: () => createGame(9)
   },
   {
-    id: 'make-eyes', title: '做眼的要点', focus: '占住边界关键点，保留眼内空间',
-    intro: '做眼的目标是补强棋块边界、围出可保留的空点，不是把自己的棋子下进眼里。',
-    task: '黑方在 E5 补上边界后，点击 D5，检查它是否成为黑棋围出的眼点。',
-    explanation: '一手棋是否能做成眼，还要检查落子是否合法、棋块是否连通以及周边反应。本题只验证指定局部形状。',
-    setup: () => createGame(9, { board: boardFrom([
-      [3, 3, BLACK], [5, 3, BLACK], [4, 2, BLACK],
-      [3, 4, BLACK], [5, 4, BLACK], [4, 5, BLACK]
-    ]), turn: BLACK }),
-    target: [4, 4], eyes: [[4, 3]]
+    id: 'make-eyes', title: '做眼的要点',
+    setup: () => createGame(9)
   },
   {
-    id: 'eye-vital', title: '眼形与关键点', focus: '发现双方争夺的要点',
-    intro: '眼形中某些空点会影响能否做成两眼。关键点可能是防守方补强的位置，也可能是攻击方限制眼形的着点。',
-    task: '点击棋形中央的 E5，观察它如何把两侧潜在眼位联系在一起。',
-    explanation: '本例展示局部空间的要点位置，不代表白棋此刻可以无条件合法落入。实战还需计算气、提子与双方先后手。',
-    setup: () => createGame(9, { board: boardFrom([
-      [3, 3, BLACK], [3, 4, BLACK], [3, 5, BLACK],
-      [4, 2, BLACK], [4, 6, BLACK],
-      [5, 3, BLACK], [5, 5, BLACK], [6, 3, BLACK], [6, 4, BLACK], [6, 5, BLACK]
-    ]) }),
-    vital: [4, 4], eyes: [[4, 3], [4, 5]]
+    id: 'eye-vital', title: '眼形与关键点',
+    setup: () => createGame(9)
   },
   {
     id: 'review', title: '综合判断', focus: '根据局部证据谨慎下结论',
@@ -96,8 +63,29 @@ let lesson = LESSONS[0];
 let game = lesson.setup();
 let highlightedStones = new Set();
 let markedEyes = new Set();
-let markedVital = null;
+let focusedPoints = new Set();
+let highlightedLiberties = new Set();
+let incorrectPoint = null;
 let answered = false;
+
+function setInteractiveBoard({ size, board, selected, liberties, focus: highlighted, incorrect }) {
+  game = createGame(size, { board });
+  highlightedStones = selected || new Set();
+  highlightedLiberties = liberties || new Set();
+  focusedPoints = highlighted || new Set();
+  incorrectPoint = incorrect || null;
+  markedEyes = new Set();
+  render();
+}
+
+const interactiveLessons = {
+  'two-eyes': createShapeStudyLesson({ kind: 'twoEyes', setBoard: setInteractiveBoard, setFeedback: showFeedback }),
+  'false-eye': createShapeStudyLesson({ kind: 'falseEye', setBoard: setInteractiveBoard, setFeedback: showFeedback }),
+  'one-eye': createShapeStudyLesson({ kind: 'oneEye', setBoard: setInteractiveBoard, setFeedback: showFeedback }),
+  'make-eyes': createShapeStudyLesson({ kind: 'makeEyes', setBoard: setInteractiveBoard, setFeedback: showFeedback }),
+  'eye-vital': createShapeStudyLesson({ kind: 'eyeVital', setBoard: setInteractiveBoard, setFeedback: showFeedback })
+};
+window.addEventListener('pagehide', () => Object.values(interactiveLessons).forEach(item => item.leave()));
 
 document.querySelectorAll('[data-life-lesson]').forEach(button => {
   button.addEventListener('click', () => selectLesson(button.dataset.lifeLesson));
@@ -125,23 +113,36 @@ document.getElementById('lifeResetButton').addEventListener('click', resetLesson
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  interactiveLessons[lesson.id]?.leave();
   lesson = next;
   resetLesson();
 }
 
 function resetLesson() {
+  const interactive = interactiveLessons[lesson.id];
+  const isInteractive = Boolean(interactive);
+  document.getElementById('lifeLegacyContent').hidden = isInteractive;
+  document.getElementById('lifeGameControls').hidden = isInteractive;
+  for (const [id, prefix] of [['two-eyes', 'twoEyes'], ['false-eye', 'falseEye'], ['one-eye', 'oneEye'], ['make-eyes', 'makeEyes'], ['eye-vital', 'eyeVital']]) {
+    document.getElementById(`${prefix}Content`).hidden = lesson.id !== id;
+    document.getElementById(`${prefix}Controls`).hidden = lesson.id !== id;
+  }
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup();
   answered = false;
   clearMarks();
   renderContent();
   render();
-  showFeedback(startMessage());
+  if (isInteractive) interactive.enter();
+  else showFeedback(startMessage());
 }
 
 function clearMarks() {
   highlightedStones = new Set();
   markedEyes = new Set();
-  markedVital = null;
+  focusedPoints = new Set();
+  highlightedLiberties = new Set();
+  incorrectPoint = null;
 }
 
 function renderContent() {
@@ -170,58 +171,17 @@ function renderContent() {
 }
 
 function startMessage() {
-  if (lesson.id === 'two-eyes') return '点击两个眼点，确认它们是否属于同一块黑棋。';
-  if (lesson.id === 'false-eye') return '先作出判断，再点击 E5 检查斜向位置。';
-  if (lesson.id === 'one-eye') return '点击 E5 看眼点，再点黑棋查看整块棋的气。';
-  if (lesson.id === 'make-eyes') return '黑方行棋：在 E5 补强边界。';
-  if (lesson.id === 'eye-vital') return '点击 E5 标出本例的眼形关键点。';
   return '先判断信息是否足够，再点击黑棋查看外部气。';
 }
 
 function handlePoint(row, col) {
-  if (lesson.id === 'make-eyes' && !game.moves.length && !game.board[row][col]) {
-    const [targetRow, targetCol] = lesson.target;
-    if (row !== targetRow || col !== targetCol) {
-      showFeedback('本题要补强的边界点是 E5。');
-      return;
-    }
-    if (!playStone(game, row, col)) {
-      showFeedback('此处不能合法落子，请重置本节后再试。');
-      return;
-    }
-    markedEyes = new Set(lesson.eyes.map(pointKey));
-    render();
-    showFeedback('边界补成了。D5 现在是局部眼点；注意不要把棋下进自己的眼里。', 'success');
+  if (interactiveLessons[lesson.id]) {
+    interactiveLessons[lesson.id].handlePoint(row, col);
     return;
   }
-
-  if (lesson.id === 'false-eye' && row === 4 && col === 4) {
-    markedVital = pointKey({ row: 3, col: 3 });
-    render();
-    showFeedback('E5 四邻虽为黑棋，但左上斜点有白棋，眼形存在缺陷，不能当作牢固真眼。');
-    return;
-  }
-
-  if (lesson.id === 'eye-vital' && row === lesson.vital[0] && col === lesson.vital[1]) {
-    markedVital = pointKey({ row, col });
-    render();
-    showFeedback('E5 是本例观察眼形变化的关键点。实际攻防中要分别计算双方落子的合法性和后续变化。');
-    return;
-  }
-
   if (lesson.eyes?.some(([eyeRow, eyeCol]) => eyeRow === row && eyeCol === col)) {
     markedEyes.add(pointKey({ row, col }));
     render();
-    if (lesson.id === 'two-eyes') {
-      const allMarked = lesson.eyes.every(([eyeRow, eyeCol]) => markedEyes.has(pointKey({ row: eyeRow, col: eyeCol })));
-      showFeedback(allMarked ? '两个眼点已标出，且都属于同一块黑棋。本题条件下，对手不能一手提掉这块棋。' : '这是一个眼点。继续找同一块棋的另一只眼。', allMarked ? 'success' : '');
-    } else if (lesson.id === 'one-eye') {
-      showFeedback('眼点已标出。再点击一颗黑棋，查看眼以外的共同气。');
-    } else if (lesson.id === 'make-eyes') {
-      showFeedback('这里是眼点。请先补上 E5 的边界，再观察局面变化。');
-    } else if (lesson.id === 'eye-vital') {
-      showFeedback('这是一个潜在眼位。再点击中央 E5 观察关键点。');
-    }
     return;
   }
 
@@ -233,14 +193,16 @@ function handlePoint(row, col) {
     return;
   }
 
-  if (lesson.id === 'make-eyes') showFeedback('请先在 E5 补强边界，形成 D5 眼点。');
-  else showFeedback('请点击题目指定的眼点或棋块。');
+  showFeedback('请点击题目指定的眼点或棋块。');
 }
 
 function render() {
   renderBoard();
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  turnDot.hidden = isInteractive;
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = lesson.id === 'make-eyes' && !game.moves.length ? '黑方行棋' : '观察局部';
+  turnText.textContent = isInteractive ? '观察与练习' : '观察局部';
+  boardHint.textContent = `${game.size} 路死活练习`;
   stateLabel.textContent = game.moves.length ? '局面已变化' : '观察棋形';
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
@@ -250,6 +212,7 @@ function render() {
 function renderBoard() {
   boardElement.replaceChildren();
   boardElement.style.setProperty('--size', game.size);
+  boardElement.setAttribute('aria-label', `${game.size} 路死活练习棋盘`);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('go-grid');
   svg.setAttribute('viewBox', '0 0 1000 1000');
@@ -261,17 +224,30 @@ function renderBoard() {
     addLine(svg, margin, offset, 1000 - margin, offset);
     addLine(svg, offset, margin, offset, 1000 - margin);
   }
-  for (const point of [2, 4, 6]) {
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const stars = isInteractive ? starPoints.flatMap(row => starPoints.map(col => [row, col])) : starPoints.map(point => [point, point]);
+  for (const [row, col] of stars) {
     const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    star.setAttribute('cx', margin + point * step);
-    star.setAttribute('cy', margin + point * step);
+    star.setAttribute('cx', margin + col * step);
+    star.setAttribute('cy', margin + row * step);
     star.setAttribute('r', '8');
     star.setAttribute('fill', '#3d3324');
     svg.append(star);
   }
   boardElement.append(svg);
-  for (let col = 0; col < game.size; col += 1) addCoordinate(coordinateName(col), `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
-  for (let row = 0; row < game.size; row += 1) addCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (isInteractive) {
+      addCoordinate(coordinateName(index), position, '-10px', '');
+      addCoordinate(coordinateName(index), position, 'calc(100% + 10px)', '');
+      addCoordinate(String(game.size - index), '-10px', position, '');
+      addCoordinate(String(game.size - index), 'calc(100% + 10px)', position, '');
+    } else {
+      addCoordinate(coordinateName(index), position, '1.2%', 'file-coordinate');
+      addCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
+  }
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
@@ -282,24 +258,31 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${highlightedStones.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
       if (highlightedStones.has(key)) button.classList.add('life-selected');
+      if (focusedPoints.has(key)) button.classList.add('life-focus-point');
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
       }
+      if (highlightedLiberties.has(key) && !stone) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-mark';
+        button.append(marker);
+      }
+      if (incorrectPoint === key) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-wrong-mark';
+        marker.textContent = '×';
+        marker.setAttribute('aria-hidden', 'true');
+        button.append(marker);
+      }
       if (markedEyes.has(key) && !stone) {
         const marker = document.createElement('span');
         marker.className = 'life-eye-mark';
         marker.textContent = '眼';
-        button.append(marker);
-      }
-      if (markedVital === key) {
-        const marker = document.createElement('span');
-        marker.className = 'life-vital-mark';
-        marker.textContent = '要点';
         button.append(marker);
       }
       boardElement.append(button);

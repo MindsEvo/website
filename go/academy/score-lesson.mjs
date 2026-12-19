@@ -1,4 +1,4 @@
-import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, getAreaOwnership } from '../core.mjs';
+import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame, finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 
 const demos = [
@@ -43,6 +43,126 @@ const quizzes = [
   }
 ];
 
+const neutralDemos = [
+  { label: '认识边界和中立点', stages: ['overview', 'black', 'white', 'neutral'] },
+  { label: '空区要一起看', stages: ['wide', 'wideLeft', 'wideRight', 'wideNeutral'] },
+  { label: '填一个中立点', stages: ['neutral', 'neutralFilled'] }
+];
+
+const neutralPractices = [
+  { label: '找黑方空点', owner: BLACK, prompt: '点击左边由黑棋和棋盘边界围住的一个空点，不落子。', hint: '看看黑棋墙左边，不要点击棋子。' },
+  { label: '找白方空点', owner: WHITE, prompt: '点击右边由白棋和棋盘边界围住的一个空点，不落子。', hint: '看看白棋墙右边，不要点击棋子。' },
+  { label: '找中立点', owner: 'neutral', prompt: '点击两道棋墙之间的一个中立空点，不落子。', hint: '中间一列空点与黑白两道棋墙相邻。' },
+  { label: '相连的中立空区', owner: 'neutral', board: 'wide', side: 'black', prompt: '在两列空点的示意图中，点击紧邻黑棋墙、但不直接挨着白棋的一个中立点。', hint: '看两列空点中靠黑棋的一列；它与另一列空点连通。' },
+  { label: '填一个中立点', owner: 'neutral', action: 'play', prompt: '假设轮到黑方，请在中间的一个中立点落子，比较数子结果。', hint: '选择黑白棋墙之间任一空点；本例只比较这一步。' }
+];
+
+const neutralQuizzes = [
+  { label: '中立区域', stage: 'neutral', question: '本例中间的空区同时接触黑白棋，数子时归谁？', answers: ['暂不计入双方的空地', '全部算给黑方'], correct: 0, explanation: '在本例假定棋子均存活的前提下，这些空点不属于任何一方的空地。' },
+  { label: '棋盘边界', stage: 'black', question: '本例黑棋左侧空区由黑棋和棋盘边界围住，算哪一方的空点？', answers: ['中立点', '黑方空点'], correct: 1, explanation: '边界外没有棋子；这片空区在棋盘内只接触黑棋。' },
+  { label: '空区连通', stage: 'wideLeft', question: '圈出的空点只直接挨着黑棋，为什么本例仍是中立点？', answers: ['它与接触白棋的空点连成同一片空区', '任何挨着黑棋的空点都是黑地'], correct: 0, explanation: '要沿上下左右的空点查看整个连通区域，再看它接触哪些颜色。' },
+  { label: '填入之后', stage: 'neutralFilled', question: '本例黑方填入一个中立点后，那个交叉点现在是什么？', answers: ['仍是空的中立点', '黑棋，按本系统面积数子计入黑方'], correct: 1, explanation: '这一步在本例合法，填入的黑棋计入黑方面积；其他空点仍要另行判断。' },
+  { label: '棋子与空点', stage: 'black', question: '判断棋盘上一个点是否为中立空点，首先要看什么？', answers: ['它是否为空，再看连通空区和边界', '只看这个点离谁更近'], correct: 0, explanation: '已经有棋子的交叉点不是空点；空区归属也不能只凭距离判断。' },
+  { label: '实际对局', stage: 'overview', question: '真实对局还没确认双方棋块死活时，能否只凭示意的空区颜色认定最终地盘？', answers: ['可以，忽略棋块死活', '不能，须先处理死活与争议'], correct: 1, explanation: '本课示例假定相关棋子存活；有争议时需要先协商或继续对弈。' }
+];
+
+const valueDemos = [
+  { label: '单手与分差', stages: ['valueBase', 'valueSmallBlack', 'valueSmallWhite'] },
+  { label: '边界的一手', stages: ['valueBase', 'valueKeyBlack', 'valueKeyWhite'] },
+  { label: '双方应手后比较', stages: ['valueBase', 'valueKeyBlack', 'valueBlackReply', 'valueKeyWhite', 'valueWhiteReply'] }
+];
+
+const valuePractices = [
+  { label: '填一个中立点', stage: 'valueBase', target: 'small', color: BLACK, prompt: '黑方先在最上方的中立点落子，观察单手面积变化。', hint: '选择两道棋墙之间最上方的空点。' },
+  { label: '封住边界', stage: 'valueBase', target: 'key', color: BLACK, prompt: '黑方在中间的关键点落子，观察左边两个空点的归属。', hint: '选择中间一列正中央的空点。' },
+  { label: '黑先后白方另投', stage: 'valueKeyBlack', target: 'small', color: WHITE, prompt: '黑方占住关键点后，假设白方在最上方中立点另投一手。', hint: '选择两道棋墙之间最上方的空点。' },
+  { label: '白先后黑方应手', stage: 'valueKeyWhite', target: 'throat', color: BLACK, prompt: '白方先占关键点后，黑方在左侧缺口应手，保护里面的空点。', hint: '选择白棋左边、两颗黑棋之间的空点。' }
+];
+
+const valueQuizzes = [
+  { label: '一手所得', stage: 'valueSmallBlack', question: '本例黑方填入上方中立点，黑方面积增加多少？', answers: ['1 点', '直接增加 2 点'], correct: 0, explanation: '黑棋占一个中立点，黑方面积增加 1 点；这不是单手增加 2 点。' },
+  { label: '两种先占', stage: 'valueSmallWhite', question: '本例上方同一点分别由黑、白先占，黑白面积分差相差多少？', answers: ['1 点', '2 点'], correct: 1, explanation: '黑先占时黑方加 1；白先占时白方加 1，两种结果的分差相差 2 点。' },
+  { label: '边界变化', stage: 'valueKeyBlack', question: '黑方占住中间关键点后，左边两个相连的空点在当前局面归谁？', answers: ['黑方', '仍然都是中立点'], correct: 0, explanation: '关键点切断了这两个空点与白棋的连通；当前它们只接触黑棋。' },
+  { label: '对方应手', stage: 'valueKeyWhite', question: '白方先占中间关键点后，比较官子时还要不要考虑黑方在左侧应手？', answers: ['不用，只看白方这一手', '要看双方可能的后续'], correct: 1, explanation: '黑方可以在左侧缺口应手，保护里面的空点；真实对局还要比较其他变化。' },
+  { label: '两手比较', stage: 'valueWhiteReply', question: '本例两条假设变化都各下两手后，黑白面积分差相差多少？', answers: ['1 点', '4 点'], correct: 0, explanation: '黑先占并由白方另投，与白先占并由黑方应手相比，当前面积分差相差 1 点；不能把单手比较的 4 点照搬到应手之后。' },
+  { label: '真实官子', stage: 'valueBase', question: '这张简化图的一种两手比较，能直接决定真实对局中这手棋的最终价值吗？', answers: ['能，任何对局都一样', '不能，还要看死活、后续和全盘'], correct: 1, explanation: '这里只比较指定的合法变化和当前面积，不证明最终归属、先后手或全盘价值。' }
+];
+
+const initiativeDemos = [
+  { label: '威胁与应手', stages: ['initiativeBase', 'initiativeAttack', 'initiativeAnswer', 'initiativeElsewhere'] },
+  { label: '如果白方不应', stages: ['initiativeAttack', 'initiativeIgnore', 'initiativeCapture'] },
+  { label: '不必局部应手', stages: ['initiativeQuietBase', 'initiativeQuietBlack', 'initiativeQuietWhite'] }
+];
+
+const initiativePractices = [
+  { label: '黑方打吃', stage: 'initiativeBase', target: 'attack', color: BLACK, after: 'initiativeAttack', prompt: '黑方在白棋上方的气上落子，观察威胁。', hint: '找到左侧嵌入黑棋墙的白子，选择它正上方的空点。' },
+  { label: '白方连接', stage: 'initiativeAttack', target: 'connect', color: WHITE, after: 'initiativeAnswer', prompt: '白棋被打吃了，请连接右侧白棋。', hint: '选择被打吃白棋右边的唯一一口气。' },
+  { label: '忽略后的提子', stage: 'initiativeIgnore', target: 'connect', color: BLACK, after: 'initiativeCapture', prompt: '假设白方另投，黑方怎样提掉被打吃的白子？', hint: '占住那颗白棋右边的最后一口气。' },
+  { label: '应手后另投', stage: 'initiativeAnswer', target: 'awayTop', color: BLACK, after: 'initiativeElsewhere', prompt: '白方连接后，假设黑方转到上方的中立点。', hint: '选择两道棋墙之间最上方的空点。' },
+  { label: '不必局部应手', stage: 'initiativeQuietBlack', target: 'awayBottom', color: WHITE, after: 'initiativeQuietWhite', prompt: '在另一张示意图中，黑方填了上方中立点。假设白方转到最下方中立点。', hint: '选择两道棋墙之间最下方的空点。' }
+];
+
+const initiativeQuizzes = [
+  { label: '什么是先手', stage: 'initiativeAttack', question: '判断一手官子是否有先手价值，关键要看什么？', answers: ['对方不应会损失什么，以及是否值得应', '只看是谁先在这个地方落子'], correct: 0, explanation: '先手要结合威胁、可能的应手和全盘取舍判断，不是单纯先落子。' },
+  { label: '不应的后果', stage: 'initiativeIgnore', question: '本例白方另投后，黑方下一手可以怎样？', answers: ['提掉那颗只剩一口气的白子', '白子立刻自动变成黑棋'], correct: 0, explanation: '黑方还需要落在最后一口气上，才能提掉白子。' },
+  { label: '连接应手', stage: 'initiativeAnswer', question: '本例白方连接右边白棋后，接下来轮到谁？', answers: ['白方', '黑方'], correct: 1, explanation: '黑方打吃、白方连接后轮到黑方，可以再考虑其他地方。' },
+  { label: '什么是后手', stage: 'initiativeQuietBlack', question: '一手棋如果没有迫使对手局部应手，对手可以先到别处下，这体现什么？', answers: ['先手一定属于刚下棋的一方', '刚下棋的一方没有靠这手取得局部先手'], correct: 1, explanation: '对手有机会脱先到别处，这是后手的基本思路；具体仍要看双方可能的后续。' },
+  { label: '可以弃子吗', stage: 'initiativeAttack', question: '遇到打吃时，是否任何时候都必须应手？', answers: ['必须，打吃永远是先手', '不一定，可以比较弃子损失和别处收益'], correct: 1, explanation: '如果这颗棋可以放弃，或别处更急，对手可能选择脱先。' },
+  { label: '先手与大小', stage: 'initiativeQuietWhite', question: '比较先手与后手官子时，应该怎样决定次序？', answers: ['结合双方应手、目数和全盘急所', '只要叫先手，就永远比任何后手大'], correct: 0, explanation: '先手很重要，但不能忽略官子的大小、对手的选择和全盘局面。' },
+  { label: '局面会变化', stage: 'initiativeBase', question: '同一个落点，在任何局面下都是固定的先手或后手吗？', answers: ['是，落点本身决定一切', '不是，要看当时双方的威胁和选择'], correct: 1, explanation: '棋块价值、可用应手和全盘大场都可能改变先后手的判断。' }
+];
+
+const comparisonDemos = [
+  { label: '比较上方一处', stages: ['compareBase', 'compareUpperBlack', 'compareUpperBlackReply', 'compareUpperWhite', 'compareUpperWhiteReply'] },
+  { label: '比较下方一处', stages: ['compareBase', 'compareLowerBlack', 'compareLowerBlackReply', 'compareLowerWhite', 'compareLowerWhiteReply'] },
+  { label: '两处结果比较', stages: ['compareUpperBlackReply', 'compareUpperWhiteReply', 'compareLowerBlackReply', 'compareLowerWhiteReply', 'compareResult'] },
+  { label: '比较全盘次序', stages: ['compareBase', 'compareOrderLower1', 'compareOrderLower2', 'compareOrderLower3', 'compareOrderLower4', 'compareOrderUpper1', 'compareOrderUpper2', 'compareOrderUpper3', 'compareOrderUpper4', 'compareOrderResult'] }
+];
+
+const comparisonPractices = [
+  { label: '上方黑先', stage: 'compareBase', target: 'upper', color: BLACK, after: 'compareUpperBlack', prompt: '假设黑方先占上方关键点，请落子。', hint: '选择棋盘中间一列、上方圈出的空点。' },
+  { label: '上方白先', stage: 'compareBase', target: 'upper', color: WHITE, after: 'compareUpperWhite', prompt: '回到原局面，假设白方先占上方关键点。', hint: '仍然选择上方圈出的关键点，这次是白方先下。' },
+  { label: '上方黑应', stage: 'compareUpperWhite', target: 'upperLeft', color: BLACK, after: 'compareUpperWhiteReply', prompt: '白方先占上方后，黑方在左侧缺口应手。', hint: '选择上方白棋左边、两颗黑棋之间的空点。' },
+  { label: '下方白应', stage: 'compareLowerBlack', target: 'lowerRight', color: WHITE, after: 'compareLowerBlackReply', prompt: '黑方先占下方后，白方在右侧缺口应手。', hint: '选择下方黑棋右边、两颗白棋之间的空点。' },
+  { label: '下方黑应', stage: 'compareLowerWhite', target: 'lowerLeft', color: BLACK, after: 'compareLowerWhiteReply', prompt: '回到原局面，白方先占下方后，黑方在左侧缺口应手。', hint: '选择下方白棋左边、两颗黑棋之间的空点。' },
+  { label: '选择比较较大处', stage: 'compareBase', target: 'lower', color: BLACK, after: 'compareLowerBlack', prompt: '只按本课指定的两手变化比较，假设先后手条件相同，请黑方选择分差变化较大的一处。', hint: '上方两种结果相差 1 点，下方相差 2 点；选择下方关键点。' }
+];
+
+const comparisonQuizzes = [
+  { label: '比较起点', stage: 'compareBase', question: '比较黑先与白先的结果，应该从哪里开始？', answers: ['同一个初始局面', '随便选择不同的初始局面'], correct: 0, explanation: '从同一局面分别尝试双方先下，才能比较指定变化。' },
+  { label: '上方差额', stage: 'compareUpperWhiteReply', question: '本课指定的上方两种变化都下完两手后，黑减白的面积差相差多少？', answers: ['1 点', '4 点'], correct: 0, explanation: '上方黑先、白方上边另投，与白先、黑方左侧应手的两种结果，黑减白相差 1 点。' },
+  { label: '下方差额', stage: 'compareLowerWhiteReply', question: '本课指定的下方两种变化都下完两手后，黑减白的面积差相差多少？', answers: ['1 点', '2 点'], correct: 1, explanation: '下方两种假设变化分别由对方在邻近缺口应手，黑减白相差 2 点。' },
+  { label: '两处比较', stage: 'compareResult', question: '只比较本课指定的这些两手结果，哪一处的分差变化较大？', answers: ['上方', '下方'], correct: 1, explanation: '上方的分差变化是 1 点，下方是 2 点；这只是指定变化的比较，不是所有后续的保证。' },
+  { label: '单手与应手', stage: 'compareLowerBlack', question: '刚看完黑方第一手，就能确定双方应手后的结果吗？', answers: ['不能，还要看对方怎么下', '能，后续不会改变地盘'], correct: 0, explanation: '应手可以改变空区归属，必须分别走完并比较指定变化。' },
+  { label: '全盘次序', stage: 'compareOrderResult', question: '按本课指定的两条四手变化，黑方先占下方，比分别先占上方时的黑减白面积差多多少？', answers: ['1 点', '3 点'], correct: 0, explanation: '两条变化都从原局面开始，各走四手；按指定落点，黑先占下方的黑减白面积差高 1 点。' },
+  { label: '实际次序', stage: 'compareResult', question: '真实对局选择官子次序，还要考虑什么？', answers: ['先后手、棋块死活和全盘急所', '只看示意图中哪一处数字大'], correct: 0, explanation: '指定变化的面积差不等于最终官子价值；其他变化和全盘次序也很重要。' }
+];
+
+const closingDemos = [
+  { label: '从停着到确认', stages: ['closingBase', 'closingBlackPass', 'closingBothPass', 'closingDead', 'closingScore'] },
+  { label: '棋子与空点', stages: ['closingDead', 'closingBlackArea', 'closingWhiteArea', 'closingNeutral', 'closingScore'] },
+  { label: '贴目和结果', stages: ['closingNeutral', 'closingScore'] }
+];
+
+const closingPractices = [
+  { label: '完整终局流程', action: 'flow', prompt: '假设双方都选择停着。请先依次点击两次“停着”。', hint: '双方连续停着后，才进入数子确认。' },
+  { label: '标记已确认死棋', owner: 'dead', prompt: '假设双方连续停着，并已确认左侧这颗白子是死棋，请点击它标记。', hint: '找到左侧黑棋围住、只剩一口气的白子。' },
+  { label: '找黑方空点', owner: BLACK, prompt: '假设双方已确认死棋。点击一个由黑方单独包围的空点。', hint: '看左侧黑棋墙内的空点，不要点击棋子。' },
+  { label: '找白方空点', owner: WHITE, prompt: '假设双方已确认死棋。点击一个由白方单独包围的空点。', hint: '看右侧白棋墙内的空点，不要点击棋子。' },
+  { label: '找中立空点', owner: 'neutral', prompt: '假设双方已确认死棋。点击一个不归任何一方的中立空点。', hint: '看黑白棋墙之间的空点。' }
+];
+
+const closingQuizzes = [
+  { label: '一次停着', stage: 'closingBlackPass', question: '本系统黑方停着一次后，是否已经进入数子确认？', answers: ['没有，还要看白方是否连续停着', '是，一次停着立即结束对局'], correct: 0, explanation: '本系统双方连续停着后才进入数子确认；白方也可以继续落子。' },
+  { label: '两次停着', stage: 'closingBothPass', question: '双方连续停着后，接下来要做什么？', answers: ['先确认死活和空区，再核对数子', '立刻把所有白棋移除'], correct: 0, explanation: '进入数子后要先确认死棋和地盘；不能随意移除棋子。' },
+  { label: '死棋争议', stage: 'closingBothPass', question: '双方对一块棋是否为死棋有争议时，应该怎么办？', answers: ['随意标记死棋', '协商或恢复对弈，继续处理'], correct: 1, explanation: '死活有争议时不能单方面当作已经确认；可以协商或继续对弈。' },
+  { label: '死棋标记', stage: 'closingDead', question: '本例标记双方确认的死棋后，计算面积时如何处理它？', answers: ['按移除后重新判断空区', '仍把它当作活白棋计入'], correct: 0, explanation: '标记表示双方已确认，计算时按移除处理；标记本身不是一次实际提子。' },
+  { label: '双方面积', stage: 'closingBlackArea', question: '本系统中国面积数子中，黑方面积包括什么？', answers: ['黑棋和黑方单独包围的空点', '只算黑方提掉的白棋'], correct: 0, explanation: '棋子和单方围住的空点一起数，已提棋子不另外加分。' },
+  { label: '中立空点', stage: 'closingNeutral', question: '本例棋墙之间的中立空点，数给谁？', answers: ['双方都不计入', '黑白双方各数一次'], correct: 0, explanation: '中立空点暂不属于任何一方，不计入黑白面积。' },
+  { label: '贴目', stage: 'closingScore', question: '本系统计算结果时，贴目怎样处理？', answers: ['加到白方面积后再比较', '加到双方各一次'], correct: 0, explanation: '这里按当前设置给白方加贴目，再比较黑白得分。' },
+  { label: '提子', stage: 'closingScore', question: '本系统面积数子时，已经提掉的棋子需要再额外加分吗？', answers: ['需要，再加一次', '不用，已反映在棋盘和空区中'], correct: 1, explanation: '提子改变棋盘和空区，不在面积数子结果上另外加提子数。' }
+];
+
 const key = (row, col) => `${row},${col}`;
 
 export function createScoreExampleBoard(size, shift = 0) {
@@ -55,12 +175,21 @@ export function createScoreExampleBoard(size, shift = 0) {
   return board;
 }
 
-export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
-  const content = document.getElementById('scoreContent');
-  const controls = document.getElementById('scoreControls');
-  const prompt = document.getElementById('scorePracticePrompt');
-  const questionElement = document.getElementById('scoreQuestion');
-  const summary = document.getElementById('scoreSummary');
+export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profile = 'score' }) {
+  if (!['score', 'neutralStudy', 'valueStudy', 'initiativeStudy', 'comparisonStudy', 'closingStudy'].includes(profile)) throw new Error('未知的数子课程。');
+  const isNeutral = profile === 'neutralStudy';
+  const isValue = profile === 'valueStudy';
+  const isInitiative = profile === 'initiativeStudy';
+  const isComparison = profile === 'comparisonStudy';
+  const isClosing = profile === 'closingStudy';
+  const courseDemos = isClosing ? closingDemos : isComparison ? comparisonDemos : isInitiative ? initiativeDemos : isValue ? valueDemos : isNeutral ? neutralDemos : demos;
+  const coursePractices = isClosing ? closingPractices : isComparison ? comparisonPractices : isInitiative ? initiativePractices : isValue ? valuePractices : isNeutral ? neutralPractices : practices;
+  const courseQuizzes = isClosing ? closingQuizzes : isComparison ? comparisonQuizzes : isInitiative ? initiativeQuizzes : isValue ? valueQuizzes : isNeutral ? neutralQuizzes : quizzes;
+  const content = document.getElementById(`${profile}Content`);
+  const controls = document.getElementById(`${profile}Controls`);
+  const prompt = document.getElementById(`${profile}PracticePrompt`);
+  const questionElement = document.getElementById(`${profile}Question`);
+  const summary = document.getElementById(`${profile}Summary`);
   const playButton = controls.querySelector('[data-action="play"]');
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -80,7 +209,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
   let timer = null;
   let activeSpeech = null;
   let storageWarning = false;
-  populateKomiOptions(komiSelect);
+  let closingGame = null;
+  let closingDead = new Set();
+  if (komiSelect) populateKomiOptions(komiSelect);
 
   function setFeedback(text, state = '') {
     reportFeedback(`${text}${storageWarning ? '（设置未能保存到其他页面。）' : ''}`, state);
@@ -107,6 +238,30 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     const middle = Math.floor(size / 2);
     const shift = kind === 'strongBlack' ? 1 : 0;
     const board = createScoreExampleBoard(size, shift);
+    if (kind === 'wide') {
+      for (let row = 0; row < size; row += 1) {
+        board[row][middle + 1] = null;
+        board[row][middle + 2] = WHITE;
+      }
+    }
+    if (kind === 'value') {
+      for (const [row, col] of [[middle - 1, middle - 2], [middle + 1, middle - 2], [middle, middle - 3]]) board[row][col] = BLACK;
+      board[middle][middle - 1] = null;
+    }
+    if (kind === 'initiative') {
+      board[middle][middle - 1] = WHITE;
+      board[middle - 1][middle - 1] = null;
+      board[middle][middle - 2] = BLACK;
+    }
+    if (kind === 'comparison') {
+      for (const row of [middle - 2, middle + 2]) {
+        board[row][middle - 1] = null;
+        for (const [r, c] of [[row - 1, middle - 2], [row + 1, middle - 2], [row, middle - 3]]) board[r][c] = BLACK;
+      }
+      const lower = middle + 2;
+      board[lower][middle + 1] = null;
+      for (const [r, c] of [[lower - 1, middle + 2], [lower + 1, middle + 2], [lower, middle + 3]]) board[r][c] = WHITE;
+    }
     if (kind === 'dead') {
       board[middle][1] = WHITE;
       for (const [row, col] of [
@@ -118,10 +273,98 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
   }
 
   function position(stage) {
-    const isDead = stage.startsWith('dead');
-    const board = makeBoard(isDead ? 'dead' : stage === 'blackWins' ? 'strongBlack' : 'balanced');
+    const isDead = stage.startsWith('dead') || stage.startsWith('closing');
+    let board = makeBoard(stage.startsWith('compare') ? 'comparison' : stage.startsWith('initiativeQuiet') ? 'balanced' : stage.startsWith('initiative') ? 'initiative' : stage.startsWith('value') ? 'value' : isDead ? 'dead' : stage === 'blackWins' ? 'strongBlack' : stage.startsWith('wide') ? 'wide' : 'balanced');
+    if (stage.startsWith('closing')) {
+      const passCounts = {
+        closingBase: 0, closingBlackPass: 1, closingBothPass: 2, closingDead: 2,
+        closingBlackArea: 2, closingWhiteArea: 2, closingNeutral: 2, closingScore: 2
+      };
+      if (!(stage in passCounts)) throw new Error('未知的终局数子课程步骤。');
+      const game = createGame(size, { board });
+      for (let count = 0; count < passCounts[stage]; count += 1) {
+        if (!passTurn(game)) throw new Error('终局数子示例停着失败。');
+      }
+      if (stage === 'closingScore' && !finishScoring(game)) throw new Error('终局数子示例确认失败。');
+      board = game.board;
+    }
+    if (stage.startsWith('compare')) {
+      const middle = Math.floor(size / 2);
+      const upper = middle - 2;
+      const lower = middle + 2;
+      const branches = {
+        compareBase: [BLACK, []], compareResult: [BLACK, []], compareOrderResult: [BLACK, []],
+        compareUpperBlack: [BLACK, [[upper, middle]]],
+        compareUpperBlackReply: [BLACK, [[upper, middle], [0, middle]]],
+        compareUpperWhite: [WHITE, [[upper, middle]]],
+        compareUpperWhiteReply: [WHITE, [[upper, middle], [upper, middle - 1]]],
+        compareLowerBlack: [BLACK, [[lower, middle]]],
+        compareLowerBlackReply: [BLACK, [[lower, middle], [lower, middle + 1]]],
+        compareLowerWhite: [WHITE, [[lower, middle]]],
+        compareLowerWhiteReply: [WHITE, [[lower, middle], [lower, middle - 1]]],
+        compareOrderLower1: [BLACK, [[lower, middle]]],
+        compareOrderLower2: [BLACK, [[lower, middle], [upper, middle]]],
+        compareOrderLower3: [BLACK, [[lower, middle], [upper, middle], [upper, middle - 1]]],
+        compareOrderLower4: [BLACK, [[lower, middle], [upper, middle], [upper, middle - 1], [lower, middle + 1]]],
+        compareOrderUpper1: [BLACK, [[upper, middle]]],
+        compareOrderUpper2: [BLACK, [[upper, middle], [lower, middle]]],
+        compareOrderUpper3: [BLACK, [[upper, middle], [lower, middle], [lower, middle - 1]]],
+        compareOrderUpper4: [BLACK, [[upper, middle], [lower, middle], [lower, middle - 1], [0, middle]]]
+      };
+      const [turn, moves] = branches[stage] || [];
+      if (!moves) throw new Error('未知的官子大小比较步骤。');
+      const game = createGame(size, { board, turn });
+      for (const [row, col] of moves) {
+        if (!playStone(game, row, col)) throw new Error('官子大小比较示例落子不合法。');
+      }
+      board = game.board;
+    }
+    if (stage.startsWith('initiative')) {
+      const middle = Math.floor(size / 2);
+      const attack = [middle - 1, middle - 1];
+      const connect = [middle, middle];
+      const top = [0, middle];
+      const bottom = [size - 1, middle];
+      const branches = {
+        initiativeBase: [], initiativeAttack: [attack], initiativeAnswer: [attack, connect],
+        initiativeElsewhere: [attack, connect, top], initiativeIgnore: [attack, top],
+        initiativeCapture: [attack, top, connect], initiativeQuietBase: [],
+        initiativeQuietBlack: [top], initiativeQuietWhite: [top, bottom]
+      };
+      const moves = branches[stage];
+      if (!moves) throw new Error('未知的先手与后手课程步骤。');
+      const game = createGame(size, { board, turn: BLACK });
+      for (const [row, col] of moves) {
+        if (!playStone(game, row, col)) throw new Error('先手与后手示例落子不合法。');
+      }
+      board = game.board;
+    }
+    if (stage.startsWith('value') && stage !== 'valueBase') {
+      const middle = Math.floor(size / 2);
+      const branches = {
+        valueSmallBlack: [BLACK, [[0, middle]]],
+        valueSmallWhite: [WHITE, [[0, middle]]],
+        valueKeyBlack: [BLACK, [[middle, middle]]],
+        valueKeyWhite: [WHITE, [[middle, middle]]],
+        valueBlackReply: [BLACK, [[middle, middle], [0, middle]]],
+        valueWhiteReply: [WHITE, [[middle, middle], [middle, middle - 1]]]
+      };
+      const [turn, moves] = branches[stage] || [];
+      if (!moves) throw new Error('未知的官子目数步骤。');
+      const game = createGame(size, { board, turn });
+      for (const [row, col] of moves) {
+        if (!playStone(game, row, col)) throw new Error('官子目数示例落子不合法。');
+      }
+      board = game.board;
+    }
+    if (stage === 'neutralFilled') {
+      const state = createGame(size, { board });
+      const middle = Math.floor(size / 2);
+      if (!playStone(state, middle, middle)) throw new Error('中立点示例落子不合法。');
+      board = state.board;
+    }
     const markedDead = new Set();
-    if (stage === 'deadMarked') markedDead.add(key(...deadPoint()));
+    if (stage === 'deadMarked' || ['closingDead', 'closingBlackArea', 'closingWhiteArea', 'closingNeutral', 'closingScore'].includes(stage)) markedDead.add(key(...deadPoint()));
     if (stage === 'deadRemoved') {
       const [row, col] = deadPoint();
       board[row][col] = null;
@@ -129,7 +372,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     return { board, markedDead };
   }
 
-  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null } = {}) {
+  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [] } = {}) {
     const ownership = getAreaOwnership(state.board, size, state.markedDead);
     const territory = new Map();
     const selected = new Set();
@@ -141,6 +384,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
       }
     }
     if (focus) selected.add(key(...focus));
+    for (const point of focuses) selected.add(key(...point));
     setBoard({ size, board: state.board, markedDead: state.markedDead, selected, territory, incorrect: wrong });
     summary.hidden = !showScore;
     if (showScore) {
@@ -155,18 +399,103 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
         }
       }
       const result = score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '和棋';
-      summary.textContent = `黑：${blackStones} 棋子 + ${score.blackArea - blackStones} 空点 = ${score.blackArea}；白：${whiteStones} 棋子 + ${score.whiteArea - whiteStones} 空点 = ${score.whiteArea}；中立 ${score.neutralPoints} 点。白方加 ${score.komi} 目后：黑 ${score.blackScore}，白 ${score.whiteScore}；${result}。`;
+      summary.textContent = isComparison
+        ? `黑方面积 ${score.blackArea} 点；白方面积 ${score.whiteArea} 点；黑减白 = ${score.blackArea - score.whiteArea}。这是当前局面，不计贴目和最终胜负。`
+        : isNeutral || isValue
+        ? `黑方面积 ${score.blackArea} 点；白方面积 ${score.whiteArea} 点；中立空点 ${score.neutralPoints} 个。只展示当前棋盘，未计算胜负。`
+        : `黑：${blackStones} 棋子 + ${score.blackArea - blackStones} 空点 = ${score.blackArea}；白：${whiteStones} 棋子 + ${score.whiteArea - whiteStones} 空点 = ${score.whiteArea}；中立 ${score.neutralPoints} 点。白方加 ${score.komi} 目后：黑 ${score.blackScore}，白 ${score.whiteScore}；${result}。`;
     }
   }
 
   function describe(stage) {
     const state = position(stage);
     const score = calculateAreaScore(state.board, size, state.markedDead, komi);
+    const difference = score.blackArea - score.whiteArea;
     switch (stage) {
-      case 'overview': return '这是为了学习数子而简化的示意图，不是真实终局。先看看黑白棋子和棋墙之间的空点。';
+      case 'closingBase': return '这是简化示意，不是真实终局。假设双方都认为可以停着，先看连续停着怎样进入数子。';
+      case 'closingBlackPass': return '黑方先停着一次，现在轮到白方。一次停着后还没有进入数子，白方也可以继续落子。';
+      case 'closingBothPass': return '白方接着停着，本系统双方连续停着后进入数子确认。先核对死活；如果有争议，可以协商或恢复对弈。';
+      case 'closingDead': return '假设双方已确认圈出的白子为死棋，用叉号标记。计算时按移除处理；标记不是实际提子。';
+      case 'closingBlackArea': return `死棋按移除处理后，圈出黑棋和黑方空点。黑方面积共 ${score.blackArea} 点。`;
+      case 'closingWhiteArea': return `圈出白棋和白方空点。白方面积共 ${score.whiteArea} 点；这里还没有加贴目。`;
+      case 'closingNeutral': return `绿色菱形是中立空点，共 ${score.neutralPoints} 个，不计入黑方或白方的面积。`;
+      case 'closingScore': return `假设双方已确认死活和空区。黑方面积 ${score.blackArea} 点，白方面积 ${score.whiteArea} 点，加贴目 ${score.komi} 目后为 ${score.whiteScore}。${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。提子数不另加。`;
+      case 'compareBase': {
+        const middle = Math.floor(size / 2);
+        return `这是简化示意，假设相关棋子存活。圈出上方 ${coordinate(middle - 2, middle)} 和下方 ${coordinate(middle + 2, middle)} 两处；从同一局面分别比较双方先下。`;
+      }
+      case 'compareUpperBlack': return '先看上方：假设黑方占住关键点，接着假设白方到最上方中立点另投。';
+      case 'compareUpperBlackReply': return `白方在最上方另投后，双方各下一手。当前黑方面积 ${score.blackArea} 点，白方 ${score.whiteArea} 点，黑减白等于 ${difference}。`;
+      case 'compareUpperWhite': return '回到原局面，换白方先占上方关键点，再假设黑方在它左边的缺口应手。';
+      case 'compareUpperWhiteReply': {
+        const other = calculateAreaScore(position('compareUpperBlackReply').board, size, new Set(), 0);
+        const change = (other.blackArea - other.whiteArea) - difference;
+        return `黑方左侧应手后，当前黑减白等于 ${difference}。与上方黑先、白方另投的结果相比，黑减白相差 ${change} 点；这是指定的两手比较。`;
+      }
+      case 'compareLowerBlack': return '再看下方：假设黑方先占关键点，白方在它右边的缺口应手。';
+      case 'compareLowerBlackReply': return `白方右侧应手后，双方各下一手。当前黑方面积 ${score.blackArea} 点，白方 ${score.whiteArea} 点，黑减白等于 ${difference}。`;
+      case 'compareLowerWhite': return '回到原局面，换白方先占下方关键点，再假设黑方在它左边的缺口应手。';
+      case 'compareLowerWhiteReply': {
+        const other = calculateAreaScore(position('compareLowerBlackReply').board, size, new Set(), 0);
+        const change = (other.blackArea - other.whiteArea) - difference;
+        return `黑方左侧应手后，当前黑减白等于 ${difference}。与下方黑先、白方应手的结果相比，黑减白相差 ${change} 点；这不是最终胜负。`;
+      }
+      case 'compareResult': {
+        const diff = name => {
+          const result = calculateAreaScore(position(name).board, size, new Set(), 0);
+          return result.blackArea - result.whiteArea;
+        };
+        const upper = diff('compareUpperBlackReply') - diff('compareUpperWhiteReply');
+        const lower = diff('compareLowerBlackReply') - diff('compareLowerWhiteReply');
+        return `在本课指定的两手变化中，上方黑白先下的面积分差相差 ${upper} 点，下方相差 ${lower} 点，下方较大。上方黑先后白方另投，其他变化在局部应手；真实对局还要比较别的应手、先后手和全盘。`;
+      }
+      case 'compareOrderLower1': return '假设第一条变化：黑方先占下方。';
+      case 'compareOrderLower2': return '白方不立即在下方应手，而先占上方。';
+      case 'compareOrderLower3': return '黑方接着在上方左侧缺口应手。';
+      case 'compareOrderLower4': return `白方再在下方右侧缺口应手。四手后黑减白等于 ${difference}。`;
+      case 'compareOrderUpper1': return '回到原局面，换一条次序：黑方先占上方。';
+      case 'compareOrderUpper2': return '假设白方先占下方，而不在上方应手。';
+      case 'compareOrderUpper3': return '黑方接着在下方左侧缺口应手。';
+      case 'compareOrderUpper4': return `白方在最上方中立点另投。四手后黑减白等于 ${difference}。`;
+      case 'compareOrderResult': {
+        const first = calculateAreaScore(position('compareOrderLower4').board, size, new Set(), 0);
+        const second = calculateAreaScore(position('compareOrderUpper4').board, size, new Set(), 0);
+        const change = (first.blackArea - first.whiteArea) - (second.blackArea - second.whiteArea);
+        return `这两条假设变化都从同一局面走了四手。黑先占下方的黑减白面积差比先占上方高 ${change} 点；换其他应手或全盘条件，结论可能不同。`;
+      }
+      case 'initiativeBase': {
+        const middle = Math.floor(size / 2);
+        const liberties = getGroupInfo(state.board, middle, middle - 1).liberties.length;
+        return `这是简化示意，不是真实对局。圈出的白子现在有 ${liberties} 口气；假设双方都重视它，黑方寻找威胁。`;
+      }
+      case 'initiativeAttack': return '黑方占住白子上方的一口气，白子只剩右边一口气。白方若重视这颗棋，就要考虑应手；但也可以比较弃子和别处的收益。';
+      case 'initiativeAnswer': {
+        const middle = Math.floor(size / 2);
+        const liberties = getGroupInfo(state.board, middle, middle - 1).liberties.length;
+        return `白方在右边连接白棋，原来被打吃的白子加入白棋串，现在共有 ${liberties} 口气。接下来轮到黑方。`;
+      }
+      case 'initiativeElsewhere': return '白方选择局部应手后，黑方假设转到上方另投。这样黑方先在局部制造威胁，又能先到别处；这是本例先手的思路。';
+      case 'initiativeIgnore': return '回到黑方打吃后，假设白方不连接，而到上方另投。原来的白子仍只有一口气，黑方接下来可以提它。';
+      case 'initiativeCapture': return '黑方占住最后一口气，提掉那颗白子。这说明忽略威胁可能付出代价；是否值得应手仍要比较全盘。';
+      case 'initiativeQuietBase': return '换一张简化示意图。黑白棋墙之间有中立空点；观察黑方占上方一点后，白方是否一定要在附近应手。';
+      case 'initiativeQuietBlack': return '黑方填入上方一个中立点。本例这一手没有形成需要白方立即局部应对的打吃；不要仅凭是中立点就判断所有局面。';
+      case 'initiativeQuietWhite': return '假设白方不在上方应手，而在下方另投。白方有机会脱先，黑方没有靠上一手迫使白方局部回应，这是后手的基本思路。实际次序仍须比较全盘。';
+      case 'valueBase': return '这是简化示意，假设相关棋子存活。中间是黑白接触的空区，左侧两个空点通过缺口与它连通。先比较同一局面，不计算贴目和最终胜负。';
+      case 'valueSmallBlack': return '黑方占上方中立点，本例黑方面积增加 1 点。请记住，这是黑方单手所得。';
+      case 'valueSmallWhite': return '回到原局面，换白方先占同一点，白方面积增加 1 点。黑先与白先的黑白面积分差相差 2 点，不是黑方单手增加 2 点。';
+      case 'valueKeyBlack': return '回到原局面，黑方占中间关键点，切断左侧空区与白棋的连通。当前黑方面积增加 3 点：一颗黑棋和两个黑方空点。';
+      case 'valueKeyWhite': return '回到原局面，白方先占中间关键点，当前白方面积增加 1 点。与黑方先占的单手结果比较，黑白面积分差相差 4 点；还必须考虑应手。';
+      case 'valueBlackReply': return '假设黑方先占关键点，白方接着在上方中立点另投。两手后，黑方面积比原局面增加 3 点，白方增加 1 点。';
+      case 'valueWhiteReply': return '假设白方先占关键点，黑方接着在左侧缺口应手。两手后，黑方面积比原局面增加 2 点，白方增加 1 点。与另一条两手变化相比，黑白面积分差相差 1 点；这不是最终胜负或所有后续的保证。';
+      case 'overview': return isNeutral ? '这是假设双方棋子都存活的简化示意图，不是真实终局。先看黑白棋墙、棋盘边界和空点。' : '这是为了学习数子而简化的示意图，不是真实终局。先看看黑白棋子和棋墙之间的空点。';
       case 'black': return `橙圈是黑棋，深色方块是黑方单独包围的空点。棋子和空点一起数，黑方面积共 ${score.blackArea} 点。`;
       case 'white': return `橙圈是白棋，浅色圆点是白方单独包围的空点。棋子和空点一起数，白方面积共 ${score.whiteArea} 点。`;
       case 'neutral': return `绿色菱形是同时接触黑白双方的中立点，共 ${score.neutralPoints} 个，不算给任何一方。`;
+      case 'wide': return '换一个示意局面：黑白棋墙之间有两列相连的空点。判断整片空区时，要沿上下左右的空点一起观察。';
+      case 'wideLeft': return '圈出的空点直接挨着黑棋，没有直接挨着白棋；但它与右边的空点连通。';
+      case 'wideRight': return '圈出的另一列空点直接挨着白棋，也与左边空点连通。两列是同一片空区。';
+      case 'wideNeutral': return `整片相连的空区同时接触黑白棋，因此本例这 ${score.neutralPoints} 个空点都不算任何一方的空地。`;
+      case 'neutralFilled': return `假设黑方在中间填一个中立点：它变成黑棋，黑方面积为 ${score.blackArea}，中立空点剩 ${score.neutralPoints} 个。这里只比较本例一步，不代表所有局面的后续。`;
       case 'result': return `黑方 ${score.blackScore}，白方 ${score.whiteArea} 加上所选的 ${score.komi} 目贴目等于 ${score.whiteScore}。${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。提子数不另加。`;
       case 'blackWins': return `换一个示意局面，黑方 ${score.blackScore}，白方加贴目后 ${score.whiteScore}，黑方胜 ${score.difference} 目。不同局面要分别计算。`;
       case 'deadStart': {
@@ -186,16 +515,71 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
   function showStage(stage) {
     const state = position(stage);
     const options = {};
-    if (stage === 'black' || stage === 'deadRemoved') {
+    if (stage.startsWith('closing')) {
+      if (stage === 'closingDead') options.focus = deadPoint();
+      if (stage === 'closingBlackArea') {
+        options.owners = [BLACK];
+        options.selectedColors = [BLACK];
+      } else if (stage === 'closingWhiteArea') {
+        options.owners = [WHITE];
+        options.selectedColors = [WHITE];
+      } else if (stage === 'closingNeutral') options.owners = ['neutral'];
+      else if (stage === 'closingScore') {
+        options.owners = [BLACK, WHITE, 'neutral'];
+        options.showScore = true;
+      }
+    } else if (stage.startsWith('compare')) {
+      const middle = Math.floor(size / 2);
+      const upper = middle - 2;
+      const lower = middle + 2;
+      const focuses = {
+        compareUpperBlack: [upper, middle], compareUpperBlackReply: [0, middle],
+        compareUpperWhite: [upper, middle], compareUpperWhiteReply: [upper, middle - 1],
+        compareLowerBlack: [lower, middle], compareLowerBlackReply: [lower, middle + 1],
+        compareLowerWhite: [lower, middle], compareLowerWhiteReply: [lower, middle - 1],
+        compareOrderLower1: [lower, middle], compareOrderLower2: [upper, middle],
+        compareOrderLower3: [upper, middle - 1], compareOrderLower4: [lower, middle + 1],
+        compareOrderUpper1: [upper, middle], compareOrderUpper2: [lower, middle],
+        compareOrderUpper3: [lower, middle - 1], compareOrderUpper4: [0, middle]
+      };
+      if (stage === 'compareBase' || stage === 'compareResult' || stage === 'compareOrderResult') options.focuses = [[upper, middle], [lower, middle]];
+      else options.focus = focuses[stage];
+      options.owners = [BLACK, WHITE, 'neutral'];
+      options.showScore = true;
+    } else if (stage.startsWith('initiative')) {
+      const middle = Math.floor(size / 2);
+      const focuses = {
+        initiativeBase: [middle, middle - 1], initiativeAttack: [middle - 1, middle - 1],
+        initiativeAnswer: [middle, middle], initiativeElsewhere: [0, middle],
+        initiativeIgnore: [0, middle], initiativeCapture: [middle, middle],
+        initiativeQuietBlack: [0, middle], initiativeQuietWhite: [size - 1, middle]
+      };
+      options.focus = focuses[stage];
+    } else if (stage.startsWith('value')) {
+      const middle = Math.floor(size / 2);
+      options.owners = [BLACK, WHITE, 'neutral'];
+      if (stage !== 'valueBase') options.focus = stage.startsWith('valueSmall') ? [0, middle]
+        : stage === 'valueBlackReply' ? [0, middle]
+          : stage === 'valueWhiteReply' ? [middle, middle - 1] : [middle, middle];
+      options.showScore = true;
+    } else if (stage === 'black' || stage === 'deadRemoved') {
       options.owners = [BLACK];
       options.selectedColors = [BLACK];
     } else if (stage === 'white') {
       options.owners = [WHITE];
       options.selectedColors = [WHITE];
-    } else if (stage === 'neutral') options.owners = ['neutral'];
+    } else if (stage === 'neutral' || stage === 'wideNeutral') options.owners = ['neutral'];
+    else if (stage === 'wideLeft' || stage === 'wideRight') {
+      options.owners = ['neutral'];
+      const middle = Math.floor(size / 2);
+      options.focus = [middle, middle + (stage === 'wideRight' ? 1 : 0)];
+    } else if (stage === 'neutralFilled') {
+      options.owners = [BLACK, WHITE, 'neutral'];
+      options.focus = [Math.floor(size / 2), Math.floor(size / 2)];
+    }
     else if (stage === 'result' || stage === 'blackWins' || stage.startsWith('size')) options.owners = [BLACK, WHITE, 'neutral'];
     if (stage === 'deadStart') options.focus = deadPoint();
-    options.showScore = ['result', 'blackWins', 'deadMarked', 'deadRemoved'].includes(stage) || stage.startsWith('size');
+    options.showScore ||= ['result', 'blackWins', 'deadMarked', 'deadRemoved', 'neutralFilled'].includes(stage) || stage.startsWith('size');
     publish(state, options);
   }
 
@@ -245,14 +629,19 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
     }
     sizeSelect.value = String(size);
-    komiSelect.value = String(komi);
+    if (komiSelect) komiSelect.value = String(komi);
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
-    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demos[index].stages.length - 1;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === courseDemos[index].stages.length - 1;
     playButton.disabled = mode !== 'demo';
+    if (isClosing) {
+      const flow = mode === 'practice' && coursePractices[index].action === 'flow' && closingGame;
+      controls.querySelector('[data-action="pass"]').disabled = !flow || closingGame.scoring || closingGame.finished;
+      controls.querySelector('[data-action="confirm-score"]').disabled = !flow || !closingGame.scoring || !closingDead.has(key(...deadPoint()));
+    }
   }
 
   function showDemo() {
-    const stage = demos[index].stages[step];
+    const stage = courseDemos[index].stages[step];
     if (stage.startsWith('size') && size !== Number(stage.slice(4))) {
       size = Number(stage.slice(4));
       komi = defaultKomi(size);
@@ -260,14 +649,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     }
     showStage(stage);
     const text = describe(stage);
-    setFeedback(`${step + 1} / ${demos[index].stages.length}：${text}`);
+    setFeedback(`${step + 1} / ${courseDemos[index].stages.length}：${text}`);
     updateButtons();
     return text;
   }
 
   function scheduleNext(token) {
     if (!playing || token !== sequence) return;
-    if (step === demos[index].stages.length - 1) {
+    if (step === courseDemos[index].stages.length - 1) {
       stop();
       return;
     }
@@ -299,35 +688,114 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
   function start() {
     if (mode !== 'demo') return;
     stop();
-    if (step === demos[index].stages.length - 1) step = 0;
+    if (step === courseDemos[index].stages.length - 1) step = 0;
     playing = true;
     playButton.textContent = 'Ⅱ 暂停';
     narrate(showDemo());
   }
 
   function practiceState() {
-    return position(practices[index].owner === 'dead' ? 'deadStart' : 'overview');
+    const practice = coursePractices[index];
+    if (isClosing) return position(practice.owner === 'dead' ? 'closingBothPass' : 'closingDead');
+    if (isValue || isInitiative || isComparison) return position(practice.stage);
+    return position(practice.owner === 'dead' ? 'deadStart' : practice.board === 'wide' ? 'wide' : 'overview');
+  }
+
+  function matchesPractice(practice, state, row, col) {
+    if (isClosing) {
+      if (practice.owner === 'dead') return key(row, col) === key(...deadPoint());
+      return !state.board[row][col] && getAreaOwnership(state.board, size, state.markedDead)[row][col] === practice.owner;
+    }
+    if (isValue || isInitiative || isComparison) return key(row, col) === key(...studyTarget(practice.target));
+    if (practice.owner === 'dead') return key(row, col) === key(...deadPoint());
+    if (getAreaOwnership(state.board, size)[row][col] !== practice.owner) return false;
+    return practice.side !== 'black' || col === Math.floor(size / 2);
+  }
+
+  function studyTarget(target) {
+    const middle = Math.floor(size / 2);
+    if (target === 'small') return [0, middle];
+    if (target === 'key') return [middle, middle];
+    if (target === 'throat') return [middle, middle - 1];
+    if (target === 'attack') return [middle - 1, middle - 1];
+    if (target === 'connect') return [middle, middle];
+    if (target === 'awayTop') return [0, middle];
+    if (target === 'awayBottom') return [size - 1, middle];
+    if (target === 'upper') return [middle - 2, middle];
+    if (target === 'lower') return [middle + 2, middle];
+    if (target === 'upperLeft') return [middle - 2, middle - 1];
+    if (target === 'lowerLeft') return [middle + 2, middle - 1];
+    if (target === 'lowerRight') return [middle + 2, middle + 1];
+    throw new Error('未知的官子练习目标。');
   }
 
   function showPractice() {
     complete = false;
-    prompt.textContent = practices[index].prompt;
-    publish(practiceState());
+    prompt.textContent = coursePractices[index].prompt;
+    if (isClosing && coursePractices[index].action === 'flow') {
+      closingGame = createGame(size, { board: position('closingBase').board });
+      closingDead = new Set();
+      publish({ board: closingGame.board, markedDead: closingDead });
+      say(prompt.textContent);
+      updateButtons();
+      return;
+    }
+    const middle = Math.floor(size / 2);
+    const focus = isInitiative && !coursePractices[index].stage.startsWith('initiativeQuiet') ? [middle, middle - 1] : null;
+    const focuses = isComparison && coursePractices[index].stage === 'compareBase' ? [studyTarget('upper'), studyTarget('lower')] : [];
+    publish(practiceState(), { focus, focuses });
     say(prompt.textContent);
     updateButtons();
   }
 
   function finishPractice(row, col, reference = false) {
-    const practice = practices[index];
+    const practice = coursePractices[index];
     const state = practiceState();
     let text;
-    if (practice.owner === 'dead') {
+    if (isClosing) {
+      if (practice.owner === 'dead') state.markedDead.add(key(row, col));
+      const ownerName = practice.owner === BLACK ? '黑方空点' : practice.owner === WHITE ? '白方空点' : '中立空点';
+      publish(state, practice.owner === 'dead' ? { focus: [row, col] } : { owners: [practice.owner], focus: [row, col] });
+      text = practice.owner === 'dead'
+        ? `标记 ${coordinate(row, col)} 的白子。${describe('closingDead')}`
+        : `${coordinate(row, col)} 是${ownerName}。先按约定处理死棋，再判断整个连通空区。`;
+    } else if (isComparison) {
+      const game = createGame(size, { board: state.board, turn: practice.color });
+      if (!playStone(game, row, col)) throw new Error('官子大小比较练习的正确着法不合法。');
+      state.board = game.board;
+      publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
+      text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。${describe(practice.after)}`;
+    } else if (isInitiative) {
+      const game = createGame(size, { board: state.board, turn: practice.color });
+      if (!playStone(game, row, col)) throw new Error('先手与后手练习的正确着法不合法。');
+      state.board = game.board;
+      publish(state, { focus: [row, col] });
+      text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。${describe(practice.after)}`;
+    } else if (isValue) {
+      const before = calculateAreaScore(state.board, size, state.markedDead, 0);
+      const game = createGame(size, { board: state.board, turn: practice.color });
+      if (!playStone(game, row, col)) throw new Error('官子目数练习的正确着法不合法。');
+      state.board = game.board;
+      const after = calculateAreaScore(state.board, size, state.markedDead, 0);
+      publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
+      text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。这一手后，黑方面积增加 ${after.blackArea - before.blackArea} 点，白方面积增加 ${after.whiteArea - before.whiteArea} 点。只比较当前局面，还要考虑后续。`;
+    } else if (practice.owner === 'dead') {
       state.markedDead.add(key(row, col));
       publish(state, { showScore: true });
       text = `标记 ${coordinate(row, col)} 的白棋。${describe('deadMarked')}`;
+    } else if (practice.action === 'play') {
+      const before = calculateAreaScore(state.board, size, state.markedDead, komi);
+      const game = createGame(size, { board: state.board });
+      if (!playStone(game, row, col)) throw new Error('中立点练习的正确着法不合法。');
+      state.board = game.board;
+      const after = calculateAreaScore(state.board, size, state.markedDead, komi);
+      publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
+      text = `黑棋下在 ${coordinate(row, col)}。本例黑方面积增加 ${after.blackArea - before.blackArea} 点，中立空点减少 ${before.neutralPoints - after.neutralPoints} 个。`;
     } else {
       publish(state, { owners: [practice.owner], selectedColors: practice.owner === 'neutral' ? [] : [practice.owner] });
-      text = `${coordinate(row, col)} 是${practice.owner === BLACK ? '黑方空点' : practice.owner === WHITE ? '白方空点' : '中立点'}。${practice.owner === 'neutral' ? describe('neutral') : describe(practice.owner === BLACK ? 'black' : 'white')}`;
+      const description = practice.board === 'wide' ? describe('wideNeutral')
+        : practice.owner === 'neutral' ? describe('neutral') : describe(practice.owner === BLACK ? 'black' : 'white');
+      text = `${coordinate(row, col)} 是${practice.owner === BLACK ? '黑方空点' : practice.owner === WHITE ? '白方空点' : '中立点'}。${description}`;
     }
     complete = true;
     prompt.textContent = '练习完成。点击重置可以再试一次。';
@@ -336,8 +804,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
   }
 
   function showQuiz() {
-    const quiz = quizzes[index];
-    publish(position(quiz.stage));
+    const quiz = courseQuizzes[index];
+    if (isInitiative || isComparison || isClosing) showStage(quiz.stage);
+    else publish(position(quiz.stage));
     questionElement.replaceChildren();
     const question = document.createElement('p');
     question.textContent = quiz.question;
@@ -376,14 +845,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     else {
       setBoard({ size, board: createEmptyBoard(size) });
       summary.hidden = true;
-      prompt.textContent = '选择一道练习，辨认区域或标记死棋。';
+      prompt.textContent = isClosing ? '选择一道练习，体验停着、确认和数子。' : isComparison ? '选择一道练习，比较双方先下和应手。' : isInitiative ? '选择一道练习，观察威胁、应手或脱先。' : isValue ? '选择一道练习，观察落子和应手后的面积变化。' : isNeutral ? '选择一道练习，辨认空区或填入中立点。' : '选择一道练习，辨认区域或标记死棋。';
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
       updateButtons();
     }
   }
 
   for (const [id, items, itemMode] of [
-    ['scoreDemos', demos, 'demo'], ['scorePractices', practices, 'practice'], ['scoreQuizzes', quizzes, 'quiz']
+    [`${profile}Demos`, courseDemos, 'demo'], [`${profile}Practices`, coursePractices, 'practice'], [`${profile}Quizzes`, courseQuizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -401,12 +870,37 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'reset') select(mode, index);
+    else if (isClosing && action === 'pass' && mode === 'practice' && coursePractices[index].action === 'flow') {
+      if (!passTurn(closingGame)) {
+        say('现在不能停着；请先选择或重置完整终局流程。', 'error');
+        return;
+      }
+      if (closingGame.scoring) {
+        prompt.textContent = '假设双方已确认左侧白子为死棋，请点击它标记。';
+        say('白方停着，双方连续停着，进入数子确认。假设双方已确认左侧白子为死棋，请点击它标记。');
+      } else {
+        prompt.textContent = '黑方已停着，请再点击一次“停着”，由白方停着。';
+        say(prompt.textContent);
+      }
+      publish({ board: closingGame.board, markedDead: closingDead });
+      updateButtons();
+    } else if (isClosing && action === 'confirm-score' && mode === 'practice' && coursePractices[index].action === 'flow') {
+      if (!closingDead.has(key(...deadPoint())) || !finishScoring(closingGame)) {
+        say('请先完成双方停着并标记本例已确认的死棋。', 'error');
+        return;
+      }
+      complete = true;
+      publish({ board: closingGame.board, markedDead: closingDead }, { owners: [BLACK, WHITE, 'neutral'], showScore: true });
+      prompt.textContent = '数子完成。点击重置可以重新练习。';
+      say(`双方假设已确认数子结果。${describe('closingScore')}`, 'success');
+      updateButtons();
+    }
     else if (action === 'play') {
       if (playing) stop();
       else start();
     } else if ((action === 'previous' || action === 'next') && mode === 'demo') {
       const next = step + (action === 'next' ? 1 : -1);
-      if (next < 0 || next >= demos[index].stages.length) return;
+      if (next < 0 || next >= courseDemos[index].stages.length) return;
       stop();
       step = next;
       narrate(showDemo());
@@ -431,14 +925,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     size = nextSize;
     komi = defaultKomi(size);
     saveSettings();
-    if (mode === 'demo' && demos[index].stages[0].startsWith('size')) {
+    if (mode === 'demo' && courseDemos[index].stages[0].startsWith('size')) {
       stop();
-      step = demos[index].stages.indexOf(`size${size}`);
+      step = courseDemos[index].stages.indexOf(`size${size}`);
       say(showDemo());
     } else select(mode, index);
   });
 
-  komiSelect.addEventListener('change', () => {
+  if (komiSelect) komiSelect.addEventListener('change', () => {
     const value = Number(komiSelect.value);
     if (!KOMI_OPTIONS.includes(value)) throw new Error('不支持的贴目设置。');
     if (value === komi) return;
@@ -467,18 +961,35 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
       say('请先选择一道操作练习。');
       return;
     }
-    if (action === 'hint') say(practices[index].hint);
+    if (isClosing && coursePractices[index].action === 'flow') {
+      const next = !closingGame.scoring && !closingGame.finished
+        ? '依次点击“停着”，直到双方连续停着。'
+        : closingGame.finished ? '本次流程已完成；点击重置可以重新练习。'
+          : closingDead.has(key(...deadPoint())) ? '确认双方对死活和空区无异议后，点击“确认数子”。'
+            : `假设双方已确认死棋，点击 ${coordinate(...deadPoint())} 的白子标记。`;
+      say(`${action === 'answer' ? '参考答案：' : '提示：'}${next}`);
+      return;
+    }
+    if (action === 'hint') say(coursePractices[index].hint);
     else if (action === 'answer') {
-      const practice = practices[index];
+      const practice = coursePractices[index];
+      if (isValue || isInitiative || isComparison) {
+        finishPractice(...studyTarget(practice.target), true);
+        return;
+      }
       if (practice.owner === 'dead') {
         finishPractice(...deadPoint(), true);
         return;
       }
       const state = practiceState();
-      const ownership = getAreaOwnership(state.board, size);
+      if (practice.action === 'play') {
+        const middle = Math.floor(size / 2);
+        finishPractice(middle, middle, true);
+        return;
+      }
       for (let row = 0; row < size; row += 1) {
         for (let col = 0; col < size; col += 1) {
-          if (ownership[row][col] === practice.owner) {
+          if (matchesPractice(practice, state, row, col)) {
             finishPractice(row, col, true);
             return;
           }
@@ -498,11 +1009,29 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback }) {
     leave: stop,
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
-      const practice = practices[index];
+      const practice = coursePractices[index];
+      if (isClosing && practice.action === 'flow') {
+        if (!closingGame.scoring) {
+          say('请先让双方连续停着，再确认死棋。', 'error');
+          return;
+        }
+        if (key(row, col) !== key(...deadPoint())) {
+          publish({ board: closingGame.board, markedDead: closingDead }, { wrong: key(row, col) });
+          say('本例假设双方已确认左侧被包围的白子为死棋。', 'error');
+          return;
+        }
+        const point = key(row, col);
+        if (closingDead.has(point)) closingDead.delete(point);
+        else closingDead.add(point);
+        const marked = closingDead.has(point);
+        publish({ board: closingGame.board, markedDead: closingDead }, { owners: marked ? [BLACK, WHITE, 'neutral'] : [], focus: [row, col] });
+        prompt.textContent = marked ? '假设双方对死活和空区无异议，请点击“确认数子”。' : '已取消标记；请重新标记本例已确认的死棋。';
+        say(prompt.textContent);
+        updateButtons();
+        return;
+      }
       const state = practiceState();
-      const correct = practice.owner === 'dead'
-        ? key(row, col) === key(...deadPoint())
-        : getAreaOwnership(state.board, size)[row][col] === practice.owner;
+      const correct = matchesPractice(practice, state, row, col);
       if (!correct) {
         publish(state, { wrong: key(row, col) });
         say(`再想一想。${practice.hint}`, 'error');

@@ -37,8 +37,11 @@ assert.equal(getGroupInfo(cut.board, 4, 3).stones.length, 1);
 assert.equal(getGroupInfo(cut.board, 4, 5).stones.length, 1);
 
 const hane = createGame(9, { board: boardFrom([[4, 3, BLACK], [4, 4, WHITE]]) });
+assert.equal(playStone(hane, 3, 4), true);
+assert.equal(getGroupInfo(hane.board, 4, 3).stones.length, 1);
+assert.equal(getGroupInfo(hane.board, 3, 4).stones.length, 1);
 assert.equal(playStone(hane, 3, 3), true);
-assert.equal(getGroupInfo(hane.board, 4, 3).stones.length, 2);
+assert.equal(hane.board[3][3], WHITE);
 
 const snapback = createGame(9, { board: snapbackBoard() });
 assert.equal(getGroupInfo(snapback.board, 3, 4).liberties.length, 2);

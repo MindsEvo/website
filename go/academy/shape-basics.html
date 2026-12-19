@@ -35,31 +35,111 @@
         <button type="button" class="lesson-nav-item" data-shape-lesson="connect"><span>02</span>连接点</button>
         <button type="button" class="lesson-nav-item" data-shape-lesson="cut"><span>03</span>分断与断点</button>
         <button type="button" class="lesson-nav-item" data-shape-lesson="eye"><span>04</span>眼点与眼形</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="patterns"><span>05</span>直三与曲三</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>06</span>综合观察</button>
+        <button type="button" class="lesson-nav-item" data-shape-lesson="patterns"><span>05</span>基本棋形与坚实度</button>
+        <button type="button" class="lesson-nav-item" data-shape-lesson="life"><span>06</span>双眼与经典眼形</button>
+        <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>07</span>综合观察</button>
       </nav>
 
       <section class="board-panel lesson-board-panel" aria-label="棋形练习棋盘">
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="shapeTurnDot" aria-hidden="true"></span>
-            <div><strong id="shapeTurnText">黑方行棋</strong><span>9 路棋形观察</span></div>
+            <div><strong id="shapeTurnText">黑方行棋</strong><span id="shapeBoardHint">9 路棋形观察</span></div>
           </div>
           <span class="lesson-counter" id="shapeCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="shapeBoard" role="group" aria-label="棋形基础练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="练习棋局操作">
+        <div class="lesson-board-controls" id="shapeGameControls" role="group" aria-label="练习棋局操作">
           <span class="shape-turn-label" id="shapeTurnLabel">黑方行棋</span>
           <span class="lesson-captures"><span>黑提 <b id="shapeBlackCaptures">0</b></span><span>白提 <b id="shapeWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="shapeUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="shapeResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
+        <div id="stringsControls" class="liberty-controls" role="group" aria-label="棋串结构课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="stringsSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="stringsSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="connectionControls" class="liberty-controls" role="group" aria-label="连接点课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="connectionSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="connectionSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="cutControls" class="liberty-controls" role="group" aria-label="分断与断点课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="cutSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="cutSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="eyeControls" class="liberty-controls" role="group" aria-label="眼点与眼形课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="eyeSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="eyeSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="patternControls" class="liberty-controls" role="group" aria-label="基本棋形课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="patternSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="patternSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="lifeControls" class="liberty-controls" role="group" aria-label="双眼与经典眼形课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="lifeSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="lifeSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
         <p class="rule-note" id="shapeFeedback" role="status" aria-live="polite">点击同色棋子，观察它们是否连接成一块。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="shapeLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="shapeTitle">棋串结构</h2>
         <p class="lesson-intro" id="shapeIntro"></p>
@@ -73,6 +153,140 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="shapeProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="shapeProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="stringsContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>棋串结构</h2>
+          <p class="lesson-intro">从一颗棋开始，沿上下左右寻找相连的同色棋子，认识整块棋串和它们共同的气。</p>
+          <p class="board-lesson-note">斜着相邻不等于直接连接，但也要检查它们是否通过其他同色棋子绕路相连。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="stringsDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="stringsPrompt">选择一道练习，观察棋串。</p>
+            <div class="liberty-buttons" id="stringsPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="stringsQuizzes"></div>
+            <div id="stringsQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="connectionContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>连接点</h2>
+          <p class="lesson-intro">先找到两块尚未直接连通的同色棋串，再寻找能让它们连成一串的合法落点。</p>
+          <p class="board-lesson-note">可以连接不等于已经连接；连接点被占后，也不能只凭局部断定两块棋再也无法连接。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="connectionDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="connectionPrompt">选择一道练习，寻找合法的连接点。</p>
+            <div class="liberty-buttons" id="connectionPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="connectionQuizzes"></div>
+            <div id="connectionQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="cutContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>分断与断点</h2>
+          <p class="lesson-intro">先观察两块棋是否已经连通，再寻找对手可能占据的连接点，并看看另一方能否应对。</p>
+          <p class="board-lesson-note">占住一个点不一定彻底分断；暂时不能一手连接，也不等于以后绝不能连接。落子还要检查气、提子和合法性。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="cutDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="cutPrompt">选择一道练习，观察断点与应对。</p>
+            <div class="liberty-buttons" id="cutPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="cutQuizzes"></div>
+            <div id="cutQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="eyeContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>眼点与眼形</h2>
+          <p class="lesson-intro">观察棋串围出的空点，比较盘中、边上和角上的眼形，并通过提子认识眼与活棋的关系。</p>
+          <p class="board-lesson-note">眼点也是棋串的气；不能只看空点四周或只凭一只眼断定活棋，还要看连接、气和对手能否提子。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="eyeDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="eyePrompt">选择一道练习，观察眼点。</p>
+            <div class="liberty-buttons" id="eyePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="eyeQuizzes"></div>
+            <div id="eyeQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="patternContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>基本棋形与坚实度</h2>
+          <p class="lesson-intro">认识相连棋子的基本形状，比较并、直三、曲三和拐四的棋串与外围气。</p>
+          <p class="board-lesson-note">这里的直三、曲三和拐四指棋子的排列，不是眼内空点。相连不等于不会被提；坚实与否还要看周围局面。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3><div class="liberty-buttons" id="patternDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3><p class="board-lesson-prompt" id="patternPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="patternPractices"></div>
+            <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3><div class="liberty-buttons" id="patternQuizzes"></div>
+            <div id="patternQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="lifeContent" hidden>
+          <div class="content-kicker">棋形基础 · 互动课程</div>
+          <h2>双眼与经典眼形</h2>
+          <p class="lesson-intro">比较角、边、中的双眼活形，再认识直三、曲三、拐四、丁四和刀把五等眼内空间。</p>
+          <p class="board-lesson-note">眼形描述的是眼内空点，不是棋子的排列。示例不代表各种情况下的最少用子；还要检查先后手、连接、真假眼和周围棋子。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3><div class="liberty-buttons" id="lifeDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3><p class="board-lesson-prompt" id="lifePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="lifePractices"></div>
+            <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3><div class="liberty-buttons" id="lifeQuizzes"></div>
+            <div id="lifeQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <p class="board-lesson-note">眼形参考：<a href="https://senseis.xmp.net/?EyeShape">Sensei's Library：Eye Shape</a></p>
         </div>
       </aside>
     </div>

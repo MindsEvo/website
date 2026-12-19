@@ -50,16 +50,67 @@
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="midBoard" role="group" aria-label="19 路中盘练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="中盘棋局操作">
+        <div class="lesson-board-controls" id="midGameControls" role="group" aria-label="中盘棋局操作">
           <span class="mid-state-label" id="midStateLabel">全盘观察</span>
           <span class="lesson-captures"><span>黑提 <b id="midBlackCaptures">0</b></span><span>白提 <b id="midWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="midUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="midResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
-        <p class="rule-note" id="midFeedback" role="status" aria-live="polite">点击白棋，查看它的棋串与共同气。</p>
+        <div id="weakStudyControls" class="liberty-controls" role="group" aria-label="发现弱棋课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="weakStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="weakStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="attackStudyControls" class="liberty-controls" role="group" aria-label="攻击与紧气课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="attackStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="attackStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="connectStudyControls" class="liberty-controls" role="group" aria-label="连接防守课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="connectStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="connectStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="moyoStudyControls" class="liberty-controls" role="group" aria-label="侵消模样课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="moyoStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="moyoStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="runStudyControls" class="liberty-controls" role="group" aria-label="攻击与逃跑课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="runStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="runStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <p class="rule-note" id="midFeedback" role="status" aria-live="polite">请选择一个动态观察主题，或选择一道练习题。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="midLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="midTitle">发现弱棋</h2>
         <p class="lesson-intro" id="midIntro"></p>
@@ -73,6 +124,132 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="midProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="midProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="weakStudyContent" hidden>
+          <div class="content-kicker">中盘 · 互动课程</div>
+          <h2>发现弱棋</h2>
+          <p class="lesson-intro">从一盘真实的十九路中盘对局出发，观察双方棋块与全局。</p>
+          <p class="board-lesson-note">本节以第174手后的局面为起点，区分实战着法和教学变化。气少是警报，不等于死棋；还要看眼位、连接、出路和先后手。</p>
+          <p class="board-lesson-note">棋局来源：<a href="https://online-go.com/game/28334440" target="_blank" rel="noopener noreferrer">Online-Go 完整对局</a>；参考：<a href="https://forums.online-go.com/t/19x19-for-beginners-series-part-5-the-stages-of-the-game/32582" target="_blank" rel="noopener noreferrer">中盘阶段复盘</a>。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="weakStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="weakStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="weakStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="weakStudyQuizzes"></div>
+            <div id="weakStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="attackStudyContent" hidden>
+          <div class="content-kicker">中盘 · 互动课程</div>
+          <h2>攻击与紧气</h2>
+          <p class="lesson-intro">从真实全盘战斗观察紧气、反击和连接。</p>
+          <p class="board-lesson-note">本节从第160手后的局面开始，区分实战和教学变化。攻击时既要观察对手应对，也要照顾自己的棋。</p>
+          <p class="board-lesson-note">棋局来源：<a href="https://online-go.com/game/28334440" target="_blank" rel="noopener noreferrer">Online-Go 完整对局</a>；参考：<a href="https://forums.online-go.com/t/19x19-for-beginners-series-part-5-the-stages-of-the-game/32582" target="_blank" rel="noopener noreferrer">中盘阶段复盘</a>。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="attackStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="attackStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="attackStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="attackStudyQuizzes"></div>
+            <div id="attackStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="connectStudyContent" hidden>
+          <div class="content-kicker">中盘 · 互动课程</div>
+          <h2>连接防守</h2>
+          <p class="lesson-intro">从真实十九路中盘战斗观察连接、提子与后续防守。</p>
+          <p class="board-lesson-note">本节沿用前两节的对局，从第163手后的局面观察实战连接，并标明教学变化。连接后仍要关注眼位、气、双方弱棋和全盘。</p>
+          <p class="board-lesson-note">棋局来源：<a href="https://online-go.com/game/28334440" target="_blank" rel="noopener noreferrer">Online-Go 完整对局</a>；参考：<a href="https://forums.online-go.com/t/19x19-for-beginners-series-part-5-the-stages-of-the-game/32582" target="_blank" rel="noopener noreferrer">中盘阶段复盘</a>。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="connectStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="connectStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="connectStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="connectStudyQuizzes"></div>
+            <div id="connectStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="moyoStudyContent" hidden>
+          <div class="content-kicker">中盘 · 互动课程</div>
+          <h2>侵消模样</h2>
+          <p class="lesson-intro">从十九路全盘观察对手的潜在空间，比较侵入与消减。</p>
+          <p class="board-lesson-note">本节以 GNU Go 双方对弈第101手后的局面为起点，展示实战消减与另设的侵入教学变化。模样不等于已确定的实地，选择要兼顾安全、后续和全盘。</p>
+          <p class="board-lesson-note">棋局来源：<a href="https://online-go.com/game/28396652" target="_blank" rel="noopener noreferrer">Online-Go 完整对局</a>；参考：<a href="https://forums.online-go.com/t/19x19-for-beginners-series-part-5-the-stages-of-the-game/32582" target="_blank" rel="noopener noreferrer">中盘阶段复盘</a>。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="moyoStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="moyoStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="moyoStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="moyoStudyQuizzes"></div>
+            <div id="moyoStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="runStudyContent" hidden>
+          <div class="content-kicker">中盘 · 互动课程</div>
+          <h2>攻击与逃跑</h2>
+          <p class="lesson-intro">从十九路职业对局观察追击、逃跑和寻找联络。</p>
+          <p class="board-lesson-note">本节以赵治勋执黑、小林觉执白的对局第164手后为起点，区分实战着法和教学变化。攻逃时要同时考虑双方的气、联络、出路与全盘。</p>
+          <p class="board-lesson-note">棋局来源：<a href="https://online-go.com/game/28425701" target="_blank" rel="noopener noreferrer">Online-Go 完整对局</a>；参考：<a href="https://forums.online-go.com/t/19x19-for-beginners-series-part-5-the-stages-of-the-game/32582" target="_blank" rel="noopener noreferrer">中盘阶段复盘</a>。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="runStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="runStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="runStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="runStudyQuizzes"></div>
+            <div id="runStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
         </div>
       </aside>
     </div>

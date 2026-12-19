@@ -43,23 +43,89 @@
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="adTurnDot" aria-hidden="true"></span>
-            <div><strong id="adTurnText">黑方行棋</strong><span>9 路攻防练习</span></div>
+            <div><strong id="adTurnText">黑方行棋</strong><span id="adBoardHint">9 路攻防练习</span></div>
           </div>
           <span class="lesson-counter" id="adCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="adBoard" role="group" aria-label="攻防练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="攻防棋局操作">
+        <div class="lesson-board-controls" id="adGameControls" role="group" aria-label="攻防棋局操作">
           <span class="ad-state-label" id="adStateLabel">局部观察</span>
           <span class="lesson-captures"><span>黑提 <b id="adBlackCaptures">0</b></span><span>白提 <b id="adWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="adUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="adResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
+        <div id="attackControls" class="liberty-controls" role="group" aria-label="攻击弱棋课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="attackSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="attackSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="escapeControls" class="liberty-controls" role="group" aria-label="逃跑延气课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="escapeSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="escapeSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="connectControls" class="liberty-controls" role="group" aria-label="连接防守课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="connectSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="connectSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="sealControls" class="liberty-controls" role="group" aria-label="封锁出口课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="sealSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="sealSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="sacrificeControls" class="liberty-controls" role="group" aria-label="弃子取舍课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="sacrificeSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="sacrificeSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
         <p class="rule-note" id="adFeedback" role="status" aria-live="polite">黑方行棋：找出紧气的落点。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="adLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="adTitle">攻击弱棋</h2>
         <p class="lesson-intro" id="adIntro"></p>
@@ -73,6 +139,127 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="adProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="adProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="attackContent" hidden>
+          <div class="content-kicker">攻防 · 互动课程</div>
+          <h2>攻击弱棋</h2>
+          <p class="lesson-intro">先找到需要照顾的棋，再观察气、逃跑方向、连接和双方的安全。</p>
+          <p class="board-lesson-note">攻击不等于必然提子，要看对方应对，也要照顾自己的弱棋。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="attackDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="attackPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="attackPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="attackQuizzes"></div>
+            <div id="attackQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="escapeContent" hidden>
+          <div class="content-kicker">攻防 · 互动课程</div>
+          <h2>逃跑延气</h2>
+          <p class="lesson-intro">观察被打吃的棋如何长出、连接同伴，或通过提子获得新气。</p>
+          <p class="board-lesson-note">长出后要重新数气，留意边线和对方追击；暂时脱险不等于完全安全。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="escapeDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="escapePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="escapePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="escapeQuizzes"></div>
+            <div id="escapeQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="connectContent" hidden>
+          <div class="content-kicker">攻防 · 互动课程</div>
+          <h2>连接防守</h2>
+          <p class="lesson-intro">寻找连接点，学习接上同伴、保护断点，并观察对手先走的变化。</p>
+          <p class="board-lesson-note">连接后要数整串的气；接上并不保证安全，还要继续观察双方应对。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="connectDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="connectPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="connectPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="connectQuizzes"></div>
+            <div id="connectQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="sealContent" hidden>
+          <div class="content-kicker">攻防 · 互动课程</div>
+          <h2>封锁出口</h2>
+          <p class="lesson-intro">比较挡住不同方向的变化，观察对手长出、连接和边线上的追击。</p>
+          <p class="board-lesson-note">挡住一个方向不等于围死对方；继续检查其他出路、双方的气和后续。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="sealDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="sealPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="sealPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="sealQuizzes"></div>
+            <div id="sealQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="sacrificeContent" hidden>
+          <div class="content-kicker">攻防 · 互动课程</div>
+          <h2>弃子取舍</h2>
+          <p class="lesson-intro">比较先救子和先提子，观察弃子后对手的应对与局部变化。</p>
+          <p class="board-lesson-note">局部提子数量不等于全盘得失；还要考虑棋形、先后手和其他选择。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="sacrificeDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="sacrificePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="sacrificePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="sacrificeQuizzes"></div>
+            <div id="sacrificeQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
         </div>
       </aside>
     </div>

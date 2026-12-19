@@ -1,4 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs';
 
 const BOARD_SIZE = 19;
 const COLUMNS = 'ABCDEFGHJKLMNOPQRST';
@@ -94,6 +95,25 @@ let game = lesson.setup();
 let answered = false;
 let completed = false;
 let highlightedStones = new Set();
+let highlightedLiberties = new Set();
+let focusedPoints = new Set();
+let incorrectPoint = null;
+const interactiveLessonKinds = [['weak', 'weakStudy'], ['attack', 'attackStudy'], ['connect', 'connectStudy'], ['invade', 'moyoStudy'], ['attack-run', 'runStudy']];
+const interactiveLessons = Object.fromEntries(interactiveLessonKinds.map(([id, kind]) => [
+  id, createShapeStudyLesson({
+    kind, fixedSize: BOARD_SIZE,
+    setBoard({ size, board, selected, liberties, focus, incorrect }) {
+      game = createGame(size, { board });
+      highlightedStones = selected || new Set();
+      highlightedLiberties = liberties || new Set();
+      focusedPoints = focus || new Set();
+      incorrectPoint = incorrect || null;
+      render();
+    },
+    setFeedback: showFeedback
+  })
+]));
+window.addEventListener('pagehide', () => Object.values(interactiveLessons).forEach(item => item.leave()));
 
 document.querySelectorAll('[data-mid-lesson]').forEach(button => {
   button.addEventListener('click', () => selectLesson(button.dataset.midLesson));
@@ -125,18 +145,31 @@ document.getElementById('midResetButton').addEventListener('click', resetLesson)
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  interactiveLessons[lesson.id]?.leave();
   lesson = next;
   resetLesson();
 }
 
 function resetLesson() {
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  document.getElementById('midLegacyContent').hidden = isInteractive;
+  document.getElementById('midGameControls').hidden = isInteractive;
+  for (const [id, prefix] of interactiveLessonKinds) {
+    document.getElementById(`${prefix}Content`).hidden = lesson.id !== id;
+    document.getElementById(`${prefix}Controls`).hidden = lesson.id !== id;
+  }
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup();
   answered = false;
   completed = false;
   highlightedStones = new Set();
+  highlightedLiberties = new Set();
+  focusedPoints = new Set();
+  incorrectPoint = null;
   renderContent();
   render();
-  showFeedback(startMessage());
+  if (isInteractive) interactiveLessons[lesson.id].enter();
+  else showFeedback(startMessage());
 }
 
 function renderContent() {
@@ -174,24 +207,16 @@ function startMessage() {
 }
 
 function handlePoint(row, col) {
+  if (interactiveLessons[lesson.id]) {
+    interactiveLessons[lesson.id].handlePoint(row, col);
+    return;
+  }
   if (completed) {
     showFeedback('本节已完成。可以悔棋重做，或切换到另一小节。', 'success');
     return;
   }
   if (lesson.answer && !answered) {
     showFeedback('先选择判断，再继续观察棋盘。');
-    return;
-  }
-  if (lesson.id === 'weak') {
-    if (row !== 9 || col !== 8 || game.board[row][col] !== WHITE) {
-      showFeedback('请点击中央的白棋，观察它的共同气。');
-      return;
-    }
-    const info = getGroupInfo(game.board, row, col);
-    highlightedStones = new Set(info.stones.map(pointKey));
-    completed = true;
-    render();
-    showFeedback(`这块白棋由 ${info.stones.length} 子组成，共有 ${info.liberties.length} 口气。还要查看支援与逃跑路线，才能判断它是否真正危险。`);
     return;
   }
   if (lesson.sequence) {
@@ -251,8 +276,10 @@ function handleSequenceMove(row, col) {
 
 function render() {
   renderBoard();
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  turnDot.hidden = isInteractive;
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = `${colorName(game.turn)}方行棋`;
+  turnText.textContent = isInteractive ? '观察与练习' : `${colorName(game.turn)}方行棋`;
   stateLabel.textContent = completed ? '本节完成' : lesson.sequence ? `第 ${game.moves.length + 1} 手` : '全盘观察';
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
@@ -284,8 +311,19 @@ function renderBoard() {
     }
   }
   boardElement.append(svg);
-  for (let col = 0; col < game.size; col += 1) addCoordinate(COLUMNS[col], `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
-  for (let row = 0; row < game.size; row += 1) addCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  const isInteractive = Boolean(interactiveLessons[lesson.id]);
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (isInteractive) {
+      addCoordinate(COLUMNS[index], position, '-10px', '');
+      addCoordinate(COLUMNS[index], position, 'calc(100% + 10px)', '');
+      addCoordinate(String(game.size - index), '-10px', position, '');
+      addCoordinate(String(game.size - index), 'calc(100% + 10px)', position, '');
+    } else {
+      addCoordinate(COLUMNS[index], position, '1.2%', 'file-coordinate');
+      addCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
+  }
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
@@ -296,13 +334,26 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${COLUMNS[col]} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}`);
-      if (highlightedStones.has(key)) button.classList.add('mid-last-move');
+      button.setAttribute('aria-label', `${COLUMNS[col]} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${isInteractive && focusedPoints.has(key) ? '，重点位置' : ''}${isInteractive && highlightedStones.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
+      if (highlightedStones.has(key)) button.classList.add(isInteractive ? 'mid-selected' : 'mid-last-move');
+      if (focusedPoints.has(key)) button.classList.add('mid-focus-point');
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
+      }
+      if (highlightedLiberties.has(key) && !stone) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-mark';
+        button.append(marker);
+      }
+      if (incorrectPoint === key) {
+        const marker = document.createElement('span');
+        marker.className = 'liberty-wrong-mark';
+        marker.textContent = '×';
+        marker.setAttribute('aria-hidden', 'true');
+        button.append(marker);
       }
       boardElement.append(button);
     }

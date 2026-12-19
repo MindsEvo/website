@@ -43,23 +43,89 @@
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="tesujiTurnDot" aria-hidden="true"></span>
-            <div><strong id="tesujiTurnText">黑方行棋</strong><span>9 路手筋练习</span></div>
+            <div><strong id="tesujiTurnText">黑方行棋</strong><span id="tesujiBoardHint">9 路手筋练习</span></div>
           </div>
           <span class="lesson-counter" id="tesujiCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="tesujiBoard" role="group" aria-label="手筋练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="手筋棋局操作">
+        <div class="lesson-board-controls" id="tesujiGameControls" role="group" aria-label="手筋棋局操作">
           <span class="tesuji-state-label" id="tesujiStateLabel">找出关键着</span>
           <span class="lesson-captures"><span>黑提 <b id="tesujiBlackCaptures">0</b></span><span>白提 <b id="tesujiWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="tesujiUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="tesujiResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
+        <div id="atariControls" class="liberty-controls" role="group" aria-label="打吃课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="atariSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="atariSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="cutControls" class="liberty-controls" role="group" aria-label="断课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="cutSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="cutSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="haneControls" class="liberty-controls" role="group" aria-label="扳课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="haneSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="haneSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="snapbackControls" class="liberty-controls" role="group" aria-label="倒扑课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="snapbackSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="snapbackSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
+        <div id="squeezeControls" class="liberty-controls" role="group" aria-label="紧气与次序课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="squeezeSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="squeezeSpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
+        </div>
         <p class="rule-note" id="tesujiFeedback" role="status" aria-live="polite">找到黑方可以打吃的落点。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="tesujiLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="tesujiTitle">打吃</h2>
         <p class="lesson-intro" id="tesujiIntro"></p>
@@ -73,6 +139,127 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="tesujiProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="tesujiProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="atariContent" hidden>
+          <div class="content-kicker">手筋 · 互动课程</div>
+          <h2>打吃</h2>
+          <p class="lesson-intro">观察盘中、边角和棋串的打吃，学习向外长出与一手双打。</p>
+          <p class="board-lesson-note">打吃是让对方棋串只剩一口气，不等于已经提子；还要观察对方的应对。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="atariDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="atariPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="atariPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="atariQuizzes"></div>
+            <div id="atariQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="cutContent" hidden>
+          <div class="content-kicker">手筋 · 互动课程</div>
+          <h2>断</h2>
+          <p class="lesson-intro">寻找连接点，观察断与接，以及断子气紧时的变化。</p>
+          <p class="board-lesson-note">占住一个连接点不等于封死所有连接路线；断后还要检查双方的气和后续应对。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="cutDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="cutPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="cutPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="cutQuizzes"></div>
+            <div id="cutQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="haneContent" hidden>
+          <div class="content-kicker">手筋 · 互动课程</div>
+          <h2>扳</h2>
+          <p class="lesson-intro">观察扳的形状与方向，练习应对，并检查双方棋子的气。</p>
+          <p class="board-lesson-note">扳不一定有利，选择方向前要看周围棋子、气和对方的应对。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="haneDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="hanePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="hanePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="haneQuizzes"></div>
+            <div id="haneQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="snapbackContent" hidden>
+          <div class="content-kicker">手筋 · 互动课程</div>
+          <h2>倒扑</h2>
+          <p class="lesson-intro">观察角上和盘中的倒扑，逐手练习扑入、提子与反提。</p>
+          <p class="board-lesson-note">倒扑要数清双方的气和提子次序；是否能立即提回，还要检查劫的规则。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="snapbackDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="snapbackPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="snapbackPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="snapbackQuizzes"></div>
+            <div id="snapbackQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="squeezeContent" hidden>
+          <div class="content-kicker">手筋 · 互动课程</div>
+          <h2>紧气与次序</h2>
+          <p class="lesson-intro">逐手观察紧气、打吃、长出与提子，比较双方先走的不同结果。</p>
+          <p class="board-lesson-note">紧气不等于立即提子，还要看对手如何应对，以及双方自己的气。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="squeezeDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="squeezePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="squeezePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="squeezeQuizzes"></div>
+            <div id="squeezeQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
         </div>
       </aside>
     </div>

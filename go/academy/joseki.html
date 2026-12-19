@@ -43,23 +43,74 @@
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="josekiTurnDot" aria-hidden="true"></span>
-            <div><strong id="josekiTurnText">白方行棋</strong><span>9 路角部变化</span></div>
+            <div><strong id="josekiTurnText">观察与练习</strong><span id="josekiBoardHint">19 路角部变化</span></div>
           </div>
           <span class="lesson-counter" id="josekiCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="josekiBoard" role="group" aria-label="定式变化棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="定式棋局操作">
+        <div class="lesson-board-controls" id="josekiGameControls" role="group" aria-label="定式棋局操作">
           <span class="joseki-state-label" id="josekiStateLabel">观察角部</span>
           <span class="lesson-captures"><span>黑提 <b id="josekiBlackCaptures">0</b></span><span>白提 <b id="josekiWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="josekiUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="josekiResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
-        <p class="rule-note" id="josekiFeedback" role="status" aria-live="polite">白方行棋：在 C3 三三点侵入。</p>
+        <div id="invasionControls" class="liberty-controls" role="group" aria-label="三三侵入课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="invasionSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="invasionSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="blockControls" class="liberty-controls" role="group" aria-label="挡向选择课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="blockSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="blockSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="mainControls" class="liberty-controls" role="group" aria-label="标准主线课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="mainSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="mainSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="double-haneControls" class="liberty-controls" role="group" aria-label="双扳分支课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="double-haneSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="double-haneSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="compareControls" class="liberty-controls" role="group" aria-label="结果比较课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="compareSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="compareSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <p class="rule-note" id="josekiFeedback" role="status" aria-live="polite">请选择一个动态观察主题，或选择一道练习题。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="josekiLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="josekiTitle">三三侵入</h2>
         <p class="lesson-intro" id="josekiIntro"></p>
@@ -74,6 +125,132 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="josekiProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="josekiProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="invasionContent" hidden>
+          <div class="content-kicker">定式 · 互动课程</div>
+          <h2>三三侵入</h2>
+          <p class="lesson-intro">从四四点和三三点出发，观察双方挡、长、扳的次序与方向。</p>
+          <p class="board-lesson-note">定式只是参考，要结合周围棋子和全盘判断。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="invasionDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="invasionPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="invasionPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="invasionQuizzes"></div>
+            <div id="invasionQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="joseki-source" href="https://senseis.xmp.net/?33PointInvasion" target="_blank" rel="noopener noreferrer">参考棋谱：Sensei's Library · 33 Point Invasion</a>
+        </div>
+        <div id="blockContent" hidden>
+          <div class="content-kicker">定式 · 互动课程</div>
+          <h2>挡向选择</h2>
+          <p class="lesson-intro">比较三三侵入后的两个挡向，观察外侧方向与周围空间。</p>
+          <p class="board-lesson-note">示意局面只比较部分棋子；较宽一侧是参考，还要看对方棋子、弱棋及全盘。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="blockDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="blockPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="blockPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="blockQuizzes"></div>
+            <div id="blockQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="joseki-source" href="https://senseis.xmp.net/?BlockOnTheWiderSide" target="_blank" rel="noopener noreferrer">参考资料：Sensei's Library · Block From The Wider Side</a>
+        </div>
+        <div id="mainContent" hidden>
+          <div class="content-kicker">定式 · 互动课程</div>
+          <h2>标准主线</h2>
+          <p class="lesson-intro">逐手观察三三侵入的一种常见次序，理解挡、长、扳与棋串关系。</p>
+          <p class="board-lesson-note">本例展示一种挡向和后续，不是唯一走法；局部是否安定及全盘得失还要继续判断。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="mainDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="mainPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="mainPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="mainQuizzes"></div>
+            <div id="mainQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="joseki-source" href="https://senseis.xmp.net/?33PointInvasion" target="_blank" rel="noopener noreferrer">参考棋谱：Sensei's Library · 33 Point Invasion</a>
+        </div>
+        <div id="double-haneContent" hidden>
+          <div class="content-kicker">定式 · 互动课程</div>
+          <h2>双扳分支</h2>
+          <p class="lesson-intro">从白棋扳出后的局面开始，观察黑棋双扳、白棋提花和角部打吃。</p>
+          <p class="board-lesson-note">本例展示一种常见变化；角内白棋被打吃不等于已被提走，后续和全盘仍需判断。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="double-haneDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="double-hanePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="double-hanePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="double-haneQuizzes"></div>
+            <div id="double-haneQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="joseki-source" href="https://senseis.xmp.net/?44Point33InvasionDoubleHane" target="_blank" rel="noopener noreferrer">参考棋谱：Sensei's Library · Double Hane</a>
+        </div>
+        <div id="compareContent" hidden>
+          <div class="content-kicker">定式 · 互动课程</div>
+          <h2>结果比较</h2>
+          <p class="lesson-intro">从同一个局面比较黑长与双扳，观察棋串、提子及角部后续。</p>
+          <p class="board-lesson-note">两条示范停在不同阶段；不要只数提子，还要看安全、外势、先后手和全盘。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="compareDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="comparePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="comparePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="compareQuizzes"></div>
+            <div id="compareQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="joseki-source" href="https://senseis.xmp.net/?44Point33InvasionJoseki" target="_blank" rel="noopener noreferrer">参考资料：Sensei's Library · 4-4 Point 3-3 Invasion</a>
         </div>
       </aside>
     </div>

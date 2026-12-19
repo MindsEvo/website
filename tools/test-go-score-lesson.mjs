@@ -205,4 +205,613 @@ lesson.enter();
 assert.equal(board.size, 9);
 assert.equal(Number(komiSelect.value), 4);
 lesson.leave();
+for (const suffix of ['Content', 'Controls', 'Question', 'PracticePrompt', 'Summary', 'Demos', 'Practices', 'Quizzes']) {
+  ids[`neutralStudy${suffix}`] = new Element();
+}
+const neutralControls = ids.neutralStudyControls;
+const neutralActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(neutralActions)) button.dataset.action = action;
+const neutralSize = new Element();
+const neutralSpeed = new Element();
+neutralSpeed.value = '5';
+const neutralSpeedValue = new Element();
+neutralControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return neutralSpeed;
+  if (selector === '[data-speed-value]') return neutralSpeedValue;
+  if (selector === '[data-setting="board-size"]') return neutralSize;
+  if (selector === '[data-setting="komi"]') return null;
+  return neutralActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.neutralStudyContent.querySelectorAll = () => [
+  ...ids.neutralStudyDemos.children, ...ids.neutralStudyPractices.children, ...ids.neutralStudyQuizzes.children
+];
+const neutralLesson = createScoreLesson({
+  profile: 'neutralStudy',
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const neutralControl = action => neutralControls.listeners.click({ target: { closest: () => neutralActions[action] } });
+const neutralHelp = action => ids.neutralStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const neutralChangeSize = size => { neutralSize.value = String(size); neutralSize.listeners.change(); };
+neutralLesson.enter();
+assert.equal(board.size, 9);
+ids.neutralStudyDemos.children[0].click();
+assert.match(spoken.at(-1).text, /简化示意图/);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+neutralLesson.leave();
+assert.equal(timers.size, 0);
+neutralControl('voice');
+for (const size of [9, 13, 19]) {
+  neutralChangeSize(size);
+  const middle = Math.floor(size / 2);
+  ids.neutralStudyDemos.children[0].click();
+  for (let step = 0; step < 3; step += 1) neutralControl('next');
+  assert.equal(board.size, size);
+  assert.equal(board.territory.size, size);
+  assert.equal(calculateAreaScore(board.board, size).neutralPoints, size);
+
+  ids.neutralStudyDemos.children[1].click();
+  neutralControl('next');
+  const wideOwnership = getAreaOwnership(board.board, size);
+  assert.equal(wideOwnership[middle][middle], 'neutral');
+  assert.equal(wideOwnership[middle][middle + 1], 'neutral');
+  assert.equal(board.board[middle][middle - 1], BLACK);
+  assert.equal(board.board[middle][middle + 1], null);
+  assert.equal(board.selected.has(`${middle},${middle}`), true);
+  assert.equal(board.territory.size, size * 2);
+  neutralControl('next');
+  assert.equal(board.selected.has(`${middle},${middle + 1}`), true);
+  neutralControl('next');
+  assert.match(feedback.text, new RegExp(`${size * 2} 个空点`));
+
+  ids.neutralStudyDemos.children[2].click();
+  const before = calculateAreaScore(board.board, size);
+  neutralControl('next');
+  const after = calculateAreaScore(board.board, size);
+  assert.equal(board.board[middle][middle], BLACK);
+  assert.equal(after.blackArea, before.blackArea + 1);
+  assert.equal(after.whiteArea, before.whiteArea);
+  assert.equal(after.neutralPoints, before.neutralPoints - 1);
+  assert.match(ids.neutralStudySummary.textContent, /未计算胜负/);
+
+  for (const [practice, point] of [[0, [0, 0]], [1, [0, size - 1]], [2, [0, middle]], [3, [0, middle]], [4, [middle, middle]]]) {
+    ids.neutralStudyPractices.children[practice].click();
+    neutralLesson.handlePoint(0, middle - 1);
+    assert.equal(feedback.state, 'error');
+    neutralHelp('hint');
+    assert.ok(feedback.text);
+    if (practice === 3) {
+      neutralLesson.handlePoint(0, middle + 1);
+      assert.equal(feedback.state, 'error');
+    }
+    neutralLesson.handlePoint(...point);
+    assert.equal(feedback.state, 'success');
+    if (practice === 4) {
+      assert.equal(board.board[middle][middle], BLACK);
+      assert.equal(calculateAreaScore(board.board, size).neutralPoints, size - 1);
+    } else assert.equal(board.territory.get(point.join(',')), [BLACK, WHITE, 'neutral', 'neutral'][practice]);
+    neutralControl('reset');
+    assert.equal(ids.neutralStudySummary.hidden, true);
+    neutralHelp('answer');
+    assert.match(feedback.text, /参考答案/);
+    if (practice === 4) assert.equal(board.board[middle][middle], BLACK);
+  }
+  for (let quiz = 0; quiz < 6; quiz += 1) {
+    ids.neutralStudyQuizzes.children[quiz].click();
+    const correct = [0, 1, 0, 1, 0, 1][quiz];
+    ids.neutralStudyQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.neutralStudyQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+  }
+}
+neutralLesson.leave();
+assert.equal(timers.size, 0);
+
+for (const suffix of ['Content', 'Controls', 'Question', 'PracticePrompt', 'Summary', 'Demos', 'Practices', 'Quizzes']) {
+  ids[`valueStudy${suffix}`] = new Element();
+}
+const valueControls = ids.valueStudyControls;
+const valueActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(valueActions)) button.dataset.action = action;
+const valueSize = new Element();
+const valueSpeed = new Element();
+valueSpeed.value = '5';
+const valueSpeedValue = new Element();
+valueControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return valueSpeed;
+  if (selector === '[data-speed-value]') return valueSpeedValue;
+  if (selector === '[data-setting="board-size"]') return valueSize;
+  if (selector === '[data-setting="komi"]') return null;
+  return valueActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.valueStudyContent.querySelectorAll = () => [
+  ...ids.valueStudyDemos.children, ...ids.valueStudyPractices.children, ...ids.valueStudyQuizzes.children
+];
+const valueLesson = createScoreLesson({
+  profile: 'valueStudy',
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const valueControl = action => valueControls.listeners.click({ target: { closest: () => valueActions[action] } });
+const valueHelp = action => ids.valueStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const valueChangeSize = size => { valueSize.value = String(size); valueSize.listeners.change(); };
+valueLesson.enter();
+ids.valueStudyDemos.children[0].click();
+assert.match(spoken.at(-1).text, /简化示意/);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+valueLesson.leave();
+assert.equal(timers.size, 0);
+valueControl('voice');
+for (const size of [9, 13, 19]) {
+  valueChangeSize(size);
+  const middle = Math.floor(size / 2);
+  ids.valueStudyDemos.children[0].click();
+  const initialBoard = board.board.map(row => [...row]);
+  const before = calculateAreaScore(initialBoard, size, new Set(), 0);
+  assert.equal(getAreaOwnership(initialBoard, size)[middle][middle - 2], 'neutral');
+  valueControl('next');
+  const smallBlack = calculateAreaScore(board.board, size, new Set(), 0);
+  assert.equal(smallBlack.blackArea - before.blackArea, 1);
+  valueControl('next');
+  const smallWhite = calculateAreaScore(board.board, size, new Set(), 0);
+  assert.equal((smallBlack.blackArea - smallBlack.whiteArea) - (smallWhite.blackArea - smallWhite.whiteArea), 2);
+
+  ids.valueStudyDemos.children[1].click();
+  valueControl('next');
+  const keyBlack = calculateAreaScore(board.board, size, new Set(), 0);
+  assert.equal(keyBlack.blackArea - before.blackArea, 3);
+  assert.equal(getAreaOwnership(board.board, size)[middle][middle - 2], BLACK);
+  assert.equal(getAreaOwnership(board.board, size)[middle][middle - 1], BLACK);
+  valueControl('next');
+  const keyWhite = calculateAreaScore(board.board, size, new Set(), 0);
+  assert.equal((keyBlack.blackArea - keyBlack.whiteArea) - (keyWhite.blackArea - keyWhite.whiteArea), 4);
+
+  const results = [];
+  for (const [turn, moves] of [
+    [BLACK, [[middle, middle], [0, middle]]],
+    [WHITE, [[middle, middle], [middle, middle - 1]]]
+  ]) {
+    const game = createGame(size, { board: initialBoard, turn });
+    for (const move of moves) assert.equal(playStone(game, ...move), true);
+    assert.deepEqual(game.captures, { B: 0, W: 0 });
+    results.push(calculateAreaScore(game.board, size, new Set(), 0));
+  }
+  assert.equal((results[0].blackArea - results[0].whiteArea) - (results[1].blackArea - results[1].whiteArea), 1);
+  ids.valueStudyDemos.children[2].click();
+  valueControl('next');
+  valueControl('next');
+  assert.deepEqual(calculateAreaScore(board.board, size, new Set(), 0), results[0]);
+  valueControl('next');
+  valueControl('next');
+  assert.deepEqual(calculateAreaScore(board.board, size, new Set(), 0), results[1]);
+  assert.match(ids.valueStudySummary.textContent, /未计算胜负/);
+
+  for (const [practice, point] of [[0, [0, middle]], [1, [middle, middle]], [2, [0, middle]], [3, [middle, middle - 1]]]) {
+    ids.valueStudyPractices.children[practice].click();
+    valueLesson.handlePoint(size - 1, 0);
+    assert.equal(feedback.state, 'error');
+    valueHelp('hint');
+    assert.ok(feedback.text);
+    valueLesson.handlePoint(...point);
+    assert.equal(feedback.state, 'success');
+    assert.equal(board.board[point[0]][point[1]], practice === 2 ? WHITE : BLACK);
+    valueControl('reset');
+    valueHelp('answer');
+    assert.match(feedback.text, /参考答案/);
+    assert.equal(board.board[point[0]][point[1]], practice === 2 ? WHITE : BLACK);
+  }
+  for (let quiz = 0; quiz < 6; quiz += 1) {
+    ids.valueStudyQuizzes.children[quiz].click();
+    const correct = [0, 1, 0, 1, 0, 1][quiz];
+    ids.valueStudyQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.valueStudyQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+  }
+}
+valueLesson.leave();
+valueLesson.enter();
+assert.equal(board.size, 19);
+valueLesson.leave();
+assert.equal(timers.size, 0);
+
+for (const suffix of ['Content', 'Controls', 'Question', 'PracticePrompt', 'Summary', 'Demos', 'Practices', 'Quizzes']) {
+  ids[`initiativeStudy${suffix}`] = new Element();
+}
+const initiativeControls = ids.initiativeStudyControls;
+const initiativeActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(initiativeActions)) button.dataset.action = action;
+const initiativeSize = new Element();
+const initiativeSpeed = new Element();
+initiativeSpeed.value = '5';
+const initiativeSpeedValue = new Element();
+initiativeControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return initiativeSpeed;
+  if (selector === '[data-speed-value]') return initiativeSpeedValue;
+  if (selector === '[data-setting="board-size"]') return initiativeSize;
+  if (selector === '[data-setting="komi"]') return null;
+  return initiativeActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.initiativeStudyContent.querySelectorAll = () => [
+  ...ids.initiativeStudyDemos.children, ...ids.initiativeStudyPractices.children, ...ids.initiativeStudyQuizzes.children
+];
+const initiativeLesson = createScoreLesson({
+  profile: 'initiativeStudy',
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const initiativeControl = action => initiativeControls.listeners.click({ target: { closest: () => initiativeActions[action] } });
+const initiativeHelp = action => ids.initiativeStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const initiativeChangeSize = size => { initiativeSize.value = String(size); initiativeSize.listeners.change(); };
+initiativeLesson.enter();
+ids.initiativeStudyDemos.children[0].click();
+assert.match(spoken.at(-1).text, /简化示意/);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+initiativeLesson.leave();
+assert.equal(timers.size, 0);
+initiativeControl('voice');
+for (const size of [9, 13, 19]) {
+  initiativeChangeSize(size);
+  const middle = Math.floor(size / 2);
+  const attack = [middle - 1, middle - 1];
+  const connect = [middle, middle];
+  const top = [0, middle];
+  const bottom = [size - 1, middle];
+  const white = [middle, middle - 1];
+  ids.initiativeStudyDemos.children[0].click();
+  const initial = board.board.map(row => [...row]);
+  assert.equal(getGroupInfo(initial, ...white).liberties.length, 2);
+  const game = createGame(size, { board: initial, turn: BLACK });
+  assert.equal(playStone(game, ...attack), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, game.board);
+  assert.equal(getGroupInfo(board.board, ...white).liberties.length, 1);
+  assert.equal(board.selected.has(attack.join(',')), true);
+  assert.equal(playStone(game, ...connect), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, game.board);
+  assert.ok(getGroupInfo(board.board, ...white).liberties.length > 1);
+  assert.equal(game.turn, BLACK);
+  assert.equal(playStone(game, ...top), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, game.board);
+
+  ids.initiativeStudyDemos.children[1].click();
+  const ignored = createGame(size, { board: initial, turn: BLACK });
+  assert.equal(playStone(ignored, ...attack), true);
+  assert.equal(playStone(ignored, ...top), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, ignored.board);
+  assert.equal(getGroupInfo(board.board, ...white).liberties.length, 1);
+  assert.equal(playStone(ignored, ...connect), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, ignored.board);
+  assert.equal(board.board[white[0]][white[1]], null);
+  assert.equal(ignored.captures[BLACK], 1);
+
+  ids.initiativeStudyDemos.children[2].click();
+  const quiet = createGame(size, { board: board.board, turn: BLACK });
+  assert.equal(playStone(quiet, ...top), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, quiet.board);
+  assert.equal(playStone(quiet, ...bottom), true);
+  initiativeControl('next');
+  assert.deepEqual(board.board, quiet.board);
+  assert.equal(quiet.turn, BLACK);
+
+  for (const [practice, point, color] of [
+    [0, attack, BLACK], [1, connect, WHITE], [2, connect, BLACK],
+    [3, top, BLACK], [4, bottom, WHITE]
+  ]) {
+    ids.initiativeStudyPractices.children[practice].click();
+    initiativeLesson.handlePoint(size - 1, 0);
+    assert.equal(feedback.state, 'error');
+    initiativeHelp('hint');
+    assert.ok(feedback.text);
+    initiativeLesson.handlePoint(...point);
+    assert.equal(feedback.state, 'success');
+    assert.equal(board.board[point[0]][point[1]], color);
+    if (practice === 2) assert.equal(board.board[white[0]][white[1]], null);
+    initiativeControl('reset');
+    initiativeHelp('answer');
+    assert.match(feedback.text, /参考答案/);
+    assert.equal(board.board[point[0]][point[1]], color);
+  }
+  for (let quiz = 0; quiz < 7; quiz += 1) {
+    ids.initiativeStudyQuizzes.children[quiz].click();
+    const correct = [0, 0, 1, 1, 1, 0, 1][quiz];
+    ids.initiativeStudyQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.initiativeStudyQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+  }
+}
+initiativeLesson.leave();
+initiativeLesson.enter();
+assert.equal(board.size, 19);
+initiativeLesson.leave();
+assert.equal(timers.size, 0);
+
+for (const suffix of ['Content', 'Controls', 'Question', 'PracticePrompt', 'Summary', 'Demos', 'Practices', 'Quizzes']) {
+  ids[`comparisonStudy${suffix}`] = new Element();
+}
+const comparisonControls = ids.comparisonStudyControls;
+const comparisonActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(comparisonActions)) button.dataset.action = action;
+const comparisonSize = new Element();
+const comparisonSpeed = new Element();
+comparisonSpeed.value = '5';
+const comparisonSpeedValue = new Element();
+comparisonControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return comparisonSpeed;
+  if (selector === '[data-speed-value]') return comparisonSpeedValue;
+  if (selector === '[data-setting="board-size"]') return comparisonSize;
+  if (selector === '[data-setting="komi"]') return null;
+  return comparisonActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.comparisonStudyContent.querySelectorAll = () => [
+  ...ids.comparisonStudyDemos.children, ...ids.comparisonStudyPractices.children, ...ids.comparisonStudyQuizzes.children
+];
+const comparisonLesson = createScoreLesson({
+  profile: 'comparisonStudy',
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const comparisonControl = action => comparisonControls.listeners.click({ target: { closest: () => comparisonActions[action] } });
+const comparisonHelp = action => ids.comparisonStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const comparisonChangeSize = size => { comparisonSize.value = String(size); comparisonSize.listeners.change(); };
+comparisonLesson.enter();
+ids.comparisonStudyDemos.children[0].click();
+assert.match(spoken.at(-1).text, /简化示意/);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+comparisonLesson.leave();
+assert.equal(timers.size, 0);
+comparisonControl('voice');
+for (const size of [9, 13, 19]) {
+  comparisonChangeSize(size);
+  const middle = Math.floor(size / 2);
+  const upper = [middle - 2, middle];
+  const lower = [middle + 2, middle];
+  const upperLeft = [middle - 2, middle - 1];
+  const lowerLeft = [middle + 2, middle - 1];
+  const lowerRight = [middle + 2, middle + 1];
+  const top = [0, middle];
+  ids.comparisonStudyDemos.children[0].click();
+  const initial = board.board.map(row => [...row]);
+  assert.equal(board.selected.has(upper.join(',')), true);
+  assert.equal(board.selected.has(lower.join(',')), true);
+  const branches = [
+    [BLACK, [upper, top]], [WHITE, [upper, upperLeft]],
+    [BLACK, [lower, lowerRight]], [WHITE, [lower, lowerLeft]]
+  ];
+  const outcomes = [];
+  for (const [turn, moves] of branches) {
+    const game = createGame(size, { board: initial, turn });
+    for (const move of moves) assert.equal(playStone(game, ...move), true);
+    assert.deepEqual(game.captures, { B: 0, W: 0 });
+    const score = calculateAreaScore(game.board, size, new Set(), 0);
+    outcomes.push({ board: game.board, diff: score.blackArea - score.whiteArea });
+  }
+  assert.equal(outcomes[0].diff - outcomes[1].diff, 1);
+  assert.equal(outcomes[2].diff - outcomes[3].diff, 2);
+  comparisonControl('next');
+  comparisonControl('next');
+  assert.deepEqual(board.board, outcomes[0].board);
+  comparisonControl('next');
+  comparisonControl('next');
+  assert.deepEqual(board.board, outcomes[1].board);
+  assert.match(feedback.text, /相差 1 点/);
+  ids.comparisonStudyDemos.children[1].click();
+  comparisonControl('next');
+  comparisonControl('next');
+  assert.deepEqual(board.board, outcomes[2].board);
+  comparisonControl('next');
+  comparisonControl('next');
+  assert.deepEqual(board.board, outcomes[3].board);
+  assert.match(feedback.text, /相差 2 点/);
+  assert.match(ids.comparisonStudySummary.textContent, /黑减白 = -?\d+.*不计贴目/);
+
+  const orders = [
+    [lower, upper, upperLeft, lowerRight],
+    [upper, lower, lowerLeft, top]
+  ];
+  const orderOutcomes = orders.map(moves => {
+    const game = createGame(size, { board: initial, turn: BLACK });
+    for (const move of moves) assert.equal(playStone(game, ...move), true);
+    assert.deepEqual(game.captures, { B: 0, W: 0 });
+    const score = calculateAreaScore(game.board, size, new Set(), 0);
+    return { board: game.board, diff: score.blackArea - score.whiteArea };
+  });
+  assert.equal(orderOutcomes[0].diff - orderOutcomes[1].diff, 1);
+  ids.comparisonStudyDemos.children[3].click();
+  for (let i = 0; i < 4; i += 1) comparisonControl('next');
+  assert.deepEqual(board.board, orderOutcomes[0].board);
+  for (let i = 0; i < 4; i += 1) comparisonControl('next');
+  assert.deepEqual(board.board, orderOutcomes[1].board);
+  comparisonControl('next');
+  assert.match(feedback.text, /高 1 点/);
+  assert.deepEqual(board.board, initial);
+
+  for (const [practice, point, color] of [
+    [0, upper, BLACK], [1, upper, WHITE], [2, upperLeft, BLACK],
+    [3, lowerRight, WHITE], [4, lowerLeft, BLACK], [5, lower, BLACK]
+  ]) {
+    ids.comparisonStudyPractices.children[practice].click();
+    comparisonLesson.handlePoint(size - 1, 0);
+    assert.equal(feedback.state, 'error');
+    comparisonHelp('hint');
+    assert.ok(feedback.text);
+    comparisonLesson.handlePoint(...point);
+    assert.equal(feedback.state, 'success');
+    assert.equal(board.board[point[0]][point[1]], color);
+    comparisonControl('reset');
+    comparisonHelp('answer');
+    assert.match(feedback.text, /参考答案/);
+    assert.equal(board.board[point[0]][point[1]], color);
+  }
+  for (let quiz = 0; quiz < 7; quiz += 1) {
+    ids.comparisonStudyQuizzes.children[quiz].click();
+    const correct = [0, 0, 1, 1, 0, 0, 0][quiz];
+    ids.comparisonStudyQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.comparisonStudyQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+  }
+}
+comparisonLesson.leave();
+comparisonLesson.enter();
+assert.equal(board.size, 19);
+comparisonLesson.leave();
+assert.equal(timers.size, 0);
+
+for (const suffix of ['Content', 'Controls', 'Question', 'PracticePrompt', 'Summary', 'Demos', 'Practices', 'Quizzes']) {
+  ids[`closingStudy${suffix}`] = new Element();
+}
+const closingControls = ids.closingStudyControls;
+const closingActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'confirm-score']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(closingActions)) button.dataset.action = action;
+const closingSize = new Element();
+const closingKomi = new Element();
+const closingSpeed = new Element();
+closingSpeed.value = '5';
+const closingSpeedValue = new Element();
+closingControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return closingSpeed;
+  if (selector === '[data-speed-value]') return closingSpeedValue;
+  if (selector === '[data-setting="board-size"]') return closingSize;
+  if (selector === '[data-setting="komi"]') return closingKomi;
+  return closingActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.closingStudyContent.querySelectorAll = () => [
+  ...ids.closingStudyDemos.children, ...ids.closingStudyPractices.children, ...ids.closingStudyQuizzes.children
+];
+const closingLesson = createScoreLesson({
+  profile: 'closingStudy',
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+const closingControl = action => closingControls.listeners.click({ target: { closest: () => closingActions[action] } });
+const closingHelp = action => ids.closingStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const closingChangeSize = size => { closingSize.value = String(size); closingSize.listeners.change(); };
+const closingChangeKomi = value => { closingKomi.value = String(value); closingKomi.listeners.change(); };
+closingLesson.enter();
+ids.closingStudyDemos.children[0].click();
+assert.match(spoken.at(-1).text, /简化示意/);
+spoken.at(-1).onend();
+assert.equal(timers.size, 1);
+closingLesson.leave();
+assert.equal(timers.size, 0);
+closingControl('voice');
+for (const size of [9, 13, 19]) {
+  closingChangeSize(size);
+  const middle = Math.floor(size / 2);
+  const dead = [middle, 1];
+  ids.closingStudyDemos.children[0].click();
+  const initial = board.board.map(row => [...row]);
+  assert.deepEqual(getGroupInfo(initial, ...dead).liberties, [{ row: middle + 1, col: 1 }]);
+  assert.equal(playStone(createGame(size, { board: initial, turn: WHITE }), middle + 1, 1), false);
+  const capture = createGame(size, { board: initial, turn: BLACK });
+  assert.equal(playStone(capture, middle + 1, 1), true);
+  assert.equal(capture.captures[BLACK], 1);
+  closingControl('next');
+  assert.match(feedback.text, /一次停着后还没有进入数子/);
+  closingControl('next');
+  assert.match(feedback.text, /双方连续停着后进入数子/);
+  closingControl('next');
+  assert.equal(board.markedDead.has(dead.join(',')), true);
+  assert.equal(ids.closingStudySummary.hidden, true);
+  closingControl('next');
+  const score = calculateAreaScore(initial, size, new Set([dead.join(',')]), defaultKomi(size));
+  assert.match(ids.closingStudySummary.textContent, new RegExp(`白方加 ${defaultKomi(size)} 目`));
+  assert.match(feedback.text, new RegExp(`黑方面积 ${score.blackArea} 点，白方面积 ${score.whiteArea} 点`));
+
+  ids.closingStudyPractices.children[0].click();
+  assert.equal(closingActions.pass.disabled, false);
+  assert.equal(closingActions['confirm-score'].disabled, true);
+  closingLesson.handlePoint(...dead);
+  assert.equal(feedback.state, 'error');
+  closingHelp('answer');
+  assert.match(feedback.text, /参考答案.*停着/);
+  closingControl('pass');
+  assert.match(feedback.text, /黑方已停着/);
+  assert.equal(closingActions['confirm-score'].disabled, true);
+  closingControl('pass');
+  assert.match(feedback.text, /双方连续停着/);
+  assert.equal(closingActions.pass.disabled, true);
+  closingLesson.handlePoint(0, 0);
+  assert.equal(feedback.state, 'error');
+  closingLesson.handlePoint(...dead);
+  assert.equal(board.markedDead.has(dead.join(',')), true);
+  assert.equal(closingActions['confirm-score'].disabled, false);
+  closingLesson.handlePoint(...dead);
+  assert.equal(board.markedDead.has(dead.join(',')), false);
+  assert.equal(closingActions['confirm-score'].disabled, true);
+  closingLesson.handlePoint(...dead);
+  closingHelp('answer');
+  assert.match(feedback.text, /确认数子/);
+  closingControl('confirm-score');
+  assert.equal(feedback.state, 'success');
+  assert.equal(closingActions['confirm-score'].disabled, true);
+  assert.match(ids.closingStudySummary.textContent, new RegExp(`白方加 ${defaultKomi(size)} 目`));
+  assert.equal(board.markedDead.has(dead.join(',')), true);
+  closingControl('reset');
+  assert.equal(closingActions.pass.disabled, false);
+  assert.equal(closingActions['confirm-score'].disabled, true);
+  assert.equal(board.markedDead.size, 0);
+
+  for (const [practice, point, owner] of [
+    [1, dead, 'dead'], [2, [0, 0], BLACK], [3, [0, size - 1], WHITE], [4, [0, middle], 'neutral']
+  ]) {
+    ids.closingStudyPractices.children[practice].click();
+    closingLesson.handlePoint(size - 1, middle - 1);
+    assert.equal(feedback.state, 'error');
+    closingHelp('hint');
+    assert.ok(feedback.text);
+    closingLesson.handlePoint(...point);
+    assert.equal(feedback.state, 'success');
+    if (owner === 'dead') assert.equal(board.markedDead.has(point.join(',')), true);
+    else assert.equal(board.territory.get(point.join(',')), owner);
+    closingControl('reset');
+    closingHelp('answer');
+    assert.match(feedback.text, /参考答案/);
+  }
+  for (let quiz = 0; quiz < 8; quiz += 1) {
+    ids.closingStudyQuizzes.children[quiz].click();
+    const correct = [0, 0, 1, 0, 0, 0, 0, 1][quiz];
+    ids.closingStudyQuestion.children[2 - correct].click();
+    assert.equal(feedback.state, 'error');
+    ids.closingStudyQuestion.children[1 + correct].click();
+    assert.equal(feedback.state, 'success');
+  }
+}
+closingChangeKomi(0);
+ids.closingStudyDemos.children[2].click();
+closingControl('next');
+const zeroKomi = calculateAreaScore(board.board, 19, board.markedDead, 0);
+assert.match(ids.closingStudySummary.textContent, /白方加 0 目/);
+assert.match(feedback.text, zeroKomi.winner ? /方胜/ : /双方和棋/);
+closingChangeKomi(7.5);
+closingControl('next');
+assert.match(ids.closingStudySummary.textContent, /白方加 7\.5 目/);
+closingLesson.leave();
+closingLesson.enter();
+assert.equal(board.size, 19);
+assert.equal(Number(closingKomi.value), 7.5);
+closingLesson.leave();
+assert.equal(timers.size, 0);
 console.log('Go score lesson passed: area ownership, dead stones, scoring, all board sizes, demonstrations, practice and quizzes.');

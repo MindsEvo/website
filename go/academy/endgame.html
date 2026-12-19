@@ -43,24 +43,98 @@
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="endgameTurnDot" aria-hidden="true"></span>
-            <div><strong id="endgameTurnText">观察终局</strong><span>9 路官子练习 · 中国数子</span></div>
+            <div><strong id="endgameTurnText">观察终局</strong><span id="endgameSizeLabel">9 路官子练习 · 中国数子</span></div>
           </div>
           <span class="lesson-counter" id="endgameCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="endgameBoard" role="group" aria-label="官子练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="官子棋局操作">
+        <div class="lesson-board-controls" id="endgameGameControls" role="group" aria-label="官子棋局操作">
           <button type="button" class="tool-button pass-tool" id="endgamePassButton" hidden><span class="tool-icon" aria-hidden="true">Ⅱ</span><span>停着</span></button>
           <span class="endgame-state-label" id="endgameStateLabel">计算边界</span>
           <span class="lesson-captures"><span>黑提 <b id="endgameBlackCaptures">0</b></span><span>白提 <b id="endgameWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="endgameUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="endgameResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
+        <div id="neutralStudyControls" class="liberty-controls" role="group" aria-label="中立点与边界课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="neutralStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="neutralStudySpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">更改棋盘会重置当前练习</span>
+        </div>
+        <div id="neutralStudySummary" class="lesson-score-panel score-lesson-summary" role="status" aria-live="polite" hidden></div>
+        <div id="valueStudyControls" class="liberty-controls" role="group" aria-label="官子目数课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="valueStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="valueStudySpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">更改棋盘会重置当前练习</span>
+        </div>
+        <div id="valueStudySummary" class="lesson-score-panel score-lesson-summary" role="status" aria-live="polite" hidden></div>
+        <div id="initiativeStudyControls" class="liberty-controls" role="group" aria-label="先手与后手课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="initiativeStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="initiativeStudySpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">更改棋盘会重置当前练习</span>
+        </div>
+        <div id="initiativeStudySummary" class="lesson-score-panel score-lesson-summary" role="status" aria-live="polite" hidden></div>
+        <div id="comparisonStudyControls" class="liberty-controls" role="group" aria-label="大小比较课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="comparisonStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="comparisonStudySpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <span class="liberty-size-note">更改棋盘会重置当前练习</span>
+        </div>
+        <div id="comparisonStudySummary" class="lesson-score-panel score-lesson-summary" role="status" aria-live="polite" hidden></div>
+        <div id="closingStudyControls" class="liberty-controls" role="group" aria-label="终局数子课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <button type="button" data-action="pass">停着</button>
+          <button type="button" data-action="confirm-score">确认数子</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="closingStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="closingStudySpeed">1.00x</output></label>
+          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
+            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+          </select></label>
+          <label>贴目 <select data-setting="komi" aria-label="白方贴目"></select></label>
+          <span class="liberty-size-note">更改棋盘或贴目会重置当前练习</span>
+        </div>
+        <div id="closingStudySummary" class="lesson-score-panel score-lesson-summary" role="status" aria-live="polite" hidden></div>
         <p class="rule-note" id="endgameFeedback" role="status" aria-live="polite">点击中立点，查看当前数子结果。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="endgameLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="endgameTitle">中立点与边界</h2>
         <p class="lesson-intro" id="endgameIntro"></p>
@@ -82,6 +156,132 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="endgameProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="endgameProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="neutralStudyContent" hidden>
+          <div class="content-kicker">官子 · 互动课程</div>
+          <h2>中立点与边界</h2>
+          <p class="lesson-intro">观察空区怎样接触黑白棋与棋盘边界，区分双方空地和中立点。</p>
+          <p class="board-lesson-note">本节棋墙是简化示意，并假设相关棋子均存活，不是真实终局。实际对局应先确认死活；有争议时可继续对弈。</p>
+          <p class="board-lesson-note">深色方块是黑方空点，浅色圆点是白方空点，绿色菱形是中立空点；圈出的空点是观察重点。这里按本系统中国面积数子观察，不计算最终胜负。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="neutralStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="neutralStudyPracticePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="neutralStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="neutralStudyQuizzes"></div>
+            <div id="neutralStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="valueStudyContent" hidden>
+          <div class="content-kicker">官子 · 互动课程</div>
+          <h2>官子目数</h2>
+          <p class="lesson-intro">从单手的面积变化开始，比较双方先下和应手后的结果。</p>
+          <p class="board-lesson-note">本节是简化示意，假设相关棋子存活。所有比较使用同一个初始局面，按本系统中国面积数子，不计贴目或最终胜负。</p>
+          <p class="board-lesson-note">深色方块是黑方空点，浅色圆点是白方空点，绿色菱形是中立空点。两手变化只是指定的示例，不保证最终归属、先后手或全盘价值。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="valueStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="valueStudyPracticePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="valueStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="valueStudyQuizzes"></div>
+            <div id="valueStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="initiativeStudyContent" hidden>
+          <div class="content-kicker">官子 · 互动课程</div>
+          <h2>先手与后手</h2>
+          <p class="lesson-intro">观察威胁、局部应手与脱先，学习比较官子的次序。</p>
+          <p class="board-lesson-note">本节棋墙和变化是简化示意，不是真实对局。圈出的是当前观察点；先后手要结合对方能否弃子、其他应手和全盘大场判断。</p>
+          <p class="board-lesson-note">打吃不一定永远是先手，也不是所有中立点都是后手。本课的另投是指定的假设变化，不代表唯一正确选择。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="initiativeStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="initiativeStudyPracticePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="initiativeStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="initiativeStudyQuizzes"></div>
+            <div id="initiativeStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="comparisonStudyContent" hidden>
+          <div class="content-kicker">官子 · 互动课程</div>
+          <h2>大小比较</h2>
+          <p class="lesson-intro">从同一局面分别计算双方先下和应手，再比较两处与全盘次序。</p>
+          <p class="board-lesson-note">本节棋墙是简化示意，假设相关棋子存活。深色方块、浅色圆点和绿色菱形分别标示当前黑方、白方和中立空点；圈出的是观察点。</p>
+          <p class="board-lesson-note">按本系统中国面积数子比较当前黑白面积，不计贴目或最终胜负。两手比较中，上方黑先时白方另投最上方，其他变化在缺口应手；四手比较另按演示次序。其他走法、先后手和全盘急所可能改变结论。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="comparisonStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="comparisonStudyPracticePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="comparisonStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="comparisonStudyQuizzes"></div>
+            <div id="comparisonStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="closingStudyContent" hidden>
+          <div class="content-kicker">官子 · 互动课程</div>
+          <h2>终局数子</h2>
+          <p class="lesson-intro">体验双方停着、确认死棋和空区，再按中国面积数子及贴目比较结果。</p>
+          <p class="board-lesson-note">本节棋墙是简化示意，不是真实终局。例题假设双方同意停着并确认指定白子为死棋；真实对局如对死活有争议，应先协商或恢复对弈，不能随意移除棋子。</p>
+          <p class="board-lesson-note">叉号标记已确认的死棋；深色方块是黑方空点，浅色圆点是白方空点，绿色菱形是中立空点。面积数子包括活棋与单方空点，提子数不另加分。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="closingStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="closingStudyPracticePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="closingStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="closingStudyQuizzes"></div>
+            <div id="closingStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
         </div>
       </aside>
     </div>

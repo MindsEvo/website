@@ -1,8 +1,14 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
+import { createStringsLesson } from './strings-lesson.mjs';
+import { createConnectionLesson } from './connection-lesson.mjs';
+import { createCutLesson } from './cut-lesson.mjs';
+import { createEyeLesson } from './eye-lesson.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs';
 
 const boardElement = document.getElementById('shapeBoard');
 const turnDot = document.getElementById('shapeTurnDot');
 const turnText = document.getElementById('shapeTurnText');
+const boardHint = document.getElementById('shapeBoardHint');
 const turnLabel = document.getElementById('shapeTurnLabel');
 const counter = document.getElementById('shapeCounter');
 const feedback = document.getElementById('shapeFeedback');
@@ -45,17 +51,21 @@ const LESSONS = [
     intro: '一块棋串围住的内部空点可以形成眼点。眼形描述的是棋子与空点形成的局部结构。',
     task: '点击中央 E5 眼点，观察它的四个相邻交叉点。',
     explanation: '眼形是重要的棋形观察对象，但看到一个眼点并不能单独证明整块棋已经活棋；还要结合整块棋及周围条件判断。',
-    setup: () => createGame(9, { board: eyeRing(), turn: BLACK })
+    setup: () => createGame(9)
   },
   {
-    id: 'patterns', title: '直三与曲三', focus: '比较相同数量下的形状差异',
-    intro: '相同数量的棋子可以排成不同形状。形状改变后，连接方向、外部空间和可利用的气也会变化。',
-    task: '切换直三和曲三，点击棋子比较棋串大小与气。',
-    explanation: '这里先练习描述形状和关系，不直接把某种形状判成活棋或死棋。',
-    options: [{ id: 'line', label: '直三' }, { id: 'bend', label: '曲三' }],
-    setup: variant => createGame(9, { board: variant === 'bend'
-      ? boardFrom([[4, 3, BLACK], [4, 4, BLACK], [5, 4, BLACK]])
-      : boardFrom([[4, 3, BLACK], [4, 4, BLACK], [4, 5, BLACK]]), turn: BLACK })
+    id: 'patterns', title: '基本棋形与坚实度', focus: '观察棋形、连接与气',
+    intro: '比较并、直三、曲三和拐四等棋子形状。',
+    task: '观察棋串和它的外围气。',
+    explanation: '连接与气都要结合周围局面判断。',
+    setup: () => createGame(9)
+  },
+  {
+    id: 'life', title: '双眼与经典眼形', focus: '认识双眼与眼内空间',
+    intro: '比较角、边、中的双眼和经典眼形。',
+    task: '观察眼点、眼内空间和相连的棋串。',
+    explanation: '判断死活要结合先后手、连接、气和真假眼。',
+    setup: () => createGame(9)
   },
   {
     id: 'observe', title: '综合观察', focus: '由形状推断连接与变化',
@@ -71,7 +81,31 @@ let variant = 'line';
 let game = lesson.setup(variant);
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
-let highlightedEye = null;
+let focusedPoints = new Set();
+let incorrectPoint = null;
+function setInteractiveBoard({ size, board, selected, liberties, focus: highlighted, incorrect }) {
+  game = createGame(size, { board });
+  selectedGroup = selected || new Set();
+  highlightedLiberties = liberties || new Set();
+  focusedPoints = highlighted || new Set();
+  incorrectPoint = incorrect || null;
+  render();
+}
+const stringsLesson = createStringsLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const connectionLesson = createConnectionLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const cutLesson = createCutLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const eyeLesson = createEyeLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const patternLesson = createShapeStudyLesson({ kind: 'pattern', setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const lifeLesson = createShapeStudyLesson({ kind: 'life', setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'patterns', 'life'];
+window.addEventListener('pagehide', () => {
+  stringsLesson.leave();
+  connectionLesson.leave();
+  cutLesson.leave();
+  eyeLesson.leave();
+  patternLesson.leave();
+  lifeLesson.leave();
+});
 
 for (const button of document.querySelectorAll('[data-shape-lesson]')) {
   button.addEventListener('click', () => selectLesson(button.dataset.shapeLesson));
@@ -93,23 +127,58 @@ document.getElementById('shapeResetButton').addEventListener('click', resetLesso
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  stringsLesson.leave();
+  connectionLesson.leave();
+  cutLesson.leave();
+  eyeLesson.leave();
+  patternLesson.leave();
+  lifeLesson.leave();
   lesson = next;
   variant = next.options?.[0]?.id || '';
   resetLesson();
 }
 
 function resetLesson() {
+  const isStrings = lesson.id === 'strings';
+  const isConnect = lesson.id === 'connect';
+  const isCut = lesson.id === 'cut';
+  const isEye = lesson.id === 'eye';
+  const isPattern = lesson.id === 'patterns';
+  const isLife = lesson.id === 'life';
+  const isInteractive = interactiveIds.includes(lesson.id);
+  document.getElementById('shapeLegacyContent').hidden = isInteractive;
+  document.getElementById('stringsContent').hidden = !isStrings;
+  document.getElementById('connectionContent').hidden = !isConnect;
+  document.getElementById('cutContent').hidden = !isCut;
+  document.getElementById('eyeContent').hidden = !isEye;
+  document.getElementById('patternContent').hidden = !isPattern;
+  document.getElementById('lifeContent').hidden = !isLife;
+  document.getElementById('shapeGameControls').hidden = isInteractive;
+  document.getElementById('stringsControls').hidden = !isStrings;
+  document.getElementById('connectionControls').hidden = !isConnect;
+  document.getElementById('cutControls').hidden = !isCut;
+  document.getElementById('eyeControls').hidden = !isEye;
+  document.getElementById('patternControls').hidden = !isPattern;
+  document.getElementById('lifeControls').hidden = !isLife;
+  boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup(variant);
   clearHighlights();
   renderContent();
   render();
-  showFeedback(initialFeedback());
+  if (isStrings) stringsLesson.enter();
+  else if (isConnect) connectionLesson.enter();
+  else if (isCut) cutLesson.enter();
+  else if (isEye) eyeLesson.enter();
+  else if (isPattern) patternLesson.enter();
+  else if (isLife) lifeLesson.enter();
+  else showFeedback(initialFeedback());
 }
 
 function clearHighlights() {
   selectedGroup = new Set();
   highlightedLiberties = new Set();
-  highlightedEye = null;
+  focusedPoints = new Set();
+  incorrectPoint = null;
 }
 
 function renderContent() {
@@ -139,17 +208,37 @@ function renderContent() {
 
 function initialFeedback() {
   if (lesson.id === 'strings') return '点击任一棋子，查看它所在棋串的共同气。';
-  if (lesson.id === 'connect') return '两块黑棋目前没有直接连接。';
-  if (lesson.id === 'cut') return '两块黑棋之间留有断点。轮到白方观察并占点。';
-  if (lesson.id === 'eye') return '点击中央空点 E5，检查它四周的棋子。';
-  if (lesson.id === 'patterns') return '选择直三或曲三，再点击棋子进行观察。';
   return '分别点击两颗黑棋，先判断它们是否相连。';
 }
 
 function handlePoint(row, col) {
   if (game.finished) return;
 
-  if (lesson.id === 'strings' || lesson.id === 'patterns' || (lesson.id === 'observe' && game.board[row][col])) {
+  if (lesson.id === 'strings') {
+    stringsLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'connect') {
+    connectionLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'cut') {
+    cutLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'eye') {
+    eyeLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'patterns') {
+    patternLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'life') {
+    lifeLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'observe' && game.board[row][col]) {
     const info = getGroupInfo(game.board, row, col);
     if (!info.stones.length) {
       showFeedback('这个点没有棋子。请点击棋盘上的一颗棋子观察棋串。');
@@ -162,26 +251,9 @@ function handlePoint(row, col) {
     return;
   }
 
-  if (lesson.id === 'eye') {
-    if (row !== 4 || col !== 4) {
-      showFeedback('请观察棋串围住的中央空点 E5。');
-      return;
-    }
-    const neighbors = [[3, 4], [5, 4], [4, 3], [4, 5]];
-    const isBlackEye = neighbors.every(([nextRow, nextCol]) => game.board[nextRow][nextCol] === BLACK);
-    if (!isBlackEye) {
-      showFeedback('此点的四个相邻位置还没有都被黑棋占住。');
-      return;
-    }
-    highlightedEye = pointKey({ row, col });
-    render();
-    showFeedback('E5 四邻都是黑棋，是黑棋围出的眼点。眼形是局部结构，不单独证明整块棋活棋。', 'success');
-    return;
-  }
-
   const targetRow = 4;
   const targetCol = 4;
-  if ((lesson.id === 'connect' || lesson.id === 'cut' || lesson.id === 'observe') && (row !== targetRow || col !== targetCol)) {
+  if (lesson.id === 'observe' && (row !== targetRow || col !== targetCol)) {
     showFeedback('本例的关键位置是两块棋之间的 E5。');
     return;
   }
@@ -191,15 +263,11 @@ function handlePoint(row, col) {
     showFeedback('这手不合法。检查目标点是否已占用，以及落子后整块棋是否还有气。');
     return;
   }
-  const leftGroup = lesson.id === 'connect' || lesson.id === 'observe' ? getGroupInfo(game.board, 4, 3) : null;
-  const rightGroup = lesson.id === 'cut' ? getGroupInfo(game.board, 4, 3) : null;
-  const otherGroup = lesson.id === 'cut' ? getGroupInfo(game.board, 4, 5) : null;
+  const leftGroup = lesson.id === 'observe' ? getGroupInfo(game.board, 4, 3) : null;
   render();
 
-  if (lesson.id === 'connect' || lesson.id === 'observe') {
+  if (lesson.id === 'observe') {
     showFeedback(`连接完成：原来分开的黑棋现在成为一块 ${leftGroup.stones.length} 子棋串，共有 ${leftGroup.liberties.length} 口气。`, 'success');
-  } else if (lesson.id === 'cut') {
-    showFeedback(`白棋占住 E5。黑棋两侧仍是两块棋串（${rightGroup.stones.length} 子与 ${otherGroup.stones.length} 子），连接点被分断。`, 'success');
   } else {
     showFeedback(`落子完成。现在轮到${colorName(game.turn)}方；观察直三或曲三周围的气。`);
   }
@@ -207,8 +275,11 @@ function handlePoint(row, col) {
 
 function render() {
   renderBoard();
+  const isInteractive = interactiveIds.includes(lesson.id);
+  turnDot.hidden = isInteractive;
   turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = `${colorName(game.turn)}方行棋`;
+  turnText.textContent = isInteractive ? '观察与练习' : `${colorName(game.turn)}方行棋`;
+  boardHint.textContent = `${game.size} 路棋形观察`;
   turnLabel.textContent = `${colorName(game.turn)}方行棋`;
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
@@ -218,6 +289,7 @@ function render() {
 function renderBoard() {
   boardElement.replaceChildren();
   boardElement.style.setProperty('--size', game.size);
+  boardElement.setAttribute('aria-label', `${game.size} 路棋形基础练习棋盘`);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('go-grid');
   svg.setAttribute('viewBox', '0 0 1000 1000');
@@ -229,17 +301,29 @@ function renderBoard() {
     addLine(svg, margin, offset, 1000 - margin, offset);
     addLine(svg, offset, margin, offset, 1000 - margin);
   }
-  for (const point of [2, 4, 6]) {
+  const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const stars = interactiveIds.includes(lesson.id) ? starPoints.flatMap(row => starPoints.map(col => [row, col])) : starPoints.map(point => [point, point]);
+  for (const [row, col] of stars) {
     const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    star.setAttribute('cx', margin + point * step);
-    star.setAttribute('cy', margin + point * step);
+    star.setAttribute('cx', margin + col * step);
+    star.setAttribute('cy', margin + row * step);
     star.setAttribute('r', '8');
     star.setAttribute('fill', '#3d3324');
     svg.append(star);
   }
   boardElement.append(svg);
-  for (let col = 0; col < game.size; col += 1) addCoordinate(coordinateName(col), `${4 + (92 * col / (game.size - 1))}%`, '1.2%', 'file-coordinate');
-  for (let row = 0; row < game.size; row += 1) addCoordinate(String(game.size - row), '1.2%', `${4 + (92 * row / (game.size - 1))}%`, 'rank-coordinate');
+  for (let index = 0; index < game.size; index += 1) {
+    const position = `${4 + (92 * index / (game.size - 1))}%`;
+    if (interactiveIds.includes(lesson.id)) {
+      addCoordinate(coordinateName(index), position, '-10px', '');
+      addCoordinate(coordinateName(index), position, 'calc(100% + 10px)', '');
+      addCoordinate(String(game.size - index), '-10px', position, '');
+      addCoordinate(String(game.size - index), 'calc(100% + 10px)', position, '');
+    } else {
+      addCoordinate(coordinateName(index), position, '1.2%', 'file-coordinate');
+      addCoordinate(String(game.size - index), '1.2%', position, 'rank-coordinate');
+    }
+  }
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
@@ -250,8 +334,9 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${selectedGroup.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
       if (selectedGroup.has(key)) button.classList.add('group-selected');
+      if (focusedPoints.has(key)) button.classList.add('shape-focus-point');
       button.disabled = false;
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
@@ -264,10 +349,11 @@ function renderBoard() {
         marker.className = 'liberty-mark';
         button.append(marker);
       }
-      if (highlightedEye === key) {
+      if (incorrectPoint === key) {
         const marker = document.createElement('span');
-        marker.className = 'eye-mark';
-        marker.textContent = '眼';
+        marker.className = 'liberty-wrong-mark';
+        marker.textContent = '×';
+        marker.setAttribute('aria-hidden', 'true');
         button.append(marker);
       }
       boardElement.append(button);
@@ -317,16 +403,6 @@ function boardFrom(stones) {
   const board = createEmptyBoard(9);
   for (const [row, col, color] of stones) board[row][col] = color;
   return board;
-}
-
-function eyeRing() {
-  const stones = [];
-  for (let row = 3; row <= 5; row += 1) {
-    for (let col = 3; col <= 5; col += 1) {
-      if (row !== 4 || col !== 4) stones.push([row, col, BLACK]);
-    }
-  }
-  return boardFrom(stones);
 }
 
 resetLesson();

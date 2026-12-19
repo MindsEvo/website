@@ -2,6 +2,8 @@
 .layout-shell .lesson-board-stage { width: min(100%, 700px); }
 .layout-state-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
 #layoutBoard .intersection.layout-last-move::after { position: absolute; z-index: 4; width: 30%; aspect-ratio: 1; border: 2px solid #c86a45; border-radius: 50%; content: ''; pointer-events: none; }
+#layoutBoard .intersection.layout-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
+#layoutBoard .layout-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ''; pointer-events: none; }
 .layout-shell .lesson-options button { min-height: 34px; }
 .layout-shell .lesson-options button.answer-correct { border-color: #75b59b; background: #e8f5ed; color: #28694b; }
 .layout-shell .lesson-options button.answer-wrong { border-color: #d78c7a; background: #fff0ec; color: #9c4635; }

@@ -43,23 +43,74 @@
         <div class="lesson-board-head">
           <div class="turn-indicator" aria-live="polite">
             <span class="turn-dot black-turn" id="layoutTurnDot" aria-hidden="true"></span>
-            <div><strong id="layoutTurnText">黑方行棋</strong><span>19 路全盘布局</span></div>
+            <div><strong id="layoutTurnText">观察与练习</strong><span>19 路全盘布局</span></div>
           </div>
           <span class="lesson-counter" id="layoutCounter">01 / 06</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="layoutBoard" role="group" aria-label="19 路布局练习棋盘"></div>
         </div>
-        <div class="lesson-board-controls" role="group" aria-label="布局棋局操作">
+        <div class="lesson-board-controls" id="layoutGameControls" role="group" aria-label="布局棋局操作">
           <span class="layout-state-label" id="layoutStateLabel">观察全盘</span>
           <span class="lesson-captures"><span>黑提 <b id="layoutBlackCaptures">0</b></span><span>白提 <b id="layoutWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="layoutUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="layoutResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
         </div>
-        <p class="rule-note" id="layoutFeedback" role="status" aria-live="polite">黑方行棋：先在空角建立落点。</p>
+        <div id="openingControls" class="liberty-controls" role="group" aria-label="空角起手课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="openingSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="openingSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="fourCornersControls" class="liberty-controls" role="group" aria-label="四角展开课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="fourCornersSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="fourCornersSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="cornerSideControls" class="liberty-controls" role="group" aria-label="角向边线课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="cornerSideSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="cornerSideSpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="lineStudyControls" class="liberty-controls" role="group" aria-label="三线与四线课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="lineStudySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="lineStudySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <div id="influenceTerritoryControls" class="liberty-controls" role="group" aria-label="势力与实地课程控制" hidden>
+          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
+          <button type="button" data-action="play">▶ 播放</button>
+          <button type="button" data-action="previous">← 上一步</button>
+          <button type="button" data-action="next">下一步 →</button>
+          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
+          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
+          <label>速度 <input type="range" id="influenceTerritorySpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="influenceTerritorySpeed">1.00x</output></label>
+          <span class="liberty-size-note">19 路棋盘</span>
+        </div>
+        <p class="rule-note" id="layoutFeedback" role="status" aria-live="polite">请选择一个动态观察主题，或选择一道练习题。</p>
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
+        <div id="layoutLegacyContent">
         <div class="content-kicker">本节目标</div>
         <h2 id="layoutTitle">空角起手</h2>
         <p class="lesson-intro" id="layoutIntro"></p>
@@ -74,6 +125,132 @@
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="layoutProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="layoutProgressFill"></span></div>
+        </div>
+        </div>
+        <div id="openingContent" hidden>
+          <div class="content-kicker">布局 · 互动课程</div>
+          <h2>空角起手</h2>
+          <p class="lesson-intro">认识四个空角，学习寻找星位、小目与三三点。</p>
+          <p class="board-lesson-note">角部着点有多种选择，一颗棋不等于已围成实地；实战要结合全盘。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="openingDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="openingPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="openingPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="openingQuizzes"></div>
+            <div id="openingQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
+        </div>
+        <div id="fourCornersContent" hidden>
+          <div class="content-kicker">布局 · 互动课程</div>
+          <h2>四角展开</h2>
+          <p class="lesson-intro">观察双方轮流占据空角，比较同侧与对角的分布。</p>
+          <p class="board-lesson-note">示例只供观察，实战要结合角部安定和全盘大场；角部有棋不等于已围成实地。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="fourCornersDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="fourCornersPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="fourCornersPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="fourCornersQuizzes"></div>
+            <div id="fourCornersQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
+        </div>
+        <div id="cornerSideContent" hidden>
+          <div class="content-kicker">布局 · 互动课程</div>
+          <h2>角向边线</h2>
+          <p class="lesson-intro">从角部向相邻边发展，认识拆二，比较方向与远近。</p>
+          <p class="board-lesson-note">边上的空间是潜力，不等于确定的实地；落点需结合对手和全盘。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="cornerSideDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="cornerSidePrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="cornerSidePractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="cornerSideQuizzes"></div>
+            <div id="cornerSideQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
+        </div>
+        <div id="lineStudyContent" hidden>
+          <div class="content-kicker">布局 · 互动课程</div>
+          <h2>三线与四线</h2>
+          <p class="lesson-intro">从边线开始数，认识三线、四线及它们不同的发展侧重。</p>
+          <p class="board-lesson-note">三线偏实地、四线偏外势只是入门参考，具体落点仍需结合全盘。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="lineStudyDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="lineStudyPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="lineStudyPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="lineStudyQuizzes"></div>
+            <div id="lineStudyQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
+        </div>
+        <div id="influenceTerritoryContent" hidden>
+          <div class="content-kicker">布局 · 互动课程</div>
+          <h2>势力与实地</h2>
+          <p class="lesson-intro">观察已围住的眼点、棋子外势与尚未封闭的框架。</p>
+          <p class="board-lesson-note">势力是影响与潜力，不等于确定的目数；计地需看棋子死活和终局状态。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="influenceTerritoryDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <p class="board-lesson-prompt" id="influenceTerritoryPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="influenceTerritoryPractices"></div>
+            <div class="liberty-buttons liberty-help">
+              <button type="button" data-action="hint">提示</button>
+              <button type="button" data-action="answer">参考答案</button>
+            </div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="influenceTerritoryQuizzes"></div>
+            <div id="influenceTerritoryQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+          <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
         </div>
       </aside>
     </div>

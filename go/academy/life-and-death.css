@@ -1,8 +1,8 @@
 .life-shell .life-layout { grid-template-columns: minmax(158px, 185px) minmax(360px, 1fr) minmax(260px, 315px); }
 .life-state-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
 #lifeBoard .intersection.life-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
+#lifeBoard .life-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ""; pointer-events: none; }
 #lifeBoard .life-eye-mark { position: absolute; z-index: 3; width: 43%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #197b65; border-radius: 50%; background: rgba(235, 250, 243, .88); color: #176f5d; font-size: 11px; font-weight: 900; pointer-events: none; }
-#lifeBoard .life-vital-mark { position: absolute; z-index: 3; width: 40%; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #d16843; border-radius: 50%; background: rgba(255, 242, 226, .9); color: #9c422b; font-size: 11px; font-weight: 900; pointer-events: none; }
 .life-shell .lesson-options button { min-height: 34px; }
 .life-shell .lesson-options button[aria-pressed="true"] { border-color: #9dcac0; background: #edf7f3; color: #236d5c; }
 .life-shell .rule-explanation { min-height: 62px; }

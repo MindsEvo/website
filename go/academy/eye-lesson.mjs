@@ -1,0 +1,454 @@
+import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
+
+const ring = [];
+for (let row = -1; row <= 1; row += 1) {
+  for (let col = -1; col <= 1; col += 1) {
+    if (row || col) ring.push([row, col, BLACK]);
+  }
+}
+const outerWhite = [];
+for (let offset = -1; offset <= 1; offset += 1) {
+  outerWhite.push([-2, offset, WHITE], [2, offset, WHITE], [offset, -2, WHITE], [offset, 2, WHITE]);
+}
+const twoEyeStones = [];
+for (let col = -2; col <= 2; col += 1) twoEyeStones.push([-1, col, BLACK], [1, col, BLACK]);
+twoEyeStones.push([0, -2, BLACK], [0, 0, BLACK], [0, 2, BLACK]);
+const twoEyeTop = Array.from({ length: 5 }, (_, col) => [-2, col - 2, WHITE]);
+const twoEyeBottom = Array.from({ length: 5 }, (_, col) => [2, col - 2, WHITE]);
+const twoEyeSides = [];
+for (let row = -1; row <= 1; row += 1) twoEyeSides.push([row, -3, WHITE], [row, 3, WHITE]);
+
+const shapes = {
+  center: { stones: ring, eyes: [[0, 0]], seed: [-1, 0] },
+  edge: { origin: 'edge', stones: [[0, -1, BLACK], [0, 1, BLACK], [1, -1, BLACK], [1, 0, BLACK], [1, 1, BLACK]], eyes: [[0, 0]], seed: [1, 0] },
+  corner: { origin: 'corner', stones: [[0, 1, BLACK], [1, 0, BLACK], [1, 1, BLACK]], eyes: [[0, 0]], seed: [1, 1] },
+  surrounded: { stones: [...ring, ...outerWhite], eyes: [[0, 0]], seed: [-1, 0] },
+  falseEye: {
+    stones: [[-1, 0, BLACK], [0, -1, BLACK], [0, 1, BLACK], [1, 0, BLACK],
+      [-2, 0, WHITE], [-1, -1, WHITE], [-1, 1, WHITE]],
+    eyes: [[0, 0]], seed: [-1, 0]
+  },
+  two: { stones: twoEyeStones, eyes: [[0, -1], [0, 1]], seed: [-1, 0] },
+  twoTop: { stones: [...twoEyeStones, ...twoEyeTop], eyes: [[0, -1], [0, 1]], seed: [-1, 0] },
+  twoTopBottom: { stones: [...twoEyeStones, ...twoEyeTop, ...twoEyeBottom], eyes: [[0, -1], [0, 1]], seed: [-1, 0] },
+  twoSurrounded: { stones: [...twoEyeStones, ...twoEyeTop, ...twoEyeBottom, ...twoEyeSides], eyes: [[0, -1], [0, 1]], seed: [-1, 0] }
+};
+
+const demos = [
+  { label: '认识眼点', steps: [
+    { shape: 'center', group: true, text: '圈出的黑棋连成一串，中间围出了一个空点。' },
+    { shape: 'center', focus: true, group: true, illegal: true, text: '红圈是这串黑棋的一只真眼，也是它的一口气。现在白棋下在这里无气，也不能提子，所以不能落入。' },
+    { shape: 'center', focus: true, text: '这只是一个眼点。只有一只眼，并不能保证整串黑棋活棋。' }
+  ] },
+  { label: '边和角的眼', steps: [
+    { shape: 'edge', focus: true, group: true, illegal: true, text: '在棋盘边上，红圈空点只有三个棋盘内的相邻位置。本例被同一串黑棋围住，白棋现在不能落入。' },
+    { shape: 'corner', focus: true, group: true, illegal: true, text: '在角上，红圈空点只有两个棋盘内的相邻位置。本例同样被一串黑棋围住，白棋现在不能落入。' }
+  ] },
+  { label: '一眼也可能被提', steps: [
+    { shape: 'center', focus: true, group: true, illegal: true, text: '现在黑棋有一只眼和外面的气，白棋暂时不能直接下入眼点。' },
+    { shape: 'surrounded', focus: true, group: true, text: '再看另一个局面：黑棋外面的气都被白棋占住，只剩红圈里的这一口气。轮到白方。' },
+    { shape: 'surrounded', move: [0, 0], focus: true, text: '白棋下入最后一口气，同时提掉八颗黑棋。因为提子后白棋有气，这手合法。' }
+  ] },
+  { label: '认识假眼', steps: [
+    { shape: 'falseEye', focus: true, text: '红圈空点的四邻都是黑棋，但它们并非同一串。上面的黑棋只剩这一口气。' },
+    { shape: 'falseEye', move: [0, 0], focus: true, text: '白棋下入并提掉上面的一颗黑棋。这是一个假眼，也叫虚眼的例子：看起来像眼，却不能作为安全的真眼。' }
+  ] },
+  { label: '两只独立的眼', steps: [
+    { shape: 'two', group: true, text: '先看圈出的黑棋：它们上下左右连成同一串。' },
+    { shape: 'two', group: true, focus: true, illegal: true, text: '同一串黑棋围住两个分开的眼点。接下来为了观察，我们逐步添加白棋围住外气，这不是双方轮流落子的棋谱。' },
+    { shape: 'twoTop', group: true, focus: true, text: '先在上方添加白棋，占住黑棋上面的外气。两只眼还在。' },
+    { shape: 'twoTopBottom', group: true, focus: true, text: '再在下方添加白棋，占住下面的外气。' },
+    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '左右也被白棋围住了，黑棋整串只剩两只眼这两口气。白棋下入任何一只眼都会无气，且不能提掉黑棋，因此不能落入。' },
+    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '即使外面被围住，白棋也不能一手同时填掉两只眼。本例黑棋凭两只独立的真眼活着。' }
+  ] }
+];
+
+const practices = [
+  { label: '找盘中眼点', shape: 'center', kind: 'mark', hint: '找黑棋围住的内部空点。', success: '这是黑棋围出的眼点，也是这串黑棋的一口气。' },
+  { label: '找边上眼点', shape: 'edge', kind: 'mark', hint: '从棋盘最上边寻找被黑棋围住的空点。', success: '这个边上的空点被同一串黑棋围住。' },
+  { label: '找角上眼点', shape: 'corner', kind: 'mark', hint: '看看左上角的交叉点。', success: '这是角上的眼点，它只有两个棋盘内的相邻位置。' },
+  { label: '找出两只眼', shape: 'two', kind: 'mark', hint: '同一串黑棋围住了两个互不相邻的内部空点，请都点出来。', success: '这两个分开的眼点都属于同一串黑棋。' },
+  { label: '识别假眼', shape: 'falseEye', kind: 'capture', hint: '看四邻黑棋是否连通，哪颗黑棋只剩中间一口气？白棋试着提掉它。', success: '白棋提掉一颗黑棋，这个看似眼点的位置可以被白棋下入，是假眼的一个例子。' },
+  { label: '填一眼提棋', shape: 'surrounded', kind: 'capture', hint: '黑棋整串只剩眼里的最后一口气，白棋可以填在哪里提子？', success: '白棋填掉最后一口气，提走整串八颗黑棋。' }
+];
+
+const quizzes = [
+  { label: '眼与气', shape: 'center', question: '红圈的眼点，算不算围住它的这串黑棋的一口气？',
+    answers: ['算，它是相邻的空交叉点', '不算，只有外面的空点才是气'], correct: 0,
+    explanation: '眼点是与棋串相邻的空点，因此也是这串棋的气。' },
+  { label: '边角眼点', shape: 'corner', question: '角上的空点有几个棋盘内上下左右相邻的位置？',
+    answers: ['四个', '两个'], correct: 1, explanation: '角上只有两个棋盘内的相邻位置。' },
+  { label: '一眼活了吗', shape: 'surrounded', question: '图中黑棋只有红圈这一口气。能仅凭有一只眼就认为它已经活了吗？',
+    answers: ['不能，白棋可以填入提掉黑棋', '能，有一只眼就一定活'], correct: 0,
+    explanation: '本例白棋填入最后一口气会同时提子，因此落子合法。' },
+  { label: '四邻都是黑棋', shape: 'falseEye', question: '红圈四邻都是黑棋，就一定是安全的眼点吗？',
+    answers: ['一定是', '不一定，还要检查连接与气'], correct: 1,
+    explanation: '本例上方黑棋只剩红圈一口气，白棋可下入提子。' },
+  { label: '两只眼', shape: 'two', question: '本例两只分开的眼属于同一串黑棋。白棋能一手填满两只眼提掉它吗？',
+    answers: ['不能，一手只能落在一个交叉点', '能，一颗白棋可以同时占两个点'], correct: 0,
+    explanation: '本例两个眼点彼此分开，白棋下入一处时黑棋还有另一口气。' }
+];
+
+const key = (row, col) => `${row},${col}`;
+
+export function createEyeLesson({ setBoard, setFeedback: reportFeedback }) {
+  const content = document.getElementById('eyeContent');
+  const controls = document.getElementById('eyeControls');
+  const prompt = document.getElementById('eyePrompt');
+  const questionElement = document.getElementById('eyeQuestion');
+  const playButton = controls.querySelector('[data-action="play"]');
+  const voiceButton = controls.querySelector('[data-action="voice"]');
+  const volume = controls.querySelector('[data-setting="volume"]');
+  const speed = controls.querySelector('[data-setting="speed"]');
+  const speedValue = controls.querySelector('[data-speed-value]');
+  const sizeSelect = controls.querySelector('[data-setting="board-size"]');
+  let size = 9;
+  let mode = 'none';
+  let index = 0;
+  let step = 0;
+  let game;
+  let found = new Set();
+  let complete = false;
+  let playing = false;
+  let voice = true;
+  let timer = null;
+  let sequence = 0;
+  let activeSpeech = null;
+  let storageWarning = false;
+
+  function setFeedback(text, state = '') {
+    reportFeedback(`${text}${storageWarning ? '（棋盘设置未能保存到其他页面。）' : ''}`, state);
+  }
+
+  function rate() {
+    const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
+    return value <= 5 ? 0.55 + (value - 1) * (0.45 / 4) : 1 + (value - 5) * (0.6 / 5);
+  }
+
+  function absolute(shape, [row, col]) {
+    return [(shape.origin === 'edge' || shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + row,
+      (shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + col];
+  }
+
+  function coordinate(shape, point) {
+    const [row, col] = absolute(shape, point);
+    return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
+  }
+
+  function makeGame(shape, move) {
+    const board = createEmptyBoard(size);
+    for (const [row, col, color] of shape.stones) {
+      const [r, c] = absolute(shape, [row, col]);
+      board[r][c] = color;
+    }
+    const state = createGame(size, { board, turn: WHITE });
+    if (move && !playStone(state, ...absolute(shape, move))) throw new Error('眼形课程中的提子着法不合法。');
+    return state;
+  }
+
+  function draw(shape, state, { focus = [], group = false, wrong = null } = {}) {
+    const info = group ? getGroupInfo(state.board, ...absolute(shape, shape.seed)) : null;
+    setBoard({
+      size, board: state.board,
+      selected: new Set(info ? info.stones.map(({ row, col }) => key(row, col)) : []),
+      liberties: new Set(),
+      focus: new Set(focus.map(point => key(...absolute(shape, point)))),
+      incorrect: wrong
+    });
+  }
+
+  function updateButtons() {
+    for (const button of content.querySelectorAll('[data-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+    }
+    sizeSelect.value = String(size);
+    playButton.disabled = mode !== 'demo';
+    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demos[index].steps.length - 1;
+  }
+
+  function showDemo() {
+    const item = demos[index].steps[step];
+    const shape = shapes[item.shape];
+    const state = makeGame(shape, item.move);
+    if (item.illegal) {
+      for (const point of shape.eyes) {
+        if (playStone(makeGame(shape), ...absolute(shape, point))) throw new Error('眼形课程中的禁入点应当不合法。');
+      }
+    }
+    draw(shape, state, { focus: item.focus ? shape.eyes : [], group: item.group });
+    setFeedback(`${step + 1} / ${demos[index].steps.length}：${item.text}`);
+    updateButtons();
+  }
+
+  function stop() {
+    playing = false;
+    sequence += 1;
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    activeSpeech = null;
+    playButton.textContent = '▶ 播放';
+  }
+
+  function speak(text, kind, token, onEnd, onError) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-CN';
+    utterance.volume = Number(volume.value) / 100;
+    utterance.rate = rate();
+    activeSpeech = { text, kind };
+    utterance.onend = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onEnd?.();
+    };
+    utterance.onerror = () => {
+      if (token !== sequence) return;
+      activeSpeech = null;
+      onError?.();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function say(text, state = '') {
+    setFeedback(text, state);
+    if (!voice) return;
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`, state);
+      return;
+    }
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    speak(text, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
+  }
+
+  function scheduleNext(token) {
+    if (!playing || token !== sequence) return;
+    if (step === demos[index].steps.length - 1) {
+      stop();
+      return;
+    }
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (!playing || token !== sequence) return;
+      step += 1;
+      showDemo();
+      narrate();
+    }, 900 / rate());
+  }
+
+  function narrate() {
+    const token = sequence;
+    const text = demos[index].steps[step].text;
+    if (!voice) {
+      scheduleNext(token);
+      return;
+    }
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
+      scheduleNext(token);
+      return;
+    }
+    speak(text, 'demo', token, () => scheduleNext(token), () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      scheduleNext(token);
+    });
+  }
+
+  function start() {
+    if (mode !== 'demo') return;
+    stop();
+    if (step === demos[index].steps.length - 1) step = 0;
+    playing = true;
+    playButton.textContent = 'Ⅱ 暂停';
+    showDemo();
+    narrate();
+  }
+
+  function showPractice() {
+    const item = practices[index];
+    const shape = shapes[item.shape];
+    game = makeGame(shape);
+    draw(shape, game);
+    prompt.textContent = item.kind === 'capture'
+      ? '轮到白方，请找到能提掉黑棋的空点并落子。'
+      : `请点击${shape.eyes.length === 2 ? '两个' : '一个'}被黑棋围住的眼点，不需要落子。`;
+    say(prompt.textContent);
+    updateButtons();
+  }
+
+  function showQuiz() {
+    const quiz = quizzes[index];
+    const shape = shapes[quiz.shape];
+    const state = makeGame(shape);
+    draw(shape, state, { focus: shape.eyes });
+    questionElement.replaceChildren();
+    const question = document.createElement('p');
+    question.textContent = quiz.question;
+    questionElement.append(question);
+    quiz.answers.forEach((answer, answerIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = answer;
+      button.addEventListener('click', () => {
+        const correct = answerIndex === quiz.correct;
+        for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
+        button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
+        say(`${correct ? '答对了！' : '再想一想。'}${quiz.explanation}`, correct ? 'success' : 'error');
+        if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
+      });
+      questionElement.append(button);
+    });
+    setFeedback('请选择一个答案。');
+    updateButtons();
+  }
+
+  function select(nextMode, nextIndex = 0) {
+    stop();
+    mode = nextMode;
+    index = nextIndex;
+    step = 0;
+    found = new Set();
+    complete = false;
+    questionElement.replaceChildren();
+    if (mode === 'demo') start();
+    else if (mode === 'practice') showPractice();
+    else if (mode === 'quiz') showQuiz();
+    else {
+      setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), focus: new Set() });
+      prompt.textContent = '选择一道练习，观察眼点。';
+      setFeedback('请选择一个动态观察主题，或选择一道练习题。');
+      updateButtons();
+    }
+  }
+
+  for (const [id, items, itemMode] of [
+    ['eyeDemos', demos, 'demo'], ['eyePractices', practices, 'practice'], ['eyeQuizzes', quizzes, 'quiz']
+  ]) {
+    items.forEach((item, itemIndex) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label;
+      button.dataset.mode = itemMode;
+      button.dataset.index = itemIndex;
+      button.addEventListener('click', () => select(itemMode, itemIndex));
+      document.getElementById(id).append(button);
+    });
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const action = button.dataset.action;
+    if (action === 'reset') select(mode, index);
+    else if (action === 'play') {
+      if (playing) stop();
+      else start();
+    } else if ((action === 'previous' || action === 'next') && mode === 'demo') {
+      const next = step + (action === 'next' ? 1 : -1);
+      if (next < 0 || next >= demos[index].steps.length) return;
+      stop();
+      step = next;
+      showDemo();
+      narrate();
+    } else if (action === 'voice') {
+      const wasPlaying = playing;
+      stop();
+      voice = !voice;
+      voiceButton.setAttribute('aria-pressed', String(voice));
+      voiceButton.textContent = voice ? '语音开' : '语音关';
+      if (wasPlaying) {
+        playing = true;
+        playButton.textContent = 'Ⅱ 暂停';
+        showDemo();
+        narrate();
+      }
+    }
+  });
+
+  sizeSelect.addEventListener('change', () => {
+    const nextSize = Number(sizeSelect.value);
+    if (!BOARD_SIZES.includes(nextSize)) throw new Error('不支持的棋盘尺寸。');
+    if (nextSize === size) return;
+    size = nextSize;
+    storageWarning = !saveGoSettings(size, defaultKomi(size));
+    select(mode, index);
+  });
+
+  speed.addEventListener('input', () => {
+    speedValue.textContent = `${rate().toFixed(2)}x`;
+    if (!activeSpeech) return;
+    const { text, kind } = activeSpeech;
+    const token = ++sequence;
+    window.speechSynthesis.cancel();
+    activeSpeech = null;
+    speak(text, kind, token, kind === 'demo' && playing ? () => scheduleNext(token) : null, () => {
+      setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
+      if (kind === 'demo' && playing) scheduleNext(token);
+    });
+  });
+
+  content.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    if (mode !== 'practice') {
+      say('请先选择一道操作练习。');
+      return;
+    }
+    if (complete) {
+      say('练习已完成。点击重置可以再试一次。');
+      return;
+    }
+    const item = practices[index];
+    const shape = shapes[item.shape];
+    if (action === 'hint') say(`提示：${item.hint}`);
+    else if (action === 'answer') {
+      draw(shape, game, { focus: shape.eyes });
+      complete = true;
+      prompt.textContent = '已显示参考答案。点击重置可以再试一次。';
+      const points = shape.eyes.map(point => coordinate(shape, point)).join('、');
+      say(`参考答案：${item.kind === 'capture' ? '白方下在' : '眼点在'} ${points}。${item.success}`);
+    }
+  });
+
+  speedValue.textContent = `${rate().toFixed(2)}x`;
+  return {
+    enter() {
+      ({ size } = loadGoSettings());
+      storageWarning = false;
+      select('none');
+    },
+    leave: stop,
+    handlePoint(row, col) {
+      if (mode !== 'practice' || complete) return;
+      const item = practices[index];
+      const shape = shapes[item.shape];
+      const point = key(row, col);
+      const targets = shape.eyes.map(eye => key(...absolute(shape, eye)));
+      if (!targets.includes(point)) {
+        draw(shape, game, { focus: shape.eyes.filter(eye => found.has(key(...absolute(shape, eye)))), wrong: point });
+        say('这个位置不是本题要找的点，请再观察黑棋围出的空点。', 'error');
+        return;
+      }
+      if (found.has(point)) {
+        say('这个眼点已经找到了，请继续找另一个。');
+        return;
+      }
+      if (item.kind === 'capture') {
+        if (!playStone(game, row, col) || game.captures[WHITE] === 0) throw new Error('眼形练习的正确着法应当合法提子。');
+        draw(shape, game, { focus: shape.eyes });
+      } else {
+        found.add(point);
+        draw(shape, game, { focus: shape.eyes.filter(eye => found.has(key(...absolute(shape, eye)))) });
+        if (found.size < targets.length) {
+          say('找对了一个眼点，再找另一个。', 'success');
+          return;
+        }
+      }
+      complete = true;
+      prompt.textContent = '练习完成。点击重置可以再试一次。';
+      say(`答对了！${item.success}`, 'success');
+    }
+  };
+}

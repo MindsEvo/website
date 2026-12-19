@@ -2,6 +2,7 @@
 .middlegame-shell .lesson-board-stage { width: min(100%, 700px); }
 .mid-state-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
 #midBoard .intersection.mid-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
+#midBoard .mid-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ''; pointer-events: none; }
 #midBoard .intersection.mid-last-move::after { position: absolute; z-index: 4; width: 30%; aspect-ratio: 1; border: 2px solid #c86a45; border-radius: 50%; content: ''; pointer-events: none; }
 .middlegame-shell .lesson-options button { min-height: 34px; }
 .middlegame-shell .lesson-options button.answer-correct { border-color: #75b59b; background: #e8f5ed; color: #28694b; }
