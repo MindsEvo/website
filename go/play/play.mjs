@@ -1,6 +1,6 @@
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createGame, finishScoring, getGroupInfo, getGroupStones, playStone, passTurn, undoMove, redoMove, resumeAfterScoring } from '../core.mjs';
 import { applyEngineMove, toEnginePosition } from '../ai-adapter.mjs';
-import { analyzePosition, getEngineInfo, initializeEngine } from '../engine-dist/go-engine.js';
+import { analyzePosition, getEngineInfo, initializeEngine } from '../engine-dist/go-engine.js?v=ai-panel-1';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 import { createGoBoardAudio } from '../board-audio.mjs';
 
@@ -38,6 +38,22 @@ const neutralAreaScore = document.getElementById('neutralAreaScore');
 const scoreResultElement = document.getElementById('scoreResult');
 const confirmScoreButton = document.getElementById('confirmScoreButton');
 const resumeGameButton = document.getElementById('resumeGameButton');
+const aiPanel = document.getElementById('aiPanel');
+const aiEngineStatus = document.getElementById('aiEngineStatus');
+const humanAiSettings = document.getElementById('humanAiSettings');
+const humanColorSelect = document.getElementById('humanColorSelect');
+const humanAiEffort = document.getElementById('humanAiEffort');
+const humanAiResume = document.getElementById('humanAiResume');
+const aiAiSettings = document.getElementById('aiAiSettings');
+const blackAiEffort = document.getElementById('blackAiEffort');
+const whiteAiEffort = document.getElementById('whiteAiEffort');
+const analysisStatus = document.getElementById('analysisStatus');
+const analysisWinRate = document.getElementById('analysisWinRate');
+const analysisLead = document.getElementById('analysisLead');
+const analysisVisits = document.getElementById('analysisVisits');
+const showCandidates = document.getElementById('showCandidates');
+const analysisCandidates = document.getElementById('analysisCandidates');
+const reanalyzeButton = document.getElementById('reanalyzeButton');
 const params = new URLSearchParams(window.location.search);
 const embedded = params.get('embed') === 'study' && window.parent !== window;
 if (embedded) document.body.classList.add('go-embedded');
@@ -51,10 +67,23 @@ let komi = initialSettings.komi;
 populateKomiOptions(komiSelect);
 let mode = 'manual';
 let engineInitPromise = null;
+let engineReady = false;
+let engineError = '';
 let aiRequestToken = 0;
 let aiAutoplay = false;
 let aiTimer = null;
 let cancelActiveAiRequest = null;
+let requestPurpose = null;
+let humanColor = BLACK;
+let humanAiPaused = false;
+let positionKey = '';
+let currentAnalysis = null;
+let analysisError = '';
+const searchLimits = {
+  quick: { visits: 32, maxTimeMs: 900 },
+  standard: { visits: 64, maxTimeMs: 1800 },
+  thorough: { visits: 128, maxTimeMs: 3600 }
+};
 let embeddedActive = !embedded;
 const deadStones = new Set();
 let finalScore = null;
@@ -66,6 +95,38 @@ manualModeButton.addEventListener('click', () => setMode('manual'));
 humanAiModeButton.addEventListener('click', () => setMode('human-ai'));
 aiAiModeButton.addEventListener('click', () => setMode('ai-ai'));
 aiRunButton.addEventListener('click', toggleAiAutoplay);
+humanColorSelect.addEventListener('change', () => {
+  if (![BLACK, WHITE].includes(humanColorSelect.value)) throw new Error('不支持的棋色。');
+  cancelAiWork();
+  humanColor = humanColorSelect.value;
+  humanAiPaused = false;
+  currentAnalysis = null;
+  analysisError = '';
+  render();
+  maybeRequestAiMove();
+});
+for (const select of [humanAiEffort, blackAiEffort, whiteAiEffort]) {
+  select.addEventListener('change', () => {
+    if (!Object.hasOwn(searchLimits, select.value)) throw new Error('不支持的 AI 思考量。');
+    cancelAiWork();
+    currentAnalysis = null;
+    analysisError = '';
+    render();
+    maybeRequestAiMove();
+  });
+}
+humanAiResume.addEventListener('click', () => {
+  humanAiPaused = false;
+  render();
+  maybeRequestAiMove();
+});
+showCandidates.addEventListener('change', renderAiPanel);
+reanalyzeButton.addEventListener('click', () => {
+  cancelAiWork();
+  currentAnalysis = null;
+  analysisError = '';
+  render();
+});
 soundButton.addEventListener('click', () => {
   const enabled = !audio.getSoundEnabled();
   audio.setSoundEnabled(enabled);
@@ -107,6 +168,7 @@ boardSizeSelect.addEventListener('change', () => {
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
+  humanAiPaused = false;
   deadStones.clear();
   finalScore = null;
   game = createGame(size);
@@ -116,6 +178,7 @@ boardSizeSelect.addEventListener('change', () => {
   const saved = embedded || saveGoSettings(size, komi);
   render();
   ruleNote.textContent = `已开始新的 ${size} 路棋局，白贴 ${komi} 目。切换棋盘尺寸会重置当前棋局。${saved ? '' : '设置未能保存到其他页面。'}`;
+  if (!embedded) maybeRequestAiMove();
 });
 
 komiSelect.addEventListener('change', () => {
@@ -172,12 +235,13 @@ undoButton.addEventListener('click', () => {
   audio.stop();
   cancelAiWork();
   if (mode === 'ai-ai') aiAutoplay = false;
-  const undoCount = mode === 'human-ai' && game.turn === BLACK && game.history.length > 1 ? 2 : 1;
+  const undoCount = mode === 'human-ai' && game.turn === humanColor && game.history.length > 1 ? 2 : 1;
   let undone = false;
   for (let count = 0; count < undoCount; count += 1) undone = undoMove(game) || undone;
   if (!undone) return;
   deadStones.clear();
   finalScore = null;
+  if (!embedded) humanAiPaused = isAiTurn();
   render();
   ruleNote.textContent = '已撤销上一步。';
 });
@@ -186,7 +250,7 @@ redoButton.addEventListener('click', () => {
   audio.stop();
   cancelAiWork();
   if (mode === 'ai-ai') aiAutoplay = false;
-  const redoCount = mode === 'human-ai' && game.turn === BLACK && game.redoStack.length > 1 ? 2 : 1;
+  const redoCount = mode === 'human-ai' && game.turn === humanColor && game.redoStack.length > 1 ? 2 : 1;
   let redone = false;
   let redoneStone = false;
   for (let count = 0; count < redoCount; count += 1) {
@@ -198,6 +262,7 @@ redoButton.addEventListener('click', () => {
   if (!redone) return;
   deadStones.clear();
   finalScore = null;
+  humanAiPaused = false;
   render();
   ruleNote.textContent = '已重做一步。';
   if (redoneStone) audio.move();
@@ -208,6 +273,7 @@ document.getElementById('resetButton').addEventListener('click', () => {
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
+  humanAiPaused = false;
   deadStones.clear();
   finalScore = null;
   game = createGame(game.size);
@@ -215,6 +281,7 @@ document.getElementById('resetButton').addEventListener('click', () => {
   importTurnControl.hidden = true;
   render();
   ruleNote.textContent = `已重新开始 ${game.size} 路棋局，黑棋先行。`;
+  if (!embedded) maybeRequestAiMove();
 });
 
 function setMode(nextMode) {
@@ -226,33 +293,52 @@ function setMode(nextMode) {
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
+  humanAiPaused = false;
+  analysisError = '';
   mode = nextMode;
   render();
   if (mode !== 'manual') {
     ruleNote.textContent = '正在本地加载围棋 AI，首次启动需要载入模型…';
-    if (!engineInitPromise) engineInitPromise = initializeEngine();
-    engineInitPromise.then(() => {
+    const loading = ensureEngine();
+    if (!embedded) renderAiPanel();
+    loading.then(() => {
       if (mode !== nextMode) return;
       announceEngineReady();
+      render();
       if (mode === 'human-ai') maybeRequestAiMove();
     }).catch(error => {
-      engineInitPromise = null;
-      showEngineError(error);
+      if (mode === nextMode) showEngineError(error);
     });
   } else {
     ruleNote.textContent = '双人手动对弈。';
   }
 }
 
+function ensureEngine() {
+  if (!engineInitPromise) {
+    engineError = '';
+    engineInitPromise = initializeEngine().then(() => {
+      engineReady = true;
+    }).catch(error => {
+      engineReady = false;
+      engineInitPromise = null;
+      throw error;
+    });
+  }
+  return engineInitPromise;
+}
+
 function announceEngineReady() {
   const info = getEngineInfo();
   ruleNote.textContent = mode === 'ai-ai'
-    ? `本地引擎已就绪（${info.backend || 'WASM'}，小型验证模型）；点击开始运行黑白双方。`
-    : `本地引擎已就绪（${info.backend || 'WASM'}，小型验证模型）；你执黑，AI 执白。`;
+    ? `本地引擎已就绪（${info.backend || '未报告后端'}，小型验证模型）；点击开始运行黑白双方。`
+    : `本地引擎已就绪（${info.backend || '未报告后端'}，小型验证模型）；你执${colorName(humanColor)}，AI 执${colorName(otherColor(humanColor))}。`;
 }
 
 function showEngineError(error) {
+  engineError = error.message;
   if (mode !== 'manual') ruleNote.textContent = `本地 AI 加载失败：${error.message}`;
+  if (!embedded) renderAiPanel();
 }
 
 function toggleAiAutoplay() {
@@ -265,14 +351,14 @@ function toggleAiAutoplay() {
     return;
   }
 
+  cancelAiWork();
   aiAutoplay = true;
   render();
   ruleNote.textContent = '正在启动 AI 对弈…';
-  if (!engineInitPromise) engineInitPromise = initializeEngine();
-  engineInitPromise.then(() => {
+  ensureEngine().then(() => {
     if (mode === 'ai-ai' && aiAutoplay) maybeRequestAiMove();
   }).catch(error => {
-    engineInitPromise = null;
+    if (mode !== 'ai-ai') return;
     aiAutoplay = false;
     render();
     showEngineError(error);
@@ -285,12 +371,14 @@ function cancelAiWork() {
     window.clearTimeout(aiTimer);
     aiTimer = null;
   }
+  if (!embedded && requestPurpose) currentAnalysis = null;
   cancelActiveAiRequest?.();
   cancelActiveAiRequest = null;
+  requestPurpose = null;
 }
 
 function isAiTurn() {
-  return mode === 'human-ai' && game.turn === WHITE && !game.finished && !game.scoring;
+  return mode === 'human-ai' && game.turn !== humanColor && !game.finished && !game.scoring;
 }
 
 function isAiAiRunning() {
@@ -302,11 +390,10 @@ function isAiControlledTurn() {
 }
 
 function isKomiLocked() {
-  return game.moves.length > 0 || game.redoStack.length > 0 || game.scoring || game.finished || aiAutoplay || Boolean(cancelActiveAiRequest);
+  return game.moves.length > 0 || game.redoStack.length > 0 || game.scoring || game.finished || aiAutoplay || requestPurpose === 'move';
 }
 
-function maybeRequestAiMove() {
-  if (!embeddedActive || !isAiControlledTurn() || !engineInitPromise || cancelActiveAiRequest) return;
+function beginAiRequest(purpose) {
   const token = ++aiRequestToken;
   let aborted = false;
   const listeners = new Set();
@@ -315,6 +402,7 @@ function maybeRequestAiMove() {
     for (const listener of listeners) listener();
     listeners.clear();
   };
+  requestPurpose = purpose;
   const signal = {
     get aborted() { return aborted; },
     addAbortListener(listener) {
@@ -326,14 +414,37 @@ function maybeRequestAiMove() {
       return () => listeners.delete(listener);
     }
   };
+  return { token, signal };
+}
+
+function selectedLimits() {
+  const value = mode === 'human-ai' ? humanAiEffort.value : game.turn === BLACK ? blackAiEffort.value : whiteAiEffort.value;
+  const limits = searchLimits[value];
+  if (!limits) throw new Error('不支持的 AI 思考量。');
+  return limits;
+}
+
+function maybeRequestAiMove() {
+  if (!embeddedActive || !isAiControlledTurn() || !engineReady || cancelActiveAiRequest || humanAiPaused) return;
+  const { token, signal } = beginAiRequest('move');
+  const key = positionKey;
   ruleNote.textContent = '本地 AI 正在思考…';
   render();
   const movingColor = game.turn;
-  analyzePosition(toEnginePosition(game, komi), signal).then(analysis => {
+  const options = embedded ? undefined : {
+    ...selectedLimits(),
+    onProgress: analysis => {
+      if (token !== aiRequestToken || key !== positionKey) return;
+      currentAnalysis = analysis;
+      renderAiPanel();
+    }
+  };
+  analyzePosition(toEnginePosition(game, komi), signal, options).then(analysis => {
     if (token !== aiRequestToken || !isAiControlledTurn()) return;
     const result = applyEngineMove(game, analysis);
     if (!result) throw new Error('引擎未返回合法着法');
     cancelActiveAiRequest = null;
+    requestPurpose = null;
     if (game.scoring) {
       aiAutoplay = false;
       deadStones.clear();
@@ -357,14 +468,98 @@ function maybeRequestAiMove() {
   }).catch(error => {
     if (token !== aiRequestToken) return;
     cancelActiveAiRequest = null;
+    requestPurpose = null;
     if (error?.name === 'KataGoCanceledError') return;
     if (mode === 'ai-ai') aiAutoplay = false;
+    if (!embedded) {
+      analysisError = error.message;
+      if (mode === 'human-ai') humanAiPaused = true;
+    }
     render();
     ruleNote.textContent = `本地 AI 分析失败：${error.message}`;
   });
 }
 
+function syncAnalysisPosition() {
+  const key = JSON.stringify(toEnginePosition(game, komi));
+  if (key === positionKey) return;
+  if (requestPurpose === 'review') cancelAiWork();
+  positionKey = key;
+  currentAnalysis = null;
+  analysisError = '';
+}
+
+function maybeRequestPositionAnalysis() {
+  if (embedded || mode === 'manual' || !engineReady || game.scoring || game.finished
+    || isAiControlledTurn() || cancelActiveAiRequest || currentAnalysis || analysisError) return;
+  const key = positionKey;
+  const { token, signal } = beginAiRequest('review');
+  renderAiPanel();
+  const onProgress = analysis => {
+    if (token !== aiRequestToken || key !== positionKey) return;
+    currentAnalysis = analysis;
+    renderAiPanel();
+  };
+  analyzePosition(toEnginePosition(game, komi), signal, { ...selectedLimits(), onProgress }).then(analysis => {
+    if (token !== aiRequestToken || key !== positionKey) return;
+    cancelActiveAiRequest = null;
+    requestPurpose = null;
+    currentAnalysis = analysis;
+    render();
+  }).catch(error => {
+    if (token !== aiRequestToken) return;
+    cancelActiveAiRequest = null;
+    requestPurpose = null;
+    if (error?.name === 'KataGoCanceledError') return;
+    analysisError = error.message;
+    render();
+  });
+}
+
+function renderAiPanel() {
+  aiPanel.hidden = embedded || mode === 'manual';
+  if (aiPanel.hidden) return;
+  humanAiSettings.hidden = mode !== 'human-ai';
+  aiAiSettings.hidden = mode !== 'ai-ai';
+  humanColorSelect.value = humanColor;
+  humanAiResume.hidden = mode !== 'human-ai' || !humanAiPaused || !isAiTurn();
+  const info = engineReady ? getEngineInfo() : null;
+  const activity = requestPurpose === 'move' ? '思考中'
+    : requestPurpose === 'review' ? '分析中'
+      : mode === 'ai-ai' ? aiAutoplay ? '运行中' : '已暂停'
+        : humanAiPaused ? '已暂停' : '等待玩家';
+  aiEngineStatus.textContent = engineError ? `引擎错误：${engineError}`
+    : !engineReady ? '正在加载本地引擎…'
+      : `${activity} · ${info.backend || '后端未报告'} · KataGo 小型验证模型${info.modelName ? `（${info.modelName}）` : ''}${info.backendNote ? `；${info.backendNote}` : ''}`;
+  analysisStatus.textContent = analysisError ? `分析失败：${analysisError}`
+    : game.scoring || game.finished ? '数子或终局时不进行局面预估'
+      : requestPurpose ? '正在分析当前棋盘…'
+        : currentAnalysis ? '当前棋盘分析完成' : '等待当前局面分析';
+  const rate = currentAnalysis?.rootWinRate;
+  const lead = currentAnalysis?.rootScoreLead;
+  const visits = currentAnalysis?.rootVisits;
+  analysisWinRate.textContent = Number.isFinite(rate) ? `${(rate * 100).toFixed(1)}%` : '—';
+  analysisLead.textContent = Number.isFinite(lead)
+    ? lead === 0 ? '均势' : `${lead > 0 ? '黑' : '白'} +${Math.abs(lead).toFixed(1)} 目`
+    : '—';
+  analysisVisits.textContent = Number.isFinite(visits) ? `${visits} 次` : '—';
+  analysisCandidates.hidden = !showCandidates.checked;
+  if (showCandidates.checked) {
+    const candidates = [...(currentAnalysis?.moves || [])].sort((a, b) => a.order - b.order);
+    analysisCandidates.textContent = candidates.length
+      ? candidates.map(move => {
+        const valid = Number.isInteger(move.x) && Number.isInteger(move.y)
+          && move.x >= 0 && move.y >= 0 && move.x < game.size && move.y < game.size;
+        const point = valid ? `${coordinateName(move.x)}${game.size - move.y}` : move.x === -1 && move.y === -1 ? '停着' : '无效坐标';
+        return `${point}（${move.visits}次）`;
+      }).join('、')
+      : '暂无候选落点。';
+  }
+  reanalyzeButton.disabled = !engineReady || game.scoring || game.finished || isAiControlledTurn();
+}
+
 function render() {
+  if (!embedded) syncAnalysisPosition();
   renderBoard();
   renderStatus();
   renderMoves();
@@ -396,6 +591,10 @@ function render() {
   komiSelect.value = String(komi);
   komiSelect.disabled = isKomiLocked();
   komiSelect.title = komiSelect.disabled ? '对局开始后锁定，请重新开始后修改' : '选择白方贴目';
+  if (!embedded) {
+    renderAiPanel();
+    queueMicrotask(maybeRequestPositionAnalysis);
+  }
   if (embedded) window.parent.postMessage({ type: 'go-play-state', mode, aiDisabled: game.scoring || game.finished }, window.location.origin);
 }
 
@@ -506,12 +705,12 @@ function renderStatus() {
     ? finalScore ? resultText(finalScore) : '本局已结束'
     : game.scoring ? '终局数子'
     : isAiAiRunning() ? 'AI 自动对弈'
-      : isAiTurn() ? '本地 AI 行棋' : mode === 'human-ai' ? '你（黑）行棋' : `${colorName(game.turn)}方行棋`;
+      : isAiTurn() ? '本地 AI 行棋' : mode === 'human-ai' ? `你（${colorName(humanColor)}）行棋` : `${colorName(game.turn)}方行棋`;
   gameStatus.textContent = game.finished
     ? finalScore ? finalScore.winner ? `${colorName(finalScore.winner)}方胜` : '和棋' : '本局已结束'
     : game.scoring ? '标记死棋并确认胜负'
     : mode === 'ai-ai' ? aiAutoplay ? '本地 AI 分析中' : 'AI 对弈已暂停'
-      : isAiTurn() ? '本地分析中'
+      : isAiTurn() ? humanAiPaused ? '已暂停，等待 AI 继续' : '本地分析中'
       : game.consecutivePasses === 1 ? '对方已停着' : `${colorName(game.turn)}方回合`;
 }
 

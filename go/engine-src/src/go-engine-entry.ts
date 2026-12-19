@@ -17,6 +17,8 @@ export function initializeEngine(): Promise<void> {
   return client.init(modelUrl, 'webgpu');
 }
 
+type Analysis = Awaited<ReturnType<typeof client.analyze>>;
+
 export function analyzePosition(args: {
   board: BoardState;
   currentPlayer: Player;
@@ -24,14 +26,24 @@ export function analyzePosition(args: {
   komi: number;
   previousBoard?: BoardState;
   previousPreviousBoard?: BoardState;
-}, signal?: { aborted: boolean; addAbortListener(listener: () => void): () => void }): Promise<Awaited<ReturnType<typeof client.analyze>>> {
+}, signal?: { aborted: boolean; addAbortListener(listener: () => void): () => void }, options?: {
+  visits: number;
+  maxTimeMs: number;
+  onProgress?: (analysis: Analysis) => void;
+}): Promise<Analysis> {
+  if (options && (!Number.isInteger(options.visits) || options.visits < 16
+    || !Number.isFinite(options.maxTimeMs) || options.maxTimeMs <= 0)) {
+    throw new Error('Invalid Go AI search limits.');
+  }
   return client.analyze({
     ...args,
     signal,
     modelUrl,
     rules: 'chinese',
-    visits: 64,
-    maxTimeMs: 1800,
+    visits: options?.visits ?? 64,
+    maxTimeMs: options?.maxTimeMs ?? 1800,
+    onProgress: options?.onProgress,
+    reportDuringSearchEveryMs: options?.onProgress ? 250 : undefined,
     batchSize: 8,
     topK: 5,
     analysisPvLen: 8,

@@ -94,6 +94,22 @@ button { font: inherit; }
 .dead-mark { position: absolute; z-index: 4; color: #b13d34; font-size: 23px; font-weight: 900; line-height: 1; text-shadow: 0 0 2px #fff; pointer-events: none; }
 .rule-note { max-width: 680px; min-height: 30px; margin: 7px auto 0; color: #647987; font-size: 10px; line-height: 1.5; }
 .game-sidebar { overflow: hidden; }
+.ai-panel { border-bottom: 1px solid var(--line); background: #f7fbfa; }
+.ai-panel[hidden], .go-embedded .ai-panel, .ai-panel [hidden] { display: none; }
+.ai-status, .ai-help, .ai-candidates { margin: 8px 0; color: #647987; font-size: 11px; line-height: 1.55; }
+.ai-candidates { max-height: 96px; overflow-y: auto; }
+.ai-setting { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #3a5556; font-size: 12px; font-weight: 700; }
+.ai-setting select { min-width: 100px; padding: 5px; border: 1px solid #ccdcd9; border-radius: 4px; background: #fff; color: #294946; font: inherit; }
+.ai-color-dot { width: 12px; height: 12px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+.ai-resume-button { padding: 6px 10px; border: 1px solid #187c77; border-radius: 4px; background: #187c77; color: #fff; cursor: pointer; }
+.analysis-panel { margin-top: 12px; padding-top: 10px; border-top: 1px solid #dce8e5; }
+.analysis-panel h3 { margin: 0; font-size: 13px; }
+.analysis-values { margin: 8px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.analysis-values div { min-width: 0; padding: 6px 3px; border-radius: 4px; background: #fff; text-align: center; }
+.analysis-values dt { color: #738580; font-size: 10px; }
+.analysis-values dd { margin: 4px 0 0; color: #245c50; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
+.candidate-toggle { color: #49645e; font-size: 11px; }
+.candidate-toggle input { vertical-align: middle; }
 .info-section { padding: 15px 15px 12px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
 .section-heading h2 { margin: 0; font-size: 14px; }
@@ -133,6 +149,8 @@ button { font: inherit; }
   .game-sidebar { display: grid; grid-template-columns: 1fr 1.25fr; }
   .move-section { grid-column: 2; grid-row: 1 / span 2; border-top: 0; border-left: 1px solid var(--line); }
   .scope-note { grid-column: 1 / -1; }
+  .ai-panel { grid-column: 1 / -1; }
+  .game-sidebar:has(.ai-panel:not([hidden])) .move-section { grid-row: auto; }
 }
 @media (max-width: 520px) {
   .topbar { height: 50px; padding: 0 13px; }

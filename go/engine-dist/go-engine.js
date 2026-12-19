@@ -1,25 +1,25 @@
-function f() {
+function v() {
   try {
-    const i = globalThis.Worker;
-    return typeof i == "function" ? i : null;
+    const o = globalThis.Worker;
+    return typeof o == "function" ? o : null;
   } catch {
     return null;
   }
 }
-const p = (i) => i.length <= 5 ? i : i.slice(i.length - 5);
+const p = (o) => o.length <= 5 ? o : o.slice(o.length - 5);
 class l extends Error {
   constructor(e = "Analysis canceled") {
     super(e), this.canceled = !0, this.name = "KataGoCanceledError";
   }
 }
-class m {
+class y {
   constructor() {
-    if (this.nextId = 1, this.pendingInit = null, this.pending = /* @__PURE__ */ new Map(), this.pendingEval = /* @__PURE__ */ new Map(), this.pendingEvalBatch = /* @__PURE__ */ new Map(), this.backend = null, this.modelName = null, this.lastLoggedBackendNote = null, this.backendNote = null, this.lastLoggedEngineLabel = null, this.lastHumanPolicyError = null, this.crashed = null, !f())
+    if (this.nextId = 1, this.pendingInit = null, this.pending = /* @__PURE__ */ new Map(), this.pendingEval = /* @__PURE__ */ new Map(), this.pendingEvalBatch = /* @__PURE__ */ new Map(), this.backend = null, this.modelName = null, this.lastLoggedBackendNote = null, this.backendNote = null, this.lastLoggedEngineLabel = null, this.lastHumanPolicyError = null, this.crashed = null, !v())
       throw new Error("Browser Worker API is unavailable; KataGo analysis cannot run in this browser context.");
     try {
       this.worker = new Worker(new URL(
         /* @vite-ignore */
-        "" + new URL("assets/worker-96dVMhkp.js", import.meta.url).href,
+        "" + new URL("assets/worker-BoxsbGQh.js", import.meta.url).href,
         import.meta.url
       ), { type: "module" });
     } catch (e) {
@@ -84,11 +84,11 @@ class m {
     this.pending.clear();
     const t = [...this.pendingEval.values()];
     this.pendingEval.clear();
-    const o = [...this.pendingEvalBatch.values()];
+    const i = [...this.pendingEvalBatch.values()];
     this.pendingEvalBatch.clear();
     for (const r of n) r.reject(e);
     for (const r of t) r.reject(e);
-    for (const r of o) r.reject(e);
+    for (const r of i) r.reject(e);
   }
   rejectIfCrashed() {
     if (this.crashed)
@@ -116,8 +116,8 @@ class m {
     if (typeof e.backend == "string" && e.backend !== this.backend && (this.backend = e.backend, n = !0), typeof e.modelName == "string" && e.modelName !== this.modelName && (this.modelName = e.modelName, n = !0), !n) return;
     const t = [];
     this.backend && t.push(this.backend), this.modelName && t.push(this.modelName);
-    const o = t.join(" / ");
-    !o || o === this.lastLoggedEngineLabel || (this.lastLoggedEngineLabel = o, console.info(`[katago] engine: ${o}`));
+    const i = t.join(" / ");
+    !i || i === this.lastLoggedEngineLabel || (this.lastLoggedEngineLabel = i, console.info(`[katago] engine: ${i}`));
   }
   getEngineInfo() {
     return { backend: this.backend, modelName: this.modelName, backendNote: this.backendNote };
@@ -125,16 +125,16 @@ class m {
   init(e, n) {
     if (this.pendingInit) return this.pendingInit.promise;
     if (this.crashed) return Promise.reject(this.crashed);
-    let t, o;
-    const r = new Promise((a, y) => {
-      t = a, o = y;
+    let t, i;
+    const r = new Promise((a, m) => {
+      t = a, i = m;
     });
-    this.pendingInit = { promise: r, resolve: t, reject: o };
+    this.pendingInit = { promise: r, resolve: t, reject: i };
     const s = { type: "katago:init", modelUrl: e, backend: n };
     try {
       this.postToWorker(s);
     } catch (a) {
-      this.pendingInit = null, o(a instanceof Error ? a : new Error(String(a)));
+      this.pendingInit = null, i(a instanceof Error ? a : new Error(String(a)));
     }
     return r;
   }
@@ -184,7 +184,7 @@ class m {
       fillDameBeforePass: e.fillDameBeforePass,
       avoidMoves: e.avoidMoves,
       allowMoves: e.allowMoves
-    }, o = new Promise((s, a) => {
+    }, i = new Promise((s, a) => {
       this.pending.set(n, { resolve: s, reject: a, onProgress: e.onProgress });
     });
     let r;
@@ -199,7 +199,7 @@ class m {
             s.reject(a instanceof Error ? a : new Error(String(a)));
           }
         }
-      }), await o;
+      }), await i;
     } finally {
       r?.(), this.pending.delete(n);
     }
@@ -220,7 +220,7 @@ class m {
       komi: e.komi,
       rules: e.rules,
       conservativePass: e.conservativePass
-    }, o = new Promise((r, s) => {
+    }, i = new Promise((r, s) => {
       this.pendingEval.set(n, { resolve: r, reject: s });
     });
     try {
@@ -228,7 +228,7 @@ class m {
     } catch (r) {
       throw this.pendingEval.delete(n), r;
     }
-    return o;
+    return i;
   }
   async evaluateBatch(e) {
     this.rejectIfCrashed();
@@ -248,7 +248,7 @@ class m {
       })),
       rules: e.rules,
       conservativePass: e.conservativePass
-    }, o = new Promise((r, s) => {
+    }, i = new Promise((r, s) => {
       this.pendingEvalBatch.set(n, { resolve: r, reject: s });
     });
     try {
@@ -256,22 +256,22 @@ class m {
     } catch (r) {
       throw this.pendingEvalBatch.delete(n), r;
     }
-    return o;
+    return i;
   }
 }
 let c = null;
-function d(i, e) {
-  const n = i instanceof Error ? i.message : String(i);
+function d(o, e) {
+  const n = o instanceof Error ? o.message : String(o);
   return new Error(n ? `${e}: ${n}` : e);
 }
-function v() {
-  return c || (c = new m()), c;
+function f() {
+  return c || (c = new y()), c;
 }
 const g = "./models/katago-small.bin.gz", h = new URL(
   /* @vite-ignore */
   g,
   import.meta.url
-).href, u = v();
+).href, u = f();
 function k() {
   return h;
 }
@@ -281,14 +281,18 @@ function w() {
 function E() {
   return u.init(h, "webgpu");
 }
-function P(i, e) {
+function P(o, e, n) {
+  if (n && (!Number.isInteger(n.visits) || n.visits < 16 || !Number.isFinite(n.maxTimeMs) || n.maxTimeMs <= 0))
+    throw new Error("Invalid Go AI search limits.");
   return u.analyze({
-    ...i,
+    ...o,
     signal: e,
     modelUrl: h,
     rules: "chinese",
-    visits: 64,
-    maxTimeMs: 1800,
+    visits: n?.visits ?? 64,
+    maxTimeMs: n?.maxTimeMs ?? 1800,
+    onProgress: n?.onProgress,
+    reportDuringSearchEveryMs: n?.onProgress ? 250 : void 0,
     batchSize: 8,
     topK: 5,
     analysisPvLen: 8,

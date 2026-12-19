@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#18283a" />
   <title>双人手动对弈 | MindsEvo 围棋</title>
-  <link rel="stylesheet" href="./play.css" />
+  <link rel="stylesheet" href="./play.css?v=ai-panel-1" />
 </head>
 <body>
   <header class="topbar">
@@ -82,6 +82,41 @@
       </section>
 
       <aside class="game-sidebar" aria-label="棋局信息">
+        <section class="info-section ai-panel" id="aiPanel" hidden aria-label="AI 设置与局面分析">
+          <div class="section-heading"><div><p class="section-kicker">本地围棋引擎</p><h2>AI 对弈设置</h2></div></div>
+          <p class="ai-status" id="aiEngineStatus" role="status">引擎尚未加载</p>
+          <div id="humanAiSettings" hidden>
+            <label class="ai-setting">我的棋色
+              <select id="humanColorSelect" aria-label="我的棋色"><option value="B">执黑 · 先行</option><option value="W">执白 · 后行</option></select>
+            </label>
+            <label class="ai-setting">AI 思考量
+              <select id="humanAiEffort" aria-label="人机 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+            </label>
+            <button type="button" class="ai-resume-button" id="humanAiResume" hidden>让 AI 继续</button>
+          </div>
+          <div id="aiAiSettings" hidden>
+            <label class="ai-setting"><span><span class="ai-color-dot black-stone"></span>黑方 AI 思考量</span>
+              <select id="blackAiEffort" aria-label="黑方 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+            </label>
+            <label class="ai-setting"><span><span class="ai-color-dot white-stone"></span>白方 AI 思考量</span>
+              <select id="whiteAiEffort" aria-label="白方 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+            </label>
+          </div>
+          <p class="ai-help">思考量是搜索上限而非段位；实际搜索次数受设备和时间限制。</p>
+          <div class="analysis-panel">
+            <h3>当前局面预估</h3>
+            <p class="ai-status" id="analysisStatus" role="status">等待分析</p>
+            <dl class="analysis-values">
+              <div><dt>黑方胜率</dt><dd id="analysisWinRate">—</dd></div>
+              <div><dt>预计领先</dt><dd id="analysisLead">—</dd></div>
+              <div><dt>实际搜索</dt><dd id="analysisVisits">—</dd></div>
+            </dl>
+            <label class="candidate-toggle"><input id="showCandidates" type="checkbox">显示候选落点</label>
+            <p id="analysisCandidates" class="ai-candidates" hidden></p>
+            <button type="button" class="ai-resume-button" id="reanalyzeButton">重新分析</button>
+            <p class="ai-help">胜率与领先目数为黑方视角，已计入贴目；仅供参考，并非终局结果。</p>
+          </div>
+        </section>
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">棋局统计</p><h2>提子</h2></div></div>
           <div class="capture-row"><span class="capture-stone black-stone" aria-hidden="true"></span><span>黑方提子</span><strong id="blackCaptures">0</strong></div>
@@ -110,6 +145,6 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./play.mjs"></script>
+  <script type="module" src="./play.mjs?v=ai-panel-1"></script>
 </body>
 </html>

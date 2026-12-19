@@ -26,9 +26,14 @@ globalThis.Worker = class {
   postMessage(message) {
     this.lastMessage = message;
     if (message.type === 'katago:analyze') {
-      queueMicrotask(() => this.onmessage({
-        data: { type: 'katago:analyze_result', id: message.id, ok: true, analysis: { moves: [] } }
-      }));
+      queueMicrotask(() => {
+        if (message.reportDuringSearchEveryMs) this.onmessage({
+          data: { type: 'katago:analyze_update', id: message.id, ok: true, analysis: { rootVisits: 12, moves: [] } }
+        });
+        this.onmessage({
+          data: { type: 'katago:analyze_result', id: message.id, ok: true, analysis: { moves: [] } }
+        });
+      });
     }
   }
 };
@@ -37,5 +42,19 @@ for (const [size, komi] of [[9, 0], [9, 3.5], [13, 4], [13, 4.5], [19, 7.5], [19
   await analyzePosition(toEnginePosition(createGame(size), komi));
   assert.equal(worker.lastMessage.komi, komi);
   assert.equal(worker.lastMessage.rules, 'chinese');
+  assert.equal(worker.lastMessage.visits, 64);
+  assert.equal(worker.lastMessage.maxTimeMs, 1800);
 }
+for (const [visits, maxTimeMs] of [[32, 900], [64, 1800], [128, 3600]]) {
+  await analyzePosition(toEnginePosition(createGame(9), 3.5), undefined, { visits, maxTimeMs });
+  assert.equal(worker.lastMessage.visits, visits);
+  assert.equal(worker.lastMessage.maxTimeMs, maxTimeMs);
+}
+let progressVisits;
+await analyzePosition(toEnginePosition(createGame(9), 3.5), undefined, {
+  visits: 32, maxTimeMs: 900, onProgress: analysis => { progressVisits = analysis.rootVisits; }
+});
+assert.equal(worker.lastMessage.reportDuringSearchEveryMs, 250);
+assert.equal(progressVisits, 12);
+assert.throws(() => analyzePosition(toEnginePosition(createGame(9), 3.5), undefined, { visits: NaN, maxTimeMs: 900 }), /search limits/);
 console.log('Go komi passed: defaults, saved settings, zero komi and AI worker requests.');
