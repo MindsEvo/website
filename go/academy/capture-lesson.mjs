@@ -58,6 +58,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   const questionElement = document.getElementById('captureQuestion');
   const prompt = document.getElementById('capturePracticePrompt');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -103,7 +104,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     if (after && captured !== example.count) throw new Error('提子示例的提子数量不正确。');
     const marked = after ? [key(...layout.move)] : group.stones.map(point => key(point.row, point.col));
     setBoard({
-      size, board: currentGame.board, turn: currentGame.turn,
+      size, board: currentGame.board, turn: currentGame.turn, game: currentGame,
       selected: new Set(marked),
       liberties: reveal && !after ? new Set(group.liberties.map(point => key(point.row, point.col))) : new Set(),
       incorrect: wrong

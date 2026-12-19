@@ -112,14 +112,15 @@ const LESSONS = [
 
 let lesson = LESSONS[0];
 let game = lesson.setup();
+window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let answered = false;
 let completed = false;
 let highlightedStones = new Set();
 let highlightedTerritory = new Map();
 let markedDead = new Set();
 let incorrectPoint = null;
-function setStudyBoard({ size, board, selected, territory, incorrect, markedDead: dead }) {
-  game = createGame(size, { board });
+function setStudyBoard({ size, board, turn = BLACK, game: lessonGame, selected, territory, incorrect, markedDead: dead }) {
+  game = lessonGame || createGame(size, { board, turn });
   highlightedStones = selected || new Set();
   highlightedTerritory = territory || new Map();
   markedDead = dead || new Set();

@@ -55,6 +55,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
   const questionElement = document.getElementById('practiceQuestion');
   const summary = document.getElementById('practiceSummary');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -167,7 +168,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
       for (const liberty of group.liberties) liberties.add(key(liberty.row, liberty.col));
     }
     setBoard({
-      size, board: state.board, turn: state.turn, scoring: state.scoring, finished: state.finished,
+      size, board: state.board, turn: state.turn, game: state, scoring: state.scoring, finished: state.finished,
       selected, liberties, territory, incorrect: wrong || invalidPoint,
       incorrectDescription: wrong ? '选择错误' : '此处禁止落子',
       highlights: { horizontal: null, vertical: null, border: false, intersections: focus ? new Set([key(...focus)]) : new Set(), coordinates: new Set() }

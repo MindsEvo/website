@@ -10,6 +10,16 @@
 }
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: #f2f6f7; color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+body.go-embedded { min-width: 0; min-height: 0; background: transparent; }
+.go-embedded .topbar, .go-embedded .page-heading { display: none; }
+.go-embedded .play-shell { width: 100%; margin: 0; padding: 0; }
+.go-embedded .play-layout { display: block; }
+.go-embedded .board-panel { padding: 0; border: 0; }
+.go-embedded .game-sidebar { margin-top: 8px; }
+@media (min-width: 781px) {
+  .go-embedded .play-layout { display: grid; }
+  .go-embedded .game-sidebar { margin-top: 0; }
+}
 button { font: inherit; }
 .topbar { height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: #18283a; color: #fff; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; font-size: 14px; font-weight: 900; text-decoration: none; }
@@ -26,7 +36,7 @@ button { font: inherit; }
 .play-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 13px; }
 .board-panel, .game-sidebar { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .board-panel { padding: 13px 15px 12px; }
-.go-control-panel { margin-bottom: 8px; padding: 0 0 8px; border-bottom: 1px solid #e8edef; }
+.go-control-panel { max-width: 620px; margin: 8px auto 0; padding: 4px 0 0; border-top: 1px solid #e8edef; }
 .control-panel-row { min-height: 41px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mode-control, .size-control { min-width: 0; display: flex; align-items: center; gap: 8px; }
 .control-label { color: #71818d; font-size: 9px; font-weight: 800; white-space: nowrap; }
@@ -35,6 +45,7 @@ button { font: inherit; }
 .segmented-control button[aria-pressed="true"], .mode-option.is-active { background: #187c77; color: #fff; box-shadow: 0 1px 3px rgba(18, 68, 64, .2); }
 .segmented-control button:disabled { color: #aab4ba; cursor: not-allowed; }
 .mode-option { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.mode-option[hidden] { display: none; }
 .mode-option.is-active { cursor: default; }
 .mode-option:not(:disabled):not(.is-active) { cursor: pointer; }
 .size-picker button { min-width: 44px; }
@@ -43,7 +54,8 @@ button { font: inherit; }
 .size-control select:focus-visible { outline: 2px solid #e1795c; outline-offset: 2px; }
 .size-control select:disabled { color: #7d8b91; background: #edf1f1; }
 .segmented-control button:focus-visible, .tool-button:focus-visible, .intersection:focus-visible { outline: 2px solid #e1795c; outline-offset: 2px; }
-.control-panel-tools { min-height: 37px; display: flex; align-items: center; gap: 5px; }
+.control-panel-tools { min-height: 37px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.size-control [hidden] { display: none; }
 .tool-button { min-width: 32px; height: 29px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #dfe6e9; border-radius: 4px; background: #fff; color: #526675; font-size: 10px; font-weight: 800; cursor: pointer; }
 .tool-button:hover:not(:disabled) { border-color: #9fc2be; background: #f3f8f7; }
 .tool-button:disabled { color: #b4bdc2; background: #f5f7f7; cursor: default; }

@@ -79,12 +79,13 @@ const LESSONS = [
 let lesson = LESSONS[0];
 let variant = 'line';
 let game = lesson.setup(variant);
+window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
 let focusedPoints = new Set();
 let incorrectPoint = null;
-function setInteractiveBoard({ size, board, selected, liberties, focus: highlighted, incorrect }) {
-  game = createGame(size, { board });
+function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, focus: highlighted, incorrect }) {
+  game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
   focusedPoints = highlighted || new Set();

@@ -61,6 +61,7 @@ const LESSONS = [
 
 let lesson = LESSONS[0];
 let game = lesson.setup();
+window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let highlightedStones = new Set();
 let markedEyes = new Set();
 let focusedPoints = new Set();
@@ -68,8 +69,8 @@ let highlightedLiberties = new Set();
 let incorrectPoint = null;
 let answered = false;
 
-function setInteractiveBoard({ size, board, selected, liberties, focus: highlighted, incorrect }) {
-  game = createGame(size, { board });
+function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, focus: highlighted, incorrect }) {
+  game = lessonGame || createGame(size, { board, turn });
   highlightedStones = selected || new Set();
   highlightedLiberties = liberties || new Set();
   focusedPoints = highlighted || new Set();

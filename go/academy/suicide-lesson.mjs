@@ -88,6 +88,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const prompt = document.getElementById('suicidePracticePrompt');
   const questionElement = document.getElementById('suicideQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -139,7 +140,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       }
     }
     setBoard({
-      size, board: game.board, turn: game.turn, selected, liberties,
+      size, board: game.board, turn: game.turn, game, selected, liberties,
       incorrect: wrong || (result && !example.legal ? key(...layout.move) : null),
       incorrectDescription: result && !example.legal ? '禁入点' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,

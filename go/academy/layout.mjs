@@ -95,6 +95,7 @@ const LESSONS = [
 
 let lesson = LESSONS[0];
 let game = lesson.setup();
+window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let answered = false;
 let completed = false;
 let highlightedStones = new Set();
@@ -104,8 +105,8 @@ let incorrectPoint = null;
 const interactiveKinds = [['corner', 'opening'], ['four-corners', 'fourCorners'], ['side', 'cornerSide'], ['lines', 'lineStudy'], ['influence', 'influenceTerritory']];
 const interactiveLessons = Object.fromEntries(interactiveKinds.map(([id, kind]) => [id, createShapeStudyLesson({
   kind, fixedSize: BOARD_SIZE,
-  setBoard({ size, board, selected, liberties, focus, incorrect }) {
-    game = createGame(size, { board });
+  setBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, focus, incorrect }) {
+    game = lessonGame || createGame(size, { board, turn });
     highlightedStones = selected || new Set();
     highlightedLiberties = liberties || new Set();
     focusedPoints = focus || new Set();

@@ -134,6 +134,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   const promptElement = document.getElementById('boardPracticePrompt');
   const questionElement = document.getElementById('boardQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -194,11 +195,12 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     return new Set(getGroupInfo(board, row, col).stones.map(stone => key(stone.row, stone.col)));
   }
 
-  function publish(board, turn = BLACK, selectedPoint = null, wrongPoint = incorrect) {
+  function publish(board, turn = BLACK, selectedPoint = null, wrongPoint = incorrect, gameState = null) {
     setBoard({
       size,
       board,
       turn,
+      game: gameState,
       selected: selectedStones(board, selectedPoint),
       liberties: new Set(),
       notLiberties: new Set(),
@@ -360,7 +362,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     incorrect = null;
     const prompt = resolveText(practice.prompt);
     promptElement.textContent = prompt;
-    publish(game.board, game.turn);
+    publish(game.board, game.turn, null, incorrect, game);
     sayFeedback(prompt);
     updateButtons();
   }
@@ -497,19 +499,19 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     const [targetRow, targetCol] = point(move.point);
     if (row !== targetRow || col !== targetCol) {
       incorrect = key(row, col);
-      publish(game.board, game.turn);
+      publish(game.board, game.turn, null, incorrect, game);
       sayFeedback(`这里不是本题指定的落点。请在${moveDescription(move)}落下一子。`, 'error');
       return;
     }
     incorrect = null;
     if (!playStone(game, row, col)) {
       incorrect = key(row, col);
-      publish(game.board, game.turn, null, incorrect);
+      publish(game.board, game.turn, null, incorrect, game);
       sayFeedback('这里不能落子，请检查交叉点是否已经有棋子。', 'error');
       return;
     }
     practiceMove += 1;
-    publish(game.board, game.turn, move.point);
+    publish(game.board, game.turn, move.point, incorrect, game);
     if (practiceMove === practice.moves.length) {
       sayFeedback(`完成啦！棋子位置依次是：${practice.moves.map(moveDescription).join('、')}。`, 'success');
     } else {

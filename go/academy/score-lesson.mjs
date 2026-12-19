@@ -191,6 +191,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   const questionElement = document.getElementById(`${profile}Question`);
   const summary = document.getElementById(`${profile}Summary`);
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -275,6 +276,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   function position(stage) {
     const isDead = stage.startsWith('dead') || stage.startsWith('closing');
     let board = makeBoard(stage.startsWith('compare') ? 'comparison' : stage.startsWith('initiativeQuiet') ? 'balanced' : stage.startsWith('initiative') ? 'initiative' : stage.startsWith('value') ? 'value' : isDead ? 'dead' : stage === 'blackWins' ? 'strongBlack' : stage.startsWith('wide') ? 'wide' : 'balanced');
+    let positionGame = null;
     if (stage.startsWith('closing')) {
       const passCounts = {
         closingBase: 0, closingBlackPass: 1, closingBothPass: 2, closingDead: 2,
@@ -287,6 +289,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       }
       if (stage === 'closingScore' && !finishScoring(game)) throw new Error('终局数子示例确认失败。');
       board = game.board;
+      positionGame = game;
     }
     if (stage.startsWith('compare')) {
       const middle = Math.floor(size / 2);
@@ -318,6 +321,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         if (!playStone(game, row, col)) throw new Error('官子大小比较示例落子不合法。');
       }
       board = game.board;
+      positionGame = game;
     }
     if (stage.startsWith('initiative')) {
       const middle = Math.floor(size / 2);
@@ -338,6 +342,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         if (!playStone(game, row, col)) throw new Error('先手与后手示例落子不合法。');
       }
       board = game.board;
+      positionGame = game;
     }
     if (stage.startsWith('value') && stage !== 'valueBase') {
       const middle = Math.floor(size / 2);
@@ -356,12 +361,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         if (!playStone(game, row, col)) throw new Error('官子目数示例落子不合法。');
       }
       board = game.board;
+      positionGame = game;
     }
     if (stage === 'neutralFilled') {
       const state = createGame(size, { board });
       const middle = Math.floor(size / 2);
       if (!playStone(state, middle, middle)) throw new Error('中立点示例落子不合法。');
       board = state.board;
+      positionGame = state;
     }
     const markedDead = new Set();
     if (stage === 'deadMarked' || ['closingDead', 'closingBlackArea', 'closingWhiteArea', 'closingNeutral', 'closingScore'].includes(stage)) markedDead.add(key(...deadPoint()));
@@ -369,7 +376,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       const [row, col] = deadPoint();
       board[row][col] = null;
     }
-    return { board, markedDead };
+    return { board, markedDead, game: positionGame };
   }
 
   function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [] } = {}) {
@@ -385,7 +392,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     }
     if (focus) selected.add(key(...focus));
     for (const point of focuses) selected.add(key(...point));
-    setBoard({ size, board: state.board, markedDead: state.markedDead, selected, territory, incorrect: wrong });
+    setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong });
     summary.hidden = !showScore;
     if (showScore) {
       const score = calculateAreaScore(state.board, size, state.markedDead, komi);
@@ -735,7 +742,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     if (isClosing && coursePractices[index].action === 'flow') {
       closingGame = createGame(size, { board: position('closingBase').board });
       closingDead = new Set();
-      publish({ board: closingGame.board, markedDead: closingDead });
+      publish({ board: closingGame.board, markedDead: closingDead, game: closingGame });
       say(prompt.textContent);
       updateButtons();
       return;
@@ -763,12 +770,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       const game = createGame(size, { board: state.board, turn: practice.color });
       if (!playStone(game, row, col)) throw new Error('官子大小比较练习的正确着法不合法。');
       state.board = game.board;
+      state.game = game;
       publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
       text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。${describe(practice.after)}`;
     } else if (isInitiative) {
       const game = createGame(size, { board: state.board, turn: practice.color });
       if (!playStone(game, row, col)) throw new Error('先手与后手练习的正确着法不合法。');
       state.board = game.board;
+      state.game = game;
       publish(state, { focus: [row, col] });
       text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。${describe(practice.after)}`;
     } else if (isValue) {
@@ -776,6 +785,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       const game = createGame(size, { board: state.board, turn: practice.color });
       if (!playStone(game, row, col)) throw new Error('官子目数练习的正确着法不合法。');
       state.board = game.board;
+      state.game = game;
       const after = calculateAreaScore(state.board, size, state.markedDead, 0);
       publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
       text = `${practice.color === BLACK ? '黑' : '白'}棋下在 ${coordinate(row, col)}。这一手后，黑方面积增加 ${after.blackArea - before.blackArea} 点，白方面积增加 ${after.whiteArea - before.whiteArea} 点。只比较当前局面，还要考虑后续。`;
@@ -788,6 +798,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       const game = createGame(size, { board: state.board });
       if (!playStone(game, row, col)) throw new Error('中立点练习的正确着法不合法。');
       state.board = game.board;
+      state.game = game;
       const after = calculateAreaScore(state.board, size, state.markedDead, komi);
       publish(state, { owners: [BLACK, WHITE, 'neutral'], focus: [row, col], showScore: true });
       text = `黑棋下在 ${coordinate(row, col)}。本例黑方面积增加 ${after.blackArea - before.blackArea} 点，中立空点减少 ${before.neutralPoints - after.neutralPoints} 个。`;
@@ -882,7 +893,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         prompt.textContent = '黑方已停着，请再点击一次“停着”，由白方停着。';
         say(prompt.textContent);
       }
-      publish({ board: closingGame.board, markedDead: closingDead });
+      publish({ board: closingGame.board, markedDead: closingDead, game: closingGame });
       updateButtons();
     } else if (isClosing && action === 'confirm-score' && mode === 'practice' && coursePractices[index].action === 'flow') {
       if (!closingDead.has(key(...deadPoint())) || !finishScoring(closingGame)) {
@@ -890,7 +901,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         return;
       }
       complete = true;
-      publish({ board: closingGame.board, markedDead: closingDead }, { owners: [BLACK, WHITE, 'neutral'], showScore: true });
+      publish({ board: closingGame.board, markedDead: closingDead, game: closingGame }, { owners: [BLACK, WHITE, 'neutral'], showScore: true });
       prompt.textContent = '数子完成。点击重置可以重新练习。';
       say(`双方假设已确认数子结果。${describe('closingScore')}`, 'success');
       updateButtons();
@@ -1016,7 +1027,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
           return;
         }
         if (key(row, col) !== key(...deadPoint())) {
-          publish({ board: closingGame.board, markedDead: closingDead }, { wrong: key(row, col) });
+          publish({ board: closingGame.board, markedDead: closingDead, game: closingGame }, { wrong: key(row, col) });
           say('本例假设双方已确认左侧被包围的白子为死棋。', 'error');
           return;
         }
@@ -1024,7 +1035,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         if (closingDead.has(point)) closingDead.delete(point);
         else closingDead.add(point);
         const marked = closingDead.has(point);
-        publish({ board: closingGame.board, markedDead: closingDead }, { owners: marked ? [BLACK, WHITE, 'neutral'] : [], focus: [row, col] });
+        publish({ board: closingGame.board, markedDead: closingDead, game: closingGame }, { owners: marked ? [BLACK, WHITE, 'neutral'] : [], focus: [row, col] });
         prompt.textContent = marked ? '假设双方对死活和空区无异议，请点击“确认数子”。' : '已取消标记；请重新标记本例已确认的死棋。';
         say(prompt.textContent);
         updateButtons();

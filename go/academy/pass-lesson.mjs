@@ -47,6 +47,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
   const questionElement = document.getElementById('passQuestion');
   const phaseElement = document.getElementById('passPhase');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -106,7 +107,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
   function publish(gameState, wrong = null, markPoint = false) {
     const last = gameState.lastMove;
     setBoard({
-      size, board: gameState.board, turn: gameState.turn, scoring: gameState.scoring, finished: gameState.finished,
+      size, board: gameState.board, turn: gameState.turn, game: gameState, scoring: gameState.scoring, finished: gameState.finished,
       selected: last ? new Set([key(last.row, last.col)]) : new Set(), liberties: new Set(), incorrect: wrong,
       highlights: { horizontal: null, vertical: null, border: false,
         intersections: markPoint ? new Set([key(...point())]) : new Set(), coordinates: new Set() }

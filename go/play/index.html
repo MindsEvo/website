@@ -24,54 +24,6 @@
 
     <div class="play-layout">
       <section class="board-panel" aria-label="围棋棋盘与操作">
-        <nav class="go-control-panel" aria-label="围棋对弈控制面板">
-          <div class="control-panel-row">
-            <div class="mode-control">
-              <span class="control-label">对弈模式</span>
-              <div class="segmented-control mode-picker" role="group" aria-label="选择对弈模式">
-                <button type="button" class="mode-option is-active" id="manualModeButton" aria-pressed="true" title="双人手动对弈">
-                  <span aria-hidden="true">●●</span><span>手动</span>
-                </button>
-                <button type="button" class="mode-option" id="humanAiModeButton" aria-pressed="false" title="使用本地 AI 进行人机对弈">
-                  <span aria-hidden="true">●</span><span>人机</span>
-                </button>
-                <button type="button" class="mode-option" id="aiAiModeButton" aria-pressed="false" title="本地 AI 自动对弈">
-                  <span aria-hidden="true">⚙</span><span>AI 对弈</span>
-                </button>
-              </div>
-            </div>
-            <div class="size-control">
-              <label><span class="control-label">棋盘</span>
-                <select id="boardSizeSelect" aria-label="棋盘尺寸">
-                  <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
-                </select>
-              </label>
-              <label><span class="control-label">贴目</span>
-                <select id="komiSelect" aria-label="白方贴目"></select>
-              </label>
-            </div>
-          </div>
-          <div class="control-panel-tools" role="group" aria-label="棋局操作">
-            <button type="button" class="tool-button ai-run-tool" id="aiRunButton" title="开始 AI 对弈" aria-label="开始 AI 对弈" hidden>
-              <span class="tool-icon" aria-hidden="true">▶</span><span>开始 AI 对弈</span>
-            </button>
-            <button type="button" class="tool-button pass-tool" id="passButton" title="停着" aria-label="停着">
-              <span class="tool-icon" aria-hidden="true">Ⅱ</span><span>停着</span>
-            </button>
-            <span class="tool-divider" aria-hidden="true"></span>
-            <button type="button" class="tool-button icon-tool" id="undoButton" title="悔棋" aria-label="悔棋" disabled>
-              <span class="tool-icon" aria-hidden="true">↶</span>
-            </button>
-            <button type="button" class="tool-button icon-tool" id="redoButton" title="重做" aria-label="重做" disabled>
-              <span class="tool-icon" aria-hidden="true">↷</span>
-            </button>
-            <button type="button" class="tool-button icon-tool reset-tool" id="resetButton" title="重新开始" aria-label="重新开始">
-              <span class="tool-icon" aria-hidden="true">↻</span>
-            </button>
-            <span class="tool-help">鼠标或触屏点击交叉点落子</span>
-          </div>
-        </nav>
-
         <div class="turn-banner" aria-live="polite">
           <span class="turn-stone black-stone" id="turnStone" aria-hidden="true"></span>
           <div><strong id="turnText">黑方行棋</strong><span id="gameStatus">黑棋先行</span></div>
@@ -83,6 +35,49 @@
           <div class="board-coordinates" id="boardCoordinates" aria-hidden="true"></div>
         </div>
 
+        <nav class="go-control-panel" aria-label="围棋对弈控制面板">
+          <div class="control-panel-tools" role="group" aria-label="棋局操作">
+            <button type="button" class="tool-button icon-tool reset-tool" id="resetButton" title="重新开始" aria-label="重新开始">
+              <span class="tool-icon" aria-hidden="true">↻</span>
+            </button>
+            <button type="button" class="tool-button ai-run-tool" id="aiRunButton" title="开始 AI 对弈" aria-label="开始 AI 对弈" hidden>
+              <span class="tool-icon" aria-hidden="true">▶</span>
+            </button>
+            <button type="button" class="tool-button icon-tool" id="undoButton" title="悔棋" aria-label="悔棋" disabled>
+              <span class="tool-icon" aria-hidden="true">↶</span>
+            </button>
+            <button type="button" class="tool-button icon-tool" id="redoButton" title="重做" aria-label="重做" disabled>
+              <span class="tool-icon" aria-hidden="true">↷</span>
+            </button>
+            <div class="segmented-control mode-picker" role="group" aria-label="选择对弈模式">
+              <button type="button" class="mode-option is-active" id="manualModeButton" aria-pressed="true" title="双人手动对弈" aria-label="双人手动对弈">👥</button>
+              <button type="button" class="mode-option" id="humanAiModeButton" aria-pressed="false" title="人机对弈" aria-label="人机对弈">👤</button>
+              <button type="button" class="mode-option" id="aiAiModeButton" aria-pressed="false" title="AI 对弈" aria-label="AI 对弈">🤖</button>
+            </div>
+            <button type="button" class="tool-button icon-tool" id="soundButton" aria-pressed="true" title="关闭落子音效" aria-label="关闭落子音效"><span class="tool-icon" aria-hidden="true">🔊</span></button>
+            <button type="button" class="tool-button icon-tool" id="voiceButton" aria-pressed="true" title="关闭语音提示" aria-label="关闭语音提示"><span class="tool-icon" aria-hidden="true">🎤</span></button>
+            <button type="button" class="tool-button pass-tool" id="passButton" title="停着" aria-label="停着">
+              <span class="tool-icon" aria-hidden="true">Ⅱ</span><span>停着</span>
+            </button>
+            <div class="size-control">
+              <label><span class="control-label">棋盘</span>
+                <select id="boardSizeSelect" aria-label="棋盘尺寸">
+                  <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+                </select>
+              </label>
+              <label><span class="control-label">贴目</span>
+                <select id="komiSelect" aria-label="白方贴目"></select>
+              </label>
+              <label id="importTurnControl" hidden><span class="control-label">行棋</span>
+                <select id="importTurnSelect" aria-label="选择行棋方">
+                  <option value="B">黑方</option><option value="W">白方</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </nav>
+
+        <p class="rule-note" id="importNotice" hidden></p>
         <p class="rule-note" id="ruleNote" role="status">点击棋盘交叉点落子。支持提子、自杀禁入与单劫规则。</p>
       </section>
 
@@ -110,7 +105,7 @@
         </section>
         <section class="scope-note">
           <strong>当前版本</strong>
-          <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。双方连续停着后标记死棋并按所选贴目计分。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
+          <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。双方连续停着后标记死棋并按所选贴目计分。控制栏可分别关闭落子音效和语音提示。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
         </section>
       </aside>
     </div>

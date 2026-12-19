@@ -16,6 +16,28 @@
 .lesson-nav-item.is-current span { color: #258f7e; }
 .lesson-nav-item:focus-visible, .lesson-options button:focus-visible { outline: 2px solid #e1795c; outline-offset: 1px; }
 .lesson-board-panel { min-width: 0; padding: 11px 12px 9px; }
+.go-study-modes .liberty-controls, .go-study-modes .lesson-board-controls { max-width: none; }
+.go-study-modes .mode-picker { flex: 0 0 auto; }
+.go-study-modes .liberty-controls button[data-action="reset"],
+.go-study-modes .liberty-controls button[data-action="play"],
+.go-study-modes .liberty-controls button[data-action="previous"],
+.go-study-modes .liberty-controls button[data-action="next"],
+.go-study-modes .liberty-controls button[data-action="voice"] { min-width: 32px; padding: 0 6px; font-size: 0; }
+.go-study-modes .liberty-controls button[data-action="reset"]::before { content: "\21bb"; font-size: 17px; }
+.go-study-modes .liberty-controls button[data-action="play"]::before { content: "\25b6"; font-size: 15px; }
+.go-study-modes .liberty-controls button[data-action="play"].is-playing::before { content: "\2161"; }
+.go-study-modes .liberty-controls button[data-action="previous"]::before { content: "\21b6"; font-size: 17px; }
+.go-study-modes .liberty-controls button[data-action="next"]::before { content: "\2192"; font-size: 17px; }
+.go-study-modes .liberty-controls button[data-action="voice"]::before { content: "\1f507"; font-size: 15px; }
+.go-study-modes .liberty-controls button[data-action="voice"][aria-pressed="true"]::before { content: "\1f3a4"; }
+.go-study-play-status { margin: 3px 0 5px; color: #647987; font-size: 12px; line-height: 1.5; }
+.go-study-play-status[hidden] { display: none; }
+.go-study-play-frame { display: block; width: 100%; height: 800px; border: 0; }
+.go-study-play-frame[hidden] { display: none; }
+.lesson-board-panel.go-playing > :not(.go-study-modes):not(.go-study-play-frame):not(.mobile-course-back),
+.go-playing .go-study-modes > .liberty-controls,
+.go-playing .go-study-modes > .lesson-board-controls,
+.go-playing.go-game-ready > .go-study-modes { display: none; }
 .mobile-course-back { display: none; }
 .lesson-board-head { max-width: 680px; min-height: 44px; margin: 0 auto 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lesson-board-head .turn-indicator { gap: 8px; }
@@ -90,6 +112,7 @@
 .liberty-controls select { min-height: 32px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; }
 .liberty-controls output { min-width: 40px; color: #285d56; font-variant-numeric: tabular-nums; }
 .liberty-sizes { margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; border: 0; }
+.liberty-sizes[hidden] { display: none; }
 .liberty-sizes legend { float: left; padding: 0 4px 0 0; color: #536974; font-size: 12px; }
 .liberty-size-note { color: #647987; font-size: 11px; }
 .liberty-section { margin-top: 16px; }

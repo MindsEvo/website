@@ -121,6 +121,7 @@ const LESSONS = [
 
 let lesson = LESSONS[0];
 let game = lesson.setup();
+window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let variant = 'forbidden';
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
@@ -135,8 +136,8 @@ let lessonKomi = defaultKomi(9);
 let practiceFreePlay = false;
 let practiceFreeSettings = null;
 const boardLesson = createBoardLesson({
-  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, incorrect, highlights }) {
-    game = createGame(size, { board, turn });
+  setBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, notLiberties, incorrect, highlights }) {
+    game = lessonGame || createGame(size, { board, turn });
     selectedGroup = selected || new Set();
     highlightedLiberties = liberties || new Set();
     excludedLiberties = notLiberties || new Set();
@@ -159,8 +160,8 @@ const libertiesLesson = createLibertiesLesson({
   setFeedback: showFeedback
 });
 const captureLesson = createCaptureLesson({
-  setBoard({ size, board, turn = BLACK, selected, liberties, incorrect }) {
-    game = createGame(size, { board, turn });
+  setBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect }) {
+    game = lessonGame || createGame(size, { board, turn });
     selectedGroup = selected || new Set();
     highlightedLiberties = liberties || new Set();
     excludedLiberties = new Set();
@@ -170,8 +171,8 @@ const captureLesson = createCaptureLesson({
   },
   setFeedback: showFeedback
 });
-function setRuleLessonBoard({ size, board, turn = BLACK, selected, liberties, incorrect, highlights, markedDead, territory, incorrectDescription: description = '选择错误' }) {
-  game = createGame(size, { board, turn });
+function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect, highlights, markedDead, territory, incorrectDescription: description = '选择错误' }) {
+  game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
   excludedLiberties = new Set();

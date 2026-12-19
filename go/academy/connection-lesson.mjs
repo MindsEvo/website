@@ -97,6 +97,7 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
   const prompt = document.getElementById('connectionPrompt');
   const questionElement = document.getElementById('connectionQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -157,7 +158,7 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
     else points = shape.anchors.map(absolute);
     const group = merged ? getGroupInfo(state.board, ...absolute(shape.anchors[0])) : null;
     setBoard({
-      size, board: state.board,
+      size, board: state.board, turn: state.turn, game: state,
       selected: new Set(group ? group.stones.map(({ row, col }) => key(row, col)) : []),
       liberties: new Set(group ? group.liberties.map(({ row, col }) => key(row, col)) : []),
       focus: new Set(points.map(([row, col]) => key(row, col))),

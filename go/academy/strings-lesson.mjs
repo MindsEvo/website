@@ -99,6 +99,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
   const prompt = document.getElementById('stringsPrompt');
   const questionElement = document.getElementById('stringsQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -160,7 +161,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     const marked = liberties ? new Set(info.liberties.map(({ row, col }) => key(row, col))) : new Set();
     const focused = focus || [item.seed];
     setBoard({
-      size, board: state.board,
+      size, board: state.board, turn: state.turn, game: state,
       selected, liberties: marked, incorrect: wrong,
       focus: new Set(focused.map(point => key(...absolute(point))))
     });
@@ -467,7 +468,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
         }
         const info = getGroupInfo(state.board, row, col);
         setBoard({
-          size, board: state.board, selected: groupKeys(info),
+          size, board: state.board, turn: state.turn, game: state, selected: groupKeys(info),
           liberties: new Set(info.liberties.map(point => key(point.row, point.col))), focus: new Set([key(row, col)])
         });
         say(`这是${state.board[row][col] === BLACK ? '黑' : '白'}方的一串棋，共 ${info.stones.length} 颗棋子、${info.liberties.length} 口气。`, 'success');

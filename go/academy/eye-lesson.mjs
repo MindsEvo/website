@@ -98,6 +98,7 @@ export function createEyeLesson({ setBoard, setFeedback: reportFeedback }) {
   const prompt = document.getElementById('eyePrompt');
   const questionElement = document.getElementById('eyeQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -150,7 +151,7 @@ export function createEyeLesson({ setBoard, setFeedback: reportFeedback }) {
   function draw(shape, state, { focus = [], group = false, wrong = null } = {}) {
     const info = group ? getGroupInfo(state.board, ...absolute(shape, shape.seed)) : null;
     setBoard({
-      size, board: state.board,
+      size, board: state.board, turn: state.turn, game: state,
       selected: new Set(info ? info.stones.map(({ row, col }) => key(row, col)) : []),
       liberties: new Set(),
       focus: new Set(focus.map(point => key(...absolute(shape, point)))),

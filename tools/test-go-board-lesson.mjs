@@ -121,6 +121,8 @@ assert.match(feedback.text, /E5/);
 lesson.handlePoint(4, 4);
 assert.equal(board.board[4][4], 'B');
 assert.equal(board.turn, 'W');
+assert.equal(board.game.turn, 'W');
+assert.equal(board.game.moves.length, 1);
 assert.equal(feedback.state, 'success');
 
 ids.boardPractices.children[3].click();
@@ -132,6 +134,7 @@ assert.equal(board.turn, 'B');
 lesson.handlePoint(4, 8);
 assert.equal(board.turn, 'W');
 lesson.handlePoint(8, 0);
+assert.equal(board.game.history.length, 4);
 assert.match(feedback.text, /完成啦/);
 
 ids.boardQuizzes.children[0].click();

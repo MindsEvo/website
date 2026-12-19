@@ -94,6 +94,15 @@ assert.equal(timers.size, 1);
 control(actions.play);
 assert.equal(timers.size, 0);
 
+demo('棋子、围空与中立点');
+const pausedBoard = JSON.stringify(board);
+const interruptedSpeech = spoken.at(-1);
+controls.listeners['go-pause-lesson']();
+interruptedSpeech.onend();
+assert.equal(timers.size, 0);
+assert.equal(JSON.stringify(board), pausedBoard);
+assert.equal(actions.play.textContent, '▶ 播放');
+
 for (const size of [9, 13, 19]) {
   changeSize(size);
   assert.equal(Number(komiSelect.value), defaultKomi(size));
@@ -357,6 +366,8 @@ for (const size of [9, 13, 19]) {
   const before = calculateAreaScore(initialBoard, size, new Set(), 0);
   assert.equal(getAreaOwnership(initialBoard, size)[middle][middle - 2], 'neutral');
   valueControl('next');
+  assert.equal(board.game.turn, WHITE);
+  assert.equal(board.game.history.length, 1);
   const smallBlack = calculateAreaScore(board.board, size, new Set(), 0);
   assert.equal(smallBlack.blackArea - before.blackArea, 1);
   valueControl('next');
@@ -729,8 +740,12 @@ for (const size of [9, 13, 19]) {
   assert.equal(playStone(capture, middle + 1, 1), true);
   assert.equal(capture.captures[BLACK], 1);
   closingControl('next');
+  assert.equal(board.game.turn, WHITE);
+  assert.equal(board.game.consecutivePasses, 1);
   assert.match(feedback.text, /一次停着后还没有进入数子/);
   closingControl('next');
+  assert.equal(board.game.scoring, true);
+  assert.equal(board.game.history.length, 2);
   assert.match(feedback.text, /双方连续停着后进入数子/);
   closingControl('next');
   assert.equal(board.markedDead.has(dead.join(',')), true);

@@ -96,6 +96,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   const examplePicker = document.getElementById('libertyExamplePicker');
   const exampleSelect = document.getElementById('libertyPracticeExample');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');

@@ -57,6 +57,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
   const prompt = document.getElementById('koPracticePrompt');
   const questionElement = document.getElementById('koQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const speed = controls.querySelector('[data-setting="speed"]');
   const volume = controls.querySelector('[data-setting="volume"]');
@@ -176,7 +177,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       : new Set(group.stones.map(point => key(point.row, point.col)));
     if (stage === 18) selected.add(key(...p.recapture));
     setBoard({
-      size, board: game.board, turn: game.turn, selected,
+      size, board: game.board, turn: game.turn, game, selected,
       liberties: stage === 13 || stage === 16 || stage === 19 ? new Set() : new Set(group.liberties.map(point => key(point.row, point.col))),
       incorrect: null,
       highlights: { horizontal: null, vertical: null, border: false,
@@ -219,7 +220,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
     const incorrect = wrong || (stage === 2 ? key(...p.recapture) : stage === 6 ? key(...p.capture) : null);
     if (incorrect) liberties.delete(incorrect);
     setBoard({
-      size, board: game.board, turn: game.turn, selected, liberties,
+      size, board: game.board, turn: game.turn, game, selected, liberties,
       incorrect,
       incorrectDescription: (stage === 2 || stage === 6) && !wrong ? '禁止立即回提' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,

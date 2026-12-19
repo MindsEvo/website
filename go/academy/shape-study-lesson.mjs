@@ -2001,6 +2001,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
   const prompt = document.getElementById(`${prefix}Prompt`);
   const questionElement = document.getElementById(`${prefix}Question`);
   const playButton = controls.querySelector('[data-action="play"]');
+  controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
   const volume = controls.querySelector('[data-setting="volume"]');
   const speed = controls.querySelector('[data-setting="speed"]');
@@ -2074,7 +2075,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
     const info = groupOf(shape, state);
     const groups = allGroups ? shape.seeds.map(seed => getGroupInfo(state.board, ...absolute(shape, seed))) : [info];
     setBoard({
-      size, board: state.board,
+      size, board: state.board, turn: state.turn, game: state,
       selected: new Set(selectGroups ? groups.flatMap(group => group.stones.map(({ row, col }) => key(row, col))) : []),
       liberties: new Set(liberties ? groups.flatMap(group => group.liberties.map(({ row, col }) => key(row, col))) : []),
       focus: new Set(focus.map(({ row, col }) => key(row, col))),
