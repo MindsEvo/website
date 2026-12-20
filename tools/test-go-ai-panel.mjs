@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 class Element {
   constructor() {
@@ -11,10 +12,11 @@ class Element {
     this.disabled = false;
     this.checked = false;
     this.textContent = '';
+    this.attributes = {};
   }
   addEventListener(type, handler) { this.listeners[type] = handler; }
   dispatch(type) { this.listeners[type]?.({ target: this }); }
-  setAttribute() {}
+  setAttribute(name, value) { this.attributes[name] = String(value); }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   querySelector() { return this.icon ||= new Element(); }
@@ -25,7 +27,13 @@ const element = id => {
   if (!elements.has(id)) elements.set(id, new Element());
   return elements.get(id);
 };
-for (const id of ['humanAiEffort', 'blackAiEffort', 'whiteAiEffort']) element(id).value = 'standard';
+const html = await readFile(new URL('../go/play/index.html', import.meta.url), 'utf8');
+for (const id of ['humanAiEffort', 'blackAiEffort', 'whiteAiEffort']) {
+  const options = html.match(new RegExp(`<select id="${id}"[^>]*>(.*?)</select>`))?.[1];
+  const selected = options?.match(/<option value="([^"]+)" selected>/)?.[1];
+  assert.equal(selected, 'thorough', `${id} should default to the highest search setting`);
+  element(id).value = selected;
+}
 globalThis.document = {
   body: new Element(),
   getElementById: element,
@@ -73,7 +81,8 @@ assert.equal(element('aiPanel').hidden, true);
 element('humanAiModeButton').dispatch('click');
 await flush();
 const firstReview = worker.requests.at(-1);
-assert.equal(firstReview.visits, 64);
+assert.equal(firstReview.visits, 128);
+assert.equal(firstReview.maxTimeMs, 3600);
 select('humanAiEffort', 'quick');
 await flush();
 assert.equal(firstReview.canceled, true);
@@ -149,4 +158,42 @@ await flush();
 assert.equal(pausedReview.canceled, true);
 assert.equal(element('analysisWinRate').textContent, '—');
 
+element('manualModeButton').dispatch('click');
+select('boardSizeSelect', '9');
+element('resetButton').dispatch('click');
+const point = (row, col) => element('goBoard').children[1 + row * 9 + col];
+const displayedNumber = (row, col) => point(row, col).children
+  .find(child => child.className?.startsWith('stone-move-number'))?.textContent;
+point(0, 1).dispatch('click');
+point(0, 0).dispatch('click');
+assert.equal(displayedNumber(0, 1), undefined);
+element('moveNumbersButton').dispatch('click');
+assert.equal(element('moveNumbersButton').attributes['aria-pressed'], 'true');
+assert.equal(displayedNumber(0, 1), '1');
+assert.equal(displayedNumber(0, 0), '2');
+point(1, 0).dispatch('click');
+assert.equal(displayedNumber(0, 0), undefined);
+assert.equal(displayedNumber(1, 0), '3');
+element('passButton').dispatch('click');
+point(0, 0).dispatch('click');
+assert.equal(displayedNumber(0, 0), '5');
+assert.match(point(0, 0).attributes['aria-label'], /第 5 手/);
+element('undoButton').dispatch('click');
+assert.equal(displayedNumber(0, 0), undefined);
+element('redoButton').dispatch('click');
+assert.equal(displayedNumber(0, 0), '5');
+element('passButton').dispatch('click');
+element('passButton').dispatch('click');
+point(0, 0).dispatch('click');
+assert.equal(displayedNumber(0, 0), '5');
+assert.ok(point(0, 0).children.some(child => child.className === 'dead-mark'));
+element('moveNumbersButton').dispatch('click');
+assert.equal(element('moveNumbersButton').attributes['aria-pressed'], 'false');
+assert.equal(displayedNumber(0, 0), undefined);
+element('moveNumbersButton').dispatch('click');
+assert.equal(displayedNumber(0, 0), '5');
+element('resetButton').dispatch('click');
+assert.equal(displayedNumber(0, 0), undefined);
+
 console.log('Go AI panel passed: search settings, white opening, undo, cancellation, stale analysis and AI-AI.');
+console.log('Go move numbers passed: toggle, captures, replayed points, passes, undo, redo and scoring.');

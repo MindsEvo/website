@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#18283a" />
   <title>双人手动对弈 | MindsEvo 围棋</title>
-  <link rel="stylesheet" href="./play.css?v=ai-panel-1" />
+  <link rel="stylesheet" href="./play.css?v=move-numbers-1" />
 </head>
 <body>
   <header class="topbar">
@@ -90,16 +90,16 @@
               <select id="humanColorSelect" aria-label="我的棋色"><option value="B">执黑 · 先行</option><option value="W">执白 · 后行</option></select>
             </label>
             <label class="ai-setting">AI 思考量
-              <select id="humanAiEffort" aria-label="人机 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+              <select id="humanAiEffort" aria-label="人机 AI 思考量"><option value="quick">快速</option><option value="standard">标准</option><option value="thorough" selected>较充分</option></select>
             </label>
             <button type="button" class="ai-resume-button" id="humanAiResume" hidden>让 AI 继续</button>
           </div>
           <div id="aiAiSettings" hidden>
             <label class="ai-setting"><span><span class="ai-color-dot black-stone"></span>黑方 AI 思考量</span>
-              <select id="blackAiEffort" aria-label="黑方 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+              <select id="blackAiEffort" aria-label="黑方 AI 思考量"><option value="quick">快速</option><option value="standard">标准</option><option value="thorough" selected>较充分</option></select>
             </label>
             <label class="ai-setting"><span><span class="ai-color-dot white-stone"></span>白方 AI 思考量</span>
-              <select id="whiteAiEffort" aria-label="白方 AI 思考量"><option value="quick">快速</option><option value="standard" selected>标准</option><option value="thorough">较充分</option></select>
+              <select id="whiteAiEffort" aria-label="白方 AI 思考量"><option value="quick">快速</option><option value="standard">标准</option><option value="thorough" selected>较充分</option></select>
             </label>
           </div>
           <p class="ai-help">思考量是搜索上限而非段位；实际搜索次数受设备和时间限制。</p>
@@ -135,16 +135,16 @@
           </div>
         </section>
         <section class="info-section move-section">
-          <div class="section-heading"><div><p class="section-kicker">本局进程</p><h2>落子记录</h2></div><span class="move-count" id="moveCount">0 手</span></div>
+          <div class="section-heading"><div><p class="section-kicker">本局进程</p><h2><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h2></div><span class="move-count" id="moveCount">0 手</span></div>
           <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
         </section>
         <section class="scope-note">
           <strong>当前版本</strong>
-          <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。双方连续停着后标记死棋并按所选贴目计分。控制栏可分别关闭落子音效和语音提示。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
+          <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。点击“落子记录”可显示或隐藏棋子编号，停着也计入手数。双方连续停着后标记死棋并按所选贴目计分。控制栏可分别关闭落子音效和语音提示。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
         </section>
       </aside>
     </div>
   </main>
-  <script type="module" src="./play.mjs?v=ai-panel-1"></script>
+  <script type="module" src="./play.mjs?v=move-numbers-1"></script>
 </body>
 </html>

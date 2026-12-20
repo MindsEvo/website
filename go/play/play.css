@@ -82,7 +82,7 @@ button { font: inherit; }
 .board-coordinates { position: absolute; inset: var(--coordinate-space); pointer-events: none; color: #59492f; font: 600 11px/1 Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .board-coordinate { position: absolute; transform: translate(-50%, -50%); }
 .go-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.intersection { position: absolute; z-index: 1; width: calc(100% / var(--size)); aspect-ratio: 1; padding: 0; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.intersection { position: absolute; z-index: 1; width: calc(100% / var(--size)); aspect-ratio: 1; padding: 0; display: grid; place-items: center; container-type: inline-size; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .intersection:hover:not(:disabled)::before { position: absolute; width: 25%; aspect-ratio: 1; border-radius: 50%; background: rgba(24,40,58,.17); content: ""; }
 .intersection:disabled { cursor: default; }
 .stone { position: relative; z-index: 2; width: 82%; height: 82%; border-radius: 50%; }
@@ -90,8 +90,14 @@ button { font: inherit; }
 .stone.white-stone { border-color: #aab3b9; }
 .last-mark { position: absolute; z-index: 3; width: 22%; aspect-ratio: 1; border: 1.5px solid #e1795c; border-radius: 50%; }
 .stone.black-stone + .last-mark { border-color: #f3b29c; }
+.intersection.has-move-number .last-mark { width: 72%; }
+.stone-move-number { position: absolute; z-index: 4; font: 700 clamp(7px, 48cqw, 14px)/1 Arial, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.04em; pointer-events: none; }
+.stone-move-number.is-long { font-size: clamp(6px, 38cqw, 12px); letter-spacing: -.08em; }
+.stone-move-number.on-black { color: #fff; }
+.stone-move-number.on-white { color: #18283a; }
 .intersection.dead-selected .stone { opacity: .38; }
 .dead-mark { position: absolute; z-index: 4; color: #b13d34; font-size: 23px; font-weight: 900; line-height: 1; text-shadow: 0 0 2px #fff; pointer-events: none; }
+.intersection.has-move-number .dead-mark { z-index: 5; top: 0; right: 0; padding: 0 1px; border-radius: 50%; background: #fff; font-size: clamp(8px, 40cqw, 14px); }
 .rule-note { max-width: 680px; min-height: 30px; margin: 7px auto 0; color: #647987; font-size: 10px; line-height: 1.5; }
 .game-sidebar { overflow: hidden; }
 .ai-panel { border-bottom: 1px solid var(--line); background: #f7fbfa; }
@@ -132,6 +138,11 @@ button { font: inherit; }
 .confirm-score-button:hover { background: #12645f !important; }
 .confirm-score-button[hidden], .resume-game-button[hidden] { display: none; }
 .move-section { border-top: 1px solid var(--line); }
+.move-numbers-toggle { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; cursor: pointer; }
+.move-numbers-toggle:hover, .move-numbers-toggle[aria-pressed="true"] { color: var(--teal); }
+.move-numbers-toggle:focus-visible { outline: 2px solid #e1795c; outline-offset: 3px; }
+.move-numbers-toggle span { margin-left: 4px; color: #71818d; font-size: 10px; font-weight: 600; }
+.move-numbers-toggle[aria-pressed="true"] span { color: var(--teal); }
 .move-count { color: #8997a1; font-size: 10px; }
 .move-list { min-height: 155px; max-height: 350px; margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-color: #cbd4dd transparent; scrollbar-width: thin; }
 .move-empty { min-height: 105px; display: grid; place-items: center; color: #9aa6ad; font-size: 10px; text-align: center; }

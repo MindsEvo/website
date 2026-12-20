@@ -20,6 +20,8 @@ const blackCaptures = document.getElementById('blackCaptures');
 const whiteCaptures = document.getElementById('whiteCaptures');
 const moveCount = document.getElementById('moveCount');
 const moveList = document.getElementById('moveList');
+const moveNumbersButton = document.getElementById('moveNumbersButton');
+const moveNumbersIndicator = document.getElementById('moveNumbersIndicator');
 const ruleNote = document.getElementById('ruleNote');
 const passButton = document.getElementById('passButton');
 const undoButton = document.getElementById('undoButton');
@@ -79,6 +81,7 @@ let humanAiPaused = false;
 let positionKey = '';
 let currentAnalysis = null;
 let analysisError = '';
+let showMoveNumbers = false;
 const searchLimits = {
   quick: { visits: 32, maxTimeMs: 900 },
   standard: { visits: 64, maxTimeMs: 1800 },
@@ -95,6 +98,13 @@ manualModeButton.addEventListener('click', () => setMode('manual'));
 humanAiModeButton.addEventListener('click', () => setMode('human-ai'));
 aiAiModeButton.addEventListener('click', () => setMode('ai-ai'));
 aiRunButton.addEventListener('click', toggleAiAutoplay);
+moveNumbersButton.addEventListener('click', () => {
+  showMoveNumbers = !showMoveNumbers;
+  moveNumbersButton.setAttribute('aria-pressed', String(showMoveNumbers));
+  moveNumbersButton.title = showMoveNumbers ? '点击隐藏棋子编号' : '点击显示棋子编号';
+  moveNumbersIndicator.textContent = showMoveNumbers ? '编号开' : '编号关';
+  renderBoard();
+});
 humanColorSelect.addEventListener('change', () => {
   if (![BLACK, WHITE].includes(humanColorSelect.value)) throw new Error('不支持的棋色。');
   cancelAiWork();
@@ -601,6 +611,12 @@ function render() {
 function renderBoard() {
   boardElement.replaceChildren();
   boardCoordinates.replaceChildren();
+  const moveNumbers = new Map();
+  if (showMoveNumbers) {
+    game.moves.forEach((move, index) => {
+      if (!move.pass) moveNumbers.set(`${move.row},${move.col}`, { color: move.color, number: index + 1 });
+    });
+  }
   boardElement.style.setProperty('--size', game.size);
   boardElement.setAttribute('aria-label', `${game.size} 路围棋棋盘`);
 
@@ -641,14 +657,17 @@ function renderBoard() {
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
       const key = `${row},${col}`;
       const isDead = deadStones.has(key);
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${game.board[row][col] ? `，${colorName(game.board[row][col])}棋${isDead ? '，标记为死棋' : ''}` : '，空位'}`);
+      const stone = game.board[row][col];
+      const recordedMove = moveNumbers.get(key);
+      const number = stone && recordedMove?.color === stone ? recordedMove.number : null;
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}`);
       if (isDead) button.classList.add('dead-selected');
+      if (number) button.classList.add('has-move-number');
       button.disabled = game.finished || (game.scoring
         ? !game.board[row][col]
         : Boolean(game.board[row][col]) || isAiControlledTurn() || mode === 'ai-ai');
       button.addEventListener('click', () => handleIntersection(row, col));
 
-      const stone = game.board[row][col];
       if (stone) {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
@@ -658,6 +677,13 @@ function renderBoard() {
         const marker = document.createElement('span');
         marker.className = 'last-mark';
         button.append(marker);
+      }
+      if (number) {
+        const numberElement = document.createElement('span');
+        numberElement.className = `stone-move-number ${stone === BLACK ? 'on-black' : 'on-white'}${number >= 100 ? ' is-long' : ''}`;
+        numberElement.textContent = String(number);
+        numberElement.setAttribute('aria-hidden', 'true');
+        button.append(numberElement);
       }
       if (isDead) {
         const deadMark = document.createElement('span');
