@@ -1,0 +1,43 @@
+const express = require("express");
+const { createService } = require("./goLibertiesBankService");
+
+function createGoLibertiesBankRouter(file) {
+  const router = express.Router();
+  const service = createService(file);
+  router.use((req, res, next) => {
+    const address = req.socket.remoteAddress;
+    const host = req.hostname;
+    const origin = req.get("origin");
+    let allowedOrigin = !origin;
+    if (origin) {
+      try {
+        const url = new URL(origin);
+        allowedOrigin = ["http:", "https:"].includes(url.protocol) && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      } catch {
+        allowedOrigin = false;
+      }
+    }
+    if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(address)
+      || !["localhost", "127.0.0.1", "::1", "[::1]"].includes(host) || !allowedOrigin) {
+      return res.status(403).json({ ok: false, error: "围棋题库编辑仅允许本机访问。" });
+    }
+    return next();
+  });
+  router.get("/", async (req, res) => {
+    try {
+      return res.json({ ok: true, bank: await service.load() });
+    } catch (error) {
+      return res.status(500).json({ ok: false, error: error.message });
+    }
+  });
+  router.put("/", async (req, res) => {
+    try {
+      return res.json({ ok: true, bank: await service.save(req.body) });
+    } catch (error) {
+      return res.status(error.status || 500).json({ ok: false, error: error.message });
+    }
+  });
+  return router;
+}
+
+module.exports = { createGoLibertiesBankRouter };

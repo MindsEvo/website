@@ -1,0 +1,104 @@
+import { createEmptyBoard, getGroupInfo } from '../core.mjs';
+
+const sizes = [9, 13, 19];
+const anchors = ['', 'top', 'top-left', 'left'];
+
+export function libertyAnchor(item) {
+  if (item.corner || item.anchor === 'top-left') return 'top-left';
+  if (item.anchor === 'left') return 'left';
+  if (item.edge || item.anchor === 'top') return 'top';
+  return '';
+}
+
+export function libertyPosition(item, size) {
+  const middle = Math.floor(size / 2);
+  const anchor = libertyAnchor(item);
+  const row = anchor === 'top' || anchor === 'top-left' ? 0 : middle;
+  const col = anchor === 'left' || anchor === 'top-left' ? 0 : middle;
+  const board = createEmptyBoard(size);
+  const stones = item.positions?.[size] ?? item.stones;
+  for (const [dr, dc, color] of stones) {
+    if (row + dr < 0 || row + dr >= size || col + dc < 0 || col + dc >= size) {
+      throw new Error('棋子超出棋盘，请调整位置或锚点。');
+    }
+    if (board[row + dr][col + dc]) throw new Error('同一交叉点不能有两颗棋子。');
+    board[row + dr][col + dc] = color;
+  }
+  return { board, row, col };
+}
+
+function text(value, field, limit = 2000) {
+  if (typeof value !== 'string' || !value.trim() || value.length > limit) {
+    throw new Error(`${field}不能为空，且不能超过 ${limit} 字。`);
+  }
+}
+
+function keys(value, allowed, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || Object.keys(value).some(key => !allowed.includes(key))) throw new Error(`${label}包含无效字段。`);
+}
+
+function validateStones(stones, label, maximum) {
+  if (!Array.isArray(stones) || stones.length > maximum) throw new Error(`${label}的棋子数量无效。`);
+  for (const stone of stones) {
+    if (!Array.isArray(stone) || stone.length !== 3 || !Number.isInteger(stone[0]) || !Number.isInteger(stone[1])
+      || !['B', 'W'].includes(stone[2])) throw new Error(`${label}的棋子无效。`);
+  }
+}
+
+function position(item, label, practice = false) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`${label}格式无效。`);
+  if (item.anchor !== undefined && !anchors.includes(item.anchor)) throw new Error(`${label}锚点无效。`);
+  for (const field of ['corner', 'edge', 'highlight', 'diagonals']) {
+    if (item[field] !== undefined && typeof item[field] !== 'boolean') throw new Error(`${label}的 ${field} 无效。`);
+  }
+  validateStones(item.stones, label, 81);
+  if (item.positions !== undefined) {
+    keys(item.positions, sizes.map(String), `${label}的分尺寸局面`);
+    for (const [size, stones] of Object.entries(item.positions)) {
+      validateStones(stones, `${label}的 ${size} 路局面`, Number(size) ** 2);
+    }
+  }
+  for (const size of sizes) {
+    const { board, row, col } = libertyPosition(item, size);
+    if (board[row][col] !== 'B') throw new Error(`${label}的 ${size} 路目标位置必须有一颗黑棋。`);
+    if (practice && !getGroupInfo(board, row, col).liberties.length) throw new Error(`${label}的 ${size} 路目标棋串至少要有一口气。`);
+  }
+}
+
+export function validateLibertiesBank(bank) {
+  keys(bank, ['revision', 'demos', 'practices'], '题库');
+  if (!bank || !Number.isSafeInteger(bank.revision) || bank.revision < 0) throw new Error('题库版本无效。');
+  for (const type of ['demos', 'practices']) {
+    if (!Array.isArray(bank[type]) || bank[type].length < 1 || bank[type].length > 300) throw new Error('题目数量无效。');
+  }
+  bank.demos.forEach((demo, index) => {
+    const label = `动态观察 ${index + 1}`;
+    keys(demo, ['label', 'steps'], label);
+    text(demo.label, `${label}名称`, 120);
+    if (!Array.isArray(demo.steps) || !demo.steps.length || demo.steps.length > 50) throw new Error(`${label}的步骤数量无效。`);
+    demo.steps.forEach((step, stepIndex) => {
+      const stepLabel = `${label}步骤 ${stepIndex + 1}`;
+      keys(step, ['stones', 'positions', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor'], stepLabel);
+      text(step.text, `${stepLabel}解说`);
+      position(step, stepLabel);
+    });
+  });
+  bank.practices.forEach((practice, index) => {
+    const label = `操作练习 ${index + 1}`;
+    keys(practice, ['label', 'hint', 'stones', 'positions', 'corner', 'edge', 'anchor', 'examples'], label);
+    text(practice.label, `${label}名称`, 120);
+    text(practice.hint, `${label}提示`);
+    if (practice.examples !== undefined) {
+      if (!Array.isArray(practice.examples) || !practice.examples.length || practice.examples.length > 50) throw new Error(`${label}的例子数量无效。`);
+      practice.examples.forEach((example, exampleIndex) => {
+        keys(example, ['label', 'stones', 'positions', 'corner', 'edge', 'anchor'], `${label}例子`);
+        text(example.label, `${label}例子名称`, 120);
+        position(example, `${label}例子 ${exampleIndex + 1}`, true);
+      });
+    } else {
+      position(practice, label, true);
+    }
+  });
+  return bank;
+}

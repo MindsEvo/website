@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>围棋题库编辑器 | MindsEvo</title>
+  <link rel="stylesheet" href="../play/play.css?v=editor-board-2" />
+  <link rel="stylesheet" href="./editor.css?v=editor-board-3" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html"><span class="brand-stone" aria-hidden="true"></span><span>围棋题库编辑器</span></a>
+    <nav class="top-actions"><a href="../settings/index.html">← 返回设置</a></nav>
+  </header>
+  <main class="editor-shell">
+    <header class="editor-heading">
+      <div><p class="eyebrow">题库管理 · 互动课程样板</p><h1>编辑器</h1></div>
+      <p>目前支持“气与棋串”的动态观察和“找出棋串全部的气”练习。其他课程与问答暂不可编辑。</p>
+    </header>
+    <div class="editor-layout">
+      <div class="editor-sidebar"><section class="editor-panel" aria-label="题目设置">
+        <h2>题目设置</h2>
+        <div class="editor-toolbar" role="group" aria-label="摆子工具">
+          <button type="button" data-color="B" aria-pressed="true">黑棋</button>
+          <button type="button" data-color="W" aria-pressed="false">白棋</button>
+        </div>
+        <p class="editor-note">选择棋色后单击摆子，双击删除。橙圈标示目标位置，保存前须放回黑棋。</p>
+        <div class="editor-toolbar" role="group" aria-label="编辑与对弈">
+          <button type="button" id="editMode" aria-pressed="true">编辑摆子</button>
+          <button type="button" id="playMode" aria-pressed="false">对弈验证</button>
+        </div>
+        <p id="boardStatus" class="editor-note" role="status"></p>
+        <p id="connectionStatus" class="editor-connection" role="status" hidden></p>
+        <label>内容类型<select id="kind"><option value="demos">L1 · 动态观察</option><option value="practices">L2/L3 · 找气练习</option></select></label>
+        <label>选择题目<select id="entry"></select></label>
+        <div class="editor-actions"><button type="button" id="addEntry">新增题目</button><button type="button" id="deleteEntry">删除题目</button></div>
+        <label>题目名称<input id="label" maxlength="120" /></label>
+        <label id="hintField" hidden>练习提示<textarea id="hint" maxlength="2000" rows="3"></textarea></label>
+        <label id="partField">选择步骤或例子<select id="part"></select></label>
+        <div class="editor-actions"><button type="button" id="addPart">新增步骤</button><button type="button" id="deletePart">删除步骤</button></div>
+        <label id="exampleLabelField" hidden>例子名称<input id="exampleLabel" maxlength="120" /></label>
+        <label id="narrationField">步骤解说（语音朗读）<textarea id="narration" maxlength="2000" rows="4"></textarea></label>
+        <div id="demoOptions">
+          <label class="editor-check"><input type="checkbox" id="highlight" />显示气的高亮</label>
+          <label class="editor-check"><input type="checkbox" id="diagonals" />标示斜向点</label>
+        </div>
+      </section>
+      <aside class="editor-panel editor-help">
+        <h2>保存与使用</h2>
+        <p>修改在点击保存前只保留在本页。题目、棋盘、解说和提示一起保存。</p>
+        <p>9、13、19 路局面分别编辑。找气答案由目标黑棋所在棋串自动计算；更改布局后，请检查解说与提示是否仍然正确。</p>
+        <p>保存需要运行本地服务（端口 8787）；成功后刷新教学页和对弈页即可使用。不同编辑窗口同时修改时，后保存者需重新载入。</p>
+        <button type="button" id="save">保存到题库</button>
+        <button type="button" id="reload">重新载入题库</button>
+        <p id="status" role="status" aria-live="polite">正在连接本地题库服务…</p>
+      </aside></div>
+      <section class="editor-panel editor-board-panel" aria-label="编辑棋盘">
+        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9"></iframe>
+      </section>
+      <aside class="bank-panel" aria-label="系统题库目录">
+        <section class="info-section">
+          <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
+          <p class="bank-help">目前仅支持编辑“基础规则 · 气与棋串”。</p>
+          <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
+          <div class="bank-tree" id="bankTree"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./editor.mjs?v=editor-board-3"></script>
+</body>
+</html>

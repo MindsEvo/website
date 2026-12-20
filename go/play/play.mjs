@@ -3,6 +3,7 @@ import { applyEngineMove, toEnginePosition } from '../ai-adapter.mjs';
 import { analyzePosition, getEngineInfo, initializeEngine } from '../engine-dist/go-engine.js?v=ai-panel-1';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 import { createGoBoardAudio } from '../board-audio.mjs';
+import { coordinateName, renderBoardGrid } from '../board-grid.mjs';
 
 const boardElement = document.getElementById('goBoard');
 const boardCoordinates = document.getElementById('boardCoordinates');
@@ -57,8 +58,10 @@ const showCandidates = document.getElementById('showCandidates');
 const analysisCandidates = document.getElementById('analysisCandidates');
 const reanalyzeButton = document.getElementById('reanalyzeButton');
 const params = new URLSearchParams(window.location.search);
-const embedded = params.get('embed') === 'study' && window.parent !== window;
+const editorEmbedded = params.get('embed') === 'editor' && window.parent !== window;
+const embedded = (params.get('embed') === 'study' || editorEmbedded) && window.parent !== window;
 if (embedded) document.body.classList.add('go-embedded');
+if (editorEmbedded) document.body.classList.add('go-editor-embedded', 'go-editor-editing');
 const savedSettings = loadGoSettings();
 const embeddedSize = Number(params.get('size'));
 const initialSettings = embedded && BOARD_SIZES.includes(embeddedSize)
@@ -88,6 +91,10 @@ const searchLimits = {
   thorough: { visits: 128, maxTimeMs: 3600 }
 };
 let embeddedActive = !embedded;
+let editingPosition = editorEmbedded;
+let editorLocked = true;
+let editorTarget = null;
+let editorGrid = null;
 let bankLessonOpen = false;
 const deadStones = new Set();
 let finalScore = null;
@@ -187,6 +194,10 @@ boardSizeSelect.addEventListener('change', () => {
   const size = Number(boardSizeSelect.value);
   if (!BOARD_SIZES.includes(size)) throw new Error('不支持的棋盘尺寸。');
   if (size === game.size) return;
+  if (editingPosition) {
+    window.parent.postMessage({ type: 'go-editor-size', size }, window.location.origin);
+    return;
+  }
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -230,7 +241,9 @@ importTurnSelect.addEventListener('change', () => {
   game = createGame(game.size, { board: game.board, turn });
   deadStones.clear();
   finalScore = null;
-  importNotice.textContent = '已更改行棋方，之前的棋谱和劫历史不可用。请选择课程或教学内容返回。';
+  importNotice.textContent = editorEmbedded
+    ? '已更改行棋方，之前的棋谱和劫历史不可用。点击“编辑摆子”返回原题目。'
+    : '已更改行棋方，之前的棋谱和劫历史不可用。请选择课程或教学内容返回。';
   render();
   ruleNote.textContent = `已改为${colorName(turn)}方行棋。`;
   if (mode === 'human-ai' && engineInitPromise) {
@@ -613,6 +626,17 @@ function render() {
   komiSelect.value = String(komi);
   komiSelect.disabled = isKomiLocked();
   komiSelect.title = komiSelect.disabled ? '对局开始后锁定，请重新开始后修改' : '选择白方贴目';
+  if (editingPosition) {
+    turnText.textContent = '编辑摆子';
+    gameStatus.textContent = editorLocked ? '请先连接题库服务' : '单击摆子，双击删除';
+    for (const control of [document.getElementById('resetButton'), undoButton, redoButton, passButton,
+      manualModeButton, humanAiModeButton, aiAiModeButton, komiSelect]) control.disabled = true;
+    boardSizeSelect.disabled = editorLocked;
+  } else {
+    document.getElementById('resetButton').disabled = false;
+    manualModeButton.disabled = false;
+    boardSizeSelect.disabled = false;
+  }
   if (!embedded) {
     renderAiPanel();
     queueMicrotask(maybeRequestPositionAnalysis);
@@ -621,8 +645,12 @@ function render() {
 }
 
 function renderBoard() {
-  boardElement.replaceChildren();
-  boardCoordinates.replaceChildren();
+  const reuseEditorGrid = editingPosition && editorGrid?.size === game.size;
+  if (!reuseEditorGrid) {
+    boardElement.replaceChildren();
+    boardCoordinates.replaceChildren();
+    editorGrid = editingPosition ? { size: game.size, points: [] } : null;
+  }
   const moveNumbers = new Map();
   if (showMoveNumbers) {
     game.moves.forEach((move, index) => {
@@ -632,37 +660,12 @@ function renderBoard() {
   boardElement.style.setProperty('--size', game.size);
   boardElement.setAttribute('aria-label', `${game.size} 路围棋棋盘`);
 
-  const grid = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  grid.classList.add('go-grid');
-  grid.setAttribute('viewBox', '0 0 1000 1000');
-  grid.setAttribute('aria-hidden', 'true');
-  const margin = 40;
-  const step = (1000 - margin * 2) / (game.size - 1);
-  for (let index = 0; index < game.size; index += 1) {
-    const offset = margin + index * step;
-    addLine(grid, margin, offset, 1000 - margin, offset);
-    addLine(grid, offset, margin, offset, 1000 - margin);
-    const position = `${4 + (92 * index / (game.size - 1))}%`;
-    addCoordinate(coordinateName(index), position, '-10px');
-    addCoordinate(coordinateName(index), position, 'calc(100% + 10px)');
-    addCoordinate(game.size - index, '-10px', position);
-    addCoordinate(game.size - index, 'calc(100% + 10px)', position);
-  }
-  for (const row of starPoints(game.size)) {
-    for (const col of starPoints(game.size)) {
-      const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      star.setAttribute('cx', margin + col * step);
-      star.setAttribute('cy', margin + row * step);
-      star.setAttribute('r', game.size === 19 ? '7' : '8');
-      star.setAttribute('fill', '#3d3324');
-      grid.append(star);
-    }
-  }
-  boardElement.append(grid);
+  if (!reuseEditorGrid) renderBoardGrid(boardElement, boardCoordinates, game.size);
 
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
-      const button = document.createElement('button');
+      const button = reuseEditorGrid ? editorGrid.points[row * game.size + col] : document.createElement('button');
+      if (reuseEditorGrid) button.replaceChildren();
       button.type = 'button';
       button.className = 'intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
@@ -670,15 +673,27 @@ function renderBoard() {
       const key = `${row},${col}`;
       const isDead = deadStones.has(key);
       const stone = game.board[row][col];
+      const target = editingPosition && editorTarget?.row === row && editorTarget?.col === col;
       const recordedMove = moveNumbers.get(key);
       const number = stone && recordedMove?.color === stone ? recordedMove.number : null;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}${target ? '，目标棋子' : ''}`);
       if (isDead) button.classList.add('dead-selected');
+      if (target) button.classList.add('editor-target');
+      if (target && !stone) button.classList.add('empty-editor-target');
       if (number) button.classList.add('has-move-number');
-      button.disabled = game.finished || (game.scoring
+      button.disabled = editingPosition ? editorLocked : game.finished || (game.scoring
         ? !game.board[row][col]
         : Boolean(game.board[row][col]) || isAiControlledTurn() || mode === 'ai-ai');
-      button.addEventListener('click', () => handleIntersection(row, col));
+      if (!reuseEditorGrid) {
+        button.addEventListener('click', () => handleIntersection(row, col));
+        if (editorEmbedded) {
+          button.addEventListener('dblclick', () => {
+            if (editingPosition && !editorLocked) {
+              window.parent.postMessage({ type: 'go-editor-remove', row, col }, window.location.origin);
+            }
+          });
+        }
+      }
 
       if (stone) {
         const stoneElement = document.createElement('span');
@@ -703,21 +718,19 @@ function renderBoard() {
         deadMark.textContent = '×';
         button.append(deadMark);
       }
-      boardElement.append(button);
+      if (!reuseEditorGrid) {
+        boardElement.append(button);
+        if (editorGrid) editorGrid.points.push(button);
+      }
     }
   }
 }
 
-function addCoordinate(text, left, top) {
-  const label = document.createElement('span');
-  label.className = 'board-coordinate';
-  label.style.left = left;
-  label.style.top = top;
-  label.textContent = text;
-  boardCoordinates.append(label);
-}
-
 function handleIntersection(row, col) {
+  if (editingPosition) {
+    if (!editorLocked) window.parent.postMessage({ type: 'go-editor-point', row, col }, window.location.origin);
+    return;
+  }
   if (game.scoring) {
     toggleDeadGroup(row, col);
     render();
@@ -813,28 +826,6 @@ function renderMoves() {
   moveList.scrollTop = moveList.scrollHeight;
 }
 
-function addLine(svg, x1, y1, x2, y2) {
-  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  line.setAttribute('x1', x1);
-  line.setAttribute('y1', y1);
-  line.setAttribute('x2', x2);
-  line.setAttribute('y2', y2);
-  line.setAttribute('stroke', '#59492f');
-  line.setAttribute('stroke-width', '2.2');
-  svg.append(line);
-}
-
-function starPoints(size) {
-  if (size === 9) return [2, 4, 6];
-  if (size === 13) return [3, 6, 9];
-  return [3, 9, 15];
-}
-
-function coordinateName(col) {
-  const letter = String.fromCharCode(65 + col + (col >= 8 ? 1 : 0));
-  return letter;
-}
-
 function colorName(color) {
   return color === BLACK ? '黑' : '白';
 }
@@ -847,7 +838,29 @@ if (embedded) {
   window.addEventListener('go-stop-game-audio', audio.stop);
   window.addEventListener('message', event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
-    if (event.data?.type === 'go-play-position' && ['manual', 'human-ai', 'ai-ai'].includes(event.data.mode)) {
+    if (editorEmbedded && event.data?.type === 'go-editor-position') {
+      try {
+        const position = event.data.game;
+        game = createGame(position.size, { board: position.board, turn: position.turn });
+        komi = defaultKomi(game.size);
+        editorTarget = event.data.target;
+        editorLocked = Boolean(event.data.locked);
+        editingPosition = true;
+        document.body.classList.add('go-editor-editing');
+        embeddedActive = false;
+        cancelAiWork();
+        audio.stop();
+        aiAutoplay = false;
+        humanAiPaused = false;
+        mode = 'manual';
+        importNotice.hidden = true;
+        importTurnControl.hidden = true;
+        ruleNote.textContent = '摆子用于编辑题目；切换到对弈验证后可使用对弈控制面板。';
+        render();
+      } catch (error) {
+        window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
+      }
+    } else if (event.data?.type === 'go-play-position' && ['manual', 'human-ai', 'ai-ai'].includes(event.data.mode)) {
       const position = event.data.game;
       try {
         createGame(position.size, { board: position.board, turn: position.turn });
@@ -865,6 +878,8 @@ if (embedded) {
       audio.stop();
       cancelAiWork();
       aiAutoplay = false;
+      editingPosition = false;
+      if (editorEmbedded) document.body.classList.remove('go-editor-editing');
       game = position;
       komi = event.data.komi;
       deadStones.clear();
@@ -883,7 +898,7 @@ if (embedded) {
       importNotice.hidden = false;
       importTurnControl.hidden = false;
       importNotice.textContent = [
-        '已载入教学局面；选择课程或教学内容可返回。',
+        editorEmbedded ? '已载入编辑局面；点击“编辑摆子”返回原题目。' : '已载入教学局面；选择课程或教学内容可返回。',
         resumed ? '原局面处于数子或终局，已恢复为可落子状态。' : '',
         historyUnknown ? '示意局面仅包含示例内棋谱，之前的劫争无法判断；可选择行棋方。' : '',
         invalid ? '示意图含无气棋串，并非合法实战局面，AI 结果可能不可靠。' : ''
@@ -906,7 +921,10 @@ if (embedded) {
     }
   });
   const reportHeight = () => window.parent.postMessage({
-    type: 'go-play-height', height: Math.ceil(document.body.scrollHeight)
+    type: 'go-play-height',
+    height: editorEmbedded
+      ? Math.ceil(document.querySelector('.play-shell').getBoundingClientRect().bottom + window.scrollY)
+      : Math.ceil(document.body.scrollHeight)
   }, window.location.origin);
   new ResizeObserver(reportHeight).observe(document.body);
   window.addEventListener('resize', reportHeight);

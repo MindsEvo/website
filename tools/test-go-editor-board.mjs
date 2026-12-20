@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { createGame } from '../go/core.mjs';
+
+class Element {
+  constructor() {
+    this.children = [];
+    this.listeners = {};
+    this.style = { setProperty() {} };
+    this.classList = { add() {}, remove() {}, toggle() {} };
+    this.value = '';
+    this.hidden = false;
+    this.disabled = false;
+    this.checked = false;
+    this.textContent = '';
+    this.attributes = {};
+  }
+  addEventListener(type, handler) { this.listeners[type] = handler; }
+  dispatch(type) { this.listeners[type]?.({ target: this }); }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  querySelector() { return this.icon ||= new Element(); }
+}
+
+const elements = new Map();
+const element = id => {
+  if (!elements.has(id)) elements.set(id, new Element());
+  return elements.get(id);
+};
+globalThis.document = {
+  body: new Element(),
+  getElementById: element,
+  createElement: () => new Element(),
+  createElementNS: () => new Element()
+};
+globalThis.localStorage = { getItem: () => null, setItem() {} };
+globalThis.Audio = class { play() { return Promise.resolve(); } };
+globalThis.ResizeObserver = class { observe() {} };
+let worker;
+globalThis.Worker = class {
+  constructor() { worker = this; this.requests = []; }
+  postMessage(message) {
+    if (message.type === 'katago:init') {
+      queueMicrotask(() => this.onmessage({ data: { type: 'katago:init_result', ok: true, backend: 'test' } }));
+    } else if (message.type === 'katago:analyze') {
+      this.requests.push(message);
+    }
+  }
+};
+const listeners = {};
+const messages = [];
+const parent = { postMessage: message => messages.push(message) };
+globalThis.window = {
+  location: { search: '?embed=editor&size=9', origin: 'http://localhost' },
+  parent,
+  addEventListener(type, handler) { listeners[type] = handler; },
+  setTimeout() { return 1; },
+  clearTimeout() {}
+};
+
+await import('../go/play/play.mjs');
+const send = data => listeners.message({ origin: window.location.origin, source: parent, data: structuredClone(data) });
+const board = element('goBoard');
+const point = (row, col) => board.children[1 + row * 9 + col];
+
+const position = createGame(9);
+position.board[4][4] = 'B';
+send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: false });
+assert.equal(point(4, 4).disabled, false);
+assert.match(point(4, 4).attributes['aria-label'], /目标棋子/);
+point(0, 0).dispatch('click');
+assert.deepEqual(messages.at(-1), { type: 'go-editor-point', row: 0, col: 0 });
+const clickedPoint = point(0, 0);
+const editedPosition = structuredClone(position);
+editedPosition.board[0][0] = 'B';
+send({ type: 'go-editor-position', game: editedPosition, target: { row: 4, col: 4 }, locked: false });
+assert.equal(point(0, 0), clickedPoint);
+clickedPoint.dispatch('dblclick');
+assert.deepEqual(messages.at(-1), { type: 'go-editor-remove', row: 0, col: 0 });
+element('boardSizeSelect').value = '13';
+element('boardSizeSelect').dispatch('change');
+assert.deepEqual(messages.at(-1), { type: 'go-editor-size', size: 13 });
+
+send({ type: 'go-play-position', game: position, komi: 3.5, mode: 'manual' });
+assert.equal(point(4, 4).disabled, true);
+point(0, 0).dispatch('click');
+assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+element('humanAiModeButton').dispatch('click');
+for (let i = 0; i < 12; i += 1) await Promise.resolve();
+assert.equal(worker.requests.length, 1);
+send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: false });
+assert.match(point(0, 0).attributes['aria-label'], /空位/);
+assert.equal(element('humanAiModeButton').disabled, true);
+assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
+send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: true });
+assert.equal(point(0, 0).disabled, true);
+console.log('Go editor board passed: editing, size selection, validation isolation and locking.');

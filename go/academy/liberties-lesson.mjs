@@ -1,84 +1,8 @@
 import { BLACK, WHITE, createEmptyBoard, getGroupInfo } from '../core.mjs';
+import bank from './liberties-bank.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
 
-const demos = [
-  {
-    label: '一颗棋子的气',
-    steps: [
-      { stones: [[0, 0, BLACK]], text: '先看棋盘中央的一颗黑棋。它的气在哪里？' },
-      { stones: [[0, 0, BLACK]], highlight: true, diagonals: true, text: '上下左右紧挨着的空交叉点是气。这颗黑棋有四口气，斜着的点不算。' }
-    ]
-  },
-  {
-    label: '边与角',
-    steps: [
-      { edge: true, stones: [[0, 0, BLACK]], highlight: true, text: '在棋盘边上，棋盘外面没有交叉点，所以这颗黑棋有三口气。' },
-      { corner: true, stones: [[0, 0, BLACK]], highlight: true, text: '在棋盘角上，这颗黑棋只有两口气。' }
-    ]
-  },
-  {
-    label: '连接与共同气',
-    steps: [
-      { stones: [[0, 0, BLACK]], highlight: true, text: '先看一颗黑棋的气。' },
-      { stones: [[0, 0, BLACK], [0, 1, BLACK]], highlight: true, text: '另一颗黑棋上下左右相连，它们组成一串，整串共同拥有六口气。' },
-      { stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 0, BLACK]], highlight: true, text: '再连上一颗黑棋。一个空点即使挨着两颗棋子，也只算一口气。' }
-    ]
-  },
-  {
-    label: '斜着不相连',
-    steps: [
-      { stones: [[0, 0, BLACK], [1, 1, BLACK]], highlight: true, text: '这两颗黑棋只在斜方向相邻，没有连成一串。圈出的是其中一颗棋子。' },
-      { stones: [[0, 0, BLACK], [1, 1, BLACK], [0, 1, BLACK]], highlight: true, text: '中间补上一颗黑棋后，它们上下左右连在一起，成为一串。' }
-    ]
-  },
-  {
-    label: '对方占住气',
-    steps: [
-      { stones: [[0, 0, BLACK]], highlight: true, text: '先数一数，黑棋有四口气。' },
-      { stones: [[0, 0, BLACK], [0, 1, WHITE]], highlight: true, text: '白棋占住其中一个点后，那个点不再是空点，黑棋还剩三口气。' }
-    ]
-  }
-];
-
-const practices = [
-  { label: '中央找气', stones: [[0, 0, BLACK], [0, 1, WHITE]], hint: '只找黑棋上下左右相邻的空点，白棋占住的点不算。' },
-  { label: '角上找气', corner: true, stones: [[0, 0, BLACK]], hint: '棋盘外面没有交叉点，只看棋盘内。' },
-  {
-    label: '边上找气',
-    hint: '沿棋盘边找黑棋串旁边的空点。白棋占住的交叉点不算气，棋盘外也没有交叉点。',
-    examples: [
-      { label: '例子一：边中单子', anchor: 'top', stones: [[0, 0, BLACK]] },
-      { label: '例子二：边上双子棋串', anchor: 'top', stones: [[0, 0, BLACK], [0, 1, BLACK]] },
-      { label: '例子三：角上弯曲三子', anchor: 'top-left', stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 0, BLACK]] },
-      {
-        label: '例子四：边沿曲折棋串，白棋挤气',
-        anchor: 'top',
-        stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 1, BLACK], [1, 2, BLACK], [1, 0, WHITE], [0, 2, WHITE], [2, 2, WHITE]]
-      },
-      {
-        label: '例子五：角边弯钩棋串，白棋紧逼',
-        anchor: 'top-left',
-        stones: [[0, 0, BLACK], [1, 0, BLACK], [2, 0, BLACK], [2, 1, BLACK], [0, 1, WHITE], [3, 0, WHITE], [2, 2, WHITE]]
-      }
-    ]
-  },
-  {
-    label: '棋串找气',
-    hint: '先看清整块相连的黑棋，再找棋串周围的空点。白棋占住的点不算气，同一个空点只算一次。',
-    examples: [
-      { label: '例子一：并排双子', stones: [[0, 0, BLACK], [0, 1, BLACK]] },
-      { label: '例子二：弯曲三子', stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 0, BLACK]] },
-      { label: '例子三：横向四子', stones: [[0, -1, BLACK], [0, 0, BLACK], [0, 1, BLACK], [0, 2, BLACK]] },
-      {
-        label: '例子四：十字形棋串，白棋挡住外气',
-        stones: [[0, 0, BLACK], [-1, 0, BLACK], [1, 0, BLACK], [0, -1, BLACK], [0, 1, BLACK], [-2, 0, WHITE], [2, 0, WHITE], [0, -2, WHITE]]
-      },
-      {
-        label: '例子五：错位折线五子，白棋夹击',
-        stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 1, BLACK], [1, 2, BLACK], [2, 2, BLACK], [-1, 0, WHITE], [0, 2, WHITE], [1, 0, WHITE], [2, 1, WHITE], [3, 2, WHITE]]
-      }
-    ]
-  }
-];
+const { demos, practices } = bank;
 
 const quizzes = [
   { label: '气是什么', question: '哪一种点是棋子的气？', answers: ['上下左右紧挨着的空交叉点', '斜着相邻的所有点', '任何空交叉点'], correct: 0, explanation: '气必须是上下左右紧挨着棋子或棋串的空交叉点。', revealLiberties: true },
@@ -146,12 +70,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   }
 
   function position(item) {
-    const middle = Math.floor(size / 2);
-    const baseRow = item.corner || item.anchor === 'top-left' || (item.edge && !item.anchor) || item.anchor === 'top' ? 0 : middle;
-    const baseCol = item.corner || item.anchor === 'top-left' || item.anchor === 'left' ? 0 : middle;
-    const board = createEmptyBoard(size);
-    for (const [row, col, color] of item.stones) board[baseRow + row][baseCol + col] = color;
-    return { board, row: baseRow, col: baseCol };
+    return libertyPosition(item, size);
   }
 
   function stop() {

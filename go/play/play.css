@@ -16,8 +16,14 @@ body.go-embedded { min-width: 0; min-height: 0; background: transparent; }
 .go-embedded .play-layout { display: block; }
 .go-embedded .board-panel { padding: 0; border: 0; }
 .go-embedded .game-sidebar { margin-top: 8px; }
+.go-editor-embedded .play-layout { display: block; }
+.go-editor-embedded.go-editor-editing .game-sidebar { display: none; }
+.go-editor-embedded .intersection.editor-target .stone { box-shadow: 0 0 0 3px #e1795c; }
+.go-editor-embedded.go-editor-editing .stone { pointer-events: none; }
+.go-editor-embedded .intersection.empty-editor-target::after { position: absolute; width: 45%; aspect-ratio: 1; border: 2px solid #e1795c; border-radius: 50%; content: ""; pointer-events: none; }
 @media (min-width: 781px) {
   .go-embedded .play-layout { display: grid; }
+  .go-editor-embedded .play-layout { display: block; }
   .go-embedded .game-sidebar { margin-top: 0; }
 }
 button { font: inherit; }
