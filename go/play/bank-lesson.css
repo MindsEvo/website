@@ -1,0 +1,6 @@
+body { min-width: 0; min-height: 0; background: transparent; }
+body .topbar, body .rules-heading, body .lesson-nav, body .mobile-course-back { display: none !important; }
+body .rules-shell { width: 100%; margin: 0; padding: 0; }
+body .rules-shell .rules-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body .rules-shell .lesson-board-panel,
+body .rules-shell .lesson-content { display: block; grid-column: 1; grid-row: auto; }

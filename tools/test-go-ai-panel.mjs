@@ -43,10 +43,11 @@ globalThis.document = {
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.Audio = class { play() { return Promise.resolve(); } };
 const timers = new Map();
+const windowListeners = {};
 let nextTimer = 0;
 globalThis.window = {
   location: { search: '', origin: 'http://localhost' },
-  addEventListener() {},
+  addEventListener(type, handler) { windowListeners[type] = handler; },
   setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
   clearTimeout(id) { timers.delete(id); }
 };
@@ -157,6 +158,18 @@ element('aiRunButton').dispatch('click');
 await flush();
 assert.equal(pausedReview.canceled, true);
 assert.equal(element('analysisWinRate').textContent, '—');
+const runningBeforeBank = worker.requests.at(-1);
+const movesBeforeBank = element('moveCount').textContent;
+windowListeners['go-bank-visibility']({ detail: { open: true } });
+await flush();
+assert.equal(runningBeforeBank.canceled, true);
+assert.equal(element('gameStatus').textContent, 'AI 对弈已暂停');
+const requestsWhileBankOpen = worker.requests.length;
+windowListeners['go-bank-visibility']({ detail: { open: false } });
+await flush();
+assert.equal(element('moveCount').textContent, movesBeforeBank);
+assert.equal(worker.requests.length, requestsWhileBankOpen + 1);
+assert.equal(element('gameStatus').textContent, 'AI 对弈已暂停');
 
 element('manualModeButton').dispatch('click');
 select('boardSizeSelect', '9');
@@ -195,5 +208,21 @@ assert.equal(displayedNumber(0, 0), '5');
 element('resetButton').dispatch('click');
 assert.equal(displayedNumber(0, 0), undefined);
 
+element('humanAiModeButton').dispatch('click');
+await flush();
+const humanMoveBeforeBank = worker.requests.at(-1);
+windowListeners['go-bank-visibility']({ detail: { open: true } });
+await flush();
+assert.equal(humanMoveBeforeBank.canceled, true);
+const humanRequestsWhileBankOpen = worker.requests.length;
+windowListeners['go-bank-visibility']({ detail: { open: false } });
+await flush();
+assert.equal(worker.requests.length, humanRequestsWhileBankOpen);
+assert.equal(element('humanAiResume').hidden, false);
+element('humanAiResume').dispatch('click');
+await flush();
+assert.equal(worker.requests.length, humanRequestsWhileBankOpen + 1);
+
 console.log('Go AI panel passed: search settings, white opening, undo, cancellation, stale analysis and AI-AI.');
 console.log('Go move numbers passed: toggle, captures, replayed points, passes, undo, redo and scoring.');
+console.log('Go lesson bank passed: opening pauses AI and preserves the original game.');

@@ -28,14 +28,36 @@ button { font: inherit; }
 .top-actions a, .back-link { padding: 7px 10px; border: 1px solid #536173; border-radius: 5px; color: #e5edf1; font-size: 11px; text-decoration: none; }
 .top-actions a:hover, .back-link:hover { background: #293d52; }
 .play-shell { width: min(1100px, calc(100% - 36px)); margin: 0 auto; padding: 23px 0 36px; }
+body:not(.go-embedded) .play-shell { width: min(1383px, calc(100% - 36px)); }
 .page-heading { margin-bottom: 15px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .eyebrow, .section-kicker { margin: 0 0 3px; color: #0c9caf; font-size: 9px; font-weight: 900; letter-spacing: 1.3px; }
 .page-heading h1 { margin: 0; font-family: "STSong", "Songti SC", "SimSun", serif; font-size: 23px; }
 .back-link { color: #526476; border-color: var(--line); background: #fff; }
 .back-link:hover { background: #eaf3f3; }
 .play-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 13px; }
-.board-panel, .game-sidebar { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+body:not(.go-embedded) .play-layout { grid-template-columns: minmax(0, 1fr) 270px 270px; }
+.board-panel, .game-sidebar, .bank-panel { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .board-panel { padding: 13px 15px 12px; }
+.go-embedded .bank-panel, .go-embedded .bank-frame-host { display: none; }
+body.bank-active .board-panel > :not(.bank-frame-host) { display: none !important; }
+.bank-game-notice { margin: 0; padding: 10px 15px; background: #eaf5f2; color: #285d56; font-size: 12px; line-height: 1.5; }
+.bank-game-notice[hidden] { display: none; }
+body.bank-active .game-sidebar > section { opacity: .65; }
+.bank-frame-host[hidden] { display: none; }
+.bank-return { min-height: 34px; margin-bottom: 8px; padding: 0 11px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-weight: 800; cursor: pointer; }
+.bank-frame-status, .bank-status, .bank-help { color: #647987; font-size: 12px; line-height: 1.55; }
+.bank-frame-status:empty, .bank-status:empty { display: none; }
+.bank-frame { display: block; width: 100%; min-height: 200px; border: 0; }
+.bank-tree { max-height: 540px; overflow: auto; }
+.bank-tree details { border-top: 1px solid #edf1f1; }
+.bank-tree summary { padding: 8px 2px; color: #345b54; font-size: 13px; font-weight: 800; cursor: pointer; }
+.bank-tree details details { margin-left: 12px; }
+.bank-tree details details summary { color: #536876; font-size: 12px; }
+.bank-levels { padding: 0 0 8px 12px; }
+.bank-level, .bank-item { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: #536876; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.bank-level:hover, .bank-item:hover, .bank-item[aria-pressed="true"] { background: #eaf5f2; color: #176f64; }
+.bank-item { padding-left: 18px; }
+.bank-empty { margin: 3px 8px; color: #82908e; font-size: 12px; }
 .go-control-panel { max-width: 620px; margin: 8px auto 0; padding: 4px 0 0; border-top: 1px solid #e8edef; }
 .control-panel-row { min-height: 41px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mode-control, .size-control { min-width: 0; display: flex; align-items: center; gap: 8px; }
@@ -154,11 +176,18 @@ button { font: inherit; }
 .scope-note { padding: 12px 15px 14px; border-top: 1px solid var(--line); background: #f8faf9; }
 .scope-note strong { color: #3a695f; font-size: 10px; }
 .scope-note p { margin: 5px 0 0; color: #77868d; font-size: 9px; line-height: 1.7; }
+@media (max-width: 1100px) {
+  body:not(.go-embedded) .play-layout { grid-template-columns: minmax(0, 1fr) 270px; }
+  body:not(.go-embedded) .bank-panel { grid-column: 1 / -1; }
+}
 @media (max-width: 780px) {
   .play-layout { grid-template-columns: minmax(0, 1fr); max-width: 650px; margin: 0 auto; }
+  body:not(.go-embedded) .play-layout { grid-template-columns: minmax(0, 1fr); }
   .board-stage { width: min(100%, 600px); }
   .game-sidebar { display: grid; grid-template-columns: 1fr 1.25fr; }
+  body.bank-active .game-sidebar { display: block; }
   .move-section { grid-column: 2; grid-row: 1 / span 2; border-top: 0; border-left: 1px solid var(--line); }
+  body.bank-active .move-section { border-top: 1px solid var(--line); border-left: 0; }
   .scope-note { grid-column: 1 / -1; }
   .ai-panel { grid-column: 1 / -1; }
   .game-sidebar:has(.ai-panel:not([hidden])) .move-section { grid-row: auto; }
@@ -166,6 +195,7 @@ button { font: inherit; }
 @media (max-width: 520px) {
   .topbar { height: 50px; padding: 0 13px; }
   .play-shell { width: calc(100% - 20px); padding-top: 16px; }
+  body:not(.go-embedded) .play-shell { width: calc(100% - 20px); }
   .page-heading { margin-bottom: 10px; }
   .page-heading h1 { font-size: 20px; }
   .eyebrow { font-size: 8px; }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#18283a" />
   <title>双人手动对弈 | MindsEvo 围棋</title>
-  <link rel="stylesheet" href="./play.css?v=move-numbers-1" />
+  <link rel="stylesheet" href="./play.css?v=lesson-bank-layout-2" />
 </head>
 <body>
   <header class="topbar">
@@ -79,9 +79,14 @@
 
         <p class="rule-note" id="importNotice" hidden></p>
         <p class="rule-note" id="ruleNote" role="status">点击棋盘交叉点落子。支持提子、自杀禁入与单劫规则。</p>
+        <div class="bank-frame-host" id="bankFrameHost" hidden>
+          <button type="button" class="bank-return" id="bankReturn">← 返回原棋局</button>
+          <p class="bank-frame-status" id="bankFrameStatus" role="status"></p>
+        </div>
       </section>
 
       <aside class="game-sidebar" aria-label="棋局信息">
+        <p class="bank-game-notice" id="bankGameNotice" hidden>练习中：以下为保留的原棋局信息。</p>
         <section class="info-section ai-panel" id="aiPanel" hidden aria-label="AI 设置与局面分析">
           <div class="section-heading"><div><p class="section-kicker">本地围棋引擎</p><h2>AI 对弈设置</h2></div></div>
           <p class="ai-status" id="aiEngineStatus" role="status">引擎尚未加载</p>
@@ -143,8 +148,17 @@
           <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。点击“落子记录”可显示或隐藏棋子编号，停着也计入手数。双方连续停着后标记死棋并按所选贴目计分。控制栏可分别关闭落子音效和语音提示。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
         </section>
       </aside>
+      <aside class="bank-panel" aria-label="系统题库目录">
+        <section class="info-section">
+          <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
+          <p class="bank-help">L1 动态观察；L2/L3 操作练习暂不细分。选择内容后可在本页学习，原棋局保留，正在运行的 AI 会暂停。</p>
+          <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
+          <div class="bank-tree" id="bankTree"></div>
+        </section>
+      </aside>
     </div>
   </main>
-  <script type="module" src="./play.mjs?v=move-numbers-1"></script>
+  <script type="module" src="./play.mjs?v=lesson-bank-1"></script>
+  <script type="module" src="./bank.mjs?v=lesson-bank-layout-2"></script>
 </body>
 </html>

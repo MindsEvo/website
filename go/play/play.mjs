@@ -88,10 +88,22 @@ const searchLimits = {
   thorough: { visits: 128, maxTimeMs: 3600 }
 };
 let embeddedActive = !embedded;
+let bankLessonOpen = false;
 const deadStones = new Set();
 let finalScore = null;
 const audio = createGoBoardAudio({
   onStatus: message => { ruleNote.textContent = `${ruleNote.textContent} ${message}`; }
+});
+
+window.addEventListener('go-bank-visibility', event => {
+  bankLessonOpen = event.detail.open;
+  if (bankLessonOpen) {
+    audio.stop();
+    cancelAiWork();
+    aiAutoplay = false;
+    if (isAiTurn()) humanAiPaused = true;
+  }
+  render();
 });
 
 manualModeButton.addEventListener('click', () => setMode('manual'));
@@ -435,7 +447,7 @@ function selectedLimits() {
 }
 
 function maybeRequestAiMove() {
-  if (!embeddedActive || !isAiControlledTurn() || !engineReady || cancelActiveAiRequest || humanAiPaused) return;
+  if (bankLessonOpen || !embeddedActive || !isAiControlledTurn() || !engineReady || cancelActiveAiRequest || humanAiPaused) return;
   const { token, signal } = beginAiRequest('move');
   const key = positionKey;
   ruleNote.textContent = '本地 AI 正在思考…';
@@ -500,7 +512,7 @@ function syncAnalysisPosition() {
 }
 
 function maybeRequestPositionAnalysis() {
-  if (embedded || mode === 'manual' || !engineReady || game.scoring || game.finished
+  if (embedded || bankLessonOpen || mode === 'manual' || !engineReady || game.scoring || game.finished
     || isAiControlledTurn() || cancelActiveAiRequest || currentAnalysis || analysisError) return;
   const key = positionKey;
   const { token, signal } = beginAiRequest('review');
