@@ -109,6 +109,7 @@ body:not(.go-embedded) .play-layout { grid-template-columns: minmax(0, 1fr) 270p
 .stone { position: relative; z-index: 2; width: 82%; height: 82%; border-radius: 50%; }
 .stone.black-stone { border: 1px solid #202831; }
 .stone.white-stone { border-color: #aab3b9; }
+.intersection.capture-target .stone { box-shadow: 0 0 0 3px #e1795c; }
 .last-mark { position: absolute; z-index: 3; width: 22%; aspect-ratio: 1; border: 1.5px solid #e1795c; border-radius: 50%; }
 .stone.black-stone + .last-mark { border-color: #f3b29c; }
 .intersection.has-move-number .last-mark { width: 72%; }

@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import metadata from '../go/academy/liberties-bank.mjs';
 import boardMetadata from '../go/academy/board-bank.mjs';
+import captureMetadata from './fixtures/go-capture-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { validateBoardBank } from '../go/academy/board-schema.mjs';
+import { validateCaptureBank } from '../go/academy/capture-schema.mjs';
 
 const originalBank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
 const boardBank = await loadStoredLibertiesBank(boardMetadata, new URL('../go/academy/board-bank.mjs', import.meta.url), validateBoardBank);
+const captureBank = await loadStoredLibertiesBank(captureMetadata, new URL('../go/academy/capture-bank.mjs', import.meta.url), validateCaptureBank);
 
 class Element {
   constructor() {
@@ -54,9 +57,9 @@ const listeners = {};
 let confirmResult = true;
 globalThis.DOMParser = class {
   parseFromString() {
-    return { querySelectorAll: () => [{
-      cloneNode: () => ({ textContent: '棋盘与落子', querySelector: () => null })
-    }] };
+    return { querySelectorAll: () => ['棋盘与落子', '提子'].map(title => ({
+      cloneNode: () => ({ textContent: title, querySelector: () => null })
+    })) };
   }
 };
 globalThis.window = {
@@ -70,8 +73,19 @@ let online = false;
 let failLoad = false;
 let saved;
 let savedBoard;
+let savedCapture;
+let outdatedCapture = false;
 globalThis.fetch = async (url, options = {}) => {
   if (String(url).endsWith('/academy/basic-rules.html')) return { ok: true, text: async () => '' };
+  if (String(url).includes('/api/v1/go/capture-bank') && online) {
+    if (outdatedCapture) return { ok: false, status: 404 };
+    if (options.method === 'PUT') {
+      savedCapture = JSON.parse(options.body);
+      savedCapture.revision += 1;
+      return { ok: true, json: async () => ({ ok: true, bank: savedCapture }) };
+    }
+    return { ok: true, json: async () => ({ ok: true, bank: structuredClone(captureBank) }) };
+  }
   if (String(url).includes('/api/v1/go/board-bank') && online) {
     if (options.method === 'PUT') {
       savedBoard = JSON.parse(options.body);
@@ -219,4 +233,38 @@ element('answers').value = 'centerUp、A1';
 element('answers').dispatch('input');
 await element('save').dispatch('click');
 assert.deepEqual(savedBoard.practices[0].moves, [{ point: 'centerUp' }, { point: 'A1' }]);
+element('courseLesson').value = 'capture';
+await element('courseLesson').dispatch('change');
+assert.equal(element('label').value, '最后一口气');
+assert.equal(frameMessages.at(-1).game.board[4][4], 'W');
+element('kind').value = 'practices';
+element('kind').dispatch('change');
+assert.equal(element('part').options[0].textContent, '中央提一子-01-L2');
+element('addPart').dispatch('click');
+assert.equal(element('part').options[1].textContent, '中央提一子-02-L2');
+element('clearBoard').dispatch('click');
+listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 0, col: 0 } });
+element('recordExplanation').value = '新题解说';
+element('recordExplanation').dispatch('input');
+await element('save').dispatch('click');
+assert.deepEqual(savedCapture.practices[0].examples[1].pendingTargets, [9, 13, 19]);
+assert.equal(savedCapture.practices[0].examples[1].explanations[9], '新题解说');
+assert.equal(savedCapture.practices[0].examples[1].positions[9][0][2], 'B');
+let captureDemos;
+for (let i = 0; i < 50 && !captureDemos?.children.length; i += 1) {
+  captureDemos = element('bankTree').children[0]?.children[2]?.children[1]?.children[1];
+  if (!captureDemos?.children.length) await new Promise(resolve => setTimeout(resolve, 10));
+}
+assert.equal(captureDemos.children.length, 4);
+await captureDemos.children[2].dispatch('click');
+assert.equal(frameMessages.at(-1).game.board[0][0], 'W');
+assert.equal(element('deletePart').hidden, false);
+element('deletePart').dispatch('click');
+await element('save').dispatch('click');
+assert.equal(savedCapture.demos[1].steps.length, 1);
+assert.equal(savedCapture.demos[1].steps[0].anchor, 'top');
+outdatedCapture = true;
+await element('reload').dispatch('click');
+assert.match(element('status').textContent, /尚未加载提子题库.*重启/);
+assert.equal(element('courseLesson').value, 'capture');
 console.log('Go editor offline passed: static loading, editable draft, failed save and reconnect.');

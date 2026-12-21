@@ -1,7 +1,20 @@
 import { quizNarration } from './quiz-narration.mjs';
-import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
+import metadata from './capture-bank.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
+import { validateCaptureBank } from './capture-schema.mjs';
 
-const examples = [
+let bank;
+let bankError = '';
+try {
+  bank = await loadStoredLibertiesBank(metadata, new URL('./capture-bank.mjs', import.meta.url), validateCaptureBank);
+} catch (error) {
+  bankError = `题库加载失败：${error.message}`;
+}
+
+const quizExamples = [
   {
     label: '中央提一子', anchor: 'center',
     stones: [[0, 0, WHITE], [-1, 0, BLACK], [0, -1, BLACK], [0, 1, BLACK]],
@@ -22,12 +35,6 @@ const examples = [
     stones: [[0, 0, WHITE], [0, 1, WHITE], [-1, 0, BLACK], [-1, 1, BLACK], [0, -1, BLACK], [1, 0, BLACK], [1, 1, BLACK]],
     target: [0, 0], move: [0, 2], count: 2
   }
-];
-
-const demos = [
-  { label: '最后一口气', example: 0 },
-  { label: '边与角上的提子', examples: [1, 2] },
-  { label: '整串一起提', example: 3 }
 ];
 
 const quizzes = [
@@ -53,11 +60,24 @@ const quizzes = [
 
 const key = (row, col) => `${row},${col}`;
 
-export function createCaptureLesson({ setBoard, setFeedback }) {
+export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }) {
+  const { demos = [], practices = [] } = lessonBank || {};
   const content = document.getElementById('captureContent');
   const controls = document.getElementById('captureControls');
   const questionElement = document.getElementById('captureQuestion');
   const prompt = document.getElementById('capturePracticePrompt');
+  const examplePicker = document.getElementById('captureExamplePicker');
+  const exampleSelect = document.getElementById('capturePracticeExample');
+  const practiceNavigation = document.getElementById('capturePracticeNavigation');
+  const previousExercise = document.getElementById('capturePreviousExercise');
+  const nextExercise = document.getElementById('captureNextExercise');
+  const materials = document.getElementById('captureMaterials');
+  const explanation = document.getElementById('captureExplanation');
+  const showMaterials = document.getElementById('captureShowMaterials');
+  const recordPrevious = document.getElementById('captureRecordPrevious');
+  const recordNext = document.getElementById('captureRecordNext');
+  const recordPlay = document.getElementById('captureRecordPlay');
+  const recordStatus = document.getElementById('captureRecordStatus');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -67,6 +87,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   let size = 9;
   let mode = 'none';
   let index = 0;
+  let exampleIndex = 0;
   let step = 0;
   let game;
   let complete = false;
@@ -75,6 +96,9 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   let sequence = 0;
   let timer = null;
   let activeSpeech = null;
+  let recordStep = 0;
+  let recordTimer = null;
+  let recordPlaying = false;
 
   function rate() {
     const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
@@ -82,6 +106,10 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   function position(example) {
+    if (example.solutions || example.pendingTargets) {
+      return { board: libertyPosition(example, size).board,
+        ...(example.pendingTargets?.includes(size) ? {} : example.solutions?.[size]) };
+    }
     const middle = Math.floor(size / 2);
     const baseRow = example.anchor === 'center' ? middle : 0;
     const baseCol = example.anchor === 'corner' ? 0 : middle;
@@ -89,20 +117,33 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     for (const [row, col, color] of example.stones) board[baseRow + row][baseCol + col] = color;
     const [targetRow, targetCol] = example.target;
     const [moveRow, moveCol] = example.move;
-    return { board, target: [baseRow + targetRow, baseCol + targetCol], move: [baseRow + moveRow, baseCol + moveCol] };
+    return { board, target: [baseRow + targetRow, baseCol + targetCol], move: [baseRow + moveRow, baseCol + moveCol], count: example.count };
   }
 
   function coordinate([row, col]) {
     return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
   }
 
+  function drawOpenPlay(target, wrong = null) {
+    const stones = game.board[target[0]][target[1]] === WHITE ? getGroupInfo(game.board, ...target).stones : [];
+    setBoard({
+      size, board: game.board, turn: game.turn, game,
+      selected: new Set(stones.map(point => key(point.row, point.col))),
+      liberties: new Set(), incorrect: wrong
+    });
+  }
+
   function publish(example, after = false, wrong = null, reveal = false) {
     const layout = position(example);
+    if (!layout.target || !layout.move) {
+      setBoard({ size, board: layout.board, turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      return layout;
+    }
     const group = getGroupInfo(layout.board, ...layout.target);
     const currentGame = createGame(size, { board: layout.board });
     if (after && !playStone(currentGame, ...layout.move)) throw new Error('提子示例落子不合法。');
     const captured = currentGame.captures[BLACK];
-    if (after && captured !== example.count) throw new Error('提子示例的提子数量不正确。');
+    if (after && captured !== layout.count) throw new Error('提子示例的提子数量不正确。');
     const marked = after ? [key(...layout.move)] : group.stones.map(point => key(point.row, point.col));
     setBoard({
       size, board: currentGame.board, turn: currentGame.turn, game: currentGame,
@@ -114,6 +155,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   function stop() {
+    stopRecord();
     playing = false;
     sequence += 1;
     if (timer !== null) window.clearTimeout(timer);
@@ -121,6 +163,57 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     activeSpeech = null;
     playButton.textContent = '▶ 播放';
+  }
+
+  function stopRecord() {
+    recordPlaying = false;
+    if (recordTimer !== null) window.clearTimeout(recordTimer);
+    recordTimer = null;
+    recordPlay.textContent = '▶ 播放棋谱';
+  }
+
+  function selectedPractice() {
+    return practices[index].examples?.[exampleIndex] || practices[index];
+  }
+
+  function currentMaterial() {
+    return mode === 'demo' ? demos[index].steps[Math.floor(step / 2)] : selectedPractice();
+  }
+
+  function drawRecord() {
+    const item = currentMaterial();
+    const record = item.records?.[size];
+    if (!record) return;
+    const state = createGame(size, { board: libertyPosition(item, size).board, turn: record.turn });
+    for (const move of record.moves.slice(0, recordStep)) {
+      if (!(move.pass ? passTurn(state) : playStone(state, move.row, move.col))) throw new Error('棋谱包含非法着法。');
+    }
+    setBoard({ size, board: state.board, turn: state.turn, game: state, selected: new Set(), liberties: new Set(), incorrect: null });
+    recordStatus.textContent = `棋谱 ${recordStep} / ${record.moves.length} 手`;
+    recordPrevious.disabled = recordStep === 0;
+    recordNext.disabled = recordStep === record.moves.length;
+  }
+
+  function showRecord() {
+    stop();
+    const item = currentMaterial();
+    const record = item.records?.[size];
+    materials.hidden = false;
+    explanation.textContent = libertyExplanation(item, size) || '暂无解说。';
+    recordStep = 0;
+    recordPrevious.disabled = true;
+    recordNext.disabled = !record;
+    recordPlay.disabled = !record;
+    recordStatus.textContent = record ? `棋谱 0 / ${record.moves.length} 手` : '本题暂无棋谱。';
+  }
+
+  function advanceRecord() {
+    const record = currentMaterial().records?.[size];
+    if (!record || recordStep >= record.moves.length) { stopRecord(); return; }
+    recordStep += 1;
+    drawRecord();
+    if (recordStep === record.moves.length) stopRecord();
+    else if (recordPlaying) recordTimer = window.setTimeout(advanceRecord, 900 / rate());
   }
 
   function speak(text, kind, token, onEnd, onError) {
@@ -154,13 +247,8 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     speak(spokenText, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
   }
 
-  function demoExamples() {
-    const demo = demos[index];
-    return demo.examples || [demo.example];
-  }
-
   function demoLength() {
-    return demoExamples().length * 2;
+    return demos[index].steps.length * 2;
   }
 
   function updateButtons() {
@@ -176,12 +264,18 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   function showDemo() {
-    const example = examples[demoExamples()[Math.floor(step / 2)]];
+    const example = demos[index].steps[Math.floor(step / 2)];
     const after = step % 2 === 1;
+    materials.hidden = true;
     const layout = publish(example, after, null, true);
+    if (!layout.target || !layout.move) {
+      setFeedback('当前局面尚未配置可用的教学目标，暂不能演示。', 'error');
+      updateButtons();
+      return '';
+    }
     const text = after
-      ? `黑棋落在 ${coordinate(layout.move)}，占住最后一口气，提走了 ${example.count} 颗白棋。`
-      : `观察圈出的白棋${example.count > 1 ? '串' : ''}：只剩 ${coordinate(layout.move)} 一口气。黑棋怎样提子？`;
+      ? `黑棋落在 ${coordinate(layout.move)}，占住最后一口气，提走了 ${layout.count} 颗白棋。`
+      : `观察圈出的白棋${layout.count > 1 ? '串' : ''}：只剩 ${coordinate(layout.move)} 一口气。黑棋怎样提子？`;
     setFeedback(`${step + 1} / ${demoLength()}：${text}`);
     updateButtons();
     return text;
@@ -202,6 +296,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   function narrate(text) {
+    if (!text) { stop(); return; }
     const token = sequence;
     if (!voice) {
       scheduleNext(token);
@@ -228,19 +323,22 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   function showPractice() {
-    const example = examples[index];
+    const example = selectedPractice();
     const layout = position(example);
     game = createGame(size, { board: layout.board });
     complete = false;
-    prompt.textContent = '轮到黑方，请找出白棋串的最后一口气并提子。';
-    publish(example);
-    say(prompt.textContent);
+    prompt.textContent = !layout.target ? '当前局面尚未配置可用的教学目标，暂不能练习。'
+      : layout.mode === 'play' ? '请用人机模式，执黑提走圈出的白棋。'
+        : '轮到黑方，请找出白棋串的最后一口气并提子。';
+    if (layout.mode === 'play') drawOpenPlay(layout.target);
+    else publish(example);
+    say(prompt.textContent, layout.target ? '' : 'error');
     updateButtons();
   }
 
   function showQuiz() {
     const quiz = quizzes[index];
-    const example = examples[quiz.example];
+    const example = quizExamples[quiz.example];
     publish(example);
     questionElement.replaceChildren();
     const question = document.createElement('p');
@@ -264,12 +362,28 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     updateButtons();
   }
 
-  function select(nextMode, nextIndex = 0) {
+  function select(nextMode, nextIndex = 0, nextExampleIndex = 0) {
     stop();
     mode = nextMode;
     index = nextIndex;
+    exampleIndex = nextExampleIndex;
     step = 0;
     complete = false;
+    materials.hidden = true;
+    showMaterials.hidden = mode !== 'demo';
+    const choices = mode === 'practice' ? practices[index].examples || [practices[index]] : [];
+    examplePicker.hidden = mode !== 'practice';
+    practiceNavigation.hidden = mode !== 'practice';
+    exampleSelect.replaceChildren();
+    choices.forEach((example, i) => {
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.textContent = libertyExerciseName(practices[index].label, i, 'L2', example.number);
+      exampleSelect.append(option);
+    });
+    if (choices.length) exampleSelect.value = String(exampleIndex);
+    previousExercise.disabled = exampleIndex === 0;
+    nextExercise.disabled = exampleIndex >= choices.length - 1;
     questionElement.replaceChildren();
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -283,7 +397,7 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
   }
 
   for (const [id, items, itemMode] of [
-    ['captureDemos', demos, 'demo'], ['capturePractices', examples, 'practice'], ['captureQuizzes', quizzes, 'quiz']
+    ['captureDemos', demos, 'demo'], ['capturePractices', practices, 'practice'], ['captureQuizzes', quizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -301,11 +415,11 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     if (!button) return;
     if (button.dataset.boardSize) {
       size = Number(button.dataset.boardSize);
-      select(mode, index);
+      select(mode, index, exampleIndex);
       return;
     }
     const action = button.dataset.action;
-    if (action === 'reset') select(mode, index);
+    if (action === 'reset') select(mode, index, exampleIndex);
     if (action === 'play') {
       if (playing) stop();
       else start();
@@ -329,6 +443,31 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     }
   });
 
+  exampleSelect.addEventListener('change', () => {
+    if (mode === 'practice') select('practice', index, Number(exampleSelect.value));
+  });
+  previousExercise.addEventListener('click', () => {
+    if (mode === 'practice' && exampleIndex > 0) select('practice', index, exampleIndex - 1);
+  });
+  nextExercise.addEventListener('click', () => {
+    if (mode === 'practice' && exampleIndex < (practices[index].examples?.length || 1) - 1) select('practice', index, exampleIndex + 1);
+  });
+  showMaterials.addEventListener('click', showRecord);
+  recordPrevious.addEventListener('click', () => {
+    stopRecord();
+    if (recordStep > 0) { recordStep -= 1; drawRecord(); }
+  });
+  recordNext.addEventListener('click', () => { stopRecord(); advanceRecord(); });
+  recordPlay.addEventListener('click', () => {
+    if (recordPlaying) { stopRecord(); return; }
+    const record = currentMaterial().records?.[size];
+    if (!record) return;
+    if (recordStep === record.moves.length) recordStep = 0;
+    recordPlaying = true;
+    recordPlay.textContent = 'Ⅱ 暂停棋谱';
+    advanceRecord();
+  });
+
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
     if (!activeSpeech) return;
@@ -350,12 +489,27 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
       say('请先选择一道操作练习。');
       return;
     }
+    const example = selectedPractice();
+    const layout = position(example);
+    if (!layout.target || (!layout.move && layout.mode !== 'play')) {
+      if (action === 'answer') showRecord();
+      say('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');
+      return;
+    }
     if (action === 'hint') {
-      say('先找圈出的白棋串，再找它上下左右紧挨着的空点。');
+      say(layout.mode === 'play' ? '请选择人机模式，观察白棋串的气，执黑提走白棋。' : practices[index].hint);
     } else if (action === 'answer') {
-      const layout = publish(examples[index], true);
+      if (layout.mode === 'play') {
+        showRecord();
+        say(example.records?.[size]
+          ? '这是一种参考变化，实战还要观察白棋的应手。'
+          : '这道题没有固定答案；请根据白棋的应手继续对弈。');
+        return;
+      }
+      publish(example, true);
       complete = true;
-      say(`参考答案：黑棋落在 ${coordinate(layout.move)}，提走 ${examples[index].count} 颗白棋。点击重置可以再试一次。`);
+      showRecord();
+      say(`参考答案：黑棋落在 ${coordinate(layout.move)}，提走 ${layout.count} 颗白棋。点击重置可以再试一次。`);
     }
   });
 
@@ -364,23 +518,38 @@ export function createCaptureLesson({ setBoard, setFeedback }) {
     enter() {
       size = 9;
       select('none');
+      if (bankError) setFeedback(bankError, 'error');
     },
     leave: stop,
+    playTarget() {
+      if (mode !== 'practice') return null;
+      const layout = position(selectedPractice());
+      return layout.mode === 'play' && game.board[layout.target[0]][layout.target[1]] === WHITE
+        ? layout.target : null;
+    },
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
-      const example = examples[index];
+      const example = selectedPractice();
       const layout = position(example);
+      if (!layout.target || (!layout.move && layout.mode !== 'play')) {
+        say('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');
+        return;
+      }
+      if (layout.mode === 'play') {
+        say('请先选择人机模式，执黑提走圈出的白棋。');
+        return;
+      }
       if (row !== layout.move[0] || col !== layout.move[1]) {
         publish(example, false, key(row, col));
         say('这里不能提走目标白棋。请先找出白棋串的最后一口气。', 'error');
         return;
       }
-      if (!playStone(game, row, col) || game.captures[BLACK] !== example.count) {
+      if (!playStone(game, row, col) || game.captures[BLACK] !== layout.count) {
         throw new Error('提子练习的目标落子或提子数量不正确。');
       }
       complete = true;
       publish(example, true);
-      say(`答对了！黑棋落在 ${coordinate(layout.move)}，提走 ${example.count} 颗白棋。`, 'success');
+      say(`答对了！黑棋落在 ${coordinate(layout.move)}，提走 ${layout.count} 颗白棋。`, 'success');
     }
   };
 }

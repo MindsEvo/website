@@ -162,7 +162,7 @@ function showGame(nextMode) {
     const komiControl = activeControls?.querySelector('[data-setting="komi"]');
     const komi = komiControl ? Number(komiControl.value)
       : settings.size === detail.game.size ? settings.komi : defaultKomi(detail.game.size);
-    pendingPosition = { game: structuredClone(detail.game), komi };
+    pendingPosition = { game: structuredClone(detail.game), komi, captureTarget: detail.captureTarget };
   }
   selectedMode = nextMode;
   panel.classList.add('go-playing');
@@ -199,6 +199,9 @@ layout.querySelector('.lesson-nav').addEventListener('click', event => {
 layout.querySelector('.lesson-content').addEventListener('click', event => {
   if (event.target.closest('button')) showStudy();
 }, true);
+layout.querySelector('.lesson-content').addEventListener('change', event => {
+  if (event.target.closest('select')) showStudy();
+});
 panel.querySelector('.mobile-course-back')?.addEventListener('click', showStudy, true);
 
 window.addEventListener('message', event => {

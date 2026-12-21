@@ -1,6 +1,8 @@
 import { loadCourseDirectory } from './bank-directory.mjs';
 import libertiesMetadata from '../academy/liberties-bank.mjs';
 import boardMetadata from '../academy/board-bank.mjs';
+import captureMetadata from '../academy/capture-bank.mjs';
+import { validateCaptureBank } from '../academy/capture-schema.mjs';
 import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { libertyDirectoryEntries, libertyExplanation } from '../academy/liberties-directory.mjs';
@@ -16,7 +18,8 @@ if (!embedded) {
   const banks = new Map();
   const configs = [
     ['气与棋串', libertiesMetadata, 'liberties-bank.mjs'],
-    ['棋盘与落子', boardMetadata, 'board-bank.mjs', validateBoardBank]
+    ['棋盘与落子', boardMetadata, 'board-bank.mjs', validateBoardBank],
+    ['提子', captureMetadata, 'capture-bank.mjs', validateCaptureBank]
   ];
   await Promise.all(configs.map(async ([title, metadata, file, validate]) => {
     try {
@@ -38,7 +41,7 @@ if (!embedded) {
     const type = level.heading === '动态观察' ? 'demos' : 'practices';
     list.hidden = true;
     button.addEventListener('click', () => { list.hidden = !list.hidden; });
-    for (const item of libertyDirectoryEntries(bank, type, lesson.title === '气与棋串')) {
+    for (const item of libertyDirectoryEntries(bank, type, ['气与棋串', '提子'].includes(lesson.title), lesson.title === '提子')) {
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'bank-item';
@@ -54,7 +57,7 @@ if (!embedded) {
           const { board } = libertyPosition(item.position, size);
           const record = item.position.records?.[size];
           const detail = { board, label: label(), turn: record?.turn || item.position.turn || 'B', komi: record?.komi,
-            record, explanation: lesson.title === '气与棋串' ? libertyExplanation(item.position, size) : record?.explanation || '', loaded: false };
+            record, explanation: lesson.title !== '棋盘与落子' ? libertyExplanation(item.position, size) : record?.explanation || '', loaded: false };
           window.dispatchEvent(new CustomEvent('go-bank-load-position', { detail }));
           if (!detail.loaded) return;
           tree.querySelectorAll('.bank-item[aria-pressed="true"]').forEach(selected => selected.setAttribute('aria-pressed', 'false'));

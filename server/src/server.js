@@ -28,6 +28,7 @@ app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/v1/go/liberties-bank", createGoLibertiesBankRouter());
 app.use("/api/v1/go/board-bank", createGoLibertiesBankRouter(undefined, "board"));
+app.use("/api/v1/go/capture-bank", createGoLibertiesBankRouter(undefined, "capture"));
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, service: "mindsevo-report-server", dbPath: DB_PATH });

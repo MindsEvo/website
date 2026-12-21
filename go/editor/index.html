@@ -15,7 +15,7 @@
   <main class="editor-shell">
     <header class="editor-heading">
       <div><p class="eyebrow">题库管理 · 互动课程样板</p><h1>编辑器</h1></div>
-      <p>目前支持“棋盘与落子”和“气与棋串”的动态观察、操作练习。其他课程与问答暂不可编辑。</p>
+      <p>目前支持“棋盘与落子”“气与棋串”和“提子”的动态观察、操作练习。其他课程与问答暂不可编辑。</p>
     </header>
     <div class="editor-layout">
       <div class="editor-sidebar"><section class="editor-panel" aria-label="题目设置">
@@ -58,14 +58,14 @@
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">与对弈页使用相同题目目录。可编辑“基础规则”中的“棋盘与落子”和“气与棋串”。</p>
+          <p class="bank-help">与对弈页使用相同题目目录。可编辑“基础规则”中的“棋盘与落子”“气与棋串”和“提子”。</p>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
       </aside>
       <section class="editor-panel" aria-label="棋谱与解说编辑">
         <h2>棋谱与解说</h2>
-        <p class="editor-note">“气与棋串”的解说可单独保存。需要棋谱时，先进入对弈验证，完成着法后点击“记录当前对弈”；每个尺寸保存一条棋谱。</p>
+        <p class="editor-note">“气与棋串”和“提子”的解说可单独保存。需要棋谱时，先进入对弈验证，完成着法后点击“记录当前对弈”；每个尺寸保存一条棋谱。</p>
         <div class="editor-actions"><button type="button" id="captureRecord">记录当前对弈</button><button type="button" id="deleteRecord">删除当前棋谱</button></div>
         <label>棋谱着法<textarea id="recordMoves" rows="3" readonly></textarea></label>
         <label>棋局解说<textarea id="recordExplanation" maxlength="20000" rows="4"></textarea></label>
@@ -77,7 +77,7 @@
     <h2 id="helpTitle">保存与使用</h2>
     <p>修改在点击保存前只保留在本页。题目、棋盘、解说和提示一起保存。</p>
     <p>动态观察的步骤、步骤解说和高亮由题库配置，不在编辑器中设置。</p>
-    <p>9、13、19 路局面分别编辑。“气与棋串”的局面修改后，该尺寸的教学目标需另行配置；落子答案单独设置。修改后请检查解说、高亮和提示是否仍然正确。录制的棋谱不会自动替换教学答案。</p>
+    <p>9、13、19 路局面分别编辑。“气与棋串”和“提子”的局面修改后，该尺寸的教学目标需另行配置；落子答案单独设置。修改后请检查解说、高亮和提示是否仍然正确。录制的棋谱不会自动替换教学答案。</p>
     <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局或解说；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
     <p>局面和已记录着法分别写入 SGF 文件，解说保存在题库索引中。教学页和对弈页可查看材料；编辑器内暂不支持外部 SGF 导入、棋谱回放。</p>
     <p>保存需要运行本地服务（端口 8787）；成功后刷新教学页和对弈页即可使用。不同编辑窗口同时修改时，后保存者需重新载入。</p>

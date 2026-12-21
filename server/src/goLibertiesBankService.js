@@ -7,17 +7,19 @@ const defaultFile = path.resolve(__dirname, "../../go/academy/liberties-bank.mjs
 const schemaFile = path.resolve(__dirname, "../../go/academy/liberties-schema.mjs");
 const boardFile = path.resolve(__dirname, "../../go/academy/board-bank.mjs");
 const boardSchemaFile = path.resolve(__dirname, "../../go/academy/board-schema.mjs");
+const captureFile = path.resolve(__dirname, "../../go/academy/capture-bank.mjs");
+const captureSchemaFile = path.resolve(__dirname, "../../go/academy/capture-schema.mjs");
 const storageFile = path.resolve(__dirname, "../../go/academy/liberties-storage.mjs");
 const prefix = "export default ";
 
 function createService(file, type = "liberties") {
-  if (!["liberties", "board"].includes(type)) throw new Error("不支持的围棋题库。");
-  file = file || (type === "board" ? boardFile : defaultFile);
+  if (!["liberties", "board", "capture"].includes(type)) throw new Error("不支持的围棋题库。");
+  file = file || (type === "board" ? boardFile : type === "capture" ? captureFile : defaultFile);
   let pending = Promise.resolve();
 
   async function validator() {
-    const schema = await import(pathToFileURL(type === "board" ? boardSchemaFile : schemaFile).href);
-    return type === "board" ? schema.validateBoardBank : schema.validateLibertiesBank;
+    const schema = await import(pathToFileURL(type === "board" ? boardSchemaFile : type === "capture" ? captureSchemaFile : schemaFile).href);
+    return type === "board" ? schema.validateBoardBank : type === "capture" ? schema.validateCaptureBank : schema.validateLibertiesBank;
   }
 
   async function load() {

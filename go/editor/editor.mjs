@@ -6,11 +6,14 @@ import { libertyDirectoryEntries, libertyExerciseName, libertyExplanation } from
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { boardPoint, boardRegionLabels, validateBoardBank } from '../academy/board-schema.mjs';
+import { validateCaptureBank } from '../academy/capture-schema.mjs';
 
 const courses = {
   liberties: { title: '气与棋串', file: 'liberties-bank.mjs', validate: validateLibertiesBank },
-  board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank }
+  board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank },
+  capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank }
 };
+const numberedCourse = id => id === 'liberties' || id === 'capture';
 const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'hintField', 'hint', 'partField', 'part', 'addPart', 'deletePart',
   'exampleLabelField', 'exampleLabel',
   'playFrame', 'editMode', 'playMode', 'clearBoard', 'boardStatus', 'status', 'save', 'reload', 'bankTree', 'bankStatus',
@@ -56,7 +59,7 @@ function renderDirectory() {
     if (listedBank instanceof Error) button.title = `题库加载失败：${listedBank.message}`;
     list.replaceChildren();
     if (!listedBank || listedBank instanceof Error) continue;
-    libertyDirectoryEntries(listedBank, type, courseId === 'liberties').forEach(item => {
+    libertyDirectoryEntries(listedBank, type, numberedCourse(courseId), courseId === 'capture').forEach(item => {
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'bank-item';
@@ -69,7 +72,7 @@ function renderDirectory() {
         }
       });
       entry.setAttribute('aria-pressed', String(courseId === course && kind === type && entryIndex === item.entryIndex
-        && (type === 'demos' || partIndex === item.partIndex)));
+        && (type === 'demos' && courseId !== 'capture' || partIndex === item.partIndex)));
       entry.addEventListener('click', async () => {
         if (busy) return;
         if (courseId !== course) {
@@ -146,11 +149,12 @@ function renderForm() {
     move.region ? `${boardRegionLabels[move.region]}*${move.count}` : answerNames[move.point] || move.point
   )).join('、') : '';
   const hasExamples = !demo && Boolean(entry.examples);
-  el.exampleLabelField.hidden = !hasExamples || course === 'liberties';
+  el.exampleLabelField.hidden = !hasExamples || numberedCourse(course);
   el.exampleLabel.value = hasExamples ? part.label : '';
   el.partField.hidden = demo || course === 'board';
-  el.addPart.hidden = el.deletePart.hidden = demo || course === 'board';
-  fillOptions(el.part, demo ? [] : parts().map((item, index) => course === 'liberties'
+  el.addPart.hidden = demo || course === 'board';
+  el.deletePart.hidden = course === 'board' || (demo && (course !== 'capture' || parts().length <= 1));
+  fillOptions(el.part, demo ? [] : parts().map((item, index) => numberedCourse(course)
     ? libertyExerciseName(entry.label, index, 'L2', item.number) : item.label || '当前局面'), partIndex);
   palette.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === color)));
   updateActions();
@@ -178,11 +182,11 @@ function renderRecord() {
   const record = currentPart().records?.[size];
   el.captureRecord.disabled = busy || !frameReady || !playing;
   el.deleteRecord.disabled = busy || playing || !record;
-  el.recordExplanation.disabled = busy || playing || (course !== 'liberties' && !record);
+  el.recordExplanation.disabled = busy || playing || (!numberedCourse(course) && !record);
   el.recordMoves.value = record ? record.moves.map((move, index) =>
     `${index + 1}. ${move.color === 'B' ? '黑' : '白'} ${move.pass ? '停着' : `${coordinateName(move.col)}${size - move.row}`}`
   ).join('  ') : '';
-  el.recordExplanation.value = course === 'liberties' ? libertyExplanation(currentPart(), size) : record?.explanation || '';
+  el.recordExplanation.value = numberedCourse(course) ? libertyExplanation(currentPart(), size) : record?.explanation || '';
   el.recordStatus.textContent = record
     ? `${size} 路：${record.turn === 'B' ? '黑' : '白'}先，${record.moves.length} 手，白贴 ${record.komi} 目。`
     : `${size} 路尚无棋谱。`;
@@ -191,7 +195,7 @@ function renderRecord() {
 function discardRecordForPositionChange() {
   if (!currentPart().records?.[size]) return true;
   if (!window.confirm('更改起始局面会删除此尺寸的棋谱，请检查解说是否仍然适用。确定继续吗？')) return false;
-  if (course === 'liberties' && currentPart().explanations?.[size] === undefined && currentPart().records[size].explanation) {
+  if (numberedCourse(course) && currentPart().explanations?.[size] === undefined && currentPart().records[size].explanation) {
     currentPart().explanations = { ...currentPart().explanations, [size]: currentPart().records[size].explanation };
   }
   delete currentPart().records[size];
@@ -200,7 +204,7 @@ function discardRecordForPositionChange() {
 }
 
 function markTeachingTargetPending() {
-  if (course !== 'liberties') return;
+  if (!numberedCourse(course)) return;
   const pending = currentPart().pendingTargets || [];
   if (!pending.includes(size)) currentPart().pendingTargets = [...pending, size];
 }
@@ -229,6 +233,7 @@ function place(row, col, targetRow, targetCol, stoneColor) {
 }
 
 class ServiceUnavailableError extends Error {}
+class ServiceVersionError extends ServiceUnavailableError {}
 
 async function request(options, courseId = course) {
   let response;
@@ -241,6 +246,9 @@ async function request(options, courseId = course) {
     throw new ServiceUnavailableError(`无法连接本地题库服务（端口 8787）：${detail}`);
   } finally {
     window.clearTimeout(timeout);
+  }
+  if (courseId === 'capture' && response.status === 404) {
+    throw new ServiceVersionError('本地服务尚未加载提子题库，请重启本地服务后保存');
   }
   let result;
   try {
@@ -258,6 +266,7 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
   status('正在载入题库…');
   let loaded;
   let offline = false;
+  let offlineReason = '';
   try {
     loaded = await request({ cache: 'no-store' }, courseId);
   } catch (error) {
@@ -267,6 +276,7 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
         url.searchParams.set('read', String(Date.now()));
         loaded = await loadStoredLibertiesBank((await import(url.href)).default, url, courses[courseId].validate);
         offline = true;
+        offlineReason = error instanceof ServiceVersionError ? error.message : '尚未连接本地服务';
       } catch (fallbackError) {
         status(`${error.message}；网页题库也无法载入：${fallbackError.message}`, true);
       }
@@ -283,7 +293,7 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
       ({ kind, entryIndex, partIndex } = selection);
       if (!bank[kind]?.[entryIndex]) { kind = 'demos'; entryIndex = 0; partIndex = 0; }
       renderForm();
-      status(`已${offline ? '从网页' : ''}载入${courses[course].title}题库（版本 ${bank.revision}）${offline ? '，尚未连接本地服务' : ''}。`);
+      status(`已${offline ? '从网页' : ''}载入${courses[course].title}题库（版本 ${bank.revision}）${offline ? `，${offlineReason}` : ''}。`);
     }
     setBusy(false);
   }
@@ -300,7 +310,7 @@ el.label.addEventListener('input', () => {
   currentEntry().label = el.label.value;
   el.entry.options[entryIndex].textContent = el.label.value || '（未命名）';
   renderDirectory();
-  if (course === 'liberties' && kind === 'practices') {
+  if (numberedCourse(course) && kind === 'practices') {
     fillOptions(el.part, parts().map((item, index) => libertyExerciseName(currentEntry().label, index, 'L2', item.number)), partIndex);
   }
   updateActions();
@@ -325,7 +335,7 @@ el.answers.addEventListener('input', () => {
 el.recordExplanation.addEventListener('input', () => {
   const record = currentPart().records?.[size];
   if (playing) return;
-  if (course === 'liberties') {
+  if (numberedCourse(course)) {
     currentPart().explanations = { ...currentPart().explanations, [size]: el.recordExplanation.value };
     if (record) record.explanation = el.recordExplanation.value;
   } else if (record) {
@@ -335,7 +345,7 @@ el.recordExplanation.addEventListener('input', () => {
 });
 el.deleteRecord.addEventListener('click', () => {
   if (!currentPart().records?.[size] || !window.confirm(`删除 ${size} 路棋谱？保存题库后生效。`)) return;
-  if (course === 'liberties' && currentPart().explanations?.[size] === undefined && currentPart().records[size].explanation) {
+  if (numberedCourse(course) && currentPart().explanations?.[size] === undefined && currentPart().records[size].explanation) {
     currentPart().explanations = { ...currentPart().explanations, [size]: currentPart().records[size].explanation };
   }
   delete currentPart().records[size];
@@ -356,12 +366,13 @@ palette.forEach(button => button.addEventListener('click', () => {
   palette.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
 }));
 el.addEntry.addEventListener('click', () => {
-  const part = course === 'board' ? { stones: [] } : { stones: [[0, 0, 'B']], pendingTargets: [9, 13, 19] };
+  const part = course === 'board' ? { stones: [] } : { stones: [[0, 0, course === 'capture' ? 'W' : 'B']], pendingTargets: [9, 13, 19] };
   bank[kind].push(kind === 'demos'
     ? { label: '新动态观察', steps: [{ ...part, text: course === 'board' ? '请观察棋盘。' : '请观察棋盘上的棋子。' }] }
     : course === 'board'
       ? { label: '新落子练习', ...part, prompt: '请在 {center} 落子。', moves: [{ point: 'center' }] }
-      : { label: '新找气练习', ...part, hint: '请点击黑棋串上下左右相邻的空点。' });
+      : { label: course === 'capture' ? '新提子练习' : '新找气练习', ...part,
+        hint: course === 'capture' ? '请找出白棋串的最后一口气。' : '请点击黑棋串上下左右相邻的空点。' });
   entryIndex = bank[kind].length - 1;
   partIndex = 0;
   renderForm();
@@ -375,22 +386,30 @@ el.deleteEntry.addEventListener('click', () => {
   renderForm();
 });
 el.addPart.addEventListener('click', () => {
-  if (kind !== 'practices' || course !== 'liberties') return;
+  if (kind !== 'practices' || !numberedCourse(course)) return;
   const entry = currentEntry();
   if (!entry.examples) {
     const first = { label: '例子一', stones: entry.stones, number: entry.number ?? 1 };
-    for (const field of ['positions', 'positionRef', 'records', 'explanations', 'corner', 'edge', 'anchor', 'pendingTargets', 'targets']) if (entry[field] !== undefined) first[field] = entry[field];
-    for (const field of ['stones', 'positions', 'positionRef', 'records', 'explanations', 'number', 'corner', 'edge', 'anchor', 'pendingTargets', 'targets']) delete entry[field];
+    for (const field of ['positions', 'positionRef', 'records', 'explanations', 'corner', 'edge', 'anchor', 'pendingTargets', 'targets', 'solutions']) if (entry[field] !== undefined) first[field] = entry[field];
+    for (const field of ['stones', 'positions', 'positionRef', 'records', 'explanations', 'number', 'corner', 'edge', 'anchor', 'pendingTargets', 'targets', 'solutions']) delete entry[field];
     entry.examples = [first];
   }
   entry.examples.forEach((example, index) => { if (example.number === undefined) example.number = index + 1; });
   const number = Math.max(...entry.examples.map(example => example.number)) + 1;
-  entry.examples.push({ label: `例子 ${number}`, number, anchor: libertyAnchor(currentPart()), stones: [[0, 0, 'B']], pendingTargets: [9, 13, 19] });
+  entry.examples.push({ label: `例子 ${number}`, number, anchor: libertyAnchor(currentPart()),
+    stones: [[0, 0, course === 'capture' ? 'W' : 'B']], pendingTargets: [9, 13, 19] });
   partIndex = parts().length - 1;
   renderForm();
 });
 el.deletePart.addEventListener('click', () => {
-  if (kind !== 'practices' || course !== 'liberties' || parts().length <= 1 || !window.confirm('删除当前棋局？')) return;
+  if (kind === 'demos' && course === 'capture') {
+    if (parts().length <= 1 || !window.confirm('删除当前棋局？')) return;
+    parts().splice(partIndex, 1);
+    partIndex = Math.min(partIndex, parts().length - 1);
+    renderForm();
+    return;
+  }
+  if (kind !== 'practices' || !numberedCourse(course) || parts().length <= 1 || !window.confirm('删除当前棋局？')) return;
   parts().forEach((part, index) => { if (part.number === undefined) part.number = index + 1; });
   parts().splice(partIndex, 1);
   partIndex = Math.min(partIndex, parts().length - 1);

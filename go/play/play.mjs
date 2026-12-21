@@ -17,6 +17,7 @@ const komiSelect = document.getElementById('komiSelect');
 const importTurnControl = document.getElementById('importTurnControl');
 const importTurnSelect = document.getElementById('importTurnSelect');
 const importNotice = document.getElementById('importNotice');
+const captureGoalStatus = document.getElementById('captureGoalStatus');
 const bankMaterials = document.getElementById('bankMaterials');
 const bankExplanation = document.getElementById('bankExplanation');
 const bankRecordText = document.getElementById('bankRecordText');
@@ -101,6 +102,8 @@ let editorTarget = null;
 let editorGrid = null;
 let bankInitialPosition = null;
 let bankRecord = null;
+let captureTarget = null;
+let captureInitialPosition = null;
 const deadStones = new Set();
 let finalScore = null;
 const audio = createGoBoardAudio({
@@ -264,6 +267,9 @@ boardSizeSelect.addEventListener('change', () => {
   deadStones.clear();
   finalScore = null;
   game = createGame(size);
+  captureTarget = null;
+  captureInitialPosition = null;
+  captureGoalStatus.hidden = true;
   bankInitialPosition = null;
   bankRecord = null;
   bankMaterials.hidden = true;
@@ -341,6 +347,7 @@ undoButton.addEventListener('click', () => {
   let undone = false;
   for (let count = 0; count < undoCount; count += 1) undone = undoMove(game) || undone;
   if (!undone) return;
+  if (captureTarget && game.board[captureTarget[0]][captureTarget[1]] === WHITE) captureGoalStatus.hidden = true;
   deadStones.clear();
   finalScore = null;
   if (!embedded) humanAiPaused = isAiTurn();
@@ -356,9 +363,12 @@ redoButton.addEventListener('click', () => {
   let redone = false;
   let redoneStone = false;
   for (let count = 0; count < redoCount; count += 1) {
+    const targetWasWhite = captureTarget && game.board[captureTarget[0]][captureTarget[1]] === WHITE;
+    const movingColor = game.turn;
     if (redoMove(game)) {
       redone = true;
       redoneStone = Boolean(game.lastMove) || redoneStone;
+      reportCaptureGoal(targetWasWhite, movingColor);
     }
   }
   if (!redone) return;
@@ -378,13 +388,14 @@ document.getElementById('resetButton').addEventListener('click', () => {
   humanAiPaused = false;
   deadStones.clear();
   finalScore = null;
-  game = bankInitialPosition
+  game = captureInitialPosition ? structuredClone(captureInitialPosition) : bankInitialPosition
     ? createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn })
     : createGame(game.size);
-  importNotice.hidden = !bankInitialPosition;
-  importTurnControl.hidden = !bankInitialPosition;
+  captureGoalStatus.hidden = true;
+  importNotice.hidden = !bankInitialPosition && !captureInitialPosition;
+  importTurnControl.hidden = !bankInitialPosition && !captureInitialPosition;
   render();
-  ruleNote.textContent = bankInitialPosition
+  ruleNote.textContent = captureInitialPosition ? '已恢复本题起始局面。' : bankInitialPosition
     ? `已恢复“${bankInitialPosition.label}”的起始局面。`
     : `已重新开始 ${game.size} 路棋局，黑棋先行。`;
   if (!embedded) maybeRequestAiMove();
@@ -723,6 +734,8 @@ function renderBoard() {
     editorGrid = editingPosition ? { size: game.size, points: [] } : null;
   }
   const moveNumbers = new Map();
+  const captureGroup = new Set(captureTarget && game.board[captureTarget[0]][captureTarget[1]] === WHITE
+    ? getGroupInfo(game.board, ...captureTarget).stones.map(stone => `${stone.row},${stone.col}`) : []);
   if (showMoveNumbers) {
     game.moves.forEach((move, index) => {
       if (!move.pass) moveNumbers.set(`${move.row},${move.col}`, { color: move.color, number: index + 1 });
@@ -745,11 +758,13 @@ function renderBoard() {
       const isDead = deadStones.has(key);
       const stone = game.board[row][col];
       const target = editingPosition && editorTarget?.row === row && editorTarget?.col === col;
+      const captureGoal = captureGroup.has(key);
       const recordedMove = moveNumbers.get(key);
       const number = stone && recordedMove?.color === stone ? recordedMove.number : null;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}${target ? '，目标棋子' : ''}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}${target || captureGoal ? '，目标棋子' : ''}`);
       if (isDead) button.classList.add('dead-selected');
       if (target) button.classList.add('editor-target');
+      if (captureGoal) button.classList.add('capture-target');
       if (target && !stone) button.classList.add('empty-editor-target');
       if (number) button.classList.add('has-move-number');
       button.disabled = editingPosition ? editorLocked : game.finished || (game.scoring
@@ -809,16 +824,27 @@ function handleIntersection(row, col) {
     return;
   }
   if (isAiControlledTurn() || mode === 'ai-ai') return;
+  const targetWasWhite = captureTarget && game.board[captureTarget[0]][captureTarget[1]] === WHITE;
+  const movingColor = game.turn;
   const priorCaptures = game.captures[game.turn];
   if (playStone(game, row, col)) {
     const taken = game.captures[game.turn] - priorCaptures;
     render();
     ruleNote.textContent = taken ? `${colorName(otherColor(game.turn))}方被提 ${taken} 子。` : '落子完成。';
     audio.move();
+    reportCaptureGoal(targetWasWhite, movingColor);
     maybeRequestAiMove();
   } else {
     ruleNote.textContent = '此处不能落子：请检查是否已有棋子、自杀禁入或违反劫规则。';
   }
+}
+
+function reportCaptureGoal(targetWasWhite, movingColor) {
+  if (!targetWasWhite || mode !== 'human-ai' || humanColor !== BLACK || movingColor !== BLACK
+    || game.board[captureTarget[0]][captureTarget[1]] === WHITE) return;
+  captureGoalStatus.hidden = false;
+  captureGoalStatus.textContent = '完成提子！黑棋提走了目标白棋串。';
+  audio.speak(captureGoalStatus.textContent);
 }
 
 function renderStatus() {
@@ -946,6 +972,12 @@ if (embedded) {
           || !KOMI_OPTIONS.includes(event.data.komi)) {
           throw new Error('棋局历史或贴目无效。');
         }
+        const target = event.data.captureTarget;
+        if (target != null && (!Array.isArray(target) || target.length !== 2
+          || !target.every(value => Number.isInteger(value) && value >= 0 && value < position.size)
+          || position.board[target[0]][target[1]] !== WHITE)) {
+          throw new Error('提子目标无效。');
+        }
       } catch (error) {
         ruleNote.textContent = `无法导入教学局面：${error.message}`;
         window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
@@ -957,6 +989,10 @@ if (embedded) {
       editingPosition = false;
       if (editorEmbedded) document.body.classList.remove('go-editor-editing');
       game = position;
+      captureTarget = event.data.captureTarget || null;
+      captureInitialPosition = captureTarget ? structuredClone(position) : null;
+      captureGoalStatus.hidden = true;
+      if (captureTarget) humanColor = BLACK;
       komi = event.data.komi;
       deadStones.clear();
       finalScore = null;

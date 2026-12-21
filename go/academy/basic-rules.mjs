@@ -122,7 +122,13 @@ const LESSONS = [
 
 let lesson = LESSONS[0];
 let game = lesson.setup();
-window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
+window.addEventListener('go-get-lesson-position', event => {
+  event.detail.game = game;
+  if (lesson.id === 'capture') {
+    const target = captureLesson.playTarget();
+    if (target && game.board[target[0]][target[1]] === WHITE) event.detail.captureTarget = target;
+  }
+});
 let variant = 'forbidden';
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();

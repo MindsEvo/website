@@ -8,8 +8,14 @@ export function libertyExplanation(item, size) {
   return /^例子[^：]*：(.+)$/.exec(item.label || '')?.[1] || '';
 }
 
-export function libertyDirectoryEntries(bank, type, numbered = false) {
+export function libertyDirectoryEntries(bank, type, numbered = false, demoSteps = false) {
   if (type === 'demos') {
+    if (demoSteps) {
+      return bank.demos.flatMap((entry, entryIndex) => entry.steps.map((position, partIndex) => ({
+        label: libertyExerciseName(entry.label, partIndex, 'L1'),
+        entryIndex, partIndex, position
+      })));
+    }
     return bank.demos.map((entry, entryIndex) => ({
       label: numbered ? libertyExerciseName(entry.label, 0, 'L1') : entry.label,
       entryIndex, partIndex: 0, position: entry.steps[0]

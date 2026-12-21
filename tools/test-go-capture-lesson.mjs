@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createCaptureLesson } from '../go/academy/capture-lesson.mjs';
+import captureBank from './fixtures/go-capture-bank.mjs';
 
 class Element {
   constructor() {
@@ -26,7 +27,10 @@ class Element {
 
 const ids = Object.fromEntries([
   'captureContent', 'captureControls', 'captureQuestion', 'capturePracticePrompt',
-  'captureDemos', 'capturePractices', 'captureQuizzes'
+  'captureDemos', 'capturePractices', 'captureQuizzes',
+  'captureExamplePicker', 'capturePracticeExample', 'capturePracticeNavigation',
+  'capturePreviousExercise', 'captureNextExercise', 'captureMaterials', 'captureExplanation',
+  'captureShowMaterials', 'captureRecordPrevious', 'captureRecordNext', 'captureRecordPlay', 'captureRecordStatus'
 ].map(id => [id, new Element()]));
 const controls = ids.captureControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
@@ -60,9 +64,11 @@ globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = te
 window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
 let board;
 let feedback;
+const lessonBank = structuredClone(captureBank);
 const lesson = createCaptureLesson({
   setBoard: state => { board = state; },
-  setFeedback: (text, state) => { feedback = { text, state }; }
+  setFeedback: (text, state) => { feedback = { text, state }; },
+  lessonBank
 });
 function control(button) { controls.listeners.click({ target: { closest: () => button } }); }
 function help(action) {
@@ -137,5 +143,78 @@ for (const sizeButton of sizeButtons) {
     assert.equal(board.board.flat().filter(stone => stone === 'W').length, 0);
   }
 }
+control(sizeButtons[0]);
+const original = lessonBank.practices[0].examples[0];
+original.explanations = { 9: '提子例题解说。' };
+original.records = { 9: {
+  turn: 'B', komi: 3.5, explanation: '',
+  moves: [{ color: 'B', row: 5, col: 4, pass: false }, { color: 'W', pass: true }]
+} };
+lessonBank.practices[0].examples.push({
+  label: '例子二', number: 2, stones: [[0, 0, 'W']],
+  pendingTargets: [9, 13, 19], explanations: { 9: '待配置例题。' }
+});
+lessonBank.practices[0].examples.push({
+  label: '例子三', number: 3, stones: [[0, 0, 'W']],
+  pendingTargets: [13, 19], solutions: { 9: { mode: 'play', target: [4, 4] } },
+  explanations: { 9: '注意白棋可能逃跑。' }
+});
+lessonBank.practices[0].examples.push({
+  ...structuredClone(original), label: '例子四', number: 4,
+  solutions: { 9: { mode: 'play', target: [4, 4] } }, pendingTargets: [13, 19]
+});
+ids.capturePractices.children[0].click();
+assert.deepEqual(ids.capturePracticeExample.children.map(option => option.textContent),
+  ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2']);
+help('answer');
+assert.equal(ids.captureExplanation.textContent, '提子例题解说。');
+assert.match(ids.captureRecordStatus.textContent, /0 \/ 2/);
+ids.captureRecordNext.click();
+assert.equal(board.board[4][4], null);
+assert.match(ids.captureRecordStatus.textContent, /1 \/ 2/);
+ids.captureRecordPrevious.click();
+assert.equal(board.board[4][4], 'W');
+ids.captureNextExercise.click();
+assert.match(feedback.text, /尚未配置/);
+assert.equal(board.board[4][4], 'W');
+lesson.handlePoint(5, 4);
+assert.match(feedback.text, /尚未配置/);
+help('answer');
+assert.equal(ids.captureExplanation.textContent, '待配置例题。');
+assert.match(ids.captureRecordStatus.textContent, /暂无棋谱/);
+ids.captureNextExercise.click();
+assert.match(feedback.text, /人机模式.*执黑/);
+assert.match(spoken.at(-1).text, /人机模式.*执黑/);
+assert.deepEqual(lesson.playTarget(), [4, 4]);
+lesson.handlePoint(3, 4);
+assert.equal(board.board[3][4], null);
+assert.equal(board.turn, 'B');
+assert.match(feedback.text, /先选择人机模式/);
+help('answer');
+assert.match(feedback.text, /没有固定答案/);
+assert.equal(ids.captureExplanation.textContent, '注意白棋可能逃跑。');
+ids.captureNextExercise.click();
+assert.deepEqual(lesson.playTarget(), [4, 4]);
+lesson.handlePoint(5, 4);
+assert.equal(board.board[4][4], 'W');
+assert.match(feedback.text, /先选择人机模式/);
+ids.capturePreviousExercise.click();
+ids.capturePreviousExercise.click();
+ids.capturePreviousExercise.click();
+assert.equal(lesson.playTarget(), null);
+assert.equal(ids.capturePracticeExample.value, '0');
+original.positions = { 9: [[-4, -4, 'W'], [-4, -3, 'B']] };
+original.solutions[9] = { target: [0, 0], move: [1, 0], count: 1 };
+ids.capturePractices.children[0].click();
+assert.equal(board.board[0][0], 'W');
+lesson.handlePoint(1, 0);
+assert.match(feedback.text, /答对了.*A8/);
+control(sizeButtons[1]);
+assert.equal(board.board[6][6], 'W');
+control(sizeButtons[0]);
+lessonBank.demos[0].steps[0].pendingTargets = [9];
+ids.captureDemos.children[0].click();
+assert.match(feedback.text, /尚未配置/);
+assert.equal(actions.play.textContent, '▶ 播放');
 lesson.leave();
 console.log('Go capture lesson passed: demonstrations, feedback, captures, quizzes and board sizes.');

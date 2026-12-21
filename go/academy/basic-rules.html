@@ -301,11 +301,30 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="capturePracticePrompt">选择一道练习，找出提子的一手。</p>
             <div class="liberty-buttons" id="capturePractices"></div>
+            <label class="liberty-example-picker" id="captureExamplePicker" hidden>
+              <span>选择题目</span>
+              <select id="capturePracticeExample" aria-label="选择练习例子"></select>
+            </label>
+            <div class="liberty-buttons" id="capturePracticeNavigation" hidden>
+              <button type="button" id="capturePreviousExercise">← 上一题</button>
+              <button type="button" id="captureNextExercise">下一题 →</button>
+            </div>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
             </div>
           </section>
+          <section class="liberty-section" id="captureMaterials" hidden aria-label="棋谱与解说">
+            <h3>棋谱与解说</h3>
+            <p id="captureExplanation"></p>
+            <div class="liberty-buttons">
+              <button type="button" id="captureRecordPrevious">← 上一手</button>
+              <button type="button" id="captureRecordPlay">▶ 播放棋谱</button>
+              <button type="button" id="captureRecordNext">下一手 →</button>
+            </div>
+            <p id="captureRecordStatus" role="status"></p>
+          </section>
+          <div class="liberty-buttons"><button type="button" id="captureShowMaterials" hidden>查看棋谱与解说</button></div>
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="captureQuizzes"></div>

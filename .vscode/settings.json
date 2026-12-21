@@ -12,6 +12,8 @@
     "**/go/academy/liberties-bank.mjs.*.tmp",
     "**/go/academy/board-bank.mjs",
     "**/go/academy/board-bank.mjs.*.tmp",
+    "**/go/academy/capture-bank.mjs",
+    "**/go/academy/capture-bank.mjs.*.tmp",
     "**/go/academy/go-position-*.sgf",
     "**/go/academy/go-position-*.sgf.*.tmp",
     "**/go/academy/liberties-positions-*.sgf"

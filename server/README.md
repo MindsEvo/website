@@ -43,10 +43,11 @@ using “存储到题库”.
 
 ## Go liberties editor
 
-The Go editor uses `/api/v1/go/liberties-bank` and `/api/v1/go/board-bank` on
-the local server. “气与棋串” and “棋盘与落子” store each position and size
-as an individual SGF file in `web/go/academy`, with lesson text and references
-in their respective bank indexes.
+The Go editor uses `/api/v1/go/liberties-bank`, `/api/v1/go/board-bank` and
+`/api/v1/go/capture-bank` on the local server. “气与棋串”, “棋盘与落子”
+and “提子” store each position and size as an individual SGF file in
+`web/go/academy`, with lesson text and references in their respective bank
+indexes after the first save.
 One recorded line is supported per position and size. In “气与棋串”, an
 explanation can also be saved without a recorded line. Existing recorded-line
 explanations remain readable. The lesson keeps answers and practice materials
@@ -58,7 +59,7 @@ Practice examples retain their assigned numbers when other examples are removed.
 The existing operation exercises are L2; L3 is reserved for future exercises.
 Demonstration steps, narration and highlights are configured in the lesson bank,
 not through the editor.
-Editing a “气与棋串” position marks that size in `pendingTargets`; new
+Editing a “气与棋串” or “提子” position marks that size in `pendingTargets`; new
 positions mark all three sizes. The lesson does not guess an answer while the
 target is pending. Teaching configuration must be updated separately before
 removing the corresponding size from `pendingTargets`.
@@ -66,6 +67,16 @@ An optional `targets` map identifies the target black stone by absolute
 zero-based row and column for each configured size, independently of the
 position's storage anchor. Existing entries without it retain their original
 anchor-based target.
+“提子” uses a `solutions` map keyed by board size. Each configured entry holds
+absolute zero-based `target` and `move` coordinates and the captured `count`.
+The validator checks that the target is a white group with exactly that last
+liberty and that the black move captures the stated number. Pending sizes remain
+editable and cannot be used for demonstrations or answers until configured.
+An open-ended L2 exercise may use `{ "mode": "play", "target": [row, col] }`
+instead. The learner is prompted to use human-AI mode as Black; capturing the
+target white group displays and announces completion. Any recorded line is a
+possible variation rather than a fixed answer.
+Its existing quizzes retain their independent original positions.
 “清除棋盘” clears only the current size; an existing recorded line for that size
 is removed after confirmation, while the explanation and other sizes are retained.
 SGF files are immutable and content-addressed; saves publish files before
