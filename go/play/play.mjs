@@ -17,6 +17,10 @@ const komiSelect = document.getElementById('komiSelect');
 const importTurnControl = document.getElementById('importTurnControl');
 const importTurnSelect = document.getElementById('importTurnSelect');
 const importNotice = document.getElementById('importNotice');
+const bankMaterials = document.getElementById('bankMaterials');
+const bankExplanation = document.getElementById('bankExplanation');
+const bankRecordText = document.getElementById('bankRecordText');
+const bankPrepareRecord = document.getElementById('bankPrepareRecord');
 const blackCaptures = document.getElementById('blackCaptures');
 const whiteCaptures = document.getElementById('whiteCaptures');
 const moveCount = document.getElementById('moveCount');
@@ -95,22 +99,77 @@ let editingPosition = editorEmbedded;
 let editorLocked = true;
 let editorTarget = null;
 let editorGrid = null;
-let bankLessonOpen = false;
+let bankInitialPosition = null;
+let bankRecord = null;
 const deadStones = new Set();
 let finalScore = null;
 const audio = createGoBoardAudio({
   onStatus: message => { ruleNote.textContent = `${ruleNote.textContent} ${message}`; }
 });
 
-window.addEventListener('go-bank-visibility', event => {
-  bankLessonOpen = event.detail.open;
-  if (bankLessonOpen) {
-    audio.stop();
-    cancelAiWork();
-    aiAutoplay = false;
-    if (isAiTurn()) humanAiPaused = true;
+window.addEventListener('go-bank-load-position', event => {
+  if (embedded) return;
+  const { board, label, turn = BLACK, komi: recordKomi, record, explanation = '' } = event.detail;
+  let position;
+  try {
+    position = createGame(board.length, { board, turn });
+    if (recordKomi !== undefined && !KOMI_OPTIONS.includes(recordKomi)) throw new Error('棋谱贴目无效。');
+  } catch (error) {
+    ruleNote.textContent = `无法载入题库局面：${error.message}`;
+    return;
   }
+  if ((game.moves.length || game.scoring || game.finished)
+    && !window.confirm('载入题库棋局会替换当前对局及落子记录，确定继续吗？')) return;
+  audio.stop();
+  cancelAiWork();
+  aiAutoplay = false;
+  humanAiPaused = false;
+  deadStones.clear();
+  finalScore = null;
+  game = position;
+  if (recordKomi !== undefined) komi = recordKomi;
+  bankInitialPosition = { board: structuredClone(position.board), turn: position.turn, label };
+  bankRecord = record || null;
+  bankMaterials.hidden = false;
+  bankMaterials.open = false;
+  bankExplanation.textContent = explanation || '暂无解说。';
+  bankRecordText.textContent = record ? record.moves.map((move, index) =>
+    `${index + 1}. ${move.color === BLACK ? '黑' : '白'} ${move.pass ? '停着' : `${coordinateName(move.col)}${board.length - move.row}`}`
+  ).join('  ') : '暂无棋谱。';
+  bankPrepareRecord.disabled = !record;
+  mode = 'manual';
+  importNotice.hidden = false;
+  importTurnControl.hidden = false;
+  const invalid = game.board.some((row, r) => row.some((stone, c) =>
+    stone && getGroupInfo(game.board, r, c).liberties.length === 0));
+  importNotice.textContent = `已载入“${label}”的初始示意局面，${colorName(turn)}先，可修改行棋方。之前的劫争历史未知。${invalid ? ' 此局面含无气棋串，AI 结果可能不可靠。' : ''}`;
   render();
+  ruleNote.textContent = '已载入题库初始局面，可选择手动、人机或 AI-AI 对弈。';
+  event.detail.loaded = true;
+});
+
+bankPrepareRecord.addEventListener('click', () => {
+  if (!bankRecord || !bankInitialPosition) return;
+  if ((game.moves.length || game.scoring || game.finished)
+    && !window.confirm('载入棋谱会替换当前对局，确定继续吗？')) return;
+  const replay = createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn });
+  for (const move of bankRecord.moves) {
+    if (replay.turn !== move.color || !(move.pass ? passTurn(replay) : playStone(replay, move.row, move.col))) {
+      ruleNote.textContent = '棋谱包含非法着法，无法载入。';
+      return;
+    }
+  }
+  while (undoMove(replay)) {}
+  audio.stop();
+  cancelAiWork();
+  aiAutoplay = false;
+  humanAiPaused = false;
+  deadStones.clear();
+  finalScore = null;
+  mode = 'manual';
+  game = replay;
+  render();
+  ruleNote.textContent = '棋谱已载入，点击重做逐手回放；落子会替换后续棋谱。';
 });
 
 manualModeButton.addEventListener('click', () => setMode('manual'));
@@ -205,6 +264,9 @@ boardSizeSelect.addEventListener('change', () => {
   deadStones.clear();
   finalScore = null;
   game = createGame(size);
+  bankInitialPosition = null;
+  bankRecord = null;
+  bankMaterials.hidden = true;
   importNotice.hidden = true;
   importTurnControl.hidden = true;
   komi = defaultKomi(size);
@@ -239,11 +301,16 @@ importTurnSelect.addEventListener('change', () => {
   cancelAiWork();
   aiAutoplay = false;
   game = createGame(game.size, { board: game.board, turn });
+  bankRecord = null;
+  bankMaterials.hidden = true;
+  if (bankInitialPosition) bankInitialPosition = { ...bankInitialPosition, board: structuredClone(game.board), turn };
   deadStones.clear();
   finalScore = null;
   importNotice.textContent = editorEmbedded
     ? '已更改行棋方，之前的棋谱和劫历史不可用。点击“编辑摆子”返回原题目。'
-    : '已更改行棋方，之前的棋谱和劫历史不可用。请选择课程或教学内容返回。';
+    : bankInitialPosition
+      ? '已更改行棋方；当前局面成为重新开始的起点，之前的棋谱和劫历史不可用。'
+      : '已更改行棋方，之前的棋谱和劫历史不可用。请选择课程或教学内容返回。';
   render();
   ruleNote.textContent = `已改为${colorName(turn)}方行棋。`;
   if (mode === 'human-ai' && engineInitPromise) {
@@ -311,11 +378,15 @@ document.getElementById('resetButton').addEventListener('click', () => {
   humanAiPaused = false;
   deadStones.clear();
   finalScore = null;
-  game = createGame(game.size);
-  importNotice.hidden = true;
-  importTurnControl.hidden = true;
+  game = bankInitialPosition
+    ? createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn })
+    : createGame(game.size);
+  importNotice.hidden = !bankInitialPosition;
+  importTurnControl.hidden = !bankInitialPosition;
   render();
-  ruleNote.textContent = `已重新开始 ${game.size} 路棋局，黑棋先行。`;
+  ruleNote.textContent = bankInitialPosition
+    ? `已恢复“${bankInitialPosition.label}”的起始局面。`
+    : `已重新开始 ${game.size} 路棋局，黑棋先行。`;
   if (!embedded) maybeRequestAiMove();
 });
 
@@ -460,7 +531,7 @@ function selectedLimits() {
 }
 
 function maybeRequestAiMove() {
-  if (bankLessonOpen || !embeddedActive || !isAiControlledTurn() || !engineReady || cancelActiveAiRequest || humanAiPaused) return;
+  if (!embeddedActive || !isAiControlledTurn() || !engineReady || cancelActiveAiRequest || humanAiPaused) return;
   const { token, signal } = beginAiRequest('move');
   const key = positionKey;
   ruleNote.textContent = '本地 AI 正在思考…';
@@ -525,7 +596,7 @@ function syncAnalysisPosition() {
 }
 
 function maybeRequestPositionAnalysis() {
-  if (embedded || bankLessonOpen || mode === 'manual' || !engineReady || game.scoring || game.finished
+  if (embedded || mode === 'manual' || !engineReady || game.scoring || game.finished
     || isAiControlledTurn() || cancelActiveAiRequest || currentAnalysis || analysisError) return;
   const key = positionKey;
   const { token, signal } = beginAiRequest('review');
@@ -860,6 +931,11 @@ if (embedded) {
       } catch (error) {
         window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
       }
+    } else if (editorEmbedded && event.data?.type === 'go-editor-request-record' && embeddedActive && !editingPosition) {
+      const initial = game.history[0] || game;
+      window.parent.postMessage({
+        type: 'go-editor-record', initial, moves: game.moves, komi, recordSize: game.size
+      }, window.location.origin);
     } else if (event.data?.type === 'go-play-position' && ['manual', 'human-ai', 'ai-ai'].includes(event.data.mode)) {
       const position = event.data.game;
       try {

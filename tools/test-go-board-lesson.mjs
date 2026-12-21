@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { createBoardLesson } from '../go/academy/board-lesson.mjs';
+import metadata from '../go/academy/board-bank.mjs';
+import { validateBoardBank } from '../go/academy/board-schema.mjs';
+import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 
 class Element {
   constructor() {
@@ -13,6 +16,7 @@ class Element {
     this.classList = {
       add: (...names) => names.forEach(name => classes.add(name)),
       remove: (...names) => names.forEach(name => classes.delete(name)),
+      toggle: (name, force) => force ? classes.add(name) : classes.delete(name),
       contains: name => classes.has(name)
     };
   }
@@ -31,7 +35,7 @@ const ids = Object.fromEntries([
   'boardQuizzes', 'boardPracticePrompt', 'boardQuestion'
 ].map(id => [id, new Element()]));
 const controls = ids.boardLessonControls;
-const actions = Object.fromEntries(['play', 'voice', 'previous', 'next'].map(action => [action, new Element()]));
+const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
 for (const [action, button] of Object.entries(actions)) button.dataset.action = action;
 const volume = { value: '80' };
 const speed = { value: '5' };
@@ -56,13 +60,31 @@ globalThis.document = {
   createElement: () => new Element()
 };
 const spoken = [];
+let now = 0;
+let nextTimer = 0;
+const timers = new Map();
+function advance(milliseconds) {
+  const end = now + milliseconds;
+  while (true) {
+    const next = [...timers].filter(([, timer]) => timer.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+    if (!next) break;
+    timers.delete(next[0]);
+    now = next[1].at;
+    next[1].callback();
+  }
+  now = end;
+}
 globalThis.window = {
   speechSynthesis: {
     cancel() {},
     speak(utterance) { spoken.push(utterance); }
   },
-  setTimeout,
-  clearTimeout
+  setTimeout(callback, delay) {
+    const id = ++nextTimer;
+    timers.set(id, { callback, at: now + delay });
+    return id;
+  },
+  clearTimeout(id) { timers.delete(id); }
 };
 globalThis.SpeechSynthesisUtterance = class {
   constructor(text) { this.text = text; }
@@ -71,8 +93,9 @@ window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
 
 let board;
 let feedback;
+const drawings = [];
 const lesson = createBoardLesson({
-  setBoard: state => { board = state; },
+  setBoard: state => { board = state; drawings.push(state); },
   setFeedback: (text, state) => { feedback = { text, state }; }
 });
 function control(button) {
@@ -85,79 +108,228 @@ assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.equal(ids.boardDemos.children[0].attributes['aria-pressed'], 'false');
 assert.deepEqual(
-  ids.boardDemos.children.slice(0, 3).map(button => button.textContent),
-  ['认识棋盘的线和点', '棋盘、边和角', '认识棋盘坐标']
+  ids.boardDemos.children.map(button => button.textContent),
+  ['01 认识棋盘', '02 认识坐标', '03 棋盘种类', '04 走棋规则']
 );
+assert.equal(ids.boardPractices.children[0].textContent, '01 落子练习');
+assert.equal(ids.boardQuizzes.children[0].textContent, '01 棋子落在哪里');
 ids.boardDemos.children[0].click();
 assert.match(spoken.at(-1).text, /叫横线/);
-assert.equal(board.highlights.horizontal, 4);
+assert.equal(board.highlights.horizontal, 0);
+drawings.length = 0;
+advance(4201);
+assert.deepEqual(drawings.map(state => state.highlights.horizontal), [1, 2, 3, 4, 5, 6, 7, 8]);
 control(actions.next);
-assert.equal(board.highlights.vertical, 4);
+assert.equal(board.highlights.vertical, 0);
+drawings.length = 0;
+advance(4201);
+assert.deepEqual(drawings.map(state => state.highlights.vertical).filter(line => line !== null), [1, 2, 3, 4, 5, 6, 7, 8]);
+assert.equal(board.highlights.grid, true);
+drawings.length = 0;
+advance(2800);
+assert.deepEqual(drawings.map(state => state.highlights.grid), [false, true, false, true, false, true, false, true]);
 control(actions.next);
 assert.equal(board.highlights.border, true);
+assert.doesNotMatch(feedback.text, /交叉点/);
+drawings.length = 0;
+advance(2800);
+assert.deepEqual(drawings.map(state => state.highlights.border), [false, true, false, true, false, true, false, true]);
 control(actions.next);
-assert.deepEqual([...board.highlights.intersections], ['4,4']);
+assert.equal(board.highlights.intersections.size, 81);
+assert.match(feedback.text, /相交的位置叫交叉点/);
+drawings.length = 0;
+advance(2800);
+assert.deepEqual(drawings.map(state => state.highlights.intersections.size), [0, 81, 0, 81, 0, 81, 0, 81]);
+control(actions.next);
+assert.match(feedback.text, /边框上的交叉点也可以落子/);
+assert.equal(board.highlights.intersections.size, 32);
+assert.equal(board.highlights.intersections.has('0,0'), true);
+assert.equal(board.highlights.intersections.has('4,4'), false);
+assert.equal(board.highlights.border, true);
+drawings.length = 0;
+advance(2800);
+assert.deepEqual(drawings.map(state => state.highlights.intersections.size), [0, 32, 0, 32, 0, 32, 0, 32]);
 
 ids.boardDemos.children[1].click();
-control(actions.next);
-assert.match(spoken.at(-1).text, /E5/);
-ids.boardDemos.children[2].click();
 assert.match(spoken.at(-1).text, /E5/);
 assert.equal(board.board[4][4], 'B');
+assert.deepEqual([...board.highlights.coordinateColumns], [4]);
+assert.deepEqual([...board.highlights.coordinateRows], []);
+advance(250);
+assert.equal(board.highlights.coordinateColumns.size, 0);
+advance(1250);
+assert.deepEqual([...board.highlights.coordinateRows], [4]);
+assert.equal(board.highlights.coordinateColumns.size, 0);
+advance(1500);
 assert.deepEqual([...board.highlights.coordinates], ['4,4']);
 control(actions.next);
 assert.match(spoken.at(-1).text, /A9.*J1/);
+assert.deepEqual([...board.highlights.coordinateColumns], [0]);
+assert.deepEqual([...board.highlights.intersections], ['0,0']);
+advance(3000);
+assert.deepEqual([...board.highlights.coordinateColumns], [8]);
+assert.deepEqual([...board.highlights.intersections], ['8,8']);
+advance(3000);
 assert.deepEqual([...board.highlights.coordinates], ['0,0', '8,8']);
 control(actions.next);
-assert.match(spoken.at(-1).text, /E5.*E9/);
+assert.match(spoken.at(-1).text, /边上的交叉点.*E9/);
+assert.deepEqual([...board.highlights.coordinateColumns], [4]);
+advance(1500);
+assert.deepEqual([...board.highlights.coordinateRows], [0]);
+for (const [sizeIndex, lines] of [[0, [2, 4, 6]], [1, [3, 6, 9]], [2, [3, 9, 15]]]) {
+  if (sizeIndex > 0) {
+    control(sizeButtons[sizeIndex]);
+    ids.boardDemos.children[1].click();
+    assert.deepEqual([...board.highlights.coordinateColumns], [lines[1]]);
+    advance(1500);
+    assert.deepEqual([...board.highlights.coordinateRows], [lines[1]]);
+    control(actions.next);
+    assert.deepEqual([...board.highlights.coordinateColumns], [0]);
+    advance(3000);
+    assert.deepEqual([...board.highlights.coordinateColumns], [sizeButtons[sizeIndex].dataset.boardSize - 1]);
+    control(actions.next);
+  }
+  control(actions.next);
+  assert.match(spoken.at(-1).text, /星是棋盘上的标记点/);
+  assert.deepEqual(board.highlights.intersections, new Set(lines.flatMap(row => lines.map(col => `${row},${col}`))));
+  assert.equal(board.board.flat().filter(Boolean).length, 0);
+  drawings.length = 0;
+  advance(2800);
+  assert.deepEqual(drawings.map(state => state.highlights.intersections.size), [0, 9, 0, 9, 0, 9, 0, 9]);
+}
+assert.equal(actions.next.disabled, true);
+
+control(sizeButtons[0]);
+ids.boardDemos.children[1].click();
+spoken.at(-1).onend();
+advance(2999);
+assert.match(feedback.text, /^1 \/ 4/);
+advance(901);
+assert.match(feedback.text, /^2 \/ 4/);
+control(actions.play);
+const pausedCoordinateBoard = board;
+advance(6000);
+assert.equal(board, pausedCoordinateBoard);
+
+ids.boardDemos.children[2].click();
+assert.equal(board.size, 9);
+assert.match(spoken.at(-1).text, /九路棋盘/);
+assert.equal(controls.classList.contains('is-highlighting-size'), true);
+spoken.at(-1).onend();
+advance(1999);
+assert.equal(board.size, 9);
+advance(901);
+assert.equal(board.size, 13);
+assert.match(spoken.at(-1).text, /十三路棋盘/);
+assert.equal(sizeButtons[1].attributes['aria-pressed'], 'true');
+spoken.at(-1).onend();
+advance(2900);
+assert.equal(board.size, 19);
+assert.match(spoken.at(-1).text, /十九路棋盘/);
+assert.equal(sizeButtons[2].attributes['aria-pressed'], 'true');
+const speechCount = spoken.length;
+control(sizeButtons[0]);
+assert.equal(board.size, 9);
+assert.match(feedback.text, /^3 \/ 3/);
+assert.equal(spoken.length, speechCount);
+assert.equal(controls.classList.contains('is-highlighting-size'), false);
+advance(5000);
+assert.equal(board.size, 9);
+
+ids.boardDemos.children[3].click();
+assert.match(spoken.at(-1).text, /黑方先下/);
+control(actions.next);
+assert.equal(board.board[4][4], 'B');
+control(actions.next);
+assert.equal(board.board[3][4], 'W');
+assert.match(spoken.at(-1).text, /E6.*E5/);
+control(actions.next);
+assert.equal(board.board[4][5], 'B');
+assert.match(spoken.at(-1).text, /F5.*不会移动/);
+assert.equal(actions.next.disabled, true);
 
 ids.boardPractices.children[0].click();
-assert.equal(ids.boardPractices.children[0].textContent, 'E5');
-assert.equal(ids.boardPracticePrompt.textContent, '请在 E5 落下一颗黑棋。');
-lesson.handlePoint(0, 0);
-assert.equal(board.incorrect, '0,0');
-assert.equal(feedback.state, 'error');
-assert.match(feedback.text, /E5/);
-lesson.handlePoint(4, 4);
-assert.equal(board.board[4][4], 'B');
-assert.equal(board.turn, 'W');
-assert.equal(board.game.turn, 'W');
-assert.equal(board.game.moves.length, 1);
-assert.equal(feedback.state, 'success');
+assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
+assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
+assert.match(spoken.at(-1).text, /请黑方在角部星位落子/);
+const practiceSpeechCount = spoken.length;
+control(sizeButtons[1]);
+assert.equal(board.size, 13);
+assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手.*角部星位/);
+assert.equal(spoken.length, practiceSpeechCount);
+for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
+  control(sizeButtons[sizeIndex]);
+  const middle = Math.floor(size / 2);
+  const high = size - 1 - low;
+  const last = size - 1;
+  const moves = [
+    [high, high, '角部星位'], [low, high, '角部星位'], [high, low, '角部星位'], [low, low, '角部星位'],
+    [middle, high, '左右星位'], [middle, low, '左右星位'],
+    [high, middle, '上下星位'], [low, middle, '上下星位'], [middle, middle, '中央星位'],
+    [last, last, '四个角'], [0, last, '四个角'], [last, 0, '四个角'], [0, 0, '四个角'],
+    [middle, last, '左右边'], [middle, 0, '左右边'], [last, middle, '上下边'], [0, middle, '上下边']
+  ];
+  lesson.handlePoint(middle, middle);
+  assert.equal(feedback.state, 'error');
+  assert.equal(board.game.moves.length, 0);
+  assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
+  for (const [index, [row, col, label]] of moves.entries()) {
+    assert.match(ids.boardPracticePrompt.textContent, new RegExp(`第 ${index + 1}/17 手.*${label}`));
+    if (index === 1 || index === 14) {
+      const wrong = index === 1 ? moves[0] : [middle + 1, last];
+      lesson.handlePoint(wrong[0], wrong[1]);
+      assert.equal(feedback.state, 'error');
+      assert.equal(board.game.moves.length, index);
+    }
+    const color = index % 2 ? 'W' : 'B';
+    lesson.handlePoint(row, col);
+    assert.equal(board.board[row][col], color);
+    assert.equal(board.game.moves.length, index + 1);
+    assert.equal(board.turn, color === 'B' ? 'W' : 'B');
+    assert.deepEqual(board.selected, new Set([`${row},${col}`]));
+    assert.equal(feedback.state, 'success');
+    assert.match(feedback.text, new RegExp(`${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`));
+    assert.match(spoken.at(-1).text, new RegExp(`${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`));
+    assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
+  }
+  assert.match(feedback.text, /练习完成/);
+  lesson.handlePoint(middle, middle);
+  assert.equal(board.game.moves.length, 17);
+  assert.match(feedback.text, /已完成/);
+  control(actions.reset);
+  assert.equal(board.game.moves.length, 0);
+  assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
+}
 
-ids.boardPractices.children[3].click();
-assert.match(ids.boardPracticePrompt.textContent, /E5、E9、J5、A1/);
-lesson.handlePoint(4, 4);
-assert.equal(board.turn, 'W');
-lesson.handlePoint(0, 4);
-assert.equal(board.turn, 'B');
-lesson.handlePoint(4, 8);
-assert.equal(board.turn, 'W');
-lesson.handlePoint(8, 0);
-assert.equal(board.game.history.length, 4);
-assert.match(feedback.text, /完成啦/);
-
+control(sizeButtons[0]);
 ids.boardQuizzes.children[0].click();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
+assert.match(spoken.at(-1).text, /围棋棋子应该落在哪里.*E5/);
+assert.match(spoken.at(-1).text, /选项1：横线与竖线的交叉点.*选项2：方格的中间.*选项3：棋盘边框外面/);
 const wrongAnswer = ids.boardQuestion.children[2];
 wrongAnswer.click();
 assert.equal(feedback.state, 'error');
+assert.match(spoken.at(-1).text, /再想一想/);
 assert.equal(board.board[4][4], 'B');
 assert.equal(wrongAnswer.classList.contains('answer-incorrect'), true);
 ids.boardQuestion.children[1].click();
 assert.equal(feedback.state, 'success');
+assert.match(spoken.at(-1).text, /答对了/);
 assert.equal(ids.boardQuestion.children[1].disabled, true);
 
+const quizSpeechCount = spoken.length;
 control(sizeButtons[1]);
 assert.equal(board.size, 13);
-ids.boardPractices.children[1].click();
-assert.equal(ids.boardPractices.children[1].textContent, 'G13');
-assert.equal(ids.boardPracticePrompt.textContent, '请在 G13 落下一颗黑棋。');
-lesson.handlePoint(0, 6);
-assert.equal(board.board[0][6], 'B');
-assert.equal(board.size, 13);
+assert.equal(spoken.length, quizSpeechCount);
+control(actions.voice);
+ids.boardQuizzes.children[1].click();
+assert.equal(spoken.length, quizSpeechCount);
+ids.boardQuestion.children[2].click();
+assert.equal(spoken.length, quizSpeechCount);
+control(actions.voice);
 ids.boardQuizzes.children[3].click();
 assert.match(ids.boardQuestion.children[0].textContent, /标准围棋棋盘/);
+assert.match(spoken.at(-1).text, /正式比赛的标准围棋棋盘是几路.*选项1：9路.*选项3：19路/);
 ids.boardQuestion.children[1].click();
 assert.equal(feedback.state, 'error');
 assert.equal(board.size, 19);
@@ -167,11 +339,122 @@ ids.boardQuestion.children[3].click();
 assert.equal(feedback.state, 'success');
 assert.equal(sizeButtons[2].attributes['aria-pressed'], 'true');
 ids.boardPractices.children[0].click();
-assert.equal(ids.boardPractices.children[0].textContent, 'K10');
-assert.match(ids.boardPracticePrompt.textContent, /K10/);
-lesson.handlePoint(9, 9);
-assert.equal(board.board[9][9], 'B');
-assert.match(feedback.text, /K10/);
+assert.match(ids.boardPracticePrompt.textContent, /角部星位/);
+lesson.handlePoint(3, 3);
+assert.equal(board.board[3][3], 'B');
+assert.match(feedback.text, /D16/);
 lesson.leave();
+
+lesson.enter();
+ids.boardDemos.children[0].click();
+spoken.at(-1).onend();
+advance(4199);
+assert.match(feedback.text, /^1 \/ 5/);
+advance(911);
+assert.match(feedback.text, /^2 \/ 5/);
+control(actions.play);
+const pausedBoard = board;
+advance(5000);
+assert.equal(board, pausedBoard);
+for (const [sizeIndex, expectedSize] of [[1, 13], [2, 19]]) {
+  control(sizeButtons[sizeIndex]);
+  assert.equal(board.size, expectedSize);
+  ids.boardDemos.children[0].click();
+  drawings.length = 0;
+  advance(4201);
+  assert.deepEqual(drawings.map(state => state.highlights.horizontal),
+    Array.from({ length: expectedSize - 1 }, (_, index) => index + 1));
+  control(actions.next);
+  drawings.length = 0;
+  advance(4201);
+  assert.deepEqual(drawings.map(state => state.highlights.vertical).filter(line => line !== null),
+    Array.from({ length: expectedSize - 1 }, (_, index) => index + 1));
+  assert.equal(board.highlights.grid, true);
+  drawings.length = 0;
+  advance(2800);
+  assert.deepEqual(drawings.map(state => state.highlights.grid), [false, true, false, true, false, true, false, true]);
+  control(actions.next);
+  control(actions.next);
+  assert.deepEqual(board.highlights.intersections, new Set(
+    Array.from({ length: expectedSize }, (_, row) =>
+      Array.from({ length: expectedSize }, (_, col) => `${row},${col}`)).flat()));
+  drawings.length = 0;
+  advance(2800);
+  assert.deepEqual(drawings.map(state => state.highlights.intersections.size),
+    [0, expectedSize ** 2, 0, expectedSize ** 2, 0, expectedSize ** 2, 0, expectedSize ** 2]);
+  control(actions.next);
+  const expectedBorder = Array.from({ length: expectedSize }, (_, row) =>
+    Array.from({ length: expectedSize }, (_, col) => [row, col])).flat()
+    .filter(([row, col]) => row === 0 || col === 0 || row === expectedSize - 1 || col === expectedSize - 1)
+    .map(([row, col]) => `${row},${col}`);
+  assert.deepEqual(board.highlights.intersections, new Set(expectedBorder));
+  assert.equal(board.highlights.intersections.size, 4 * (expectedSize - 1));
+}
+control(actions.voice);
+ids.boardDemos.children[0].click();
+advance(5099);
+assert.match(feedback.text, /^1 \/ 5/);
+advance(10);
+assert.match(feedback.text, /^2 \/ 5/);
+advance(7880);
+assert.match(feedback.text, /^2 \/ 5/);
+advance(20);
+assert.match(feedback.text, /^3 \/ 5/);
+ids.boardPractices.children[0].click();
+const mutedSpeechCount = spoken.length;
+lesson.handlePoint(3, 3);
+assert.equal(spoken.length, mutedSpeechCount);
+const practiceBoard = board;
+advance(6000);
+assert.equal(board, practiceBoard);
+lesson.leave();
+
+lesson.enter();
+control(actions.voice);
+ids.boardDemos.children[0].click();
+advance(6000);
+assert.match(feedback.text, /^1 \/ 5/);
+spoken.at(-1).onend();
+advance(900);
+assert.match(feedback.text, /^2 \/ 5/);
+lesson.leave();
+
+const changed = await loadStoredLibertiesBank(metadata, new URL('../go/academy/board-bank.mjs', import.meta.url), validateBoardBank);
+changed.demos[0].steps[0].positions[9] = [[-4, -4, 'W']];
+changed.demos[0].steps[0].text = '修改后的示范。';
+changed.practices[0].positions[9] = [[-4, -4, 'W']];
+changed.practices[0].prompt = '请在 {A1} 落子。';
+changed.practices[0].moves = [{ point: 'A1' }];
+const trapped = structuredClone(changed.practices[0]);
+trapped.label = '无合法落点';
+trapped.prompt = '请在中央星位落子。';
+trapped.moves = [{ region: 'center-star', count: 1 }];
+trapped.positions[9] = [[-1, 0, 'W'], [1, 0, 'W'], [0, -1, 'W'], [0, 1, 'W']];
+changed.practices.push(trapped);
+Object.keys(metadata).forEach(key => delete metadata[key]);
+Object.assign(metadata, changed);
+for (const id of ['boardDemos', 'boardPractices', 'boardQuizzes']) ids[id].replaceChildren();
+const { createBoardLesson: createModifiedLesson } = await import('../go/academy/board-lesson.mjs?modified-bank');
+const modified = createModifiedLesson({
+  setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
+modified.enter();
+ids.boardDemos.children[0].click();
+assert.equal(board.board[0][0], 'W');
+assert.match(feedback.text, /修改后的示范/);
+ids.boardPractices.children[0].click();
+assert.equal(board.board[0][0], 'W');
+assert.match(ids.boardPracticePrompt.textContent, /A1/);
+modified.handlePoint(8, 0);
+assert.equal(board.board[8][0], 'B');
+assert.match(feedback.text, /完成啦/);
+ids.boardPractices.children[1].click();
+assert.match(ids.boardPracticePrompt.textContent, /没有符合要求的合法落点/);
+modified.handlePoint(4, 4);
+assert.equal(board.game.moves.length, 0);
+assert.equal(feedback.state, 'error');
+assert.match(feedback.text, /不能落子/);
+modified.leave();
 
 console.log('Go board lesson passed: demonstrations, placement practice, turn order, quizzes and board sizes.');

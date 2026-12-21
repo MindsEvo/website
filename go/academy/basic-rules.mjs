@@ -12,6 +12,7 @@ import {
   resumeAfterScoring,
   undoMove
 } from '../core.mjs';
+import { starLines } from '../board-grid.mjs';
 import { createBoardLesson } from './board-lesson.mjs';
 import { createLibertiesLesson } from './liberties-lesson.mjs';
 import { createCaptureLesson } from './capture-lesson.mjs';
@@ -126,6 +127,7 @@ let variant = 'forbidden';
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
 let excludedLiberties = new Set();
+let libertyArrows = null;
 let incorrectPoint = null;
 let incorrectDescription = '选择错误';
 let highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
@@ -148,11 +150,12 @@ const boardLesson = createBoardLesson({
   setFeedback: showFeedback
 });
 const libertiesLesson = createLibertiesLesson({
-  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, incorrect }) {
+  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, arrows, incorrect }) {
     game = createGame(size, { board, turn });
     selectedGroup = selected;
     highlightedLiberties = liberties;
     excludedLiberties = notLiberties || new Set();
+    libertyArrows = arrows || null;
     incorrectPoint = incorrect;
     highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
     render();
@@ -338,6 +341,7 @@ function resetLesson() {
   selectedGroup = new Set();
   highlightedLiberties = new Set();
   excludedLiberties = new Set();
+  libertyArrows = null;
   incorrectPoint = null;
   incorrectDescription = '选择错误';
   turnDot.hidden = false;
@@ -506,6 +510,13 @@ function renderBoard() {
     appendLine(svg, margin, offset, 1000 - margin, offset);
     appendLine(svg, offset, margin, offset, 1000 - margin);
   }
+  if (highlightedBoardFeatures.grid) {
+    for (let index = 0; index < game.size; index += 1) {
+      const offset = margin + index * step;
+      appendFeatureLine(svg, margin, offset, 1000 - margin, offset);
+      appendFeatureLine(svg, offset, margin, offset, 1000 - margin);
+    }
+  }
   if (highlightedBoardFeatures.horizontal !== null) {
     const offset = margin + highlightedBoardFeatures.horizontal * step;
     appendFeatureLine(svg, margin, offset, 1000 - margin, offset);
@@ -527,7 +538,7 @@ function renderBoard() {
     border.setAttribute('opacity', '.78');
     svg.append(border);
   }
-  const starPoints = game.size === 9 ? [2, 4, 6] : game.size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const starPoints = starLines(game.size);
   const stars = ['board', 'liberties', 'capture', 'suicide', 'ko', 'pass', 'score', 'practice'].includes(lesson.id)
     ? starPoints.flatMap(row => starPoints.map(col => [row, col]))
     : starPoints.map(point => [point, point]);
@@ -546,11 +557,13 @@ function renderBoard() {
     highlightedCoordinateColumns.add(col);
     highlightedCoordinateRows.add(row);
   }
+  const coordinateColumns = highlightedBoardFeatures.coordinateColumns || highlightedCoordinateColumns;
+  const coordinateRows = highlightedBoardFeatures.coordinateRows || highlightedCoordinateRows;
   for (let index = 0; index < game.size; index += 1) {
     const position = `${4 + (92 * index / (game.size - 1))}%`;
     if (['board', 'liberties', 'capture', 'suicide', 'ko', 'pass', 'score', 'practice'].includes(lesson.id)) {
-      const columnClass = highlightedCoordinateColumns.has(index) ? 'is-highlighted' : '';
-      const rowClass = highlightedCoordinateRows.has(index) ? 'is-highlighted' : '';
+      const columnClass = coordinateColumns.has(index) ? 'is-highlighted' : '';
+      const rowClass = coordinateRows.has(index) ? 'is-highlighted' : '';
       addBoardCoordinate(coordinateName(index), position, '-10px', columnClass);
       addBoardCoordinate(coordinateName(index), position, 'calc(100% + 10px)', columnClass);
       addBoardCoordinate(String(game.size - index), '-10px', position, rowClass);
@@ -629,6 +642,55 @@ function renderBoard() {
       boardElement.append(button);
     }
   }
+  if (lesson.id === 'liberties' && libertyArrows) renderLibertyArrows(margin, step);
+}
+
+function renderLibertyArrows(margin, step) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElementNS(namespace, 'svg');
+  overlay.classList.add('liberty-arrow-layer');
+  overlay.setAttribute('viewBox', '0 0 1000 1000');
+  overlay.setAttribute('aria-hidden', 'true');
+  const defs = document.createElementNS(namespace, 'defs');
+  for (const [name, color] of [['green', '#087c62'], ['red', '#c83d3d']]) {
+    const marker = document.createElementNS(namespace, 'marker');
+    for (const [attribute, value] of Object.entries({
+      id: `liberty-arrow-head-${name}`, viewBox: '0 0 10 10', refX: '9', refY: '5',
+      markerWidth: '3.5', markerHeight: '3.5', orient: 'auto'
+    })) marker.setAttribute(attribute, value);
+    const head = document.createElementNS(namespace, 'path');
+    head.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    head.setAttribute('fill', color);
+    marker.append(head);
+    defs.append(marker);
+  }
+  overlay.append(defs);
+  for (const [points, name, color] of [
+    [libertyArrows.liberties, 'green', '#087c62'],
+    [libertyArrows.diagonals, 'red', '#c83d3d']
+  ]) {
+    for (const point of points) {
+      const [row, col] = point.split(',').map(Number);
+      const [fromRow, fromCol] = libertyArrows.origins.get(point);
+      const dx = col - fromCol;
+      const dy = row - fromRow;
+      const length = Math.hypot(dx, dy);
+      const start = 0.43 / length;
+      const end = 1 - 0.24 / length;
+      const arrow = document.createElementNS(namespace, 'line');
+      for (const [attribute, value] of Object.entries({
+        x1: margin + (fromCol + dx * start) * step,
+        y1: margin + (fromRow + dy * start) * step,
+        x2: margin + (fromCol + dx * end) * step,
+        y2: margin + (fromRow + dy * end) * step,
+        stroke: color, 'stroke-width': step * 0.065, 'stroke-linecap': 'round',
+        'marker-end': `url(#liberty-arrow-head-${name})`
+      })) arrow.setAttribute(attribute, value);
+      arrow.classList.add('liberty-arrow', `liberty-arrow-${name}`);
+      overlay.append(arrow);
+    }
+  }
+  boardElement.append(overlay);
 }
 
 function renderScore() {

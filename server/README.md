@@ -41,6 +41,43 @@ and `.exp.txt` files under the matching course directory. The browser never
 chooses a folder or sends an arbitrary filesystem path. Start this server before
 using “存储到题库”.
 
+## Go liberties editor
+
+The Go editor uses `/api/v1/go/liberties-bank` and `/api/v1/go/board-bank` on
+the local server. “气与棋串” and “棋盘与落子” store each position and size
+as an individual SGF file in `web/go/academy`, with lesson text and references
+in their respective bank indexes.
+One recorded line is supported per position and size. In “气与棋串”, an
+explanation can also be saved without a recorded line. Existing recorded-line
+explanations remain readable. The lesson keeps answers and practice materials
+hidden until requested, and can replay a recorded line. The play page loads the
+same materials and can prepare the line for stepwise replay with undo/redo.
+Go course quizzes narrate the question, choices and answer feedback when voice
+is enabled.
+Practice examples retain their assigned numbers when other examples are removed.
+The existing operation exercises are L2; L3 is reserved for future exercises.
+Demonstration steps, narration and highlights are configured in the lesson bank,
+not through the editor.
+Editing a “气与棋串” position marks that size in `pendingTargets`; new
+positions mark all three sizes. The lesson does not guess an answer while the
+target is pending. Teaching configuration must be updated separately before
+removing the corresponding size from `pendingTargets`.
+An optional `targets` map identifies the target black stone by absolute
+zero-based row and column for each configured size, independently of the
+position's storage anchor. Existing entries without it retain their original
+anchor-based target.
+“清除棋盘” clears only the current size; an existing recorded line for that size
+is removed after confirmation, while the explanation and other sizes are retained.
+SGF files are immutable and content-addressed; saves publish files before
+atomically replacing the versioned index. Old files are retained so existing
+readers remain valid. Back up the index and its referenced SGF files together.
+External SGF import, variations and playback within the editor are not yet supported.
+Board-lesson exercise answers use named points or coordinates valid on all three board sizes;
+recorded game lines do not replace exercise answers automatically.
+The workspace Live Server settings exclude these generated bank files to prevent
+an automatic reload from interrupting a save. Restart Live Server after changing
+the settings; reload other open pages manually to pick up saved bank changes.
+
 ## Chinese chess engine API
 
 The Chinese chess AI uses Pikafish, not the international-chess Stockfish

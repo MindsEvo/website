@@ -3055,6 +3055,20 @@ for (let quiz = 0; quiz < 7; quiz += 1) {
 }
 lessons.runStudy.leave();
 assert.deepEqual(storage, settingsBeforeRunStudy);
+for (const [kind, currentLesson] of Object.entries(lessons)) {
+  if (panels[kind].actions.voice.attributes['aria-pressed'] === 'false') control(kind, 'voice');
+  currentLesson.enter();
+  for (const quiz of ids[`${kind}Quizzes`].children) {
+    quiz.click();
+    const [question, ...answers] = ids[`${kind}Question`].children;
+    assert.equal(spoken.at(-1).text, `${question.textContent} ${answers.map((answer, index) => `选项${index + 1}：${answer.textContent}。`).join('')}`);
+  }
+  const speechCount = spoken.length;
+  control(kind, 'voice');
+  choose(kind, 'Quizzes', 0);
+  assert.equal(spoken.length, speechCount);
+  currentLesson.leave();
+}
 lessons.pattern.enter();
 assert.equal(board.size, 19);
 lessons.pattern.leave();

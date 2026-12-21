@@ -1,8 +1,17 @@
-import { BLACK, WHITE, createEmptyBoard, getGroupInfo } from '../core.mjs';
-import bank from './liberties-bank.mjs';
-import { libertyPosition } from './liberties-schema.mjs';
+import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
+import metadata from './liberties-bank.mjs';
+import { libertyPosition, libertyTarget } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
+import { quizNarration } from './quiz-narration.mjs';
 
-const { demos, practices } = bank;
+let bankError = '';
+let bank;
+try {
+  bank = await loadStoredLibertiesBank(metadata, new URL('./liberties-bank.mjs', import.meta.url));
+} catch (error) {
+  bankError = `题库加载失败：${error.message}`;
+}
 
 const quizzes = [
   { label: '气是什么', question: '哪一种点是棋子的气？', answers: ['上下左右紧挨着的空交叉点', '斜着相邻的所有点', '任何空交叉点'], correct: 0, explanation: '气必须是上下左右紧挨着棋子或棋串的空交叉点。', revealLiberties: true },
@@ -13,12 +22,23 @@ const quizzes = [
 
 const key = (row, col) => `${row},${col}`;
 
-export function createLibertiesLesson({ setBoard, setFeedback }) {
+export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank }) {
+  const { demos = [], practices = [] } = lessonBank || {};
   const content = document.getElementById('libertyContent');
   const controls = document.getElementById('libertyControls');
   const questionElement = document.getElementById('libertyQuestion');
   const examplePicker = document.getElementById('libertyExamplePicker');
   const exampleSelect = document.getElementById('libertyPracticeExample');
+  const practiceNavigation = document.getElementById('libertyPracticeNavigation');
+  const previousExercise = document.getElementById('libertyPreviousExercise');
+  const nextExercise = document.getElementById('libertyNextExercise');
+  const materials = document.getElementById('libertyMaterials');
+  const explanation = document.getElementById('libertyExplanation');
+  const showMaterials = document.getElementById('libertyShowMaterials');
+  const recordPrevious = document.getElementById('libertyRecordPrevious');
+  const recordNext = document.getElementById('libertyRecordNext');
+  const recordPlay = document.getElementById('libertyRecordPlay');
+  const recordStatus = document.getElementById('libertyRecordStatus');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -38,6 +58,9 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   let answered = false;
   let incorrect = null;
   let activeSpeech = null;
+  let recordStep = 0;
+  let recordTimer = null;
+  let recordPlaying = false;
 
   function speedRate() {
     const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
@@ -55,7 +78,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = speedRate();
-    activeSpeech = { text, kind };
+    activeSpeech = { text, kind, onError };
     utterance.onend = () => {
       if (token !== sequence) return;
       activeSpeech = null;
@@ -70,37 +93,116 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   }
 
   function position(item) {
-    return libertyPosition(item, size);
+    return { ...libertyPosition(item, size), ...libertyTarget(item, size) };
+  }
+
+  function targetGroup(item, board, row, col) {
+    return !item.pendingTargets?.includes(size) && board[row][col] === BLACK
+      ? getGroupInfo(board, row, col) : { stones: [], liberties: [] };
   }
 
   function stop() {
+    stopRecord();
+    const clearArrows = mode === 'demo' && activeSpeech?.kind === 'demo';
     playing = false;
     sequence += 1;
     if (timer !== null) window.clearTimeout(timer);
     timer = null;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     activeSpeech = null;
+    if (clearArrows) {
+      const current = demos[index].steps[step];
+      draw(current, Boolean(current.highlight));
+    }
     playButton.textContent = '▶ 播放';
   }
 
-  function draw(item, showLiberties = false, marks = new Set()) {
+  function stopRecord() {
+    recordPlaying = false;
+    if (recordTimer !== null) window.clearTimeout(recordTimer);
+    recordTimer = null;
+    recordPlay.textContent = '▶ 播放棋谱';
+  }
+
+  function currentMaterial() {
+    return mode === 'demo' ? demos[index].steps[step] : selectedPractice();
+  }
+
+  function drawRecord() {
+    const item = currentMaterial();
+    const record = item.records?.[size];
+    if (!record) return;
+    const game = createGame(size, { board: position(item).board, turn: record.turn });
+    for (const move of record.moves.slice(0, recordStep)) {
+      if (!(move.pass ? passTurn(game) : playStone(game, move.row, move.col))) throw new Error('棋谱包含非法着法。');
+    }
+    setBoard({ size, board: game.board, selected: new Set(), liberties: new Set(), notLiberties: new Set(), incorrect: null });
+    recordStatus.textContent = `棋谱 ${recordStep} / ${record.moves.length} 手`;
+    recordPrevious.disabled = recordStep === 0;
+    recordNext.disabled = recordStep === record.moves.length;
+  }
+
+  function showRecord() {
+    stop();
+    const item = currentMaterial();
+    const record = item.records?.[size];
+    materials.hidden = false;
+    explanation.textContent = libertyExplanation(item, size) || '暂无解说。';
+    recordStep = 0;
+    recordPrevious.disabled = true;
+    recordNext.disabled = !record;
+    recordPlay.disabled = !record;
+    recordStatus.textContent = record ? `棋谱 0 / ${record.moves.length} 手` : '本题暂无棋谱。';
+  }
+
+  function closeRecord() {
+    stopRecord();
+    materials.hidden = true;
+  }
+
+  function advanceRecord() {
+    const record = currentMaterial().records?.[size];
+    if (!record || recordStep >= record.moves.length) {
+      stopRecord();
+      return;
+    }
+    recordStep += 1;
+    drawRecord();
+    if (recordStep === record.moves.length) stopRecord();
+    else if (recordPlaying) recordTimer = window.setTimeout(advanceRecord, 900 / speedRate());
+  }
+
+  function draw(item, showLiberties = false, marks = new Set(), showArrows = false) {
     const { board, row, col } = position(item);
-    const group = getGroupInfo(board, row, col);
+    const group = targetGroup(item, board, row, col);
+    const liberties = showLiberties
+      ? new Set(group.liberties.sort((a, b) => a.row - b.row || a.col - b.col).map(point => key(point.row, point.col)))
+      : marks;
+    const diagonals = item.diagonals && group.stones.length
+      ? new Set([[-1, -1], [-1, 1], [1, -1], [1, 1]]
+        .map(([rowOffset, colOffset]) => key(row + rowOffset, col + colOffset))
+        .filter(point => {
+          const [rowIndex, colIndex] = point.split(',').map(Number);
+          return rowIndex >= 0 && rowIndex < size && colIndex >= 0 && colIndex < size && !board[rowIndex][colIndex];
+        }))
+      : new Set();
+    const origins = new Map();
+    if (showArrows) {
+      for (const point of liberties) {
+        const [targetRow, targetCol] = point.split(',').map(Number);
+        const stone = group.stones.find(stone => Math.abs(stone.row - targetRow) + Math.abs(stone.col - targetCol) === 1);
+        if (!stone) throw new Error('气没有相邻的棋串棋子。');
+        origins.set(point, [stone.row, stone.col]);
+      }
+      for (const point of diagonals) origins.set(point, [row, col]);
+    }
     setBoard({
       size,
       board,
       selected: new Set(group.stones.map(point => key(point.row, point.col))),
-      liberties: showLiberties
-        ? new Set(group.liberties.sort((a, b) => a.row - b.row || a.col - b.col).map(point => key(point.row, point.col)))
-        : marks,
-      notLiberties: item.diagonals
-        ? new Set([[-1, -1], [-1, 1], [1, -1], [1, 1]]
-          .map(([rowOffset, colOffset]) => key(row + rowOffset, col + colOffset))
-          .filter(point => {
-            const [rowIndex, colIndex] = point.split(',').map(Number);
-            return rowIndex >= 0 && rowIndex < size && colIndex >= 0 && colIndex < size && !board[rowIndex][colIndex];
-          }))
-        : new Set(),
+      liberties,
+      notLiberties: diagonals,
+      arrows: showArrows ? { liberties, diagonals, origins } : null,
       incorrect
     });
     return group;
@@ -119,9 +221,12 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   }
 
   function showDemo() {
+    closeRecord();
     const current = demos[index].steps[step];
-    draw(current, Boolean(current.highlight));
-    setFeedback(`${step + 1} / ${demos[index].steps.length}：${current.text}`);
+    const group = draw(current, Boolean(current.highlight));
+    setFeedback(group.stones.length
+      ? `${step + 1} / ${demos[index].steps.length}：${current.text}`
+      : '当前局面尚未配置可用的教学目标。', group.stones.length ? '' : 'error');
     updateButtons();
   }
 
@@ -142,16 +247,29 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
 
   function narrateStep() {
     const token = sequence;
-    const text = demos[index].steps[step].text;
+    const current = demos[index].steps[step];
+    const { board, row, col } = position(current);
+    if (!targetGroup(current, board, row, col).stones.length) {
+      stop();
+      return;
+    }
+    const text = current.text;
     if (!voice || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       if (voice) setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
       scheduleNext(token);
       return;
     }
-    speakText(text, 'demo', token, () => scheduleNext(token), () => {
+    draw(current, Boolean(current.highlight), new Set(), true);
+    speakText(text, 'demo', token, () => finishDemoSpeech(token), () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      scheduleNext(token);
+      finishDemoSpeech(token);
     });
+  }
+
+  function finishDemoSpeech(token) {
+    const current = demos[index].steps[step];
+    draw(current, Boolean(current.highlight));
+    scheduleNext(token);
   }
 
   function start(restartAtEnd = true) {
@@ -164,7 +282,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     narrateStep();
   }
 
-  function practiceFeedback(text, state = '') {
+  function practiceFeedback(text, state = '', spokenText = text) {
     setFeedback(text, state);
     if (!voice) return;
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -173,14 +291,18 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     }
     const token = ++sequence;
     window.speechSynthesis.cancel();
-    speakText(text, 'feedback', token, null, () => {
+    speakText(spokenText, 'feedback', token, null, () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state);
     });
   }
 
   function showPractice() {
     const group = draw(selectedPractice(), false, found);
-    practiceFeedback(`请点击黑棋串所有的气。已找到 ${found.size} 口，共有 ${group.liberties.length} 口。`);
+    if (!group.stones.length || !group.liberties.length) {
+      practiceFeedback('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');
+    } else {
+      practiceFeedback(`请点击黑棋串所有的气。已找到 ${found.size} 口，共有 ${group.liberties.length} 口。`, '', '请点击黑棋串所有的气。');
+    }
     updateButtons();
   }
 
@@ -190,16 +312,19 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   }
 
   function renderPracticeExamples() {
-    const examples = mode === 'practice' ? practices[index].examples || [] : [];
-    examplePicker.hidden = mode !== 'practice' || !examples.length;
+    const examples = mode === 'practice' ? practices[index].examples || [practices[index]] : [];
+    examplePicker.hidden = mode !== 'practice';
+    practiceNavigation.hidden = mode !== 'practice';
     exampleSelect.replaceChildren();
     examples.forEach((example, exampleNumber) => {
       const option = document.createElement('option');
       option.value = String(exampleNumber);
-      option.textContent = example.label;
+      option.textContent = libertyExerciseName(practices[index].label, exampleNumber, 'L2', example.number);
       exampleSelect.append(option);
     });
     if (examples.length) exampleSelect.value = String(exampleIndex);
+    previousExercise.disabled = exampleIndex === 0;
+    nextExercise.disabled = exampleIndex >= examples.length - 1;
   }
 
   function showQuiz() {
@@ -237,12 +362,13 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
       });
       questionElement.append(button);
     }
-    setFeedback('请选择一个答案。');
+    practiceFeedback('请选择一个答案。', '', quizNarration(question.textContent, quiz.answers));
     updateButtons();
   }
 
   function select(nextMode, nextIndex, nextExampleIndex = 0) {
     stop();
+    closeRecord();
     mode = nextMode;
     index = nextIndex;
     exampleIndex = nextExampleIndex;
@@ -250,6 +376,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     found = new Set();
     answered = false;
     incorrect = null;
+    showMaterials.hidden = mode !== 'demo';
     questionElement.replaceChildren();
     if (mode === 'none') {
       renderPracticeExamples();
@@ -275,7 +402,7 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = item.label;
+      button.textContent = `${String(itemIndex + 1).padStart(2, '0')} ${item.label}`;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
       button.addEventListener('click', () => select(itemMode, itemIndex));
@@ -317,11 +444,28 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
 
   exampleSelect.addEventListener('change', () => {
     if (mode !== 'practice') return;
-    exampleIndex = Number(exampleSelect.value);
-    found = new Set();
-    answered = false;
-    incorrect = null;
-    showPractice();
+    select('practice', index, Number(exampleSelect.value));
+  });
+  previousExercise.addEventListener('click', () => {
+    if (mode === 'practice' && exampleIndex > 0) select('practice', index, exampleIndex - 1);
+  });
+  nextExercise.addEventListener('click', () => {
+    if (mode === 'practice' && exampleIndex < (practices[index].examples?.length || 1) - 1) select('practice', index, exampleIndex + 1);
+  });
+  showMaterials.addEventListener('click', showRecord);
+  recordPrevious.addEventListener('click', () => {
+    stopRecord();
+    if (recordStep > 0) { recordStep -= 1; drawRecord(); }
+  });
+  recordNext.addEventListener('click', () => { stopRecord(); advanceRecord(); });
+  recordPlay.addEventListener('click', () => {
+    if (recordPlaying) { stopRecord(); return; }
+    const record = currentMaterial().records?.[size];
+    if (!record) return;
+    if (recordStep === record.moves.length) recordStep = 0;
+    recordPlaying = true;
+    recordPlay.textContent = 'Ⅱ 暂停棋谱';
+    advanceRecord();
   });
 
   content.addEventListener('click', event => {
@@ -332,13 +476,20 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
       return;
     }
     const { board, row, col } = position(selectedPractice());
-    const liberties = getGroupInfo(board, row, col).liberties;
+    const group = targetGroup(selectedPractice(), board, row, col);
+    if (!group.stones.length || !group.liberties.length) {
+      if (action === 'answer') showRecord();
+      practiceFeedback('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');
+      return;
+    }
+    const liberties = group.liberties;
     if (action === 'hint') {
       practiceFeedback(practices[index].hint);
     } else if (action === 'answer') {
       answered = true;
       incorrect = null;
       draw(selectedPractice(), true);
+      showRecord();
       practiceFeedback(`绿色数字都是气，共 ${liberties.length} 口。点击重置可以再试一次。`);
     }
   });
@@ -346,19 +497,17 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
   speed.addEventListener('input', () => {
     updateSpeedValue();
     if (!activeSpeech) return;
-    const { text, kind } = activeSpeech;
+    const { text, kind, onError } = activeSpeech;
     const token = ++sequence;
     window.speechSynthesis.cancel();
     activeSpeech = null;
     if (kind === 'demo' && playing) {
-      speakText(text, kind, token, () => scheduleNext(token), () => {
+      speakText(text, kind, token, () => finishDemoSpeech(token), () => {
         setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-        scheduleNext(token);
+        finishDemoSpeech(token);
       });
     } else if (kind === 'feedback' && voice) {
-      speakText(text, kind, token, null, () => {
-        setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      });
+      speakText(text, kind, token, null, onError);
     }
   });
   updateSpeedValue();
@@ -367,12 +516,18 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
     enter() {
       size = 9;
       select('none', 0);
+      if (bankError) setFeedback(bankError, 'error');
     },
-    leave: stop,
+    leave() { stop(); closeRecord(); },
     handlePoint(row, col) {
       if (mode !== 'practice' || answered) return;
       const { board, row: targetRow, col: targetCol } = position(selectedPractice());
-      const liberties = getGroupInfo(board, targetRow, targetCol).liberties;
+      const group = targetGroup(selectedPractice(), board, targetRow, targetCol);
+      if (!group.stones.length || !group.liberties.length) {
+        practiceFeedback('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');
+        return;
+      }
+      const liberties = group.liberties;
       const point = key(row, col);
       if (!liberties.some(liberty => key(liberty.row, liberty.col) === point)) {
         incorrect = point;
@@ -390,7 +545,11 @@ export function createLibertiesLesson({ setBoard, setFeedback }) {
       found.add(point);
       draw(selectedPractice(), false, found);
       const complete = found.size === liberties.length;
-      practiceFeedback(complete ? `太棒了！你找到了全部 ${liberties.length} 口气。` : `找到了！已找到 ${found.size} 口，共有 ${liberties.length} 口气。`, 'success');
+      practiceFeedback(
+        complete ? `太棒了！你找到了全部 ${liberties.length} 口气。` : `找到了！已找到 ${found.size} 口，共有 ${liberties.length} 口气。`,
+        'success',
+        complete ? '太棒了！你找到了全部的气。' : '找到了！再找找其他的气。'
+      );
     }
   };
 }

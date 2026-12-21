@@ -114,6 +114,7 @@ assert.match(feedback.text, /参考答案/);
 assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
 
 ids.passQuizzes.children[1].click();
+assert.match(spoken.at(-1).text, /连续停着次数怎样变化.*E5.*选项1：清零.*选项2：仍然算一次/);
 assert.equal(board.highlights.intersections.has('4,4'), true);
 ids.passQuestion.children[2].click();
 assert.equal(feedback.state, 'error');

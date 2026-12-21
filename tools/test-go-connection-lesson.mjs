@@ -117,6 +117,10 @@ spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 lesson.leave();
 assert.equal(timers.size, 0);
+ids.connectionQuizzes.children[0].click();
+assert.ok(spoken.at(-1).text.startsWith(ids.connectionQuestion.children[0].textContent));
+assert.ok(spoken.at(-1).text.includes(`选项1：${ids.connectionQuestion.children[1].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项2：${ids.connectionQuestion.children[2].textContent}`));
 control('voice');
 
 const solutions = [[[0, 0]], [[0, 0]], [[0, 1], [1, 0]], [[1, 0]], [[0, 0]]];

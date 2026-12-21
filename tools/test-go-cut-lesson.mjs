@@ -97,6 +97,10 @@ spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 lesson.leave();
 assert.equal(timers.size, 0);
+ids.cutQuizzes.children[0].click();
+assert.ok(spoken.at(-1).text.startsWith(ids.cutQuestion.children[0].textContent));
+assert.ok(spoken.at(-1).text.includes(`选项1：${ids.cutQuestion.children[1].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项2：${ids.cutQuestion.children[2].textContent}`));
 control('voice');
 
 for (const size of [9, 13, 19]) {

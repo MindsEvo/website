@@ -823,6 +823,13 @@ assert.match(feedback.text, zeroKomi.winner ? /方胜/ : /双方和棋/);
 closingChangeKomi(7.5);
 closingControl('next');
 assert.match(ids.closingStudySummary.textContent, /白方加 7\.5 目/);
+closingControl('voice');
+for (const quiz of ids.closingStudyQuizzes.children) {
+  quiz.click();
+  const [question, ...answers] = ids.closingStudyQuestion.children;
+  assert.equal(spoken.at(-1).text, `${question.textContent} ${answers.map((answer, index) => `选项${index + 1}：${answer.textContent}。`).join('')}`);
+}
+closingControl('voice');
 closingLesson.leave();
 closingLesson.enter();
 assert.equal(board.size, 19);

@@ -98,6 +98,7 @@ help('hint');
 assert.match(spoken.at(-1).text, /提走白棋/);
 
 ids.suicideQuizzes.children[3].click();
+assert.match(spoken.at(-1).text, /轮到黑方.*E5.*选项1：可以.*选项2：不能/);
 assert.equal(board.highlights.intersections.has('4,4'), true);
 ids.suicideQuestion.children[2].click();
 assert.equal(feedback.state, 'error');

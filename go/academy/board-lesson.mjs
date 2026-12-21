@@ -1,90 +1,19 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+import { starLines } from '../board-grid.mjs';
+import metadata from './board-bank.mjs';
+import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { quizNarration } from './quiz-narration.mjs';
 
-const demos = [
-  {
-    label: '认识棋盘的线和点',
-    steps: [
-      { stones: [], highlights: { horizontal: 'middle' }, text: '先看横线：棋盘上从左向右延伸的线叫横线。' },
-      { stones: [], highlights: { vertical: 'middle' }, text: '从上向下延伸的线叫竖线。横线和竖线组成棋盘的网格。' },
-      { stones: [], highlights: { border: true }, text: '棋盘最外侧的线围成边框。边框上的交叉点也可以落子。' },
-      { stones: [], highlights: { intersections: ['center'] }, text: '横线和竖线相交的位置叫交叉点，围棋棋子就落在交叉点上。' }
-    ]
-  },
-  {
-    label: '棋盘、边和角',
-    steps: [
-      { stones: [], text: '棋盘由横线和竖线组成，线与线相交的地方叫交叉点，棋子落在交叉点上。' },
-      { stones: [['center', BLACK]], selected: 'center', turn: WHITE, text: '黑棋落在中央交叉点 {center}。' },
-      { stones: [['center', BLACK], ['top', WHITE]], selected: 'top', turn: BLACK, text: '白棋落在上边中间的交叉点 {top}；边外没有交叉点。' },
-      { stones: [['center', BLACK], ['top', WHITE], ['corner', BLACK]], selected: 'corner', turn: WHITE, text: '黑棋落在左上角的交叉点 {corner}。' }
-    ]
-  },
-  {
-    label: '认识棋盘坐标',
-    steps: [
-      {
-        stones: [['center', BLACK]],
-        selected: 'center',
-        highlights: { coordinates: ['center'], intersections: ['center'] },
-        text: '每个交叉点都能用坐标表示：先读横向字母，再读纵向数字。中央的黑棋在 {center}。'
-      },
-      {
-        stones: [['corner', WHITE], ['bottomRight', BLACK]],
-        selected: 'corner',
-        highlights: { coordinates: ['corner', 'bottomRight'], intersections: ['corner', 'bottomRight'] },
-        text: '字母从左向右，数字从下向上增加。左上角白棋在 {corner}，右下角黑棋在 {bottomRight}。围棋坐标字母跳过 I，避免与数字 1 混淆。'
-      },
-      {
-        stones: [['center', BLACK], ['top', WHITE]],
-        selected: 'top',
-        highlights: { coordinates: ['center', 'top'], intersections: ['center', 'top'] },
-        text: '描述棋子位置时，使用“字母加数字”坐标。例如黑棋在 {center}，白棋在 {top}。'
-      }
-    ]
-  },
-  {
-    label: '比赛与练习棋盘',
-    steps: [
-      {
-        stones: [],
-        text: '正式比赛的标准棋盘是十九路。本系统提供九路、十三路和十九路棋盘，建议从九路开始，熟悉后逐步过渡到十三路和十九路。可以使用棋盘下方的选项切换棋盘大小。'
-      }
-    ]
-  },
-  {
-    label: '黑白轮流落子',
-    steps: [
-      { stones: [], text: '一盘棋开始时由黑方先下。' },
-      { stones: [['center', BLACK]], selected: 'center', turn: WHITE, text: '黑方先在 {center} 落下一子，接下来轮到白方。' },
-      { stones: [['center', BLACK], ['top', WHITE]], selected: 'top', turn: BLACK, text: '白方在 {top} 落下一子后，再轮到黑方。' },
-      { stones: [['center', BLACK], ['top', WHITE], ['right', BLACK]], selected: 'right', turn: WHITE, text: '黑方在 {right} 落子。双方每次轮流落一子，黑白交替行棋。' }
-    ]
-  },
-  {
-    label: '落子后不移动',
-    steps: [
-      { stones: [['center', BLACK]], selected: 'center', turn: WHITE, text: '黑棋落在 {center}。' },
-      { stones: [['center', BLACK], ['top', WHITE]], selected: 'top', turn: BLACK, text: '白棋落在 {top}，先前的黑棋仍留在 {center}。' },
-      { stones: [['center', BLACK], ['top', WHITE], ['corner', BLACK]], selected: 'corner', turn: WHITE, text: '黑棋再落在 {corner}；前两颗棋子仍在 {center} 和 {top}，不会移动。' }
-    ]
-  }
-];
-
-const practices = [
-  { label: '{center}', prompt: '请在 {center} 落下一颗黑棋。', moves: [{ point: 'center' }] },
-  { label: '{top}', prompt: '请在 {top} 落下一颗黑棋。', moves: [{ point: 'top' }] },
-  { label: '{corner}', prompt: '请在 {corner} 落下一颗黑棋。', moves: [{ point: 'corner' }] },
-  {
-    label: '四手坐标练习',
-    prompt: '请按顺序在 {center}、{top}、{right}、{bottomLeft} 落子，完成四手并观察黑白交替。',
-    moves: [
-      { point: 'center' },
-      { point: 'top' },
-      { point: 'right' },
-      { point: 'bottomLeft' }
-    ]
-  }
-];
+let bankError = '';
+let bank;
+try {
+  bank = await loadStoredLibertiesBank(metadata, new URL('./board-bank.mjs', import.meta.url), validateBoardBank);
+} catch (error) {
+  bankError = `题库加载失败：${error.message}`;
+}
+const { demos = [], practices = [] } = bank || {};
 
 const quizzes = [
   {
@@ -124,6 +53,7 @@ const quizzes = [
 ];
 
 const key = (row, col) => `${row},${col}`;
+const numberedLabel = (index, label) => `${String(index + 1).padStart(2, '0')} ${label}`;
 
 export function createBoardLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('boardLessonContent');
@@ -144,10 +74,16 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   let index = 0;
   let step = 0;
   let practiceMove = 0;
+  let practiceCount = 0;
+  let practiceSlots = new Set();
   let game = createGame(size);
   let playing = false;
   let voice = true;
   let timer = null;
+  let animationTimer = null;
+  let animationSequence = 0;
+  let animationDone = true;
+  let narrationDone = false;
   let sequence = 0;
   let activeSpeech = null;
   let incorrect = null;
@@ -162,27 +98,20 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function point(name) {
-    const middle = Math.floor(size / 2);
-    const points = {
-      center: [middle, middle],
-      top: [0, middle],
-      corner: [0, 0],
-      right: [middle, size - 1],
-      bottom: [size - 1, middle],
-      bottomLeft: [size - 1, 0],
-      bottomRight: [size - 1, size - 1]
-    };
-    return points[name];
+    return boardPoint(name, size);
   }
 
   function coordinate(name) {
-    const files = 'ABCDEFGHJKLMNOPQRST';
     const [row, col] = point(name);
-    return `${files[col]}${size - row}`;
+    return coordinateAt(row, col);
+  }
+
+  function coordinateAt(row, col) {
+    return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
   }
 
   function resolveText(text) {
-    return text.replace(/\{([A-Za-z]+)\}/g, (_match, name) => coordinate(name));
+    return text.replace(/\{([A-Za-z0-9]+)\}/g, (_match, name) => coordinate(name));
   }
 
   function moveDescription(move) {
@@ -191,6 +120,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
 
   function selectedStones(board, selectedPoint) {
     if (!selectedPoint) return new Set();
+    if (Array.isArray(selectedPoint)) return new Set([key(...selectedPoint)]);
     const [row, col] = point(selectedPoint);
     return new Set(getGroupInfo(board, row, col).stones.map(stone => key(stone.row, stone.col)));
   }
@@ -214,14 +144,30 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     const lineIndex = (position, edgeStart, edgeEnd) => (
       position === 'middle' ? middle : position === edgeStart ? 0 : position === edgeEnd ? size - 1 : null
     );
+    const intersections = new Set();
+    if (highlights.intersections === 'all' || highlights.intersections === 'border') {
+      for (let row = 0; row < size; row += 1) {
+        for (let col = 0; col < size; col += 1) {
+          if (highlights.intersections === 'all' || row === 0 || col === 0 || row === size - 1 || col === size - 1) {
+            intersections.add(key(row, col));
+          }
+        }
+      }
+    } else if (highlights.intersections === 'stars') {
+      for (const row of starLines(size)) {
+        for (const col of starLines(size)) intersections.add(key(row, col));
+      }
+    } else {
+      for (const name of highlights.intersections || []) {
+        const [row, col] = point(name);
+        intersections.add(key(row, col));
+      }
+    }
     return {
       horizontal: lineIndex(highlights.horizontal, 'top', 'bottom'),
       vertical: lineIndex(highlights.vertical, 'left', 'right'),
       border: Boolean(highlights.border),
-      intersections: new Set((highlights.intersections || []).map(name => {
-        const [row, col] = point(name);
-        return key(row, col);
-      })),
+      intersections,
       coordinates: new Set((highlights.coordinates || []).map(name => {
         const [row, col] = point(name);
         return key(row, col);
@@ -229,11 +175,13 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     };
   }
 
-  function publishLayout(layout = {}) {
-    const board = createEmptyBoard(size);
-    for (const [name, color] of layout.stones || []) {
-      const [row, col] = point(name);
-      board[row][col] = color;
+  function publishLayout(layout = {}, highlightOverrides = {}) {
+    const board = layout.positions ? libertyPosition(layout, size).board : createEmptyBoard(size);
+    if (!layout.positions) {
+      for (const [name, color] of layout.stones || []) {
+        const [row, col] = point(name);
+        board[row][col] = color;
+      }
     }
     setBoard({
       size,
@@ -243,7 +191,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       liberties: new Set(),
       notLiberties: new Set(),
       incorrect: null,
-      highlights: resolveHighlights(layout.highlights)
+      highlights: { ...resolveHighlights(layout.highlights), ...highlightOverrides }
     });
   }
 
@@ -252,7 +200,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();
-    activeSpeech = { text, kind };
+    activeSpeech = { text, kind, onError };
     utterance.onend = () => {
       if (token !== sequence) return;
       activeSpeech = null;
@@ -266,7 +214,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     window.speechSynthesis.speak(utterance);
   }
 
-  function sayFeedback(text, state = '') {
+  function sayFeedback(text, state = '', spokenText = text) {
     setFeedback(text, state);
     if (!voice) return;
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -275,7 +223,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     }
     const token = ++sequence;
     window.speechSynthesis.cancel();
-    speech(text, 'feedback', token, null, () => {
+    speech(spokenText, 'feedback', token, null, () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state);
     });
   }
@@ -285,14 +233,20 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     sequence += 1;
     if (timer !== null) window.clearTimeout(timer);
     timer = null;
+    animationSequence += 1;
+    if (animationTimer !== null) window.clearTimeout(animationTimer);
+    animationTimer = null;
+    animationDone = true;
+    narrationDone = false;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     activeSpeech = null;
+    controls.classList.remove('is-highlighting-size');
     playButton.textContent = '▶ 播放';
   }
 
   function updateButtons() {
     practiceContainer.querySelectorAll('button').forEach((button, practiceIndex) => {
-      button.textContent = resolveText(practices[practiceIndex].label);
+      button.textContent = numberedLabel(practiceIndex, resolveText(practices[practiceIndex].label));
     });
     for (const button of content.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
@@ -307,13 +261,90 @@ export function createBoardLesson({ setBoard, setFeedback }) {
 
   function showDemo() {
     const current = demos[index].steps[step];
-    publishLayout(current);
+    if (current.boardSize !== undefined) size = current.boardSize;
+    controls.classList.toggle('is-highlighting-size', current.boardSize !== undefined);
+    const animation = current.highlights?.animation;
+    const animations = animation ? (Array.isArray(animation) ? [...animation] : [animation]) : [];
+    if (current.boardSize !== undefined) animations.push('hold-board-size');
+    narrationDone = false;
+    animationDone = !animations.length;
+    const token = ++animationSequence;
+    let animationIndex = 0;
+    const animateNext = () => {
+      if (token !== animationSequence) return;
+      const effect = animations[animationIndex++];
+      if (!effect) {
+        animationTimer = null;
+        animationDone = true;
+        scheduleNext(sequence);
+      } else if (effect === 'hold-board-size') {
+        publishLayout(current);
+        animationTimer = window.setTimeout(animateNext, 2000 / rate());
+      } else if (effect === 'blink-coordinates') {
+        const points = current.highlights.coordinates.map(point);
+        let frame = 0;
+        const advance = () => {
+          if (token !== animationSequence) return;
+          if (frame === points.length * 12) {
+            publishLayout(current);
+            animateNext();
+            return;
+          }
+          const [row, col] = points[Math.floor(frame / 12)];
+          const visible = frame % 2 === 0;
+          const column = frame % 12 < 6;
+          publishLayout(current, {
+            coordinates: new Set(),
+            coordinateColumns: new Set(visible && column ? [col] : []),
+            coordinateRows: new Set(visible && !column ? [row] : []),
+            intersections: new Set([key(row, col)])
+          });
+          frame += 1;
+          animationTimer = window.setTimeout(advance, 250 / rate());
+        };
+        advance();
+      } else if (effect === 'sweep-horizontal' || effect === 'sweep-vertical') {
+        const field = effect === 'sweep-horizontal' ? 'horizontal' : 'vertical';
+        let line = 0;
+        publishLayout(current, { [field]: line });
+        const advance = () => {
+          if (token !== animationSequence) return;
+          line += 1;
+          if (line < size) {
+            publishLayout(current, { [field]: line });
+            animationTimer = window.setTimeout(advance, 4200 / size / rate());
+          } else {
+            animateNext();
+          }
+        };
+        animationTimer = window.setTimeout(advance, 4200 / size / rate());
+      } else {
+        const intersections = resolveHighlights(current.highlights).intersections;
+        const draw = visible => {
+          if (effect === 'blink-border') publishLayout(current, { border: visible });
+          else if (effect === 'blink-grid') publishLayout(current, { vertical: null, horizontal: null, grid: visible });
+          else if (effect === 'blink-intersections') publishLayout(current, { intersections: visible ? intersections : new Set() });
+        };
+        let phase = 0;
+        draw(true);
+        const advance = () => {
+          if (token !== animationSequence) return;
+          phase += 1;
+          draw(phase % 2 === 0);
+          if (phase < 8) animationTimer = window.setTimeout(advance, 350 / rate());
+          else animateNext();
+        };
+        animationTimer = window.setTimeout(advance, 350 / rate());
+      }
+    };
+    if (animations.length) animateNext();
+    else publishLayout(current);
     setFeedback(`${step + 1} / ${demos[index].steps.length}：${resolveText(current.text)}`);
     updateButtons();
   }
 
   function scheduleNext(token) {
-    if (!playing || token !== sequence) return;
+    if (!playing || token !== sequence || !animationDone || !narrationDone || timer !== null) return;
     if (step === demos[index].steps.length - 1) {
       stop();
       return;
@@ -327,21 +358,27 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     }, 900 / rate());
   }
 
+  function finishNarration(token) {
+    if (token !== sequence) return;
+    narrationDone = true;
+    scheduleNext(token);
+  }
+
   function narrateStep() {
     const text = resolveText(demos[index].steps[step].text);
     const token = sequence;
     if (!voice) {
-      scheduleNext(token);
+      finishNarration(token);
       return;
     }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
-      scheduleNext(token);
+      finishNarration(token);
       return;
     }
-    speech(text, 'demo', token, () => scheduleNext(token), () => {
+    speech(text, 'demo', token, () => finishNarration(token), () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      scheduleNext(token);
+      finishNarration(token);
     });
   }
 
@@ -355,19 +392,42 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     narrateStep();
   }
 
-  function showPractice() {
+  function regionPrompt(practice) {
+    const move = practice.moves[practiceMove];
+    const total = practice.moves.reduce((sum, item) => sum + item.count, 0);
+    const remaining = move.count - practiceCount;
+    const note = move.region === 'side-edges' || move.region === 'end-edges'
+      ? `${move.count === 2 ? '两边各一次，' : ''}不含角点` : '每个位置只落一次';
+    const available = boardRegionSlots(move.region, size).some((slot, index) => !practiceSlots.has(index)
+      && slot.some(([row, col]) => !game.board[row][col] && playStone(structuredClone(game), row, col)));
+    const warning = available ? '' : '当前没有符合要求的合法落点，请重置练习或调整初始棋盘。';
+    const spoken = `请${game.turn === BLACK ? '黑' : '白'}方在${boardRegionLabels[move.region]}落子（${note}，本组还需 ${remaining} 手）。${warning}`;
+    return { display: `第 ${game.moves.length + 1}/${total} 手：${spoken}`, spoken };
+  }
+
+  function sayRegionFeedback(practice, prefix, state) {
+    const prompt = regionPrompt(practice);
+    sayFeedback(`${prefix}${prompt.display}`, state, `${prefix}${prompt.spoken}`);
+  }
+
+  function showPractice(narrate = true) {
     const practice = practices[index];
-    game = createGame(size);
+    game = createGame(size, { board: libertyPosition(practice, size).board });
     practiceMove = 0;
+    practiceCount = 0;
+    practiceSlots = new Set();
     incorrect = null;
-    const prompt = resolveText(practice.prompt);
+    const intro = resolveText(practice.prompt);
+    const region = practice.moves[0].region ? regionPrompt(practice) : null;
+    const prompt = region ? `${intro} ${region.display}` : intro;
     promptElement.textContent = prompt;
     publish(game.board, game.turn, null, incorrect, game);
-    sayFeedback(prompt);
+    if (narrate) sayFeedback(prompt, '', region ? `${intro} ${region.spoken}` : prompt);
+    else setFeedback(prompt);
     updateButtons();
   }
 
-  function showQuiz() {
+  function showQuiz(narrate = true) {
     const quiz = quizzes[index];
     publishLayout(quiz.before || {});
     questionElement.replaceChildren();
@@ -399,7 +459,9 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       });
       questionElement.append(button);
     });
-    setFeedback('请选择一个答案。');
+    const narration = quizNarration(question.textContent, quiz.answers);
+    if (narrate) sayFeedback('请选择一个答案。', '', narration);
+    else setFeedback('请选择一个答案。');
     updateButtons();
   }
 
@@ -430,7 +492,8 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = itemMode === 'practice' ? resolveText(item.label) : item.label;
+      const label = itemMode === 'practice' ? resolveText(item.label) : item.label;
+      button.textContent = numberedLabel(itemIndex, label);
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
       button.addEventListener('click', () => select(itemMode, itemIndex));
@@ -442,8 +505,21 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.boardSize) {
-      size = Number(button.dataset.boardSize);
-      select(mode, index);
+      const nextSize = Number(button.dataset.boardSize);
+      if (nextSize === size) return;
+      stop();
+      size = nextSize;
+      if (mode === 'demo') {
+        const current = demos[index].steps[step];
+        publishLayout(current);
+        setFeedback(`${step + 1} / ${demos[index].steps.length}：${resolveText(current.text)}`);
+        updateButtons();
+      } else if (mode === 'practice') showPractice(false);
+      else if (mode === 'quiz') showQuiz(false);
+      else {
+        publishLayout();
+        updateButtons();
+      }
       return;
     }
     const action = button.dataset.action;
@@ -466,8 +542,9 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       voiceButton.textContent = voice ? '语音开' : '语音关';
       if (wasPlaying) {
         playing = true;
-        if (voice) narrateStep();
-        else scheduleNext(sequence);
+        playButton.textContent = 'Ⅱ 暂停';
+        showDemo();
+        narrateStep();
       }
     }
   });
@@ -476,26 +553,63 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     if (event.target !== speed) return;
     updateSpeedValue();
     if (!activeSpeech) return;
-    const { text, kind } = activeSpeech;
+    const { text, kind, onError } = activeSpeech;
     const token = ++sequence;
     window.speechSynthesis.cancel();
     activeSpeech = null;
     if (kind === 'demo' && playing) {
-      speech(text, kind, token, () => scheduleNext(token), () => {
+      speech(text, kind, token, () => finishNarration(token), () => {
         setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-        scheduleNext(token);
+        finishNarration(token);
       });
     } else if (kind === 'feedback' && voice) {
-      speech(text, kind, token, null, () => {
-        setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      });
+      speech(text, kind, token, null, onError);
     }
   });
 
   function handlePracticePoint(row, col) {
     const practice = practices[index];
     const move = practice.moves[practiceMove];
-    if (!move) return;
+    if (!move) {
+      setFeedback('练习已完成，点击重置可以再试一次。');
+      return;
+    }
+    if (move.region) {
+      const slots = boardRegionSlots(move.region, size);
+      const slot = slots.findIndex(points => points.some(([r, c]) => r === row && c === col));
+      if (slot < 0 || practiceSlots.has(slot) || game.board[row][col]) {
+        incorrect = key(row, col);
+        publish(game.board, game.turn, null, incorrect, game);
+        sayRegionFeedback(practice, '这里不符合当前要求。', 'error');
+        return;
+      }
+      const color = game.turn === BLACK ? '黑' : '白';
+      if (!playStone(game, row, col)) {
+        incorrect = key(row, col);
+        publish(game.board, game.turn, null, incorrect, game);
+        sayRegionFeedback(practice, '这里不能落子，请选择合法的空交叉点。', 'error');
+        return;
+      }
+      incorrect = null;
+      practiceSlots.add(slot);
+      practiceCount += 1;
+      if (practiceCount === move.count) {
+        practiceMove += 1;
+        practiceCount = 0;
+        practiceSlots.clear();
+      }
+      publish(game.board, game.turn, [row, col], null, game);
+      const placed = `${color}棋落在 ${coordinateAt(row, col)}。`;
+      if (practiceMove === practice.moves.length) {
+        promptElement.textContent = '练习完成！点击重置可以再试一次。';
+        sayFeedback(`正确！${placed}练习完成。`, 'success');
+      } else {
+        const prompt = regionPrompt(practice);
+        promptElement.textContent = prompt.display;
+        sayFeedback(`正确！${placed}${prompt.display}`, 'success', `正确！${placed}${prompt.spoken}`);
+      }
+      return;
+    }
     const [targetRow, targetCol] = point(move.point);
     if (row !== targetRow || col !== targetCol) {
       incorrect = key(row, col);
@@ -530,6 +644,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       speed.value = '5';
       updateSpeedValue();
       select('none');
+      if (bankError) setFeedback(bankError, 'error');
     },
     leave: stop,
     handlePoint(row, col) {

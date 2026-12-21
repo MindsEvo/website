@@ -89,6 +89,10 @@ spoken.at(-1).onerror();
 assert.match(feedback.text, /语音播放失败/);
 lesson.leave();
 assert.equal(timers.size, 0);
+ids.eyeQuizzes.children[0].click();
+assert.ok(spoken.at(-1).text.startsWith(ids.eyeQuestion.children[0].textContent));
+assert.ok(spoken.at(-1).text.includes(`选项1：${ids.eyeQuestion.children[1].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项2：${ids.eyeQuestion.children[2].textContent}`));
 control('voice');
 
 for (const size of [9, 13, 19]) {

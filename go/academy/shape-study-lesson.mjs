@@ -1,3 +1,4 @@
+import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, getPositionKey, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 
@@ -2148,7 +2149,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();
-    activeSpeech = { text, kind: kindOfSpeech };
+    activeSpeech = { text, kind: kindOfSpeech, onError };
     utterance.onend = () => {
       if (token !== sequence) return;
       activeSpeech = null;
@@ -2162,7 +2163,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
     window.speechSynthesis.speak(utterance);
   }
 
-  function say(text, state = '') {
+  function say(text, state = '', spokenText = text) {
     setFeedback(text, state);
     if (!voice) return;
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -2171,7 +2172,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
     }
     const token = ++sequence;
     window.speechSynthesis.cancel();
-    speak(text, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
+    speak(spokenText, 'feedback', token, null, () => setFeedback(`${text}（语音播放失败，可继续阅读文字。）`, state));
   }
 
   function scheduleNext(token) {
@@ -2278,7 +2279,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
       });
       questionElement.append(button);
     });
-    setFeedback('请选择一个答案。');
+    say('请选择一个答案。', '', quizNarration(question.textContent, quiz.answers));
     updateButtons();
   }
 
@@ -2361,11 +2362,12 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
     if (!activeSpeech) return;
-    const { text, kind: kindOfSpeech } = activeSpeech;
+    const { text, kind: kindOfSpeech, onError } = activeSpeech;
     const token = ++sequence;
     window.speechSynthesis.cancel();
     activeSpeech = null;
     speak(text, kindOfSpeech, token, kindOfSpeech === 'demo' && playing ? () => scheduleNext(token) : null, () => {
+      if (kindOfSpeech === 'feedback') { onError?.(); return; }
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
       if (kindOfSpeech === 'demo' && playing) scheduleNext(token);
     });

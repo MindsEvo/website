@@ -1,9 +1,9 @@
 const express = require("express");
 const { createService } = require("./goLibertiesBankService");
 
-function createGoLibertiesBankRouter(file) {
+function createGoLibertiesBankRouter(file, type) {
   const router = express.Router();
-  const service = createService(file);
+  const service = createService(file, type);
   router.use((req, res, next) => {
     const address = req.socket.remoteAddress;
     const host = req.hostname;

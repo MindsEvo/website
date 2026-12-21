@@ -95,6 +95,9 @@
 .liberty-mark { position: absolute; z-index: 3; width: max(45%, 11px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #087c62; box-shadow: 0 0 0 1px rgba(255,255,255,.85); color: #fff; font: 700 10px/1 Arial, sans-serif; pointer-events: none; }
 .liberty-wrong-mark { position: absolute; z-index: 4; width: max(55%, 14px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #bd3030; color: #fff; font: 700 14px/1 Arial, sans-serif; box-shadow: 0 0 0 1px #fff; pointer-events: none; }
 .liberty-not-mark { position: absolute; z-index: 3; width: max(38%, 10px); aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #fff; border-radius: 50%; background: #c83d3d; color: #fff; font: 700 10px/1 Arial, sans-serif; pointer-events: none; }
+.liberty-arrow-layer { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; animation: liberty-arrow-blink .7s ease-in-out infinite alternate; }
+@keyframes liberty-arrow-blink { from { opacity: 1; } to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .liberty-arrow-layer { animation: none; } }
 .lesson-intersection.group-selected .stone { box-shadow: 0 0 0 3px #f0a83a, 0 1px 3px rgba(0,0,0,.4); }
 #lessonBoard .lesson-feature-point::after { position: absolute; z-index: 3; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; background: rgba(255,244,221,.35); content: ""; pointer-events: none; }
 .score-lesson-summary { max-width: 620px; margin: 8px auto 0; color: #285d56; font-size: 12px; line-height: 1.6; }
@@ -106,10 +109,11 @@
 .liberty-controls { max-width: 620px; margin: 8px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .liberty-controls button, .liberty-buttons button, .liberty-question button { min-height: 32px; padding: 4px 9px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; cursor: pointer; }
 .liberty-controls button[aria-pressed="true"], .liberty-buttons button[aria-pressed="true"] { border-color: #187c77; background: #187c77; color: #fff; }
-.liberty-controls button:disabled, .liberty-question button:disabled { opacity: .5; cursor: default; }
+.liberty-controls button:disabled, .liberty-buttons button:disabled, .liberty-question button:disabled { opacity: .5; cursor: default; }
 .liberty-controls label { display: flex; align-items: center; gap: 3px; color: #536974; font-size: 12px; }
 .liberty-controls input { width: 65px; accent-color: #187c77; }
 .liberty-controls select { min-height: 32px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; }
+#boardLessonControls.is-highlighting-size select[aria-label="棋盘尺寸"] { border-color: #e1795c; box-shadow: 0 0 0 3px rgba(225, 121, 92, .4); background: #fff3e8; }
 .liberty-controls output { min-width: 40px; color: #285d56; font-variant-numeric: tabular-nums; }
 .liberty-sizes { margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; border: 0; }
 .liberty-sizes[hidden] { display: none; }
@@ -118,6 +122,10 @@
 .liberty-section { margin-top: 16px; }
 .liberty-section h3 { margin: 0 0 7px; color: #233e4d; font-size: 16px; }
 .liberty-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.liberty-buttons[hidden] { display: none; }
+#boardLessonContent .liberty-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#boardLessonContent .liberty-buttons button, #libertyContent .liberty-buttons button { overflow-wrap: anywhere; text-align: left; }
+#boardLessonContent .liberty-question button, #libertyContent .liberty-question button { text-align: left; }
 .board-lesson-prompt { margin: 0 0 8px; color: #647987; font-size: 13px; line-height: 1.6; }
 .board-lesson-note { margin: 8px 0 0; padding: 8px 9px; border-left: 3px solid #2e8a70; background: #f0f7f4; color: #536974; font-size: 12px; line-height: 1.6; }
 .board-lesson-note strong { color: #28695d; }

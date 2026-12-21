@@ -2,6 +2,10 @@ export function coordinateName(col) {
   return String.fromCharCode(65 + col + (col >= 8 ? 1 : 0));
 }
 
+export function starLines(size) {
+  return size === 9 ? [2, 4, 6] : size === 13 ? [3, 6, 9] : [3, 9, 15];
+}
+
 export function renderBoardGrid(board, coordinates, size) {
   const grid = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   grid.classList.add('go-grid');
@@ -32,7 +36,7 @@ export function renderBoardGrid(board, coordinates, size) {
     addCoordinate(size - index, '-10px', position);
     addCoordinate(size - index, 'calc(100% + 10px)', position);
   }
-  const stars = size === 9 ? [2, 4, 6] : size === 13 ? [3, 6, 9] : [3, 9, 15];
+  const stars = starLines(size);
   for (const row of stars) {
     for (const col of stars) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');

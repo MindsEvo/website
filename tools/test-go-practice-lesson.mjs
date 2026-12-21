@@ -174,6 +174,9 @@ for (const size of [9, 13, 19]) {
 
   for (let quiz = 0; quiz < 5; quiz += 1) {
     ids.practiceQuizzes.children[quiz].click();
+    assert.ok(spoken.at(-1).text.startsWith(ids.practiceQuestion.children[0].textContent));
+    assert.ok(spoken.at(-1).text.includes(`选项1：${ids.practiceQuestion.children[1].textContent}`));
+    assert.ok(spoken.at(-1).text.includes(`选项2：${ids.practiceQuestion.children[2].textContent}`));
     const correct = [0, 1, 0, 1, 0][quiz];
     ids.practiceQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');

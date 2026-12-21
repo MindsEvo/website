@@ -49,7 +49,8 @@ globalThis.window = {
   location: { search: '', origin: 'http://localhost' },
   addEventListener(type, handler) { windowListeners[type] = handler; },
   setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
-  clearTimeout(id) { timers.delete(id); }
+  clearTimeout(id) { timers.delete(id); },
+  confirm: () => true
 };
 window.parent = window;
 
@@ -158,18 +159,19 @@ element('aiRunButton').dispatch('click');
 await flush();
 assert.equal(pausedReview.canceled, true);
 assert.equal(element('analysisWinRate').textContent, '—');
-const runningBeforeBank = worker.requests.at(-1);
-const movesBeforeBank = element('moveCount').textContent;
-windowListeners['go-bank-visibility']({ detail: { open: true } });
-await flush();
-assert.equal(runningBeforeBank.canceled, true);
-assert.equal(element('gameStatus').textContent, 'AI 对弈已暂停');
-const requestsWhileBankOpen = worker.requests.length;
-windowListeners['go-bank-visibility']({ detail: { open: false } });
-await flush();
-assert.equal(element('moveCount').textContent, movesBeforeBank);
-assert.equal(worker.requests.length, requestsWhileBankOpen + 1);
-assert.equal(element('gameStatus').textContent, 'AI 对弈已暂停');
+const runningBeforeLoad = worker.requests.at(-1);
+const aiBoard = Array.from({ length: 13 }, () => Array(13).fill(null));
+aiBoard[6][6] = 'B';
+const aiLoad = { board: aiBoard, label: 'AI 验证局面', loaded: false };
+window.confirm = () => false;
+windowListeners['go-bank-load-position']({ detail: aiLoad });
+assert.equal(aiLoad.loaded, false);
+assert.notEqual(runningBeforeLoad.canceled, true);
+window.confirm = () => true;
+windowListeners['go-bank-load-position']({ detail: aiLoad });
+assert.equal(aiLoad.loaded, true);
+assert.equal(runningBeforeLoad.canceled, true);
+assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
 
 element('manualModeButton').dispatch('click');
 select('boardSizeSelect', '9');
@@ -208,21 +210,45 @@ assert.equal(displayedNumber(0, 0), '5');
 element('resetButton').dispatch('click');
 assert.equal(displayedNumber(0, 0), undefined);
 
-element('humanAiModeButton').dispatch('click');
-await flush();
-const humanMoveBeforeBank = worker.requests.at(-1);
-windowListeners['go-bank-visibility']({ detail: { open: true } });
-await flush();
-assert.equal(humanMoveBeforeBank.canceled, true);
-const humanRequestsWhileBankOpen = worker.requests.length;
-windowListeners['go-bank-visibility']({ detail: { open: false } });
-await flush();
-assert.equal(worker.requests.length, humanRequestsWhileBankOpen);
-assert.equal(element('humanAiResume').hidden, false);
-element('humanAiResume').dispatch('click');
-await flush();
-assert.equal(worker.requests.length, humanRequestsWhileBankOpen + 1);
+element('resetButton').dispatch('click');
+point(0, 0).dispatch('click');
+const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+board[4][4] = 'B';
+const bankLoad = { board, label: '一颗棋子的气', explanation: '题库解说', loaded: false,
+  record: { moves: [{ color: 'B', row: 0, col: 0, pass: false }, { color: 'W', pass: true }] } };
+window.confirm = () => false;
+windowListeners['go-bank-load-position']({ detail: bankLoad });
+assert.equal(bankLoad.loaded, false);
+assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+window.confirm = () => true;
+windowListeners['go-bank-load-position']({ detail: bankLoad });
+assert.equal(bankLoad.loaded, true);
+assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
+assert.equal(element('moveCount').textContent, '0 手');
+assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
+assert.equal(element('bankExplanation').textContent, '题库解说');
+assert.match(element('bankRecordText').textContent, /黑 A9.*白 停着/);
+element('bankPrepareRecord').dispatch('click');
+assert.equal(element('moveCount').textContent, '0 手');
+element('redoButton').dispatch('click');
+assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+element('redoButton').dispatch('click');
+assert.equal(element('moveCount').textContent, '2 手');
+element('undoButton').dispatch('click');
+assert.equal(element('moveCount').textContent, '1 手');
+element('resetButton').dispatch('click');
+point(0, 0).dispatch('click');
+element('resetButton').dispatch('click');
+assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
+assert.match(point(0, 0).attributes['aria-label'], /空位/);
+select('importTurnSelect', 'W');
+element('resetButton').dispatch('click');
+assert.match(element('turnText').textContent, /白/);
+assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
+select('boardSizeSelect', '13');
+element('resetButton').dispatch('click');
+assert.match(element('ruleNote').textContent, /黑棋先行/);
 
 console.log('Go AI panel passed: search settings, white opening, undo, cancellation, stale analysis and AI-AI.');
 console.log('Go move numbers passed: toggle, captures, replayed points, passes, undo, redo and scoring.');
-console.log('Go lesson bank passed: opening pauses AI and preserves the original game.');
+console.log('Go bank position passed: confirmation, loading, reset, turn and size change.');

@@ -12,7 +12,7 @@ export const courses = [
 
 export const levels = [
   { title: 'L1 动态观察', heading: '动态观察' },
-  { title: 'L2/L3 操作练习', heading: '操作练习' }
+  { title: 'L2 操作练习', heading: '操作练习' }
 ];
 
 export async function loadCourseDirectory(tree, status, onLevel) {

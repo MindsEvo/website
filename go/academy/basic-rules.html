@@ -226,7 +226,7 @@
         <div id="boardLessonContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>棋盘与落子</h2>
-          <p class="lesson-intro">先认识棋盘坐标：用横向字母和纵向数字描述交叉点，再观察棋盘的线、边和角，练习按坐标落子。</p>
+          <p class="lesson-intro">先认识棋盘的线和交叉点，再学习坐标、星位、边和角，并按提示练习落子。</p>
           <p class="board-lesson-note"><strong>比赛与练习：</strong>正式比赛的标准棋盘是19路。本系统提供9路、13路和19路，建议从9路开始，逐步过渡到13路、19路。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
@@ -255,14 +255,29 @@
             <h3>操作练习</h3>
             <div class="liberty-buttons" id="libertyPractices"></div>
             <label class="liberty-example-picker" id="libertyExamplePicker" hidden>
-              <span>选择例子</span>
+              <span>选择题目</span>
               <select id="libertyPracticeExample" aria-label="选择练习例子"></select>
             </label>
+            <div class="liberty-buttons" id="libertyPracticeNavigation" hidden>
+              <button type="button" id="libertyPreviousExercise">← 上一题</button>
+              <button type="button" id="libertyNextExercise">下一题 →</button>
+            </div>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
             </div>
           </section>
+          <section class="liberty-section" id="libertyMaterials" hidden aria-label="棋谱与解说">
+            <h3>棋谱与解说</h3>
+            <p id="libertyExplanation"></p>
+            <div class="liberty-buttons">
+              <button type="button" id="libertyRecordPrevious">← 上一手</button>
+              <button type="button" id="libertyRecordPlay">▶ 播放棋谱</button>
+              <button type="button" id="libertyRecordNext">下一手 →</button>
+            </div>
+            <p id="libertyRecordStatus" role="status"></p>
+          </section>
+          <div class="liberty-buttons"><button type="button" id="libertyShowMaterials" hidden>查看棋谱与解说</button></div>
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="libertyQuizzes"></div>

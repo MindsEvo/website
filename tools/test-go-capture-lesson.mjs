@@ -105,6 +105,15 @@ help('hint');
 assert.match(spoken.at(-1).text, /空点/);
 
 ids.captureQuizzes.children[1].click();
+assert.match(spoken.at(-1).text, /黑棋占住白棋串的最后一口气后.*选项1：只提走一颗.*选项2：整串两颗都提走.*选项3：一颗也不提/);
+assert.equal(feedback.text, '请选择一个答案。');
+const quizSpeech = spoken.at(-1);
+speed.value = '5';
+speed.listeners.input();
+quizSpeech.onerror();
+assert.equal(feedback.text, '请选择一个答案。');
+spoken.at(-1).onerror();
+assert.match(feedback.text, /请选择一个答案。.*语音播放失败/);
 assert.equal(board.board[4][4], 'W');
 assert.equal(board.liberties.size, 0);
 ids.captureQuestion.children[1].click();
