@@ -50,15 +50,19 @@ globalThis.Worker = class {
 const listeners = {};
 const messages = [];
 const parent = { postMessage: message => messages.push(message) };
+const timers = new Map();
+let nextTimer = 0;
 globalThis.window = {
   location: { search: '?embed=editor&size=9', origin: 'http://localhost' },
   parent,
   addEventListener(type, handler) { listeners[type] = handler; },
-  setTimeout() { return 1; },
-  clearTimeout() {}
+  setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
+  clearTimeout(id) { timers.delete(id); },
+  confirm: () => true
 };
 
 await import('../go/play/play.mjs');
+assert.equal(element('moveSection').hidden, true);
 const send = data => listeners.message({ origin: window.location.origin, source: parent, data: structuredClone(data) });
 const board = element('goBoard');
 const point = (row, col) => board.children[1 + row * 9 + col];
@@ -82,15 +86,25 @@ element('boardSizeSelect').dispatch('change');
 assert.deepEqual(messages.at(-1), { type: 'go-editor-size', size: 13 });
 
 send({ type: 'go-play-position', game: position, komi: 3.5, mode: 'manual' });
+assert.equal(element('boardSizeSelect').disabled, true);
 assert.equal(point(4, 4).disabled, true);
 point(0, 0).dispatch('click');
 assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+assert.deepEqual(messages.filter(message => message.type === 'go-editor-moves').at(-1), {
+  type: 'go-editor-moves', size: 9, moves: [{ color: 'B', row: 0, col: 0, pass: false }], showMoveNumbers: false
+});
+send({ type: 'go-editor-toggle-move-numbers', show: true });
+assert.equal(element('moveNumbersButton').attributes['aria-pressed'], 'true');
 send({ type: 'go-editor-request-record' });
 assert.equal(messages.at(-1).type, 'go-editor-record');
 assert.equal(messages.at(-1).recordSize, 9);
 assert.equal(messages.at(-1).komi, 3.5);
 assert.deepEqual(messages.at(-1).moves, [{ color: 'B', row: 0, col: 0, pass: false }]);
 assert.equal(messages.at(-1).initial.board[0][0], null);
+element('resetButton').dispatch('click');
+assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
+assert.match(point(0, 0).attributes['aria-label'], /空位/);
+point(0, 0).dispatch('click');
 element('humanAiModeButton').dispatch('click');
 for (let i = 0; i < 12; i += 1) await Promise.resolve();
 assert.equal(worker.requests.length, 1);
@@ -100,4 +114,32 @@ assert.equal(element('humanAiModeButton').disabled, true);
 assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
 send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: true });
 assert.equal(point(0, 0).disabled, true);
+
+const record = {
+  turn: 'B', komi: 3.5, explanation: '',
+  moves: [{ color: 'B', row: 0, col: 0, pass: false }, { color: 'W', row: 0, col: 1, pass: false }]
+};
+send({ type: 'go-play-position', game: position, komi: 3.5, mode: 'manual', record });
+assert.equal(element('aiRunButton').hidden, false);
+assert.equal(element('aiRunButton').disabled, false);
+assert.match(point(0, 0).attributes['aria-label'], /空位/);
+assert.deepEqual(messages.filter(message => message.type === 'go-editor-moves').at(-1).recordMoves, record.moves);
+send({ type: 'go-editor-request-record' });
+assert.deepEqual(messages.at(-1).moves, []);
+element('aiRunButton').dispatch('click');
+assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+assert.equal(element('aiRunButton').title, '暂停棋谱自动播放');
+assert.equal(element('resetButton').disabled, true);
+element('aiRunButton').dispatch('click');
+assert.equal(element('aiRunButton').title, '继续播放棋谱');
+assert.equal(timers.size, 0);
+element('aiRunButton').dispatch('click');
+assert.match(point(0, 1).attributes['aria-label'], /白棋/);
+assert.equal(element('moveCount').textContent, '2 手');
+assert.equal(element('resetButton').disabled, false);
+element('aiRunButton').dispatch('click');
+assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+send({ type: 'go-editor-position', game: position, target: null, locked: false });
+assert.equal(timers.size, 0);
+assert.equal(element('aiRunButton').disabled, true);
 console.log('Go editor board passed: editing, size selection, validation isolation and locking.');

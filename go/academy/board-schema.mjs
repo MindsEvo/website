@@ -83,7 +83,7 @@ export function validateBoardBank(bank) {
     if (!Array.isArray(demo.steps) || !demo.steps.length || demo.steps.length > 50) throw new Error(`${label}的步骤数量无效。`);
     demo.steps.forEach((step, j) => {
       const name = `${label}步骤 ${j + 1}`;
-      keys(step, ['stones', 'positions', 'positionRef', 'records', 'text', 'selected', 'turn', 'highlights', 'boardSize'], name);
+      keys(step, ['stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'selected', 'turn', 'highlights', 'boardSize'], name);
       text(step.text, name);
       if (step.boardSize !== undefined && !sizes.includes(step.boardSize)) throw new Error(`${name}的棋盘尺寸无效。`);
       if (step.selected !== undefined && !names.includes(step.selected)) throw new Error(`${name}的选择点无效。`);
@@ -118,7 +118,7 @@ export function validateBoardBank(bank) {
   });
   bank.practices.forEach((practice, i) => {
     const label = `操作练习 ${i + 1}`;
-    keys(practice, ['label', 'prompt', 'moves', 'stones', 'positions', 'positionRef', 'records'], label);
+    keys(practice, ['label', 'prompt', 'moves', 'stones', 'positions', 'positionRef', 'records', 'explanations'], label);
     text(practice.label, label, 120);
     text(practice.prompt, `${label}提示`);
     if (!Array.isArray(practice.moves) || !practice.moves.length || practice.moves.length > 50) throw new Error(`${label}答案无效。`);

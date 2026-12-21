@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>围棋题库编辑器 | MindsEvo</title>
   <link rel="stylesheet" href="../play/play.css?v=editor-board-2" />
-  <link rel="stylesheet" href="./editor.css?v=editor-board-3" />
+  <link rel="stylesheet" href="./editor.css?v=separate-saves-1" />
 </head>
 <body>
   <header class="topbar">
@@ -15,14 +15,14 @@
   <main class="editor-shell">
     <header class="editor-heading">
       <div><p class="eyebrow">题库管理 · 互动课程样板</p><h1>编辑器</h1></div>
-      <p>目前支持“棋盘与落子”“气与棋串”和“提子”的动态观察、操作练习。其他课程与问答暂不可编辑。</p>
+      <p>编辑器用于管理初始棋局、对弈求解，并保存棋谱和整体解说。</p>
     </header>
     <div class="editor-layout">
       <div class="editor-sidebar"><section class="editor-panel" aria-label="题目设置">
         <h2>题目设置</h2>
         <label>课程<select id="courseGroup"></select></label>
         <label>小节<select id="courseLesson"></select></label>
-        <label>内容类型<select id="kind"><option value="demos">L1 · 动态观察</option><option value="practices">L2 · 操作练习</option></select></label>
+        <label>内容类型<select id="kind"><option value="demos">L1 · 动态观察</option><option value="practices">L2 · 操作练习</option><option value="quizzes">L3 · 问答练习</option></select></label>
         <label>选择类别<select id="entry"></select></label>
         <div class="editor-actions"><button type="button" id="addEntry">新增题目</button><button type="button" id="deleteEntry">删除题目</button></div>
         <label>题目名称<input id="label" maxlength="120" /></label>
@@ -41,7 +41,7 @@
         </div>
         <div class="editor-toolbar" role="group" aria-label="编辑与对弈">
           <button type="button" id="editMode" aria-pressed="true">编辑摆子</button>
-          <button type="button" id="playMode" aria-pressed="false">对弈验证</button>
+          <button type="button" id="playMode" aria-pressed="false">开始对弈</button>
           <button type="button" id="clearBoard">清除棋盘</button>
         </div>
         <p id="boardStatus" class="editor-note" role="status"></p>
@@ -53,36 +53,50 @@
         <p id="status" role="status" aria-live="polite">正在连接本地题库服务…</p>
       </aside></div>
       <section class="editor-panel editor-board-panel" aria-label="编辑棋盘">
-        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9"></iframe>
+        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9&amp;v=editor-record-explanation-1"></iframe>
       </section>
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">与对弈页使用相同题目目录。可编辑“基础规则”中的“棋盘与落子”“气与棋串”和“提子”。</p>
+          <p class="bank-help">与对弈页使用相同题目目录。多步演示仅提供初始局面，不单列中间变化；练习和问答的题目与参考局面可分别选择。</p>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
       </aside>
-      <section class="editor-panel" aria-label="棋谱与解说编辑">
-        <h2>棋谱与解说</h2>
-        <p class="editor-note">“气与棋串”和“提子”的解说可单独保存。需要棋谱时，先进入对弈验证，完成着法后点击“记录当前对弈”；每个尺寸保存一条棋谱。</p>
+      <section class="editor-panel" aria-label="棋谱保存">
+        <h2>棋谱与落子记录</h2>
+        <p class="editor-note">载入局面后可播放已有棋谱，也可选择手动、人机或 AI-AI 对弈。完成求解后点击“记录当前对弈”；棋谱按棋盘尺寸保存。</p>
         <div class="editor-actions"><button type="button" id="captureRecord">记录当前对弈</button><button type="button" id="deleteRecord">删除当前棋谱</button></div>
-        <label>棋谱着法<textarea id="recordMoves" rows="3" readonly></textarea></label>
-        <label>棋局解说<textarea id="recordExplanation" maxlength="20000" rows="4"></textarea></label>
+        <section class="info-section move-section editor-move-section" aria-label="本局进程">
+          <div class="section-heading">
+            <div><p class="section-kicker">本局进程</p><h3><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h3></div>
+            <span class="move-count" id="moveCount">0 手</span>
+          </div>
+          <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
+        </section>
         <p class="editor-note" id="recordStatus" role="status"></p>
+        <button type="button" id="saveRecord">保存棋谱</button>
+        <section class="editor-explanation" aria-label="棋局整体解说">
+          <label for="explanation">棋局整体解说（当前棋盘尺寸）
+            <textarea id="explanation" maxlength="20000" rows="5" placeholder="输入当前棋局的整体解说"></textarea>
+          </label>
+          <button type="button" id="saveExplanation">保存解说</button>
+          <p class="editor-note" id="explanationStatus" role="status"></p>
+        </section>
       </section>
     </div>
   </main>
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
-    <p>修改在点击保存前只保留在本页。题目、棋盘、解说和提示一起保存。</p>
-    <p>动态观察的步骤、步骤解说和高亮由题库配置，不在编辑器中设置。</p>
-    <p>9、13、19 路局面分别编辑。“气与棋串”和“提子”的局面修改后，该尺寸的教学目标需另行配置；落子答案单独设置。修改后请检查解说、高亮和提示是否仍然正确。录制的棋谱不会自动替换教学答案。</p>
-    <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局或解说；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
-    <p>局面和已记录着法分别写入 SGF 文件，解说保存在题库索引中。教学页和对弈页可查看材料；编辑器内暂不支持外部 SGF 导入、棋谱回放。</p>
+    <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
+    <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
+    <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。更改起始局面会删除不再匹配的已保存棋谱。</p>
+    <p>9、13、19 路局面分别编辑。打劫题库会校验起始局面及规则序列。</p>
+    <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
+    <p>局面和已记录着法写入 SGF 文件。载入棋局后可使用棋盘控制栏播放已保存的棋谱；暂不支持外部 SGF 导入。</p>
     <p>保存需要运行本地服务（端口 8787）；成功后刷新教学页和对弈页即可使用。不同编辑窗口同时修改时，后保存者需重新载入。</p>
     <form method="dialog"><button type="submit">关闭</button></form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=editor-board-3"></script>
+  <script type="module" src="./editor.mjs?v=separate-saves-2"></script>
 </body>
 </html>

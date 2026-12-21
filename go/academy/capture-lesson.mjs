@@ -274,7 +274,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
       return '';
     }
     const text = after
-      ? `黑棋落在 ${coordinate(layout.move)}，占住最后一口气，提走了 ${layout.count} 颗白棋。`
+      ? `黑棋落在 ${coordinate(layout.move)}，占住最后一口气，提走了 ${layout.count} 颗白棋，简称气尽提子`
       : `观察圈出的白棋${layout.count > 1 ? '串' : ''}：只剩 ${coordinate(layout.move)} 一口气。黑棋怎样提子？`;
     setFeedback(`${step + 1} / ${demoLength()}：${text}`);
     updateButtons();

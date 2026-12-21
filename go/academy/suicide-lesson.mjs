@@ -1,51 +1,62 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+import metadata from './suicide-bank.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { validateSuicideBank } from './suicide-schema.mjs';
+
+let bank;
+let bankError = '';
+try {
+  bank = await loadStoredLibertiesBank(metadata, new URL('./suicide-bank.mjs', import.meta.url), validateSuicideBank);
+} catch (error) {
+  bankError = `题库加载失败：${error.message}`;
+}
 
 const examples = [
   {
     label: '中央禁入点', anchor: 'center', move: [0, 0],
-    stones: [[-1, 0, WHITE], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    practiceIndex: 0,
     legal: false,
     reason: '黑棋落下后没有气，也不能提走白棋，因此这里是黑方禁入点。'
   },
   {
     label: '边上禁入点', anchor: 'top', move: [0, 0],
-    stones: [[0, -1, WHITE], [0, 1, WHITE], [1, 0, WHITE]],
+    practiceIndex: 1,
     legal: false,
     reason: '棋盘外没有气；黑棋落下后无气，也不能提子，因此这里是黑方禁入点。'
   },
   {
     label: '角上禁入点', anchor: 'corner', move: [0, 0],
-    stones: [[0, 1, WHITE], [1, 0, WHITE]],
+    practiceIndex: 2,
     legal: false,
     reason: '角上只有两个相邻交叉点。黑棋落下后无气，也不能提子，因此这里是黑方禁入点。'
   },
   {
     label: '提子后可以落', anchor: 'center', move: [1, 0],
-    stones: [[0, 0, WHITE], [-1, 0, BLACK], [0, -1, BLACK], [0, 1, BLACK],
-      [1, -1, WHITE], [1, 1, WHITE], [2, 0, WHITE]],
+    practiceIndex: 3,
     legal: true, captures: 1,
     reason: '黑棋占住白棋最后一口气，先提走白棋；腾出的交叉点成为黑棋的气，所以这手可以落。'
   },
   {
     label: '连入有气的棋串', anchor: 'center', move: [0, 0],
-    stones: [[-1, 0, BLACK], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    practiceIndex: 4,
     legal: true, captures: 0,
     reason: '黑棋连入已有的黑棋串，整串仍有气，所以这手可以落。要看整个棋串的气，不能只看新棋子四周。'
   },
   {
     label: '换一方来看', anchor: 'center', move: [0, 0], turn: WHITE,
-    stones: [[-1, 0, WHITE], [1, 0, WHITE], [0, -1, WHITE], [0, 1, WHITE]],
+    practiceIndex: 0,
     legal: true, captures: 0,
     reason: '同一个空点对黑方是禁入点，但白棋落下后连入有气的白棋串，可以落子。禁入点要看行棋方和当前局面。'
   }
 ];
 
 const demos = [
-  { label: '什么是禁入点', example: 0 },
-  { label: '边和角上的禁入点', examples: [1, 2] },
-  { label: '提子后可以落', example: 3 },
-  { label: '连成棋串与行棋方', examples: [4, 5] }
+  { examples: [0] },
+  { examples: [1, 2] },
+  { examples: [3] },
+  { examples: [4, 5] }
 ];
 
 const quizzes = [
@@ -114,8 +125,10 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     const middle = Math.floor(size / 2);
     const row = example.anchor === 'center' ? middle : 0;
     const col = example.anchor === 'corner' ? 0 : middle;
-    const board = createEmptyBoard(size);
-    for (const [dr, dc, color] of example.stones) board[row + dr][col + dc] = color;
+    const source = mode === 'demo'
+      ? bank.demos[index].steps[step]
+      : mode === 'quiz' ? bank.quizzes[index].steps[step] : bank.practices[index].steps[step];
+    const { board } = libertyPosition(source, size);
     return { board, move: [row + example.move[0], col + example.move[1]] };
   }
 
@@ -126,19 +139,24 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   function publish(example, result = false, wrong = null, markPoint = false) {
     const layout = position(example);
     const color = example.turn || BLACK;
-    const game = createGame(size, { board: layout.board, turn: color });
+    const source = result
+      ? mode === 'demo' ? bank.demos[index].steps[step - 1]
+        : mode === 'quiz' ? bank.quizzes[index].steps[0] : bank.practices[index].steps[0]
+      : null;
+    const sourceBoard = source ? libertyPosition(source, size).board : layout.board;
+    const game = createGame(size, { board: sourceBoard, turn: color });
     const selected = new Set();
     const liberties = new Set();
     if (result) {
       const legal = playStone(game, ...layout.move);
-      if (legal !== example.legal) throw new Error('禁入点示例的合法性与规则不符。');
-      if (legal) {
-        if (game.captures[color] !== example.captures) throw new Error('禁入点示例的提子数量不正确。');
+      if (legal && example.legal) {
         selected.add(key(...layout.move));
         for (const point of getGroupInfo(game.board, ...layout.move).liberties) {
           liberties.add(key(point.row, point.col));
         }
       }
+      game.board = layout.board;
+      game.turn = example.legal ? (color === BLACK ? 'W' : BLACK) : color;
     }
     setBoard({
       size, board: game.board, turn: game.turn, game, selected, liberties,
@@ -276,32 +294,38 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   function showQuiz() {
     const quiz = quizzes[index];
+    const questionData = bank.quizzes[index];
     const example = examples[quiz.example];
     const layout = publish(example, false, null, true);
     questionElement.replaceChildren();
     const question = document.createElement('p');
-    question.textContent = `${quiz.question}（${coordinate(layout.move)}）`;
+    question.textContent = `${questionData.question}（${coordinate(layout.move)}）`;
     questionElement.append(question);
-    quiz.answers.forEach((answer, answerIndex) => {
+    questionData.answers.forEach((answer, answerIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = answer;
       button.addEventListener('click', () => {
-        const correct = answerIndex === quiz.correct;
+        const correct = answerIndex === questionData.correct;
         for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
         button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
+        step = 1;
         publish(example, true);
         say(`${correct ? '答对了！' : '再想一想。'}${coordinate(layout.move)}：${example.reason}`, correct ? 'success' : 'error');
         if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
       });
       questionElement.append(button);
     });
-    say('请选择一个答案。', '', quizNarration(question.textContent, quiz.answers));
+    say('请选择一个答案。', '', quizNarration(question.textContent, questionData.answers));
     updateButtons();
   }
 
   function select(nextMode, nextIndex = 0) {
     stop();
+    if (!bank) {
+      setFeedback(bankError);
+      return;
+    }
     mode = nextMode;
     index = nextIndex;
     step = 0;
@@ -319,12 +343,14 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   for (const [id, items, itemMode] of [
-    ['suicideDemos', demos, 'demo'], ['suicidePractices', examples.slice(0, 5), 'practice'], ['suicideQuizzes', quizzes, 'quiz']
+    ['suicideDemos', bank?.demos || demos, 'demo'],
+    ['suicidePractices', bank?.practices || examples.slice(0, 5), 'practice'],
+    ['suicideQuizzes', bank?.quizzes || quizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = item.label;
+      button.textContent = item.label || item.hint;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
       button.addEventListener('click', () => select(itemMode, itemIndex));
@@ -388,11 +414,12 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
     const example = examples[index];
     if (action === 'hint') {
-      say(index === 3 ? '看看白棋有没有只剩一口气。提掉白棋后，黑棋会有气吗？' : example.legal ? '找找被棋子围住的空点，落下后连成的黑棋串还有气吗？' : '找空交叉点，检查黑棋落下后有没有气，能不能提走白棋。');
+      say(bank.practices[index].hint);
     } else if (action === 'answer') {
-      const layout = publish(example, true);
+      step = 1;
+      const answerLayout = publish(example, true);
       complete = true;
-      say(`参考答案：${coordinate(layout.move)}。${example.reason}点击重置可以再试一次。`);
+      say(`参考答案：${coordinate(answerLayout.move)}。${example.reason}点击重置可以再试一次。`);
     }
   });
 
@@ -401,6 +428,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     enter() {
       size = 9;
       select('none');
+      if (bankError) setFeedback(bankError, 'error');
     },
     leave: stop,
     handlePoint(row, col) {
@@ -412,6 +440,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
         say(index === 3 ? '这不是本题要求的提子点，再找找白棋的最后一口气。' : example.legal ? '这不是本题要求的落点，再找找可以连入的棋串。' : '这不是本题指定的禁入点，再检查黑棋落子后有没有气。', 'error');
         return;
       }
+      step = 1;
       publish(example, true);
       complete = true;
       say(`答对了！${coordinate(layout.move)}：${example.reason}`, 'success');

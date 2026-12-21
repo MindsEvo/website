@@ -130,7 +130,7 @@ export function validatePosition(item, label, practice = false, requireTarget = 
 }
 
 export function validateLibertiesBank(bank) {
-  keys(bank, ['revision', 'demos', 'practices'], '题库');
+  keys(bank, ['revision', 'demos', 'practices', 'quizzes'], '题库');
   if (!bank || !Number.isSafeInteger(bank.revision) || bank.revision < 0) throw new Error('题库版本无效。');
   for (const type of ['demos', 'practices']) {
     if (!Array.isArray(bank[type]) || bank[type].length < 1 || bank[type].length > 300) throw new Error('题目数量无效。');
@@ -142,17 +142,28 @@ export function validateLibertiesBank(bank) {
     if (!Array.isArray(demo.steps) || !demo.steps.length || demo.steps.length > 50) throw new Error(`${label}的步骤数量无效。`);
     demo.steps.forEach((step, stepIndex) => {
       const stepLabel = `${label}步骤 ${stepIndex + 1}`;
-      keys(step, ['stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets'], stepLabel);
+      keys(step, ['label', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets'], stepLabel);
       text(step.text, `${stepLabel}解说`);
+      if (step.label !== undefined) text(step.label, `${stepLabel}名称`, 120);
       validatePosition(step, stepLabel, false, false);
     });
   });
   bank.practices.forEach((practice, index) => {
     const label = `操作练习 ${index + 1}`;
-    keys(practice, ['label', 'hint', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'number', 'corner', 'edge', 'anchor', 'examples', 'pendingTargets', 'targets'], label);
+    keys(practice, ['label', 'hint', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'number', 'corner', 'edge', 'anchor', 'examples', 'steps', 'pendingTargets', 'targets'], label);
     text(practice.label, `${label}名称`, 120);
     text(practice.hint, `${label}提示`);
-    if (practice.examples !== undefined) {
+    if (practice.steps !== undefined) {
+      if (!Array.isArray(practice.steps) || !practice.steps.length || practice.steps.length > 50) throw new Error(`${label}的局面步骤数量无效。`);
+      practice.steps.forEach((step, stepIndex) => {
+        const stepLabel = `${label}局面 ${stepIndex + 1}`;
+        keys(step, ['label', 'text', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'number',
+          'corner', 'edge', 'anchor', 'pendingTargets', 'targets'], stepLabel);
+        text(step.label, `${stepLabel}名称`, 120);
+        if (step.text !== undefined) text(step.text, `${stepLabel}解说`);
+        validatePosition(step, stepLabel, true, false);
+      });
+    } else if (practice.examples !== undefined) {
       if (!Array.isArray(practice.examples) || !practice.examples.length || practice.examples.length > 50) throw new Error(`${label}的例子数量无效。`);
       const numbers = new Set();
       practice.examples.forEach((example, exampleIndex) => {
@@ -167,5 +178,37 @@ export function validateLibertiesBank(bank) {
       validatePosition(practice, label, true, false);
     }
   });
+  if (bank.quizzes !== undefined) {
+    if (!Array.isArray(bank.quizzes) || bank.quizzes.length < 1 || bank.quizzes.length > 300) {
+      throw new Error('问答题目数量无效。');
+    }
+    bank.quizzes.forEach((quiz, index) => {
+      const label = `问答练习 ${index + 1}`;
+      keys(quiz, ['label', 'question', 'answers', 'correct', 'turn', 'stones', 'positions', 'positionRef',
+        'records', 'explanations', 'corner', 'edge', 'anchor', 'steps'], label);
+      text(quiz.label, `${label}名称`, 120);
+      text(quiz.question, `${label}问题`);
+      if (!Array.isArray(quiz.answers) || quiz.answers.length < 2 || quiz.answers.length > 6) {
+        throw new Error(`${label}选项数量无效。`);
+      }
+      quiz.answers.forEach((answer, answerIndex) => text(answer, `${label}选项 ${answerIndex + 1}`, 300));
+      if (!Number.isInteger(quiz.correct) || quiz.correct < 0 || quiz.correct >= quiz.answers.length) {
+        throw new Error(`${label}正确答案无效。`);
+      }
+      if (quiz.turn !== undefined && !['B', 'W'].includes(quiz.turn)) throw new Error(`${label}行棋方无效。`);
+      if (quiz.steps !== undefined) {
+        if (!Array.isArray(quiz.steps) || !quiz.steps.length || quiz.steps.length > 50) throw new Error(`${label}的局面步骤数量无效。`);
+        quiz.steps.forEach((step, stepIndex) => {
+          const stepLabel = `${label}局面 ${stepIndex + 1}`;
+          keys(step, ['label', 'text', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'corner', 'edge', 'anchor'], stepLabel);
+          text(step.label, `${stepLabel}名称`, 120);
+          if (step.text !== undefined) text(step.text, `${stepLabel}解说`);
+          validatePosition(step, stepLabel, false, false);
+        });
+      } else {
+        validatePosition(quiz, label, false, false);
+      }
+    });
+  }
   return bank;
 }

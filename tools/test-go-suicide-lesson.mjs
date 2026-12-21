@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
-import { createSuicideLesson } from '../go/academy/suicide-lesson.mjs';
+import metadata from '../go/academy/suicide-bank.mjs';
+
+for (const part of metadata.practices[0].steps) {
+  part.stones.push([2, 2, 'B']);
+  for (const size of [9, 13, 19]) part.positions[size].push([2, 2, 'B']);
+}
+const { createSuicideLesson } = await import('../go/academy/suicide-lesson.mjs');
 
 class Element {
   constructor() {
@@ -82,6 +88,7 @@ assert.equal(board.incorrect, '4,4');
 assert.match(feedback.text, /禁入点/);
 
 ids.suicidePractices.children[0].click();
+assert.equal(board.board[6][6], 'B');
 lesson.handlePoint(8, 8);
 assert.equal(board.incorrect, '8,8');
 assert.equal(feedback.state, 'error');
@@ -123,6 +130,7 @@ for (const sizeButton of sizeButtons) {
   for (const [i, move] of moves.entries()) {
     ids.suicidePractices.children[i].click();
     const before = board.board.map(row => [...row]);
+    if (i === 0) assert.equal(board.board[middle + 2][middle + 2], 'B');
     lesson.handlePoint(...move);
     assert.equal(feedback.state, 'success');
     if (i < 3) {

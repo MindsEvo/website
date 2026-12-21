@@ -20,10 +20,9 @@ const importNotice = document.getElementById('importNotice');
 const captureGoalStatus = document.getElementById('captureGoalStatus');
 const bankMaterials = document.getElementById('bankMaterials');
 const bankExplanation = document.getElementById('bankExplanation');
-const bankRecordText = document.getElementById('bankRecordText');
-const bankPrepareRecord = document.getElementById('bankPrepareRecord');
 const blackCaptures = document.getElementById('blackCaptures');
 const whiteCaptures = document.getElementById('whiteCaptures');
+const moveSection = document.getElementById('moveSection');
 const moveCount = document.getElementById('moveCount');
 const moveList = document.getElementById('moveList');
 const moveNumbersButton = document.getElementById('moveNumbersButton');
@@ -66,7 +65,10 @@ const params = new URLSearchParams(window.location.search);
 const editorEmbedded = params.get('embed') === 'editor' && window.parent !== window;
 const embedded = (params.get('embed') === 'study' || editorEmbedded) && window.parent !== window;
 if (embedded) document.body.classList.add('go-embedded');
-if (editorEmbedded) document.body.classList.add('go-editor-embedded', 'go-editor-editing');
+if (editorEmbedded) {
+  document.body.classList.add('go-editor-embedded', 'go-editor-editing');
+  moveSection.hidden = true;
+}
 const savedSettings = loadGoSettings();
 const embeddedSize = Number(params.get('size'));
 const initialSettings = embedded && BOARD_SIZES.includes(embeddedSize)
@@ -102,6 +104,8 @@ let editorTarget = null;
 let editorGrid = null;
 let bankInitialPosition = null;
 let bankRecord = null;
+let recordPlaybackTimer = null;
+let recordPlaybackActive = false;
 let captureTarget = null;
 let captureInitialPosition = null;
 const deadStones = new Set();
@@ -113,16 +117,20 @@ const audio = createGoBoardAudio({
 window.addEventListener('go-bank-load-position', event => {
   if (embedded) return;
   const { board, label, turn = BLACK, komi: recordKomi, record, explanation = '' } = event.detail;
+  let initialPosition;
   let position;
   try {
-    position = createGame(board.length, { board, turn });
+    initialPosition = createGame(board.length, { board, turn });
     if (recordKomi !== undefined && !KOMI_OPTIONS.includes(recordKomi)) throw new Error('棋谱贴目无效。');
+    position = record ? replayStoredRecord(initialPosition, record) : initialPosition;
+    if (record) while (undoMove(position)) {}
   } catch (error) {
     ruleNote.textContent = `无法载入题库局面：${error.message}`;
     return;
   }
-  if ((game.moves.length || game.scoring || game.finished)
+  if ((game.moves.length || game.redoStack.length || game.scoring || game.finished)
     && !window.confirm('载入题库棋局会替换当前对局及落子记录，确定继续吗？')) return;
+  stopRecordPlayback();
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -131,15 +139,12 @@ window.addEventListener('go-bank-load-position', event => {
   finalScore = null;
   game = position;
   if (recordKomi !== undefined) komi = recordKomi;
-  bankInitialPosition = { board: structuredClone(position.board), turn: position.turn, label };
+  bankInitialPosition = { board: structuredClone(initialPosition.board), turn: initialPosition.turn, label };
   bankRecord = record || null;
   bankMaterials.hidden = false;
   bankMaterials.open = false;
   bankExplanation.textContent = explanation || '暂无解说。';
-  bankRecordText.textContent = record ? record.moves.map((move, index) =>
-    `${index + 1}. ${move.color === BLACK ? '黑' : '白'} ${move.pass ? '停着' : `${coordinateName(move.col)}${board.length - move.row}`}`
-  ).join('  ') : '暂无棋谱。';
-  bankPrepareRecord.disabled = !record;
+  bankMaterials.open = Boolean(record);
   mode = 'manual';
   importNotice.hidden = false;
   importTurnControl.hidden = false;
@@ -151,40 +156,15 @@ window.addEventListener('go-bank-load-position', event => {
   event.detail.loaded = true;
 });
 
-bankPrepareRecord.addEventListener('click', () => {
-  if (!bankRecord || !bankInitialPosition) return;
-  if ((game.moves.length || game.scoring || game.finished)
-    && !window.confirm('载入棋谱会替换当前对局，确定继续吗？')) return;
-  const replay = createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn });
-  for (const move of bankRecord.moves) {
-    if (replay.turn !== move.color || !(move.pass ? passTurn(replay) : playStone(replay, move.row, move.col))) {
-      ruleNote.textContent = '棋谱包含非法着法，无法载入。';
-      return;
-    }
-  }
-  while (undoMove(replay)) {}
-  audio.stop();
-  cancelAiWork();
-  aiAutoplay = false;
-  humanAiPaused = false;
-  deadStones.clear();
-  finalScore = null;
-  mode = 'manual';
-  game = replay;
-  render();
-  ruleNote.textContent = '棋谱已载入，点击重做逐手回放；落子会替换后续棋谱。';
-});
-
 manualModeButton.addEventListener('click', () => setMode('manual'));
 humanAiModeButton.addEventListener('click', () => setMode('human-ai'));
 aiAiModeButton.addEventListener('click', () => setMode('ai-ai'));
-aiRunButton.addEventListener('click', toggleAiAutoplay);
+aiRunButton.addEventListener('click', () => {
+  if (mode === 'ai-ai') toggleAiAutoplay();
+  else toggleRecordPlayback();
+});
 moveNumbersButton.addEventListener('click', () => {
-  showMoveNumbers = !showMoveNumbers;
-  moveNumbersButton.setAttribute('aria-pressed', String(showMoveNumbers));
-  moveNumbersButton.title = showMoveNumbers ? '点击隐藏棋子编号' : '点击显示棋子编号';
-  moveNumbersIndicator.textContent = showMoveNumbers ? '编号开' : '编号关';
-  renderBoard();
+  setMoveNumbersVisible(!showMoveNumbers);
 });
 humanColorSelect.addEventListener('change', () => {
   if (![BLACK, WHITE].includes(humanColorSelect.value)) throw new Error('不支持的棋色。');
@@ -260,6 +240,7 @@ boardSizeSelect.addEventListener('change', () => {
     window.parent.postMessage({ type: 'go-editor-size', size }, window.location.origin);
     return;
   }
+  stopRecordPlayback();
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -303,6 +284,7 @@ importTurnSelect.addEventListener('change', () => {
     importTurnSelect.value = game.turn;
     return;
   }
+  stopRecordPlayback();
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -382,6 +364,7 @@ redoButton.addEventListener('click', () => {
 });
 
 document.getElementById('resetButton').addEventListener('click', () => {
+  stopRecordPlayback();
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -407,6 +390,7 @@ function setMode(nextMode) {
     ruleNote.textContent = '请先完成数子或重新开始棋局，再切换 AI 模式。';
     return;
   }
+  stopRecordPlayback();
   audio.stop();
   cancelAiWork();
   aiAutoplay = false;
@@ -480,6 +464,57 @@ function toggleAiAutoplay() {
     render();
     showEngineError(error);
   });
+}
+
+function toggleRecordPlayback() {
+  if (!bankRecord || !bankInitialPosition) return;
+  if (recordPlaybackActive) {
+    stopRecordPlayback();
+    render();
+    ruleNote.textContent = '棋谱自动播放已暂停。';
+    return;
+  }
+
+  if (!isStoredRecordContinuation()) {
+    if ((game.moves.length || game.redoStack.length || game.scoring || game.finished)
+      && !window.confirm('从棋谱起点播放会替换当前对局，确定继续吗？')) return;
+    try {
+      game = prepareStoredRecord();
+    } catch (error) {
+      ruleNote.textContent = `无法载入棋谱：${error.message}`;
+      return;
+    }
+  }
+
+  audio.stop();
+  cancelAiWork();
+  aiAutoplay = false;
+  humanAiPaused = false;
+  deadStones.clear();
+  finalScore = null;
+  mode = 'manual';
+  recordPlaybackActive = true;
+  render();
+  ruleNote.textContent = '正在自动播放保存的棋谱…';
+  const playNextMove = () => {
+    if (!recordPlaybackActive) return;
+    if (!redoMove(game)) {
+      stopRecordPlayback();
+      render();
+      ruleNote.textContent = '棋谱自动播放完成。';
+      return;
+    }
+    if (game.lastMove) audio.move();
+    render();
+    if (game.redoStack.length) {
+      recordPlaybackTimer = window.setTimeout(playNextMove, 700);
+    } else {
+      stopRecordPlayback();
+      render();
+      ruleNote.textContent = '棋谱自动播放完成。';
+    }
+  };
+  playNextMove();
 }
 
 function cancelAiWork() {
@@ -683,30 +718,27 @@ function render() {
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
   renderScorePanel();
-  undoButton.disabled = game.history.length === 0;
-  redoButton.disabled = game.redoStack.length === 0;
-  passButton.disabled = game.finished || game.scoring || isAiControlledTurn() || mode === 'ai-ai';
+  undoButton.disabled = recordPlaybackActive || game.history.length === 0;
+  redoButton.disabled = recordPlaybackActive || game.redoStack.length === 0;
+  passButton.disabled = recordPlaybackActive || game.finished || game.scoring || isAiControlledTurn() || mode === 'ai-ai';
+  document.getElementById('resetButton').disabled = recordPlaybackActive;
   gameModeTitle.textContent = mode === 'human-ai' ? '人机对弈' : mode === 'ai-ai' ? 'AI 自动对弈' : '双人手动对弈';
   document.title = `${gameModeTitle.textContent} | MindsEvo 围棋`;
   manualModeButton.classList.toggle('is-active', mode === 'manual');
   manualModeButton.setAttribute('aria-pressed', String(mode === 'manual'));
   humanAiModeButton.classList.toggle('is-active', mode === 'human-ai');
   humanAiModeButton.setAttribute('aria-pressed', String(mode === 'human-ai'));
-  humanAiModeButton.disabled = game.scoring || game.finished;
+  humanAiModeButton.disabled = recordPlaybackActive || game.scoring || game.finished;
   humanAiModeButton.title = `使用本地 AI 进行 ${game.size} 路人机对弈`;
   aiAiModeButton.classList.toggle('is-active', mode === 'ai-ai');
   aiAiModeButton.setAttribute('aria-pressed', String(mode === 'ai-ai'));
-  aiAiModeButton.disabled = game.scoring || game.finished;
-  aiRunButton.hidden = mode !== 'ai-ai';
-  aiRunButton.disabled = game.finished || game.scoring;
-  aiRunButton.title = aiAutoplay ? '暂停 AI 对弈' : '开始或继续 AI 对弈';
-  aiRunButton.setAttribute('aria-label', aiRunButton.title);
-  aiRunButton.querySelector('.tool-icon').textContent = aiAutoplay ? 'Ⅱ' : '▶';
+  aiAiModeButton.disabled = recordPlaybackActive || game.scoring || game.finished;
+  updateAutoplayButton();
   boardSizeLabel.textContent = `${game.size} 路`;
   boardSizeSelect.value = String(game.size);
   importTurnSelect.value = game.turn;
   komiSelect.value = String(komi);
-  komiSelect.disabled = isKomiLocked();
+  komiSelect.disabled = recordPlaybackActive || isKomiLocked();
   komiSelect.title = komiSelect.disabled ? '对局开始后锁定，请重新开始后修改' : '选择白方贴目';
   if (editingPosition) {
     turnText.textContent = '编辑摆子';
@@ -715,9 +747,9 @@ function render() {
       manualModeButton, humanAiModeButton, aiAiModeButton, komiSelect]) control.disabled = true;
     boardSizeSelect.disabled = editorLocked;
   } else {
-    document.getElementById('resetButton').disabled = false;
-    manualModeButton.disabled = false;
-    boardSizeSelect.disabled = false;
+    document.getElementById('resetButton').disabled = recordPlaybackActive;
+    manualModeButton.disabled = recordPlaybackActive;
+    boardSizeSelect.disabled = recordPlaybackActive || editorEmbedded;
   }
   if (!embedded) {
     renderAiPanel();
@@ -767,7 +799,7 @@ function renderBoard() {
       if (captureGoal) button.classList.add('capture-target');
       if (target && !stone) button.classList.add('empty-editor-target');
       if (number) button.classList.add('has-move-number');
-      button.disabled = editingPosition ? editorLocked : game.finished || (game.scoring
+      button.disabled = editingPosition ? editorLocked : recordPlaybackActive || game.finished || (game.scoring
         ? !game.board[row][col]
         : Boolean(game.board[row][col]) || isAiControlledTurn() || mode === 'ai-ai');
       if (!reuseEditorGrid) {
@@ -896,31 +928,48 @@ function resultText(score) {
 }
 
 function renderMoves() {
-  moveCount.textContent = `${game.moves.length} 手`;
+  const savedMoves = !embedded && !game.moves.length && bankInitialPosition ? bankRecord?.moves : null;
+  const moves = savedMoves?.length ? savedMoves : game.moves;
+  moveCount.textContent = `${moves.length} 手${savedMoves?.length ? '（棋谱）' : ''}`;
   moveList.replaceChildren();
-  if (!game.moves.length) {
+  if (!moves.length) {
     const empty = document.createElement('li');
     empty.className = 'move-empty';
     empty.textContent = '棋局开始后，落子记录会显示在这里。';
     moveList.append(empty);
-    return;
+  } else {
+    moves.forEach((move, index) => {
+      const item = document.createElement('li');
+      item.className = 'move-item';
+      const number = document.createElement('span');
+      number.className = 'move-number';
+      number.textContent = `${index + 1}.`;
+      const color = document.createElement('span');
+      color.className = 'move-color';
+      color.textContent = move.color === BLACK ? '黑' : '白';
+      const coordinate = document.createElement('span');
+      coordinate.className = 'move-coordinate';
+      coordinate.textContent = move.pass ? '停着' : `${coordinateName(move.col)} ${game.size - move.row}`;
+      item.append(number, color, coordinate);
+      moveList.append(item);
+    });
   }
-  game.moves.forEach((move, index) => {
-    const item = document.createElement('li');
-    item.className = 'move-item';
-    const number = document.createElement('span');
-    number.className = 'move-number';
-    number.textContent = `${index + 1}.`;
-    const color = document.createElement('span');
-    color.className = 'move-color';
-    color.textContent = move.color === BLACK ? '黑' : '白';
-    const coordinate = document.createElement('span');
-    coordinate.className = 'move-coordinate';
-    coordinate.textContent = move.pass ? '停着' : `${coordinateName(move.col)} ${game.size - move.row}`;
-    item.append(number, color, coordinate);
-    moveList.append(item);
-  });
-  moveList.scrollTop = moveList.scrollHeight;
+  moveList.scrollTop = savedMoves?.length ? 0 : moveList.scrollHeight;
+  if (editorEmbedded) {
+    window.parent.postMessage({
+      type: 'go-editor-moves', size: game.size,
+      moves: game.moves.map(move => ({ ...move })), showMoveNumbers,
+      ...(!game.moves.length && isStoredRecordContinuation() ? { recordMoves: bankRecord.moves.map(move => ({ ...move })) } : {})
+    }, window.location.origin);
+  }
+}
+
+function setMoveNumbersVisible(visible) {
+  showMoveNumbers = visible;
+  moveNumbersButton.setAttribute('aria-pressed', String(showMoveNumbers));
+  moveNumbersButton.title = showMoveNumbers ? '点击隐藏棋子编号' : '点击显示棋子编号';
+  moveNumbersIndicator.textContent = showMoveNumbers ? '编号开' : '编号关';
+  renderBoard();
 }
 
 function colorName(color) {
@@ -931,6 +980,59 @@ function otherColor(color) {
   return color === BLACK ? WHITE : BLACK;
 }
 
+function replayStoredRecord(initial, record) {
+  if (!Array.isArray(record?.moves)) throw new Error('棋谱着法无效。');
+  const replay = createGame(initial.size, { board: initial.board, turn: initial.turn });
+  for (const move of record.moves) {
+    if (replay.turn !== move.color || !(move.pass ? passTurn(replay) : playStone(replay, move.row, move.col))) {
+      throw new Error('棋谱包含非法着法。');
+    }
+  }
+  return replay;
+}
+
+function prepareStoredRecord() {
+  const replay = replayStoredRecord(
+    createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn }), bankRecord
+  );
+  while (undoMove(replay)) {}
+  return replay;
+}
+
+function isStoredRecordContinuation() {
+  if (!bankRecord || !game.redoStack.length) return false;
+  const sameMove = (move, index) => {
+    const saved = bankRecord.moves[index];
+    return move && saved && move.color === saved.color && move.pass === saved.pass
+      && (move.pass || (move.row === saved.row && move.col === saved.col));
+  };
+  if (!game.moves.every(sameMove) || game.moves.length + game.redoStack.length !== bankRecord.moves.length) return false;
+  return [...game.redoStack].reverse().every((state, index) =>
+    state.moves.length === game.moves.length + index + 1 && sameMove(state.moves.at(-1), state.moves.length - 1));
+}
+
+function stopRecordPlayback() {
+  if (recordPlaybackTimer !== null) window.clearTimeout(recordPlaybackTimer);
+  recordPlaybackTimer = null;
+  recordPlaybackActive = false;
+}
+
+function updateAutoplayButton() {
+  aiRunButton.hidden = embedded && !editorEmbedded && mode !== 'ai-ai';
+  if (mode === 'ai-ai') {
+    aiRunButton.disabled = game.finished || game.scoring;
+    aiRunButton.title = aiAutoplay ? '暂停 AI 对弈' : '开始或继续 AI 对弈';
+    aiRunButton.querySelector('.tool-icon').textContent = aiAutoplay ? 'Ⅱ' : '▶';
+  } else {
+    aiRunButton.disabled = !bankRecord;
+    aiRunButton.title = !bankRecord ? '请先选择包含已保存棋谱的题目'
+      : recordPlaybackActive ? '暂停棋谱自动播放'
+        : game.redoStack.length && game.moves.length ? '继续播放棋谱' : '自动播放棋谱';
+    aiRunButton.querySelector('.tool-icon').textContent = recordPlaybackActive ? 'Ⅱ' : '▶';
+  }
+  aiRunButton.setAttribute('aria-label', aiRunButton.title);
+}
+
 if (embedded) {
   window.addEventListener('go-stop-game-audio', audio.stop);
   window.addEventListener('message', event => {
@@ -938,10 +1040,13 @@ if (embedded) {
     if (editorEmbedded && event.data?.type === 'go-editor-position') {
       try {
         const position = event.data.game;
+        stopRecordPlayback();
         game = createGame(position.size, { board: position.board, turn: position.turn });
         komi = defaultKomi(game.size);
         editorTarget = event.data.target;
         editorLocked = Boolean(event.data.locked);
+        bankInitialPosition = null;
+        bankRecord = null;
         editingPosition = true;
         document.body.classList.add('go-editor-editing');
         embeddedActive = false;
@@ -962,8 +1067,19 @@ if (embedded) {
       window.parent.postMessage({
         type: 'go-editor-record', initial, moves: game.moves, komi, recordSize: game.size
       }, window.location.origin);
+    } else if (editorEmbedded && event.data?.type === 'go-editor-toggle-move-numbers') {
+      setMoveNumbersVisible(Boolean(event.data.show));
+    } else if (editorEmbedded && event.data?.type === 'go-editor-set-record' && embeddedActive && !editingPosition) {
+      try {
+        replayStoredRecord(createGame(game.size, { board: bankInitialPosition.board, turn: bankInitialPosition.turn }), event.data.record);
+        bankRecord = event.data.record;
+        render();
+      } catch (error) {
+        window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
+      }
     } else if (event.data?.type === 'go-play-position' && ['manual', 'human-ai', 'ai-ai'].includes(event.data.mode)) {
       const position = event.data.game;
+      let prepared = position;
       try {
         createGame(position.size, { board: position.board, turn: position.turn });
         if (![BLACK, WHITE].includes(position.turn) || !Array.isArray(position.moves)
@@ -978,17 +1094,32 @@ if (embedded) {
           || position.board[target[0]][target[1]] !== WHITE)) {
           throw new Error('提子目标无效。');
         }
+        if (editorEmbedded && event.data.record) {
+          if (position.moves.length || position.history.length || position.redoStack.length
+            || position.previousPositionKey || position.captures.B || position.captures.W
+            || event.data.record.turn !== position.turn || event.data.record.komi !== event.data.komi) {
+            throw new Error('棋谱与初始局面不匹配。');
+          }
+          prepared = replayStoredRecord(position, event.data.record);
+          while (undoMove(prepared)) {}
+        }
       } catch (error) {
         ruleNote.textContent = `无法导入教学局面：${error.message}`;
         window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
         return;
       }
+      stopRecordPlayback();
       audio.stop();
       cancelAiWork();
       aiAutoplay = false;
       editingPosition = false;
       if (editorEmbedded) document.body.classList.remove('go-editor-editing');
-      game = position;
+      game = prepared;
+      if (editorEmbedded) {
+        bankInitialPosition = { board: structuredClone(position.board), turn: position.turn, label: '当前题目' };
+        bankRecord = event.data.record || null;
+        bankMaterials.hidden = true;
+      }
       captureTarget = event.data.captureTarget || null;
       captureInitialPosition = captureTarget ? structuredClone(position) : null;
       captureGoalStatus.hidden = true;
@@ -1025,6 +1156,7 @@ if (embedded) {
         }).catch(showEngineError);
       }
     } else if (event.data?.type === 'go-play-suspend') {
+      stopRecordPlayback();
       embeddedActive = false;
       aiAutoplay = false;
       cancelAiWork();

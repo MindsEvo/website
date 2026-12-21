@@ -28,6 +28,9 @@ const element = id => {
   return elements.get(id);
 };
 const html = await readFile(new URL('../go/play/index.html', import.meta.url), 'utf8');
+assert.doesNotMatch(html, /bankPrepareRecord/);
+assert.match(html, /<summary>题库解说<\/summary>/);
+assert.doesNotMatch(html, /bankRecordText/);
 for (const id of ['humanAiEffort', 'blackAiEffort', 'whiteAiEffort']) {
   const options = html.match(new RegExp(`<select id="${id}"[^>]*>(.*?)</select>`))?.[1];
   const selected = options?.match(/<option value="([^"]+)" selected>/)?.[1];
@@ -43,13 +46,14 @@ globalThis.document = {
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.Audio = class { play() { return Promise.resolve(); } };
 const timers = new Map();
+const timerDelays = new Map();
 const windowListeners = {};
 let nextTimer = 0;
 globalThis.window = {
   location: { search: '', origin: 'http://localhost' },
   addEventListener(type, handler) { windowListeners[type] = handler; },
-  setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
-  clearTimeout(id) { timers.delete(id); },
+  setTimeout(callback, delay = 0) { const id = ++nextTimer; timers.set(id, callback); timerDelays.set(id, delay); return id; },
+  clearTimeout(id) { timers.delete(id); timerDelays.delete(id); },
   confirm: () => true
 };
 window.parent = window;
@@ -79,6 +83,8 @@ const result = (x, y, rate = 0.6) => ({
 });
 await import('../go/play/play.mjs');
 assert.equal(element('aiPanel').hidden, true);
+assert.equal(element('aiRunButton').hidden, false);
+assert.equal(element('aiRunButton').disabled, true);
 
 element('humanAiModeButton').dispatch('click');
 await flush();
@@ -172,6 +178,7 @@ windowListeners['go-bank-load-position']({ detail: aiLoad });
 assert.equal(aiLoad.loaded, true);
 assert.equal(runningBeforeLoad.canceled, true);
 assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
+assert.equal(element('bankExplanation').textContent, '暂无解说。');
 
 element('manualModeButton').dispatch('click');
 select('boardSizeSelect', '9');
@@ -223,25 +230,43 @@ assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
 window.confirm = () => true;
 windowListeners['go-bank-load-position']({ detail: bankLoad });
 assert.equal(bankLoad.loaded, true);
+assert.equal(element('aiRunButton').hidden, false);
+assert.equal(element('aiRunButton').disabled, false);
 assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
-assert.equal(element('moveCount').textContent, '0 手');
+assert.match(point(0, 0).attributes['aria-label'], /空位/);
+assert.equal(element('moveCount').textContent, '2 手（棋谱）');
 assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
 assert.equal(element('bankExplanation').textContent, '题库解说');
-assert.match(element('bankRecordText').textContent, /黑 A9.*白 停着/);
-element('bankPrepareRecord').dispatch('click');
-assert.equal(element('moveCount').textContent, '0 手');
-element('redoButton').dispatch('click');
+assert.equal(element('moveList').children[0].children[2].textContent, 'A 9');
+assert.equal(element('moveList').children[1].children[2].textContent, '停着');
+element('aiRunButton').dispatch('click');
+assert.equal(element('moveCount').textContent, '1 手');
+assert.equal(element('moveList').children[0].children[2].textContent, 'A 9');
 assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
-element('redoButton').dispatch('click');
+assert.equal(element('aiRunButton').title, '暂停棋谱自动播放');
+const playbackTimer = [...timerDelays].find(([, delay]) => delay === 700)?.[0];
+assert.ok(playbackTimer);
+const playNextMove = timers.get(playbackTimer);
+timers.delete(playbackTimer);
+timerDelays.delete(playbackTimer);
+playNextMove();
 assert.equal(element('moveCount').textContent, '2 手');
+assert.equal(element('moveList').children[1].children[2].textContent, '停着');
+assert.equal(element('aiRunButton').title, '自动播放棋谱');
+assert.match(element('ruleNote').textContent, /自动播放完成/);
 element('undoButton').dispatch('click');
 assert.equal(element('moveCount').textContent, '1 手');
+element('undoButton').dispatch('click');
+assert.equal(element('moveCount').textContent, '2 手（棋谱）');
 element('resetButton').dispatch('click');
+assert.equal(element('moveCount').textContent, '2 手（棋谱）');
 point(0, 0).dispatch('click');
+assert.equal(element('moveCount').textContent, '1 手');
 element('resetButton').dispatch('click');
 assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
 assert.match(point(0, 0).attributes['aria-label'], /空位/);
 select('importTurnSelect', 'W');
+assert.equal(element('moveCount').textContent, '0 手');
 element('resetButton').dispatch('click');
 assert.match(element('turnText').textContent, /白/);
 assert.match(point(4, 4).attributes['aria-label'], /黑棋/);

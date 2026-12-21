@@ -80,17 +80,18 @@ try {
   const service = createService(file, 'board');
   const app = express();
   app.use(express.json({ limit: '1mb' }));
-  app.use('/api/v1/go/board-bank', createGoLibertiesBankRouter(file, 'board'));
+  app.use('/api/v1/go/bank', createGoLibertiesBankRouter(file, 'board'));
   const server = await new Promise(resolve => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
   });
   try {
-    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/board-bank`;
+    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/bank?course=board`;
     const headers = { origin: 'http://127.0.0.1:5500', 'content-type': 'application/json' };
     const original = (await (await fetch(url, { headers })).json()).bank;
     const changed = structuredClone(original);
     changed.demos[0].steps[0].positions[9].push([-4, -4, 'W']);
     changed.demos[0].steps[0].text = '修改后的步骤解说。';
+    changed.demos[0].steps[0].explanations = { 9: '无棋谱的九路局面解说。' };
     const fixedPractice = structuredClone(changed.practices[0]);
     delete fixedPractice.positionRef;
     fixedPractice.moves = [{ point: 'A1' }, { point: 'right' }];
@@ -98,6 +99,7 @@ try {
     fixedPractice.records = {
       9: { turn: 'B', komi: 3.5, moves: [{ color: 'B', row: 0, col: 0, pass: false }], explanation: '验证解说。' }
     };
+    fixedPractice.explanations = { 9: '棋局整体解说。', 13: '十三路解说。' };
     changed.practices.push(fixedPractice);
     const response = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(changed) });
     assert.equal(response.status, 200);
@@ -107,9 +109,11 @@ try {
     assert.equal(libertyPosition(saved.demos[0].steps[0], 9).board[0][0], 'W');
     assert.equal(libertyPosition(saved.demos[0].steps[0], 13).board[0][0], null);
     assert.equal(saved.demos[0].steps[0].text, changed.demos[0].steps[0].text);
+    assert.deepEqual(saved.demos[0].steps[0].explanations, { 9: '无棋谱的九路局面解说。' });
     assert.deepEqual(saved.practices[0].moves, changed.practices[0].moves);
     assert.deepEqual(saved.practices[1].moves, fixedPractice.moves);
     assert.deepEqual(saved.practices[1].records, fixedPractice.records);
+    assert.deepEqual(saved.practices[1].explanations, fixedPractice.explanations);
     const indexSource = await readFile(file, 'utf8');
     assert.match(indexSource, /"format": "sgf-positions-v2"/);
     assert.match(indexSource, /"explanation": "验证解说。"/);

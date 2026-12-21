@@ -132,12 +132,12 @@ try {
   assert.ok((await readFile(file, 'utf8')).startsWith('export default '));
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/go/liberties-bank', createGoLibertiesBankRouter(file));
+  app.use('/api/v1/go/bank', createGoLibertiesBankRouter(file));
   const server = await new Promise(resolve => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
   });
   try {
-    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/liberties-bank`;
+    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/bank?course=liberties`;
     const origin = 'http://127.0.0.1:5500';
     const loaded = await (await fetch(url, { headers: { origin } })).json();
     assert.equal(loaded.bank.demos[0].label, '并发修改一');

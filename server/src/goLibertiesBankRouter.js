@@ -3,7 +3,18 @@ const { createService } = require("./goLibertiesBankService");
 
 function createGoLibertiesBankRouter(file, type) {
   const router = express.Router();
-  const service = createService(file, type);
+  const bankTypes = ["liberties", "board", "capture", "suicide", "ko"];
+  const configuredTypes = type ? [type] : file ? ["liberties"] : bankTypes;
+  const services = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType)]));
+  const getService = (req, res) => {
+    const bankType = typeof req.query.course === "string" ? req.query.course : type || "liberties";
+    const service = services.get(bankType);
+    if (!service) {
+      res.status(400).json({ ok: false, error: "不支持的围棋题库类型。" });
+      return null;
+    }
+    return service;
+  };
   router.use((req, res, next) => {
     const address = req.socket.remoteAddress;
     const host = req.hostname;
@@ -24,6 +35,8 @@ function createGoLibertiesBankRouter(file, type) {
     return next();
   });
   router.get("/", async (req, res) => {
+    const service = getService(req, res);
+    if (!service) return;
     try {
       return res.json({ ok: true, bank: await service.load() });
     } catch (error) {
@@ -31,6 +44,8 @@ function createGoLibertiesBankRouter(file, type) {
     }
   });
   router.put("/", async (req, res) => {
+    const service = getService(req, res);
+    if (!service) return;
     try {
       return res.json({ ok: true, bank: await service.save(req.body) });
     } catch (error) {

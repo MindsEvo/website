@@ -8,7 +8,8 @@ const positionFilePattern = /^go-position-[0-9a-f]{64}\.sgf$/;
 function parts(bank) {
   return [
     ...bank.demos.flatMap(demo => demo.steps),
-    ...bank.practices.flatMap(practice => practice.examples || [practice])
+    ...bank.practices.flatMap(practice => practice.steps || practice.examples || [practice]),
+    ...(bank.quizzes || []).flatMap(quiz => quiz.steps || [quiz])
   ];
 }
 

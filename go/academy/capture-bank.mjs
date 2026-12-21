@@ -2,7 +2,7 @@ export default {
   "revision": 11,
   "demos": [
     {
-      "label": "最后一口气",
+      "label": "气尽提子",
       "steps": [
         {
           "text": "观察白棋的最后一口气。",

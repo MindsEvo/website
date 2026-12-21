@@ -16,7 +16,10 @@ const directory = await mkdtemp(path.join(tmpdir(), 'mindsevo-capture-'));
 const file = path.join(directory, 'bank.mjs');
 try {
   validateCaptureBank(metadata);
-  assert.equal(libertyDirectoryEntries(metadata, 'demos', true, true).length, 4);
+  const demoEntries = libertyDirectoryEntries(metadata, 'demos', true);
+  assert.equal(demoEntries.length, metadata.demos.length);
+  assert.ok(demoEntries.every(item => item.partIndex === 0
+    && item.position === metadata.demos[item.entryIndex].steps[0]));
   const invalid = structuredClone(metadata);
   invalid.practices[0].examples[0].solutions[9].move = [0, 0];
   assert.throws(() => validateCaptureBank(invalid), /答案不一致/);
@@ -59,12 +62,12 @@ try {
 
   const app = express();
   app.use(express.json());
-  app.use('/api/v1/go/capture-bank', createGoLibertiesBankRouter(file, 'capture'));
+  app.use('/api/v1/go/bank', createGoLibertiesBankRouter(file, 'capture'));
   const server = await new Promise(resolve => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
   });
   try {
-    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/capture-bank`;
+    const url = `http://127.0.0.1:${server.address().port}/api/v1/go/bank?course=capture`;
     const response = await fetch(url, { headers: { origin: 'http://127.0.0.1:5500' } });
     assert.equal(response.status, 200);
     const body = await response.json();

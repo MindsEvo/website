@@ -1,10 +1,22 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
+import metadata from './ko-bank.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { validateKoBank } from './ko-schema.mjs';
+
+let bank;
+let bankError = '';
+try {
+  bank = await loadStoredLibertiesBank(metadata, new URL('./ko-bank.mjs', import.meta.url), validateKoBank);
+} catch (error) {
+  bankError = `题库加载失败：${error.message}`;
+}
 
 const demos = [
   { label: '提劫与立即回提', stages: [0, 1, 2] },
   { label: '隔手后再回提', stages: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { label: '认识劫材', stages: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19] }
+  { label: '认识劫材', stages: [10, 11, 12, 13, 14, 15, 16, 17, 18] }
 ];
 
 const practices = [
@@ -17,24 +29,28 @@ const practices = [
 const quizzes = [
   {
     label: '为什么不能立即回提', stage: 1, target: 'recapture', result: 2,
+    practiceIndex: 1,
     question: '白方能立即在圈出的点回提吗？',
     answers: ['不能，会立即还原上一手之前的棋盘局面', '可以，只要能提子就没有限制'],
     correct: 0
   },
   {
     label: '何时可以回提', stage: 4, target: 'recapture', result: 5,
+    practiceIndex: 3,
     question: '双方已经在别处各下一手，白方现在可以在圈出的点回提吗？',
     answers: ['可以，本例回提不会立即还原上一手之前的局面', '不可以，劫点永远不能再落子'],
     correct: 0
   },
   {
     label: '什么是劫材', stage: 1, target: 'elsewhere', result: 3,
+    practiceIndex: 2,
     question: '白方不能立即回提，什么样的别处落子才可能是劫材？',
     answers: ['任意一个空点都是劫材', '若对方不应，会给对方造成损失的威胁'],
     correct: 1
   },
   {
     label: '对方一定要应劫吗', stage: 3, target: 'response', result: 4,
+    practiceIndex: 2,
     question: '白方在别处落子后，黑方一定要跟着应吗？',
     answers: ['一定，规则强制黑方应劫', '不一定，黑方可以权衡后选择其他合法着法'],
     correct: 1
@@ -88,7 +104,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       threatened: [[size - 2, size - 4], [size - 2, size - 3], [size - 2, size - 2]],
       counterThreat: [size - 1, 2], counterSave: [size - 2, 3],
       counterGroup: [[size - 2, 1], [size - 2, 2]],
-      secondThreat: [size - 3, size - 1], finishThreat: [size - 4, size - 2]
+      secondThreat: [size - 4, size - 2], remainingLiberty: [size - 3, size - 1]
     };
   }
 
@@ -96,8 +112,24 @@ export function createKoLesson({ setBoard, setFeedback }) {
     return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
   }
 
+  function displayPosition() {
+    if (mode === 'demo') return bank.demos[index].steps[step];
+    if (mode === 'practice') return bank.practices[index].steps[step];
+    if (mode === 'quiz') return bank.quizzes[index].steps[step];
+    return bank.demos[0].steps[0];
+  }
+
+  function startingGame() {
+    return createGame(size, { board: libertyPosition(bank.demos[0].steps[0], size).board, turn: BLACK });
+  }
+
+  function useEditedPosition(game) {
+    game.board = libertyPosition(displayPosition(), size).board;
+    return game;
+  }
+
   function makeGame(stage) {
-    const game = createKoStartingGame(size);
+    const game = startingGame();
     const p = points();
     if (stage >= 1 && (!playStone(game, ...p.capture) || game.captures[BLACK] !== 1)) {
       throw new Error('打劫示例的提劫不合法或提子数不正确。');
@@ -122,19 +154,10 @@ export function createKoLesson({ setBoard, setFeedback }) {
   }
 
   function makeThreatGame(stage) {
-    const board = createEmptyBoard(size);
+    const board = libertyPosition(bank.demos[2].steps[0], size).board;
     const p = points();
-    for (const [row, col, color] of [
-      [1, 1, WHITE], [0, 1, BLACK], [1, 0, BLACK], [1, 2, BLACK],
-      [3, 1, WHITE], [2, 0, WHITE], [2, 2, WHITE],
-      ...p.threatened.map(([row, col]) => [row, col, BLACK]),
-      [size - 3, size - 4, WHITE], [size - 3, size - 3, WHITE], [size - 2, size - 1, WHITE],
-      [size - 1, size - 4, WHITE], [size - 1, size - 2, WHITE], [size - 2, size - 5, WHITE],
-      ...p.counterGroup.map(([row, col]) => [row, col, WHITE]),
-      [size - 3, 1, BLACK], [size - 3, 2, BLACK], [size - 1, 1, BLACK], [size - 2, 0, BLACK]
-    ]) board[row][col] = color;
-    const game = createGame(size, { board, turn: BLACK });
-    if (!playStone(game, ...p.capture) || game.captures[BLACK] !== 1) throw new Error('劫材示例的提劫不合法。');
+    const game = createGame(size, { board, turn: WHITE });
+    game.captures[BLACK] = 1;
     if (getGroupInfo(game.board, ...p.threatened[0]).liberties.length !== 2) throw new Error('劫材示例的黑棋串应有两口气。');
     if (stage >= 11) {
       if (!playStone(game, ...p.threat) || getGroupInfo(game.board, ...p.threatened[0]).liberties.length !== 1) {
@@ -162,27 +185,23 @@ export function createKoLesson({ setBoard, setFeedback }) {
       throw new Error('劫材示例的第二次打吃不合法。');
     }
     if (stage >= 18 && !playStone(game, ...p.recapture)) throw new Error('劫材示例的粘劫不合法。');
-    if (stage >= 19 && (!playStone(game, ...p.finishThreat) || game.captures[WHITE] !== 5)) {
-      throw new Error('劫材示例的提子不合法或提子数不正确。');
-    }
     return game;
   }
 
   function publishThreat(stage) {
-    const game = makeThreatGame(stage);
+    const game = useEditedPosition(makeThreatGame(stage));
     const p = points();
     const group = getGroupInfo(game.board, ...(stage === 14 || stage === 15 ? p.counterGroup[0] : p.threatened[0]));
     const selected = stage === 13 ? new Set([key(...p.recapture)])
       : stage === 16 ? new Set([key(...p.capture)])
-      : stage === 19 ? new Set([key(...p.finishThreat)])
       : new Set(group.stones.map(point => key(point.row, point.col)));
     if (stage === 18) selected.add(key(...p.recapture));
     setBoard({
       size, board: game.board, turn: game.turn, game, selected,
-      liberties: stage === 13 || stage === 16 || stage === 19 ? new Set() : new Set(group.liberties.map(point => key(point.row, point.col))),
+      liberties: stage === 13 || stage === 16 ? new Set() : new Set(group.liberties.map(point => key(point.row, point.col))),
       incorrect: null,
       highlights: { horizontal: null, vertical: null, border: false,
-        intersections: stage === 19 ? new Set([...p.threatened, p.save].map(point => key(...point))) : new Set(), coordinates: new Set() }
+        intersections: new Set(), coordinates: new Set() }
     });
   }
 
@@ -200,15 +219,14 @@ export function createKoLesson({ setBoard, setFeedback }) {
       case 14: return `轮到黑方，黑棋先在 ${coordinate(p.counterThreat)} 打吃左下角两颗白棋，给白方出了一个劫材。`;
       case 15: return `白方在 ${coordinate(p.counterSave)} 长出应劫，让白棋串暂时脱离打吃。`;
       case 16: return `白方应劫后，黑方可以在 ${take} 回提，劫争继续。`;
-      case 17: return `白方再在 ${coordinate(p.secondThreat)} 打吃右下角的黑棋串，只剩 ${coordinate(p.finishThreat)} 一口气。黑方若在这里应劫，可以向外长出，暂时获得三口气。`;
-      case 18: return `这次黑方不应劫，而是在 ${back} 粘住劫点。白方不能再从这里回提，但右下角的黑棋仍在打吃中。`;
-      case 19: return `白棋在 ${coordinate(p.finishThreat)} 提走了四颗黑棋。黑方粘住了劫，但放弃了让棋串向外发展的机会；实际得失还要结合全局判断。`;
+      case 17: return `白方在 ${coordinate(p.secondThreat)} 打吃右下角的黑棋串，只剩 ${coordinate(p.remainingLiberty)} 一口气。黑方若在这里应劫，可以向外长出，暂时获得三口气。`;
+      case 18: return `这次黑方不应劫，而是在 ${back} 粘住劫点。白方不能再从这里回提；右下角的黑棋仍只剩一口气，但白方不必马上提子，认识劫材的示例到此结束。`;
       default: throw new Error('未知的劫材示例步骤。');
     }
   }
 
   function publish(stage, { target = null, wrong = null, mark = false } = {}) {
-    const game = makeGame(stage);
+    const game = useEditedPosition(makeGame(stage));
     const p = points();
     const last = stage === 1 || stage === 2 ? p.capture
       : stage === 3 ? p.elsewhere : stage === 4 ? p.response
@@ -241,8 +259,8 @@ export function createKoLesson({ setBoard, setFeedback }) {
       case 2: return `白棋不能立即在 ${back} 回提：那样会立刻还原黑方提劫前的棋盘局面，这就是单劫规则。`;
       case 3: return `白棋先在 ${elsewhere} 落子。这里仅用来示意别处落子，不一定是劫材。劫材是对方若不应会造成损失的威胁。`;
       case 4: return `本例中黑棋选择在 ${response} 应对，双方已在别处各下一手。对方不一定应劫，也可能选择其他合法着法。`;
-      case 5: return `白棋现在可以在 ${back} 回提，提走 ${take} 的黑棋；局面不会立即还原上一手之前的棋盘。轮到黑方后，黑方也不能立即回提。`;
-      case 6: return `现在换黑方不能立即在 ${take} 回提，否则会还原白方回提前的棋盘。`;
+      case 5: return `白棋现在可以在 ${back} 回提，提走 ${take} 的黑棋；局面不会立即还原上一手之前的局面。轮到黑方后，黑方也不能立即回提。`;
+      case 6: return `现在换黑方不能立即在 ${take} 回提，否则会还原白方回提前的局面。`;
       case 7: return `黑方先在 ${coordinate(p.secondElsewhere)} 落子。这里仍然只是示意别处落子，不一定是真正的劫材。`;
       case 8: return `本例中白方选择在 ${coordinate(p.secondResponse)} 落子应对。双方又在别处各下了一手。`;
       case 9: return `黑棋现在可以在 ${take} 回提，提走 ${back} 的白棋。接下来白方又不能立即回提，打劫时双方都要遵守同样的规则。`;
@@ -377,32 +395,38 @@ export function createKoLesson({ setBoard, setFeedback }) {
 
   function showQuiz() {
     const quiz = quizzes[index];
+    const questionData = bank.quizzes[index];
     const location = coordinate(points()[quiz.target]);
     publish(quiz.stage, { target: quiz.target, mark: true });
     questionElement.replaceChildren();
     const question = document.createElement('p');
-    question.textContent = `${quiz.question}（${location}）`;
+    question.textContent = `${questionData.question}（${location}）`;
     questionElement.append(question);
-    quiz.answers.forEach((answer, answerIndex) => {
+    questionData.answers.forEach((answer, answerIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = answer;
       button.addEventListener('click', () => {
-        const correct = answerIndex === quiz.correct;
+        const correct = answerIndex === questionData.correct;
         for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
         button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
+        step = 1;
         publish(quiz.result);
         say(`${correct ? '答对了！' : '再想一想。'}${description(quiz.result)}`, correct ? 'success' : 'error');
         if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
       });
       questionElement.append(button);
     });
-    say('请选择一个答案。', '', quizNarration(question.textContent, quiz.answers));
+    say('请选择一个答案。', '', quizNarration(question.textContent, questionData.answers));
     updateButtons();
   }
 
   function select(nextMode, nextIndex = 0) {
     stop();
+    if (!bank) {
+      setFeedback(bankError);
+      return;
+    }
     mode = nextMode;
     index = nextIndex;
     step = 0;
@@ -420,7 +444,8 @@ export function createKoLesson({ setBoard, setFeedback }) {
   }
 
   for (const [id, items, itemMode] of [
-    ['koDemos', demos, 'demo'], ['koPractices', practices, 'practice'], ['koQuizzes', quizzes, 'quiz']
+    ['koDemos', bank?.demos || demos, 'demo'], ['koPractices', bank?.practices || practices, 'practice'],
+    ['koQuizzes', bank?.quizzes || quizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -497,6 +522,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       say(hints[index]);
     } else if (action === 'answer') {
       const practice = practices[index];
+      step = 1;
       publish(practice.result);
       complete = true;
       say(`参考答案：${coordinate(points()[practice.target])}。${description(practice.result)}点击重置可以再试一次。`);
@@ -508,6 +534,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
     enter() {
       size = 9;
       select('none');
+      if (bankError) setFeedback(bankError, 'error');
     },
     leave: stop,
     handlePoint(row, col) {
@@ -519,6 +546,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
         say('这不是本题要求的位置。请结合题目和棋盘再找一找。', 'error');
         return;
       }
+      step = 1;
       publish(practice.result);
       complete = true;
       say(`答对了！${coordinate(target)}。${description(practice.result)}`, 'success');

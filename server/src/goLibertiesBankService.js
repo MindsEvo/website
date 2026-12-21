@@ -9,17 +9,25 @@ const boardFile = path.resolve(__dirname, "../../go/academy/board-bank.mjs");
 const boardSchemaFile = path.resolve(__dirname, "../../go/academy/board-schema.mjs");
 const captureFile = path.resolve(__dirname, "../../go/academy/capture-bank.mjs");
 const captureSchemaFile = path.resolve(__dirname, "../../go/academy/capture-schema.mjs");
+const suicideFile = path.resolve(__dirname, "../../go/academy/suicide-bank.mjs");
+const koFile = path.resolve(__dirname, "../../go/academy/ko-bank.mjs");
+const suicideSchemaFile = path.resolve(__dirname, "../../go/academy/suicide-schema.mjs");
+const koSchemaFile = path.resolve(__dirname, "../../go/academy/ko-schema.mjs");
 const storageFile = path.resolve(__dirname, "../../go/academy/liberties-storage.mjs");
 const prefix = "export default ";
 
 function createService(file, type = "liberties") {
-  if (!["liberties", "board", "capture"].includes(type)) throw new Error("不支持的围棋题库。");
-  file = file || (type === "board" ? boardFile : type === "capture" ? captureFile : defaultFile);
+  if (!["liberties", "board", "capture", "suicide", "ko"].includes(type)) throw new Error("不支持的围棋题库。");
+  file = file || (type === "board" ? boardFile : type === "capture" ? captureFile
+    : type === "suicide" ? suicideFile : type === "ko" ? koFile : defaultFile);
   let pending = Promise.resolve();
 
   async function validator() {
-    const schema = await import(pathToFileURL(type === "board" ? boardSchemaFile : type === "capture" ? captureSchemaFile : schemaFile).href);
-    return type === "board" ? schema.validateBoardBank : type === "capture" ? schema.validateCaptureBank : schema.validateLibertiesBank;
+    const schemaFileForType = type === "board" ? boardSchemaFile : type === "capture" ? captureSchemaFile
+      : type === "suicide" ? suicideSchemaFile : type === "ko" ? koSchemaFile : schemaFile;
+    const schema = await import(pathToFileURL(schemaFileForType).href);
+    return type === "board" ? schema.validateBoardBank : type === "capture" ? schema.validateCaptureBank
+      : type === "suicide" ? schema.validateSuicideBank : type === "ko" ? schema.validateKoBank : schema.validateLibertiesBank;
   }
 
   async function load() {

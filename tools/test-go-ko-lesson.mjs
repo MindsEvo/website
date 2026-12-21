@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
-import { createKoLesson } from '../go/academy/ko-lesson.mjs';
+import metadata from '../go/academy/ko-bank.mjs';
 import { createGame, getGroupInfo, playStone } from '../go/core.mjs';
+
+const bankParts = [
+  ...metadata.demos.flatMap(demo => demo.steps),
+  ...metadata.practices.flatMap(practice => practice.steps),
+  ...metadata.quizzes.flatMap(quiz => quiz.steps)
+];
+for (const part of bankParts) {
+  for (const size of [9, 13, 19]) {
+    part.positions = {
+      ...part.positions,
+      [size]: [...(part.positions?.[size] ?? part.stones), [0, size - 1, 'B']]
+    };
+  }
+}
+const { createKoLesson } = await import('../go/academy/ko-lesson.mjs');
 
 class Element {
   constructor() {
@@ -142,6 +157,7 @@ for (const sizeButton of sizeButtons) {
   for (const [i, move] of moves.entries()) {
     ids.koPractices.children[i].click();
     const before = board.board.map(row => [...row]);
+    assert.equal(board.board[0][size - 1], 'B');
     if (i === 0) {
       const sequence = createGame(size, { board: before, turn: 'B' });
       assert.equal(playStone(sequence, 2, 1), true);
@@ -210,12 +226,10 @@ for (const sizeButton of sizeButtons) {
   assert.equal(getGroupInfo(board.board, ...groupPoint).liberties.length, 2);
   assert.equal(board.selected.size, 3);
   const responseLine = createGame(size, { board: board.board, turn: board.turn });
-  for (const move of [threat, save, [1, 1], [size - 1, 2], [size - 2, 3], [2, 1], [size - 3, size - 1]]) {
+  for (const move of [threat, save, [1, 1], [size - 1, 2], [size - 2, 3], [2, 1], [size - 4, size - 2]]) {
     assert.equal(playStone(responseLine, ...move), true);
   }
-  assert.equal(playStone(responseLine, size - 4, size - 2), true);
-  assert.equal(getGroupInfo(responseLine.board, ...groupPoint).stones.length, 5);
-  assert.equal(getGroupInfo(responseLine.board, ...groupPoint).liberties.length, 3);
+  assert.deepEqual(getGroupInfo(responseLine.board, ...groupPoint).liberties, [{ row: size - 3, col: size - 1 }]);
   control(actions.next);
   assert.equal(board.board[threat[0]][threat[1]], 'W');
   assert.deepEqual(getGroupInfo(board.board, ...groupPoint).liberties, [{ row: save[0], col: save[1] }]);
@@ -235,21 +249,15 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[1][1], null);
   assert.equal(board.board[2][1], 'B');
   control(actions.next);
-  assert.equal(board.board[size - 3][size - 1], 'W');
-  assert.deepEqual(getGroupInfo(board.board, ...groupPoint).liberties, [{ row: size - 4, col: size - 2 }]);
+  assert.equal(board.board[size - 4][size - 2], 'W');
+  assert.deepEqual(getGroupInfo(board.board, ...groupPoint).liberties, [{ row: size - 3, col: size - 1 }]);
   control(actions.next);
   assert.equal(board.board[1][1], 'B');
   assert.equal(board.board[2][1], 'B');
   assert.equal(getGroupInfo(board.board, ...groupPoint).liberties.length, 1);
-  control(actions.next);
-  for (const col of [size - 4, size - 3, size - 2]) {
-    assert.equal(board.board[size - 2][col], null);
-    assert.equal(board.highlights.intersections.has(`${size - 2},${col}`), true);
-  }
-  assert.equal(board.board[save[0]][save[1]], null);
-  assert.equal(board.highlights.intersections.has(save.join(',')), true);
-  assert.equal(board.board[size - 4][size - 2], 'W');
-  assert.match(spoken.at(-1).text, /提走了四颗黑棋/);
+  assert.equal(board.board[size - 2][size - 4], 'B');
+  assert.equal(board.game.captures.W, 1);
+  assert.match(spoken.at(-1).text, /白方不必马上提子/);
   assert.equal(actions.next.disabled, true);
 }
 ids.koDemos.children[1].click();

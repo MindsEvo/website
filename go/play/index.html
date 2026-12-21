@@ -40,7 +40,7 @@
             <button type="button" class="tool-button icon-tool reset-tool" id="resetButton" title="重新开始" aria-label="重新开始">
               <span class="tool-icon" aria-hidden="true">↻</span>
             </button>
-            <button type="button" class="tool-button ai-run-tool" id="aiRunButton" title="开始 AI 对弈" aria-label="开始 AI 对弈" hidden>
+            <button type="button" class="tool-button ai-run-tool" id="aiRunButton" title="自动播放" aria-label="自动播放">
               <span class="tool-icon" aria-hidden="true">▶</span>
             </button>
             <button type="button" class="tool-button icon-tool" id="undoButton" title="悔棋" aria-label="悔棋" disabled>
@@ -84,10 +84,8 @@
 
       <aside class="game-sidebar" aria-label="棋局信息">
         <details class="info-section" id="bankMaterials" hidden>
-          <summary>题库棋谱与解说</summary>
+          <summary>题库解说</summary>
           <p id="bankExplanation"></p>
-          <p id="bankRecordText"></p>
-          <button type="button" id="bankPrepareRecord">载入棋谱，使用悔棋和重做回放</button>
         </details>
         <section class="info-section ai-panel" id="aiPanel" hidden aria-label="AI 设置与局面分析">
           <div class="section-heading"><div><p class="section-kicker">本地围棋引擎</p><h2>AI 对弈设置</h2></div></div>
@@ -141,7 +139,7 @@
             <button type="button" class="resume-game-button" id="resumeGameButton">恢复对弈</button>
           </div>
         </section>
-        <section class="info-section move-section">
+        <section class="info-section move-section" id="moveSection">
           <div class="section-heading"><div><p class="section-kicker">本局进程</p><h2><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h2></div><span class="move-count" id="moveCount">0 手</span></div>
           <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
         </section>
@@ -153,14 +151,14 @@
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">选择题目后加载初始局面，可手动、人机或 AI-AI 对弈。“棋盘与落子”“气与棋串”和“提子”已接入，其余内容尚未迁移。</p>
+          <p class="bank-help">选择题目后加载初始局面，可手动、人机或 AI-AI 对弈。多步演示只提供起始局面；练习和问答只载入题目局面。</p>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
       </aside>
     </div>
   </main>
-  <script type="module" src="./play.mjs?v=editor-board-3"></script>
-  <script type="module" src="./bank.mjs?v=editor-board-1"></script>
+  <script type="module" src="./play.mjs?v=bank-move-list-1"></script>
+  <script type="module" src="./bank.mjs?v=editor-explanation-1"></script>
 </body>
 </html>
