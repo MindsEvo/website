@@ -207,7 +207,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
       case 'elsewhere': return `请让白方先在别处 ${coordinate(point(action))} 落子。`;
       case 'response': return `请让黑方在别处 ${coordinate(point(action))} 落子。`;
       case 'recapture': return '双方在别处各下一手后，请让白方回提。';
-      case 'pass': return '这是数子示意局面。假设双方认为不必继续落子，请点击“停着”。';
+      case 'pass': return '假设双方认为不必继续落子，请点击“停着”。';
       case 'confirm': return '假设双方已确认死活和数子结果，请点击“确认结束（模拟）”。';
       default: throw new Error('未知的综合练习步骤。');
     }
@@ -219,7 +219,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
       if (id === 'capture') return '观察圈出的白棋：它只剩一口气。轮到黑方，想一想最后一口气在哪里。';
       if (id === 'suicide') return '轮到黑方。观察四颗白棋围住的空点：如果落在那里，棋子还有气吗？';
       if (id === 'ko') return '黑方刚提劫，轮到白方。先判断白方能否立即回提，再观察双方隔手落子。';
-      return '这是为了学习流程而简化的数子示意图，不是真实终局。假设双方已经认为不必再落子。';
+      return '假设双方已经认为不必再落子。';
     }
     const action = scenario.actions[stage - 1];
     if (id === 'finish' && stage === 2) return `双方连续停着，进入数子阶段。假设双方已确认死活，按所选贴目计算：${scoreText(state)}`;

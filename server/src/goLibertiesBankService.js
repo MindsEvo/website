@@ -11,15 +11,16 @@ const captureFile = path.resolve(__dirname, "../../go/academy/capture-bank.mjs")
 const captureSchemaFile = path.resolve(__dirname, "../../go/academy/capture-schema.mjs");
 const suicideFile = path.resolve(__dirname, "../../go/academy/suicide-bank.mjs");
 const koFile = path.resolve(__dirname, "../../go/academy/ko-bank.mjs");
+const lifeFile = path.resolve(__dirname, "../../go/academy/life-bank.mjs");
 const suicideSchemaFile = path.resolve(__dirname, "../../go/academy/suicide-schema.mjs");
 const koSchemaFile = path.resolve(__dirname, "../../go/academy/ko-schema.mjs");
 const storageFile = path.resolve(__dirname, "../../go/academy/liberties-storage.mjs");
 const prefix = "export default ";
 
 function createService(file, type = "liberties") {
-  if (!["liberties", "board", "capture", "suicide", "ko"].includes(type)) throw new Error("不支持的围棋题库。");
+  if (!["liberties", "board", "capture", "suicide", "ko", "life"].includes(type)) throw new Error("不支持的围棋题库。");
   file = file || (type === "board" ? boardFile : type === "capture" ? captureFile
-    : type === "suicide" ? suicideFile : type === "ko" ? koFile : defaultFile);
+    : type === "suicide" ? suicideFile : type === "ko" ? koFile : type === "life" ? lifeFile : defaultFile);
   let pending = Promise.resolve();
 
   async function validator() {

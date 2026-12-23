@@ -420,7 +420,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     const score = calculateAreaScore(state.board, size, state.markedDead, komi);
     const difference = score.blackArea - score.whiteArea;
     switch (stage) {
-      case 'closingBase': return '这是简化示意，不是真实终局。假设双方都认为可以停着，先看连续停着怎样进入数子。';
+      case 'closingBase': return '假设双方都认为可以停着，先看连续停着怎样进入数子。';
       case 'closingBlackPass': return '黑方先停着一次，现在轮到白方。一次停着后还没有进入数子，白方也可以继续落子。';
       case 'closingBothPass': return '白方接着停着，本系统双方连续停着后进入数子确认。先核对死活；如果有争议，可以协商或恢复对弈。';
       case 'closingDead': return '假设双方已确认圈出的白子为死棋，用叉号标记。计算时按移除处理；标记不是实际提子。';
@@ -430,7 +430,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       case 'closingScore': return `假设双方已确认死活和空区。黑方面积 ${score.blackArea} 点，白方面积 ${score.whiteArea} 点，加贴目 ${score.komi} 目后为 ${score.whiteScore}。${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。提子数不另加。`;
       case 'compareBase': {
         const middle = Math.floor(size / 2);
-        return `这是简化示意，假设相关棋子存活。圈出上方 ${coordinate(middle - 2, middle)} 和下方 ${coordinate(middle + 2, middle)} 两处；从同一局面分别比较双方先下。`;
+        return `假设相关棋子存活。圈出上方 ${coordinate(middle - 2, middle)} 和下方 ${coordinate(middle + 2, middle)} 两处；从同一局面分别比较双方先下。`;
       }
       case 'compareUpperBlack': return '先看上方：假设黑方占住关键点，接着假设白方到最上方中立点另投。';
       case 'compareUpperBlackReply': return `白方在最上方另投后，双方各下一手。当前黑方面积 ${score.blackArea} 点，白方 ${score.whiteArea} 点，黑减白等于 ${difference}。`;
@@ -474,7 +474,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       case 'initiativeBase': {
         const middle = Math.floor(size / 2);
         const liberties = getGroupInfo(state.board, middle, middle - 1).liberties.length;
-        return `这是简化示意，不是真实对局。圈出的白子现在有 ${liberties} 口气；假设双方都重视它，黑方寻找威胁。`;
+        return `圈出的白子现在有 ${liberties} 口气；假设双方都重视它，黑方寻找威胁。`;
       }
       case 'initiativeAttack': return '黑方占住白子上方的一口气，白子只剩右边一口气。白方若重视这颗棋，就要考虑应手；但也可以比较弃子和别处的收益。';
       case 'initiativeAnswer': {
@@ -485,37 +485,37 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       case 'initiativeElsewhere': return '白方选择局部应手后，黑方假设转到上方另投。这样黑方先在局部制造威胁，又能先到别处；这是本例先手的思路。';
       case 'initiativeIgnore': return '回到黑方打吃后，假设白方不连接，而到上方另投。原来的白子仍只有一口气，黑方接下来可以提它。';
       case 'initiativeCapture': return '黑方占住最后一口气，提掉那颗白子。这说明忽略威胁可能付出代价；是否值得应手仍要比较全盘。';
-      case 'initiativeQuietBase': return '换一张简化示意图。黑白棋墙之间有中立空点；观察黑方占上方一点后，白方是否一定要在附近应手。';
+      case 'initiativeQuietBase': return '黑白棋墙之间有中立空点；观察黑方占上方一点后，白方是否一定要在附近应手。';
       case 'initiativeQuietBlack': return '黑方填入上方一个中立点。本例这一手没有形成需要白方立即局部应对的打吃；不要仅凭是中立点就判断所有局面。';
       case 'initiativeQuietWhite': return '假设白方不在上方应手，而在下方另投。白方有机会脱先，黑方没有靠上一手迫使白方局部回应，这是后手的基本思路。实际次序仍须比较全盘。';
-      case 'valueBase': return '这是简化示意，假设相关棋子存活。中间是黑白接触的空区，左侧两个空点通过缺口与它连通。先比较同一局面，不计算贴目和最终胜负。';
+      case 'valueBase': return '假设相关棋子存活。中间是黑白接触的空区，左侧两个空点通过缺口与它连通。先比较同一局面，不计算贴目和最终胜负。';
       case 'valueSmallBlack': return '黑方占上方中立点，本例黑方面积增加 1 点。请记住，这是黑方单手所得。';
       case 'valueSmallWhite': return '回到原局面，换白方先占同一点，白方面积增加 1 点。黑先与白先的黑白面积分差相差 2 点，不是黑方单手增加 2 点。';
       case 'valueKeyBlack': return '回到原局面，黑方占中间关键点，切断左侧空区与白棋的连通。当前黑方面积增加 3 点：一颗黑棋和两个黑方空点。';
       case 'valueKeyWhite': return '回到原局面，白方先占中间关键点，当前白方面积增加 1 点。与黑方先占的单手结果比较，黑白面积分差相差 4 点；还必须考虑应手。';
       case 'valueBlackReply': return '假设黑方先占关键点，白方接着在上方中立点另投。两手后，黑方面积比原局面增加 3 点，白方增加 1 点。';
       case 'valueWhiteReply': return '假设白方先占关键点，黑方接着在左侧缺口应手。两手后，黑方面积比原局面增加 2 点，白方增加 1 点。与另一条两手变化相比，黑白面积分差相差 1 点；这不是最终胜负或所有后续的保证。';
-      case 'overview': return isNeutral ? '这是假设双方棋子都存活的简化示意图，不是真实终局。先看黑白棋墙、棋盘边界和空点。' : '这是为了学习数子而简化的示意图，不是真实终局。先看看黑白棋子和棋墙之间的空点。';
+      case 'overview': return isNeutral ? '假设双方棋子都存活。先看黑白棋墙、棋盘边界和空点。' : '先看看黑白棋子和棋墙之间的空点。';
       case 'black': return `橙圈是黑棋，深色方块是黑方单独包围的空点。棋子和空点一起数，黑方面积共 ${score.blackArea} 点。`;
       case 'white': return `橙圈是白棋，浅色圆点是白方单独包围的空点。棋子和空点一起数，白方面积共 ${score.whiteArea} 点。`;
       case 'neutral': return `绿色菱形是同时接触黑白双方的中立点，共 ${score.neutralPoints} 个，不算给任何一方。`;
-      case 'wide': return '换一个示意局面：黑白棋墙之间有两列相连的空点。判断整片空区时，要沿上下左右的空点一起观察。';
+      case 'wide': return '黑白棋墙之间有两列相连的空点。判断整片空区时，要沿上下左右的空点一起观察。';
       case 'wideLeft': return '圈出的空点直接挨着黑棋，没有直接挨着白棋；但它与右边的空点连通。';
       case 'wideRight': return '圈出的另一列空点直接挨着白棋，也与左边空点连通。两列是同一片空区。';
       case 'wideNeutral': return `整片相连的空区同时接触黑白棋，因此本例这 ${score.neutralPoints} 个空点都不算任何一方的空地。`;
       case 'neutralFilled': return `假设黑方在中间填一个中立点：它变成黑棋，黑方面积为 ${score.blackArea}，中立空点剩 ${score.neutralPoints} 个。这里只比较本例一步，不代表所有局面的后续。`;
       case 'result': return `黑方 ${score.blackScore}，白方 ${score.whiteArea} 加上所选的 ${score.komi} 目贴目等于 ${score.whiteScore}。${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。提子数不另加。`;
-      case 'blackWins': return `换一个示意局面，黑方 ${score.blackScore}，白方加贴目后 ${score.whiteScore}，黑方胜 ${score.difference} 目。不同局面要分别计算。`;
+      case 'blackWins': return `在另一种局面中，黑方 ${score.blackScore}，白方加贴目后 ${score.whiteScore}，黑方胜 ${score.difference} 目。不同局面要分别计算。`;
       case 'deadStart': {
         const [row, col] = deadPoint();
-        return `观察 ${coordinate(row, col)} 的白棋：它只剩一口气，白方不能在这口气自救，黑方可以占住它提子。这里假设双方已经确认它是死棋。`;
+        return `观察 ${coordinate(row, col)} 的白棋：白棋是死棋，可以拿走， 这部分空点将归黑方所有。`;
       }
       case 'deadMarked': return '先用叉号标记双方确认的死棋。计算结果时，这颗白棋按移除处理；标记本身不是一次实际提子。';
       case 'deadRemoved': return '数子时移除已确认的死棋。这里原来的白棋位置变成黑方包围的空点，再计算棋子和空点。';
       case 'size9':
       case 'size13':
       case 'size19':
-        return `${size} 路棋盘有 ${size} 乘 ${size}，共 ${size * size} 个交叉点。这张简化示意图中，黑方 ${score.blackArea} 点，白方 ${score.whiteArea} 点，中立 ${score.neutralPoints} 点；白方加 ${score.komi} 目贴目。`;
+        return `${size} 路棋盘有 ${size} 乘 ${size}，共 ${size * size} 个交叉点。黑方 ${score.blackArea} 点，白方 ${score.whiteArea} 点，中立 ${score.neutralPoints} 点；白方加 ${score.komi} 目贴目。`;
       default: throw new Error('未知的数子课程步骤。');
     }
   }

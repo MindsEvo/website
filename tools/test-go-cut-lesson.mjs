@@ -184,6 +184,37 @@ for (const size of [9, 13, 19]) {
   for (let step = 0; step < 5; step += 1) control('next');
   assert.equal(board.selected.size, 5);
   assert.equal(getGroupInfo(board.board, middle, middle - 1).stones.length, 5);
+  assert.equal(board.board[middle + 1][middle + 1], BLACK);
+  control('next');
+  assert.equal(board.board[middle + 1][middle + 1], null);
+  assert.equal(board.turn, BLACK);
+  assert.equal(board.game.moves.length, 5);
+  assert.deepEqual(getGroupInfo(board.board, middle, middle).liberties, [{ row: middle - 1, col: middle }]);
+  assert.deepEqual([...board.focus].sort(), [pointKey(size, 1, 1), pointKey(size, -1, 0)].sort());
+  assert.match(feedback.text, /回到黑棋连接之前/);
+  control('next');
+  assert.equal(board.board[middle - 1][middle], BLACK);
+  assert.equal(board.board[middle + 1][middle + 1], null);
+  assert.equal(board.board[middle][middle], null);
+  assert.equal(board.game.captures.B, 1);
+  assert.equal(board.game.moves.length, 6);
+  assert.match(feedback.text, /提走中央白棋/);
+  control('next');
+  assert.equal(getGroupInfo(board.board, middle, middle - 1).stones.length, 3);
+  assert.equal(getGroupInfo(board.board, middle - 1, middle).stones.length, 1);
+  assert.equal(getGroupInfo(board.board, middle, middle + 1).stones.length, 1);
+  assert.deepEqual([...board.focus].sort(), [
+    pointKey(size, 0, -1), pointKey(size, 0, 1), pointKey(size, -1, 0)
+  ].sort());
+  assert.match(feedback.text, /共三串黑棋/);
+  control('next');
+  assert.deepEqual([...board.focus], [pointKey(size, 0, 0)]);
+  for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    assert.equal(board.board[middle + dr][middle + dc], BLACK);
+  }
+  assert.match(feedback.text, /真假眼/);
+  assert.match(feedback.text, /不能凭一个眼位认定活棋/);
+  assert.equal(actions.next.disabled, true);
   demo(2);
   assert.equal(board.focus.size, 2);
   control('next');
@@ -198,6 +229,14 @@ for (const size of [9, 13, 19]) {
   control('next');
   assert.match(feedback.text, /禁入点/);
 }
+control('voice');
+demo(1);
+for (let step = 0; step < 7; step += 1) control('next');
+assert.match(spoken.at(-1).text, /提走中央白棋/);
+control('next');
+assert.match(spoken.at(-1).text, /共三串黑棋/);
+control('next');
+assert.match(spoken.at(-1).text, /真假眼/);
 lesson.enter();
 assert.equal(board.size, 19);
 lesson.leave();

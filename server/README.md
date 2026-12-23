@@ -43,6 +43,11 @@ using “存储到题库”.
 
 ## Go liberties editor
 
+The “双眼与经典眼形” initial positions are also available in the play directory
+and editor under “棋形基础”. Its bank is independent of the existing lesson:
+editing a position, record or explanation does not change the teaching script.
+Restart the local server after updating it to enable saving this bank.
+
 The Go editor uses `/api/v1/go/liberties-bank`, `/api/v1/go/board-bank` and
 `/api/v1/go/capture-bank` on the local server. “气与棋串”, “棋盘与落子”
 and “提子” store each position and size as an individual SGF file in

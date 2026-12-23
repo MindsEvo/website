@@ -28,12 +28,16 @@ const demos = [
   },
   {
     label: '断后仍可绕接', shape: 'horizontal', steps: [
-      { moves: [[0, 0]], focus: 'last', text: '白棋占住中间点。暂时不能一手连接，不代表以后绝不能连接。' },
+      { moves: [[0, 0]], focus: 'last', text: '白棋占住中间点。暂时不能一手连接，不代表以后不能连接。' },
       { moves: [[0, 0], [1, -1]], focus: 'last', text: '黑棋先从左侧向下延伸，尝试绕开白棋。' },
       { moves: [[0, 0], [1, -1], [3, 3]], focus: 'last', text: '白棋在远处落子。这里只是说明一种后续变化，并不代表白棋的最佳应对。' },
       { moves: [[0, 0], [1, -1], [3, 3], [1, 0]], focus: 'last', text: '黑棋继续向右延伸，离右侧黑棋更近了一步。' },
       { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2]], focus: 'last', text: '白棋再次在远处落子；实际对局中，对手也可能选择阻止连接。' },
-      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2], [1, 1]], merged: true, text: '在这条变化中，黑棋从下面绕过白棋，最终连成一串。' }
+      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2], [1, 1]], merged: true, text: '在这条变化中，黑棋从下面绕过白棋，最终连成一串。' },
+      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2]], focusRelative: [[1, 1], [-1, 0]], text: '回到黑棋连接之前。黑棋也可以不走右下方的连接点，而是占住中央白棋上方的最后一口气。' },
+      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2], [-1, 0]], focus: 'last', text: '这一次黑棋从上方直接提走中央白棋，白棋原来的位置变成空点。' },
+      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2], [-1, 0]], focusRelative: [[0, -1], [0, 1], [-1, 0]], text: '非常有意思， 此时黑棋变成了三串。' },
+      { moves: [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2], [-1, 0]], focus: 'point', text: '提子后的黑棋其实更生动，我们这里只是介绍基本概念。' }
     ]
   },
   {
@@ -46,13 +50,13 @@ const demos = [
   {
     label: '占住剩余连接点', shape: 'blockedWhite', steps: [
       { focus: 'connections', text: '一处已被白棋占住，另一处红圈空点是黑棋目前的一手连接点。轮到白方。' },
-      { moves: [[1, 0]], focus: 'last', text: '白方合法占住剩余点后，这两块黑棋在当前局面下不能一手直接连成一串。' }
+      { moves: [[1, 0]], focus: 'last', text: '白方合法占住剩余点后，此时黑白是扭断状态， 各两串。' }
     ]
   },
   {
     label: '断点也要合法', shape: 'suicide', steps: [
       { focus: 'point', text: '轮到白方，中间空点挨着黑棋。看上去像断点，白棋一定能下吗？' },
-      { focus: 'point', illegal: [0, 0], text: '本例白棋下在这里会无气，也不能提掉黑棋，因此是禁入点。若能同时提子，结果可能不同。' }
+      { focus: 'point', illegal: [0, 0], text: '本例白棋下在这里会无气，也不能提掉黑棋，因此是禁入点。' }
     ]
   }
 ];
@@ -183,9 +187,10 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
     });
   }
 
-  function draw(shape, state, { focus = 'anchors', merged = false, wrong = null } = {}) {
+  function draw(shape, state, { focus = 'anchors', focusRelative = null, merged = false, wrong = null } = {}) {
     let points;
-    if (focus === 'connections') points = connectionPoints(shape, state).map(({ row, col }) => [row, col]);
+    if (focusRelative) points = focusRelative.map(point => absolute(shape, point));
+    else if (focus === 'connections') points = connectionPoints(shape, state).map(({ row, col }) => [row, col]);
     else if (focus === 'last') points = state.lastMove ? [[state.lastMove.row, state.lastMove.col]] : [];
     else if (focus === 'point') points = [absolute(shape, [0, 0])];
     else if (Array.isArray(focus)) points = focus;

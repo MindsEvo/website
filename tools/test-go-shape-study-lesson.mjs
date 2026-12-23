@@ -3,6 +3,12 @@ import { createHash } from 'node:crypto';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, getPositionKey, passTurn, playStone } from '../go/core.mjs';
 import { defaultKomi } from '../go/settings.mjs';
 import { createShapeStudyLesson } from '../go/academy/shape-study-lesson.mjs';
+import lifeMetadata from '../go/academy/life-bank.mjs';
+import { libertyPosition } from '../go/academy/liberties-schema.mjs';
+import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
+
+const lifeBank = await loadStoredLibertiesBank(lifeMetadata, new URL('../go/academy/life-bank.mjs', import.meta.url));
+const cornerPosition = libertyPosition(lifeBank.demos[0].steps[0], 9).board;
 
 class Element {
   constructor() {
@@ -73,6 +79,7 @@ let board;
 let feedback;
 const lessons = Object.fromEntries(['pattern', 'life', 'twoEyes', 'falseEye', 'oneEye', 'makeEyes', 'eyeVital', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy'].map(kind => [kind, createShapeStudyLesson({
   kind, fixedSize: ['invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy'].includes(kind) ? 19 : null,
+  cornerPosition,
   setBoard: state => { board = state; }, setFeedback: (text, state) => { feedback = { text, state }; }
 })]));
 const control = (kind, action) => panels[kind].controls.listeners.click({ target: { closest: () => panels[kind].actions[action] } });
@@ -309,9 +316,21 @@ for (const size of [9, 13, 19]) {
   ];
   for (let item = 0; item < positions.length; item += 1) {
     const expected = positions[item];
+    const demo = item === 0
+      ? { seeds: [[0, 1], [1, 0]], eyes: [[0, 0], [1, 1]], stones: 3 }
+      : { ...expected, seeds: [expected.seed] };
     choose('life', 'Demos', item);
     const replay = createGame(size, { board: board.board, turn: WHITE });
-    assert.equal(getGroupInfo(board.board, ...expected.seed).stones.length, expected.stones);
+    for (const seed of demo.seeds) assert.equal(getGroupInfo(board.board, ...seed).stones.length, demo.stones);
+    if (item === 0) {
+      for (let row = 0; row < size; row += 1) {
+        for (let col = 0; col < size; col += 1) {
+          assert.equal(board.board[row][col], row < 9 && col < 9 ? cornerPosition[row][col] : null);
+        }
+      }
+      assert.equal(board.selected.size, 6);
+      assert.match(feedback.text, /两串/);
+    }
     control('life', 'next');
     for (let row = 0; row < size; row += 1) {
       for (let col = 0; col < size; col += 1) {
@@ -323,15 +342,18 @@ for (const size of [9, 13, 19]) {
       }
     }
     assert.deepEqual(board.board, replay.board);
-    const info = getGroupInfo(board.board, ...expected.seed);
-    assert.equal(info.stones.length, expected.stones);
-    assert.deepEqual(info.liberties.map(({ row, col }) => `${row},${col}`).sort(), expected.eyes.map(point => point.join(',')).sort());
-    for (const eye of expected.eyes) {
+    for (const seed of demo.seeds) {
+      const info = getGroupInfo(board.board, ...seed);
+      assert.equal(info.stones.length, demo.stones);
+      assert.deepEqual(info.liberties.map(({ row, col }) => `${row},${col}`).sort(), demo.eyes.map(point => point.join(',')).sort());
+    }
+    for (const eye of demo.eyes) {
       const state = createGame(size, { board: board.board, turn: WHITE });
       assert.equal(playStone(state, ...eye), false);
     }
     control('life', 'next');
     assert.equal(board.focus.size, 2);
+    if (item === 0) assert.match(feedback.text, /共用两眼/);
     choose('life', 'Practices', item);
     click('life', size - 1, size - 1);
     assert.equal(feedback.state, 'error');
@@ -353,8 +375,7 @@ for (const size of [9, 13, 19]) {
     [4, WHITE, [[0, 0], [0, -1], [0, 1]], null],
     [5, BLACK, [[0, 0]], 2],
     [6, BLACK, [[0, 0], [0, -1], [1, -1]], 2],
-    [7, BLACK, [[0, 0]], 3],
-    [8, BLACK, [[0, 0], [0, -1], [1, -1]], 3]
+    [7, BLACK, [[0, 0]], 3]
   ]) {
     choose('life', 'Demos', demo);
     const seed = [...board.selected][0].split(',').map(Number);
@@ -829,8 +850,7 @@ for (const size of [9, 13, 19]) {
 
   for (const [demo, moves, expectedEyes] of [
     [2, [[m, m], [m, m - 1], [m + 1, m - 1]], 2],
-    [3, [[m, m]], 3],
-    [4, [[m, m], [m, m - 1], [m + 1, m - 1]], 3]
+    [3, [[m, m]], 3]
   ]) {
     choose('eyeVital', 'Demos', demo);
     const state = createGame(size, { board: board.board, turn: BLACK });
@@ -845,6 +865,84 @@ for (const size of [9, 13, 19]) {
     for (const { row, col } of eyes) {
       assert.equal(playStone(createGame(size, { board: state.board, turn: WHITE }), row, col), false);
     }
+  }
+
+  for (const [kind, demo] of [['life', 8], ['eyeVital', 4]]) {
+    choose(kind, 'Demos', demo);
+    const original = board.board.map(line => [...line]);
+    const blackFirst = createGame(size, { board: original, turn: BLACK });
+    assert.equal(playStone(blackFirst, m, m), true);
+    control(kind, 'next');
+    assert.deepEqual(board.board, blackFirst.board);
+    assert.match(feedback.text, /黑棋活了/);
+    assert.equal(getGroupInfo(board.board, m - 1, m - 2).liberties.length, 4);
+    assert.equal(playStone(createGame(size, { board: board.board, turn: WHITE }), m, m + 1), false);
+
+    for (const [invasion, reply, followUp] of [
+      [[0, -1], [1, -1], null],
+      [[1, 0], [1, -1], null],
+      [[1, -1], [0, -1], [1, 0]]
+    ]) {
+      const state = createGame(size, { board: blackFirst.board, turn: WHITE });
+      assert.equal(playStone(state, m + invasion[0], m + invasion[1]), true);
+      assert.equal(playStone(state, m + reply[0], m + reply[1]), true);
+      if (followUp) {
+        assert.equal(playStone(createGame(size, { board: state.board, turn: WHITE }), m + followUp[0], m + followUp[1]), false);
+        assert.equal(passTurn(state), true);
+        assert.equal(playStone(state, m + followUp[0], m + followUp[1]), true);
+      }
+      const eyes = getGroupInfo(state.board, m - 1, m - 2).liberties;
+      assert.ok(eyes.length >= 2);
+      for (const { row, col } of eyes) {
+        assert.equal(playStone(createGame(size, { board: state.board, turn: WHITE }), row, col), false);
+      }
+    }
+
+    control(kind, 'next');
+    assert.deepEqual(board.board, original);
+    assert.equal(board.turn, WHITE);
+    const whiteFirst = createGame(size, { board: original, turn: WHITE });
+    assert.equal(playStone(whiteFirst, m, m), true);
+    control(kind, 'next');
+    assert.deepEqual(board.board, whiteFirst.board);
+    assert.equal(board.focus.has(`${m},${m}`), true);
+    assert.equal(getGroupInfo(board.board, m - 1, m - 2).liberties.length, 4);
+    assert.equal(whiteFirst.captures[WHITE], 0);
+    assert.match(feedback.text, /死棋.*不会立即被提走/);
+    assert.equal(panels[kind].actions.next.disabled, true);
+    control(kind, 'previous');
+    assert.deepEqual(board.board, original);
+  }
+
+  for (const [kind, demo] of [['life', 7], ['eyeVital', 3]]) {
+    choose(kind, 'Demos', demo);
+    const original = board.board.map(line => [...line]);
+    control(kind, 'next');
+    assert.equal(getGroupInfo(board.board, m - 1, m).liberties.length, 3);
+    control(kind, 'next');
+    assert.deepEqual(board.board, original);
+    assert.match(feedback.text, /白方先走/);
+    const state = createGame(size, { board: original, turn: WHITE });
+    const moves = [[0, 0], [0, -1], [0, 1], [1, 0], [0, 0], [0, 1], [0, 0]];
+    for (const [index, [row, col]] of moves.entries()) {
+      const point = [m + row, m + col];
+      assert.equal(playStone(state, ...point), true);
+      control(kind, 'next');
+      assert.deepEqual(board.board, state.board);
+      assert.equal(board.focus.has(point.join(',')), true);
+      if (index === 0) {
+        assert.equal(getGroupInfo(board.board, m - 1, m).liberties.length, 3);
+        assert.match(feedback.text, /点死.*不会立即被提走/);
+      }
+      if (index === 3) assert.equal(state.captures[BLACK], 2);
+      if (index === 5) assert.equal(state.captures[BLACK], 3);
+    }
+    assert.equal(state.captures[WHITE], 19);
+    assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 0);
+    assert.match(feedback.text, /提掉整串黑棋/);
+    control(kind, 'previous');
+    assert.equal(board.board[m][m], null);
+    assert.equal(getGroupInfo(board.board, m - 1, m).liberties.length, 1);
   }
 
   for (const [item, point, turn] of [
@@ -3058,6 +3156,22 @@ assert.deepEqual(storage, settingsBeforeRunStudy);
 for (const [kind, currentLesson] of Object.entries(lessons)) {
   if (panels[kind].actions.voice.attributes['aria-pressed'] === 'false') control(kind, 'voice');
   currentLesson.enter();
+  if (kind === 'life') {
+    choose(kind, 'Demos', 7);
+    for (let step = 0; step < 3; step += 1) {
+      spoken.at(-1).onend();
+      const [id, callback] = [...timers][0];
+      timers.delete(id);
+      callback();
+    }
+    assert.match(spoken.at(-1).text, /点死了黑棋/);
+    choose(kind, 'Demos', 8);
+    control(kind, 'next');
+    assert.match(spoken.at(-1).text, /黑棋活了/);
+    control(kind, 'next');
+    control(kind, 'next');
+    assert.match(spoken.at(-1).text, /死棋.*不会立即被提走/);
+  }
   for (const quiz of ids[`${kind}Quizzes`].children) {
     quiz.click();
     const [question, ...answers] = ids[`${kind}Question`].children;
@@ -3069,6 +3183,34 @@ for (const [kind, currentLesson] of Object.entries(lessons)) {
   assert.equal(spoken.length, speechCount);
   currentLesson.leave();
 }
+const modifiedCorner = cornerPosition.map(line => [...line]);
+modifiedCorner[8][8] = WHITE;
+let demoOffset = ids.lifeDemos.children.length;
+const loadedCornerLesson = createShapeStudyLesson({
+  kind: 'life', cornerPosition: modifiedCorner,
+  setBoard: state => { board = state; }, setFeedback: (text, state) => { feedback = { text, state }; }
+});
+loadedCornerLesson.enter();
+ids.lifeDemos.children[demoOffset].click();
+assert.equal(board.board[8][8], WHITE);
+assert.match(spoken.at(-1).text, /两串/);
+control('life', 'next');
+assert.match(spoken.at(-1).text, /共同拥有/);
+loadedCornerLesson.leave();
+
+demoOffset = ids.lifeDemos.children.length;
+const missingCornerLesson = createShapeStudyLesson({
+  kind: 'life', cornerError: '题库加载失败：棋谱不存在。',
+  setBoard: state => { board = state; }, setFeedback: (text, state) => { feedback = { text, state }; }
+});
+missingCornerLesson.enter();
+const speechCount = spoken.length;
+ids.lifeDemos.children[demoOffset].click();
+assert.equal(feedback.state, 'error');
+assert.match(feedback.text, /棋谱不存在/);
+assert.equal(spoken.length, speechCount);
+missingCornerLesson.leave();
+
 lessons.pattern.enter();
 assert.equal(board.size, 19);
 lessons.pattern.leave();

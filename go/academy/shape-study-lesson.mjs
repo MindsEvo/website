@@ -65,7 +65,7 @@ const patternCourse = {
     ] },
     { label: '白棋占气', steps: [
       { shape: 'bent', liberties: true, text: '先观察空棋盘上的曲三和它的外围气。' },
-      { shape: 'pressure', liberties: true, text: '再比较一个示意局面：白棋占去一口外围气，黑棋仍连在一起，但气减少了。' }
+      { shape: 'pressure', liberties: true, text: '白棋占去一口外围气，黑棋仍连在一起，但气减少了。' }
     ] }
   ],
   practices: [
@@ -89,17 +89,17 @@ const lifeCourse = {
   demos: [
     { label: '角上的双眼', steps: [
       { shape: 'corner', eyes: true, text: '在角上，六颗相连的黑棋借助棋盘边界，围出两个分开的眼点。' },
-      { shape: 'corner', eyes: true, surround: true, text: '为观察而摆上白棋，堵住所有外气；这不是双方轮流落子的棋谱。黑棋仍有两只独立的眼。' },
+      { shape: 'corner', eyes: true, surround: true, text: '白棋堵住所有外气，黑棋仍有两只独立的眼。' },
       { shape: 'corner', eyes: true, surround: true, verify: true, text: '白棋下入任一眼都会无气，也不能提掉黑棋。本例黑棋凭两只真眼活着。' }
     ] },
     { label: '边上的双眼', steps: [
       { shape: 'edge', eyes: true, text: '在边上，这串黑棋借助棋盘边界围住两个分开的眼点。' },
-      { shape: 'edge', eyes: true, surround: true, text: '示意摆上白棋，堵住黑棋的外气，观察剩下的两个空点。' },
+      { shape: 'edge', eyes: true, surround: true, text: '白棋堵住黑棋的外气，观察剩下的两个空点。' },
       { shape: 'edge', eyes: true, surround: true, verify: true, text: '本例两只眼都是黑棋整串的气，白棋不能下入任何一只眼来提掉它。' }
     ] },
     { label: '盘中的双眼', steps: [
       { shape: 'center', eyes: true, text: '在盘中没有棋盘边界帮助，需要用棋子围住眼点。图中两只眼属于同一串黑棋。' },
-      { shape: 'center', eyes: true, surround: true, text: '示意摆上白棋，堵住黑棋的外气，黑棋还剩两只眼。' },
+      { shape: 'center', eyes: true, surround: true, text: '白棋堵住黑棋的外气，黑棋还剩两只眼。' },
       { shape: 'center', eyes: true, surround: true, verify: true, text: '白棋不能一手同时填掉两只眼；本例的两只真眼使这一串黑棋活着。' }
     ] },
     { label: '眼形：直三', steps: [
@@ -120,17 +120,25 @@ const lifeCourse = {
       { shape: 'eyeElbow', eyes: true, surround: true, text: '四个眼内空点组成拐弯形状。这里先观察其中一条做眼变化；角上的特殊情况需要另行判断。' },
       { shape: 'eyeElbow', eyes: true, surround: true, moves: [[0, 0]], text: '黑棋占住一个关键点，右侧留出一只眼，左下还留有两个相邻空点。' },
       { shape: 'eyeElbow', eyes: true, surround: true, moves: [[0, 0], [0, -1]], text: '如果白棋从左边下入，白棋还剩一个相邻空点作气。' },
-      { shape: 'eyeElbow', eyes: true, surround: true, moves: [[0, 0], [0, -1], [1, -1]], verifyEmpty: 2, text: '黑棋填掉白棋的气并提子。本变化中黑棋留下两只独立的眼。' }
+      { shape: 'eyeElbow', eyes: true, surround: true, moves: [[0, 0], [0, -1], [1, -1]], verifyEmpty: 2, text: '黑棋填掉白棋的气并提子，这里只是讲解，实际对弈双方都不会接着这样下，因为已经是黑棋活棋。' }
     ] },
     { label: '眼形：丁四', steps: [
       { shape: 'eyeT', eyes: true, surround: true, text: '四个眼内空点形如丁字，称为丁四。' },
-      { shape: 'eyeT', eyes: true, surround: true, moves: [[0, 0]], verifyEmpty: 3, text: '本例黑先占住中间的关键点，留下三个分开的单点眼。' }
+      { shape: 'eyeT', eyes: true, surround: true, moves: [[0, 0]], verifyEmpty: 3, text: '本例黑先占住中间的关键点，留下三个分开的单点眼。' },
+      { shape: 'eyeT', eyes: true, surround: true, turn: WHITE, text: '回到原来的丁四，换白方先走。看看同一个关键点。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0]], text: '白棋先点在中间。在白棋外围坚固时，这一手点死了黑棋。黑棋暂时还有三口气，不会立即被提走。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1]], text: '黑棋在左侧填一手，尝试提掉白棋。黑棋还剩两口气。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1], [0, 1]], text: '白棋下在右侧，黑棋只剩下方一口气，两颗白棋也只剩这一口气。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1], [0, 1], [1, 0]], text: '黑棋填下方一口气，提走两颗白棋。但中间和右侧空点相连，还没有形成两只眼。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1], [0, 1], [1, 0], [0, 0]], text: '白棋再次点入中间，黑棋和这颗白棋都只剩右边一口气。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1], [0, 1], [1, 0], [0, 0], [0, 1]], text: '黑棋填右侧，提掉中间白子。黑棋整串现在只剩中间一口气。' },
+      { shape: 'eyeT', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0], [0, -1], [0, 1], [1, 0], [0, 0], [0, 1], [0, 0]], text: '白棋在中间落子，提掉整串黑棋。这说明白先点入丁四要点，在白棋外围坚固时可以杀死黑棋。' }
     ] },
     { label: '眼形：刀把五', steps: [
       { shape: 'eyeKnife', eyes: true, surround: true, text: '五个眼内空点组成刀把五。红圈显示的是空点，而不是黑棋。' },
-      { shape: 'eyeKnife', eyes: true, surround: true, moves: [[0, 0]], text: '本例黑棋先占刀刃与刀柄相接的关键点。另一侧仍有三个相邻空点，需要继续观察。' },
-      { shape: 'eyeKnife', eyes: true, surround: true, moves: [[0, 0], [0, -1]], text: '在这条示例变化中，白棋下入左边空点。' },
-      { shape: 'eyeKnife', eyes: true, surround: true, moves: [[0, 0], [0, -1], [1, -1]], verifyEmpty: 3, text: '黑棋提掉白棋后留下三个分开的单点眼。这里展示一种应对，不代表对手只能这样下。' }
+      { shape: 'eyeKnife', eyes: true, surround: true, moves: [[0, 0]], text: '黑棋先占刀刃与刀柄相接的关键点，保留一只单点眼，另一片空间可以做出第二只眼，黑棋活了。' },
+      { shape: 'eyeKnife', eyes: true, surround: true, turn: WHITE, text: '回到原来的刀把五，换白方先走。看看同一个关键点。' },
+      { shape: 'eyeKnife', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0]], text: '白棋先点入这个关键点。白棋外围坚固时，黑棋不能做出两只眼，是死棋；黑棋暂时还有四口气，不会立即被提走。' }
     ] }
   ],
   practices: [
@@ -152,6 +160,38 @@ const lifeCourse = {
     { label: '先后手', shape: 'eyeStraight', eyes: true, surround: true, question: '本例外气已被围住，直三中间的关键点由谁先占，对结果有影响吗？', answers: ['没有影响', '有影响，应分别分析变化'], correct: 1, explanation: '黑先可以分成两眼；白先时要继续分析白棋占据后的变化。' }
   ]
 };
+
+const savedCornerSteps = [
+  { shape: 'savedCorner', eyes: true, allGroups: true, text: '在角上，这些黑棋分为两串，借助棋盘边界，共同围出两个分开的眼点。' },
+  { shape: 'savedCorner', eyes: true, allGroups: true, surround: true, text: '白棋堵住所有外气，两串黑棋共同拥有这两个眼点。' },
+  { shape: 'savedCorner', eyes: true, allGroups: true, surround: true, verify: true, text: '白棋下入任一眼都会无气，也不能提掉任何一串黑棋。本例两串黑棋共用两眼，都活着。' }
+];
+
+function savedCornerShape(board) {
+  if (!Array.isArray(board) || board.length !== 9 || board.some(row => !Array.isArray(row) || row.length !== 9)) {
+    throw new Error('角上的双眼需要有效的九路棋局。');
+  }
+  const seeds = [[0, 1], [1, 0]];
+  const eyes = [[0, 0], [1, 1]];
+  if (seeds.some(([row, col]) => board[row][col] !== BLACK) || eyes.some(([row, col]) => board[row][col])) {
+    throw new Error('角上的双眼棋局与教学眼点不符。');
+  }
+  const groups = seeds.map(seed => getGroupInfo(board, ...seed));
+  const stones = [];
+  const white = [];
+  board.forEach((line, row) => line.forEach((color, col) => {
+    if (color === BLACK) stones.push([row, col]);
+    else if (color === WHITE) white.push([row, col]);
+    else if (color !== null) throw new Error('角上的双眼棋局包含无效棋子。');
+  }));
+  if (groups[0].stones.length + groups[1].stones.length !== stones.length
+    || groups[0].stones.some(({ row, col }) => row === seeds[1][0] && col === seeds[1][1])
+    || groups.some(group => eyes.some(([row, col]) => !group.liberties.some(point => point.row === row && point.col === col)))
+    || eyes.some(([row, col]) => playStone(createGame(9, { board, turn: WHITE }), row, col))) {
+    throw new Error('角上的双眼棋局需要两串黑棋共用两个眼点。');
+  }
+  return { origin: 'corner', stones, white, seed: seeds[0], seeds, eyes };
+}
 
 const singleEye = eyeSpace([[0, 0]]);
 const separatedRings = [-2, 2].flatMap(centerCol => {
@@ -181,7 +221,7 @@ const twoEyesCourse = {
     { label: '两块棋各有一眼', steps: [
       { shape: 'separateLeft', eyes: true, text: '左边圈出的黑棋是一串，它围住一个空点。右边还有另一串黑棋。' },
       { shape: 'separateRight', eyes: true, text: '右边圈出的黑棋是另一串。两串各有一眼，不等于同一串有两只眼；后续也可能连接，需要继续观察。' },
-      { shape: 'separateLeft', eyes: true, surround: true, text: '为了观察，示意摆上白棋堵住两串黑棋的外气，这不是轮流落子的棋谱。现在每串都只剩眼里的最后一口气。' },
+      { shape: 'separateLeft', eyes: true, surround: true, text: '白棋堵住两串黑棋的外气，现在每串都只剩眼里的最后一口气。' },
       { shape: 'separateRight', eyes: true, surround: true, turn: WHITE, moves: [[0, -2]], text: '轮到白方，白棋填掉左边黑棋的最后一口气，提走左边八颗黑棋。右边黑棋还剩眼里的一口气。' },
       { shape: 'separateRight', eyes: true, surround: true, turn: WHITE, moves: [[0, -2], null], text: '这条示例变化中，假设黑方停一手。右边黑棋仍只剩眼里的一口气。' },
       { shape: 'separateRight', eyes: true, surround: true, turn: WHITE, moves: [[0, -2], null, [0, 2]], text: '白棋再填掉右边最后一口气，也提走右边八颗黑棋。这只是一种示例变化，实际对局还要看双方应对。' }
@@ -308,13 +348,13 @@ const oneEyeCourse = {
     ] },
     { label: '外气被围', steps: [
       { shape: 'singleEye', eyes: true, text: '这串黑棋有一只眼，也有外气。接下来观察外气被堵住后的变化。' },
-      { shape: 'singleEye', eyes: true, surround: true, liberties: true, text: '为了观察，示意摆上白棋堵住全部外气；这不是双方轮流落子的棋谱。黑棋只剩眼里的最后一口气。' },
+      { shape: 'singleEye', eyes: true, surround: true, liberties: true, text: '白棋堵住全部外气，黑棋只剩眼里的最后一口气。' },
       { shape: 'singleEye', eyes: true, surround: true, turn: WHITE, moves: [[0, 0]], text: '轮到白方，白棋填掉最后一口气，同时提掉八颗黑棋。这个局面的一只眼没能保住黑棋。' }
     ] },
     { label: '先做第二只眼', steps: [
       { shape: 'almostTwoEyes', eyes: true, text: '左边红圈是一只眼，右边空点还缺少边界，暂时不是完整的眼。现在轮到黑方。' },
       { shape: 'almostTwoEyes', focusMove: true, moves: [[0, 2]], text: '黑棋先补上右边的缺口，同一串黑棋围出两只分开的眼。' },
-      { shape: 'center', eyes: true, surround: true, verify: true, text: '示意摆上白棋堵住外气后，两只眼仍然保留。这个例子说明，一眼的棋有时能通过做第二只眼活下来；先后手和周围局面都重要。' }
+      { shape: 'center', eyes: true, surround: true, verify: true, text: '白棋堵住外气后，两只眼仍然保留。这个例子说明，一眼的棋有时能通过做第二只眼活下来；先后手和周围局面都重要。' }
     ] },
     { label: '提子增加外气', steps: [
       { shape: 'oneEyeCapture', eyes: true, liberties: true, text: '这串黑棋有一只眼；上方一颗白棋只剩外面的一口气。轮到黑方。' },
@@ -371,10 +411,10 @@ const makeEyesCourse = {
     { label: '补强边界', steps: [
       { shape: 'almostTwoEyes', eyes: true, text: '左边红圈已是一只眼，右边空点还缺一个边界。轮到黑方，看看能在哪里补强。' },
       { shape: 'almostTwoEyes', focusMove: true, moves: [[0, 2]], text: '黑棋补上右边的缺口，同一串棋围出两只分开的眼。' },
-      { shape: 'center', eyes: true, surround: true, verify: true, text: '为了观察，示意摆上白棋堵住外气；这不是轮流落子。两只独立真眼仍在，白棋不能下入任何一只眼来提子。' }
+      { shape: 'center', eyes: true, surround: true, verify: true, text: '白棋堵住外气后，两只独立真眼仍在，白棋不能下入任何一只眼来提子。' }
     ] },
     { label: '直三的中间', steps: [
-      { shape: 'eyeStraight', eyes: true, surround: true, text: '本例外气已被示意摆上的白棋堵住。三个相邻空点是一片眼内空间，还不是两只分开的眼。现在黑方先走。' },
+      { shape: 'eyeStraight', eyes: true, surround: true, text: '黑棋的外气已被白棋堵住。三个相邻空点是一片眼内空间，还不是两只分开的眼。现在黑方先走。' },
       { shape: 'eyeStraight', eyes: true, surround: true, moves: [[0, 0]], verifyEmpty: 2, text: '黑棋占住中间，留下左右两只独立的眼；白棋不能下入任何一只眼来提走整串黑棋。' }
     ] },
     { label: '白先占中间', steps: lifeCourse.demos[4].steps },
@@ -386,12 +426,12 @@ const makeEyesCourse = {
     { label: '边上补眼', steps: [
       { shape: 'almostEdgeEyes', text: '在上边，本例左边已有一只眼，右边空点还缺少一颗边界黑棋。轮到黑方。' },
       { shape: 'almostEdgeEyes', eyes: true, moves: [[0, 2]], text: '黑棋补上边界后，同一串棋借助棋盘边缘围出两只分开的眼。' },
-      { shape: 'edge', eyes: true, surround: true, verify: true, text: '示意白棋围住外气后，两只眼仍保留。棋盘边缘帮助围眼，但仍要检查连接与真假。' }
+      { shape: 'edge', eyes: true, surround: true, verify: true, text: '白棋围住外气后，两只眼仍保留。棋盘边缘帮助围眼，但仍要检查连接与真假。' }
     ] },
     { label: '角上补眼', steps: [
       { shape: 'almostCornerEyes', text: '在左上角，本例左边已有一只眼，右边空点的边界还缺一颗黑棋。轮到黑方。' },
       { shape: 'almostCornerEyes', eyes: true, moves: [[0, 3]], text: '黑棋补上右侧边界后，同一串棋借助棋盘上边和左边围出两只眼。' },
-      { shape: 'corner', eyes: true, surround: true, verify: true, text: '示意白棋围住外气后，这两只独立真眼仍然保留。' }
+      { shape: 'corner', eyes: true, surround: true, verify: true, text: '白棋围住外气后，这两只独立真眼仍然保留。' }
     ] }
   ],
   practices: [
@@ -448,7 +488,7 @@ const eyeVitalCourse = {
     ] },
     { label: '拐四：继续应对', steps: lifeCourse.demos[6].steps },
     { label: '丁四：中间要点', steps: lifeCourse.demos[7].steps },
-    { label: '刀把五：提子做眼', steps: lifeCourse.demos[8].steps }
+    { label: '刀把五：先后手', steps: lifeCourse.demos[8].steps }
   ],
   practices: [
     { ...lifeCourse.practices[3], label: '直三：黑方做眼',
@@ -466,7 +506,7 @@ const eyeVitalCourse = {
     { ...lifeCourse.practices[6], label: '丁四：黑方要点',
       resultEyes: [[0, -1], [0, 1], [1, 0]], success: '黑棋占住中间，留下三个分开的单点眼。' },
     { ...lifeCourse.practices[7], label: '刀把五：黑方要点',
-      success: '黑棋占住本例关键点，接下来仍要应对白棋。' }
+      success: '本例黑棋占住关键点后，已经是活棋。' }
   ],
   quizzes: [
     { label: '眼形是什么', shape: 'eyeStraight', eyes: true, surround: true, question: '本例直三眼形的三个点是什么？',
@@ -484,9 +524,9 @@ const eyeVitalCourse = {
     { label: '拐四变化', shape: 'eyeElbow', eyes: true, surround: true, question: '本例黑棋先占拐四要点后，需要看白棋如何应对吗？',
       answers: ['需要，还要继续计算后续变化', '不需要，所有拐四情况都完全一样'], correct: 0,
       explanation: '本课展示一条应对变化；角上的特殊情况也需要另行判断。' },
-    { label: '刀把五', shape: 'eyeKnife', eyes: true, surround: true, question: '本例黑先占关键点后，另一侧仍有相邻空点，应如何判断？',
-      answers: ['立即断定所有变化都相同', '继续观察白棋落子和黑棋应对'], correct: 1,
-      explanation: '示例中白棋下入后，黑棋通过提子形成分开的眼；其他应对也需要计算。' }
+    { label: '刀把五', shape: 'eyeKnife', eyes: true, surround: true, question: '本例黑棋先占刀把五的关键点后，这串黑棋是活棋还是死棋？',
+      answers: ['死棋', '活棋'], correct: 1,
+      explanation: '黑棋保留一只单点眼，另一片空间可以做出第二只眼。' }
   ]
 };
 
@@ -741,7 +781,7 @@ const snapbackCourse = {
     ] },
     { label: '如果白棋不提', steps: [
       { shape: 'cornerThrow', moves: [[0, 0]], focusMove: true, liberties: true, text: '角上黑棋扑入后，黑棋和白棋都只剩同一个空点作气。现在轮到白方。' },
-      { shape: 'cornerThrow', moves: [[0, 0], null], liberties: true, text: '为了观察，假设白方停一手，没有提子。实战中还要考虑白方的其他选择。' },
+      { shape: 'cornerThrow', moves: [[0, 0], null], liberties: true, text: '假设白方停一手，没有提子。实战中还要考虑白方的其他选择。' },
       { shape: 'corner', moves: [[0, 0], null, [0, 1]], focusMove: true, text: '黑棋占住白棋最后一口气，直接提掉原来的两颗白棋。这条变化没有发生倒扑。' }
     ] },
     { label: '倒扑与打劫', steps: [
@@ -803,7 +843,7 @@ const squeezeCourse = {
     { label: '对方不应才提子', steps: [
       { shape: 'two', liberties: true, text: '这颗白棋有两口气。轮到黑方，可以先占住其中一口。' },
       { shape: 'two', moves: [[1, 0]], focusMove: true, liberties: true, text: '黑棋占住下方一口气，白棋只剩左边一口气，还在棋盘上。' },
-      { shape: 'two', moves: [[1, 0], null], liberties: true, text: '为了观察，假设白方停一手，没有应对。实战中白方也可能长出或另有着法。' },
+      { shape: 'two', moves: [[1, 0], null], liberties: true, text: '假设白方停一手，没有应对。实战中白方也可能长出或另有着法。' },
       { shape: 'two', moves: [[1, 0], null, [0, -1]], focusMove: true, text: '黑棋再占住最后一口气，提掉白棋。要区分紧气、打吃和提子的先后。' }
     ] },
     { label: '边上连续打吃', steps: [
@@ -1083,7 +1123,7 @@ const sacrificeCourse = {
     ] },
     { label: '对方也可不提', steps: [
       { shape: 'throwIn', moves: [[0, 0]], focusMove: true, liberties: true, text: '回到黑棋角上扑入后。白棋不一定会选择提子，看看另一条具体变化。' },
-      { shape: 'throwIn', moves: [[0, 0], [0, 3]], focusMove: true, liberties: true, text: '为了比较，这里让白棋在角外落一手，而没有提黑子；这只是一个假设，不代表白棋最佳应对。' },
+      { shape: 'throwIn', moves: [[0, 0], [0, 3]], focusMove: true, liberties: true, text: '假设白棋在角外落一手，没有提黑子；白棋也可能有其他应对。' },
       { shape: 'corner', moves: [[0, 0], [0, 3], [0, 1]], focusMove: true, text: '黑棋占住共同气，提掉原来的两颗白棋，角上的黑子还在。这条变化没有发生先弃一子再反提。' }
     ] }
   ],
@@ -1184,7 +1224,7 @@ const blockCourse = {
       { shape: 'wideRight', moves: [[3, 2], [2, 3], [2, 4]], allGroups: true, focusMove: true, text: '黑棋沿上边继续挡，外侧朝向左边与中央。与上一种相比，本例左边黑子较近，发展空间较窄，但不能仅凭空间断定实战优劣。' }
     ] },
     { label: '左边较宽：下侧挡', steps: [
-      { shape: 'wideDown', allGroups: true, text: '换一个示意局面：左边的黑子较远，上边的黑子较近。现在左边的空间更宽。' },
+      { shape: 'wideDown', allGroups: true, text: '左边的黑子较远，上边的黑子较近。现在左边的空间更宽。' },
       { shape: 'wideDown', moves: [[3, 2]], allGroups: true, focusMove: true, text: '本例可考虑从下侧挡，着重利用较宽的左边空间；真正下棋仍需看全盘。' },
       { shape: 'wideDown', moves: [[3, 2], [2, 3]], allGroups: true, focusMove: true, text: '白棋可以向右长出。' },
       { shape: 'wideDown', moves: [[3, 2], [2, 3], [2, 4]], allGroups: true, focusMove: true, text: '黑棋沿上边继续挡，外侧朝向左边与中央。外围黑子并未直接相连，后续还要继续判断。' }
@@ -1249,7 +1289,7 @@ const mainCourse = {
     { label: '对比继续长与走别处', steps: [
       { shape: 'corner', turn: WHITE, moves: mainLineMoves.slice(0, 8), text: '走完前八手后轮到白方。可以比较本例白棋继续沿边长，和暂时到别处行棋。' },
       { shape: 'corner', turn: WHITE, moves: mainLineMoves, focusMove: true, text: '本例白棋继续沿左边长，占住这个位置。双方仍有其他选择。' },
-      { shape: 'corner', turn: WHITE, moves: [...mainLineMoves.slice(0, 8), null], text: '回到前八手后，假设白棋到别处行棋；为突出局部，这一手不画在棋盘上，现在轮到黑方。' },
+      { shape: 'corner', turn: WHITE, moves: [...mainLineMoves.slice(0, 8), null], text: '回到前八手后，假设白棋到别处行棋，现在轮到黑方。' },
       { shape: 'corner', turn: WHITE, moves: [...mainLineMoves.slice(0, 8), null, [6, 1]], focusMove: true, text: '假设黑棋随后下在这里，就占住了白棋刚才继续长的位置。这只是比较一个可能变化，不表示实战中一定这样下或局部胜负已定。' }
     ] }
   ],
@@ -1306,7 +1346,7 @@ const doubleHaneCourse = {
     { label: '角内白棋的两种后续', steps: [
       { shape: 'branch', moves: doubleHaneMoves, liberties: true, text: '本例七手结束后，角内两颗白棋被打吃。比较白方长出，和假设白方暂时到别处行棋。' },
       { shape: 'branch', moves: [...doubleHaneMoves, [1, 2]], liberties: true, focusMove: true, text: '白棋从唯一的气向上长出，三颗白棋暂时有三口气；这不意味着已经无条件活棋。' },
-      { shape: 'branch', moves: [...doubleHaneMoves, null], liberties: true, text: '回到打吃后，假设白棋到别处行棋；为突出局部，这一手不画在棋盘上，接下来黑方行棋。' },
+      { shape: 'branch', moves: [...doubleHaneMoves, null], liberties: true, text: '回到打吃后，假设白棋到别处行棋，接下来黑方行棋。' },
       { shape: 'branch', moves: [...doubleHaneMoves, null, [1, 2]], focusMove: true, text: '在这个假设变化里，黑棋占住最后一口气，提掉角内两颗白棋；白棋此前提掉黑一子。这不是白方必须走的变化。' }
     ] }
   ],
@@ -1350,7 +1390,7 @@ const compareCourse = {
     { label: '双扳后：角内如何应对', steps: [
       { shape: 'branch', moves: doubleHaneMoves, liberties: true, text: '双扳示范末尾，角内两颗白棋被打吃。白方可以继续应对，这里对比两个假设。' },
       { shape: 'branch', moves: [...doubleHaneMoves, [1, 2]], liberties: true, focusMove: true, text: '白棋沿最后一口气向上长，三颗白棋暂时有三口气；仍需考虑后续，并非自动活棋。' },
-      { shape: 'branch', moves: [...doubleHaneMoves, null], liberties: true, text: '回到打吃后，假设白棋到别处行棋；为突出局部，这一手不画在棋盘上。' },
+      { shape: 'branch', moves: [...doubleHaneMoves, null], liberties: true, text: '回到打吃后，假设白棋到别处行棋。' },
       { shape: 'branch', moves: [...doubleHaneMoves, null, [1, 2]], focusMove: true, text: '在这个假设中，黑棋提掉角内两颗白棋；此前白棋提黑一子。白棋也可以选择局部应对，这不是必然结果。' }
     ] },
     { label: '比较棋串与方向', steps: [
@@ -1632,22 +1672,22 @@ const influenceTerritoryCourse = {
   },
   demos: [
     { label: '认识确定的空点', steps: [
-      { shape: 'territory', eyes: true, text: '十九路棋盘上，这是人为摆出的教学局面，不是完整棋谱。圈出左上角两个空点，它们被同一串黑棋和棋盘边界围住。' },
+      { shape: 'territory', eyes: true, text: '十九路棋盘上，左上角圈出的两个空点被同一串黑棋和棋盘边界围住。' },
       { shape: 'territory', eyes: true, text: '这串黑棋有两只分开的真眼。在当前局面白棋下入任一眼点都无气且不能提子，黑棋在此局部有活棋的基础。' },
       { shape: 'territory', eyes: true, text: '如果终局确认这些点属于活着的黑棋且没有特殊争议，它们可作为黑方的地。数目时仍要按照所用规则和终局状态计算。' }
     ] },
     { label: '先检查边界', steps: [
-      { shape: 'open', eyes: true, text: '另一个人为摆出的局面：左上角有两个圈出的空点。右边空点旁还有一个缺口，不能只看它靠近黑棋就断定已被围住。' },
+      { shape: 'open', eyes: true, text: '左上角有两个圈出的空点。右边空点旁还有一个缺口，不能只看它靠近黑棋就断定已被围住。' },
       { shape: 'open', moves: [[0, 3]], eyes: true, text: '假设轮到黑方，黑棋补上上边缺口。现在两个空点分别被黑棋和棋盘边界围住，形成两只真眼。' },
       { shape: 'open', moves: [[0, 3]], eyes: true, text: '白棋现在不能直接下入这两个眼点；终局计地还应确认整盘状态。补棋只是本例示范，不代表所有局面都必须如此。' }
     ] },
     { label: '认识外势', steps: [
-      { shape: 'wall', text: '这是人为摆出的教学局面。圈出的黑棋连成一面厚墙，可以向周围产生影响，也可能帮助以后向外发展。' },
+      { shape: 'wall', text: '圈出的黑棋连成一面厚墙，可以向周围产生影响，也可能帮助以后向外发展。' },
       { shape: 'wall', eyes: true, text: '墙外被圈出的空点还没有被黑棋围住，不能因为靠近黑棋就直接算成实地。轮到白方时可以检查这里能否下子。' },
       { shape: 'wall', turn: WHITE, moves: [[7, 6]], focusMove: true, text: '假设白棋在墙旁这个空点落子，这手在本局面合法。它只是演示对手可以行动，不代表白棋安全或这手最好。' }
     ] },
     { label: '边线框架与侵入', steps: [
-      { shape: 'side', text: '示意局面中，黑棋在左侧有三颗分散的棋子。它们之间的空间可以作为潜在框架观察，但黑棋尚未把这些空点都围住。' },
+      { shape: 'side', text: '黑棋在左侧有三颗分散的棋子。它们之间的空间可以作为潜在框架观察，但黑棋尚未把这些空点都围住。' },
       { shape: 'side', eyes: true, text: '轮到白方，圈出的空点仍可尝试落子。黑方不能直接把整个框架当作已经确定的地。' },
       { shape: 'side', turn: WHITE, moves: [[9, 6]], focusMove: true, text: '白棋在这个示例点落子是合法的。后续可能有侵入、消减或其他变化，双方仍要应对。' }
     ] },
@@ -1993,9 +2033,80 @@ const runStudyCourse = {
 
 const key = (row, col) => `${row},${col}`;
 
-export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFeedback: reportFeedback }) {
-  const course = kind === 'pattern' ? patternCourse : kind === 'life' ? lifeCourse : kind === 'twoEyes' ? twoEyesCourse : kind === 'falseEye' ? falseEyeCourse : kind === 'oneEye' ? oneEyeCourse : kind === 'makeEyes' ? makeEyesCourse : kind === 'eyeVital' ? eyeVitalCourse : kind === 'atari' ? atariCourse : kind === 'cut' ? cutCourse : kind === 'hane' ? haneCourse : kind === 'snapback' ? snapbackCourse : kind === 'squeeze' ? squeezeCourse : kind === 'attack' ? attackCourse : kind === 'escape' ? escapeCourse : kind === 'connect' ? connectDefenseCourse : kind === 'seal' ? sealCourse : kind === 'sacrifice' ? sacrificeCourse : kind === 'invasion' ? invasionCourse : kind === 'block' ? blockCourse : kind === 'main' ? mainCourse : kind === 'double-hane' ? doubleHaneCourse : kind === 'compare' ? compareCourse : kind === 'opening' ? openingCourse : kind === 'fourCorners' ? fourCornersCourse : kind === 'cornerSide' ? cornerSideCourse : kind === 'lineStudy' ? lineStudyCourse : kind === 'influenceTerritory' ? influenceTerritoryCourse : kind === 'weakStudy' ? weakStudyCourse : kind === 'attackStudy' ? attackStudyCourse : kind === 'connectStudy' ? connectStudyCourse : kind === 'moyoStudy' ? moyoStudyCourse : kind === 'runStudy' ? runStudyCourse : null;
+function absoluteShapePoint(shape, size, [row, col]) {
+  return [(shape.origin === 'edge' || shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + row,
+    (shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + col];
+}
+
+function makeShapeGame(shape, size, surround = false, moves = [], turn = BLACK) {
+  const absolute = point => absoluteShapePoint(shape, size, point);
+  const board = createEmptyBoard(size);
+  for (const point of shape.stones) {
+    const [row, col] = absolute(point);
+    board[row][col] = BLACK;
+  }
+  for (const point of shape.white || []) {
+    const [row, col] = absolute(point);
+    board[row][col] = WHITE;
+  }
+  if (surround) {
+    const eyes = new Set(shape.eyes.map(point => key(...absolute(point))));
+    const liberties = (shape.seeds || [shape.seed]).flatMap(seed => getGroupInfo(board, ...absolute(seed)).liberties);
+    for (const { row, col } of liberties) {
+      if (!eyes.has(key(row, col))) board[row][col] = WHITE;
+    }
+  }
+  const state = createGame(size, { board, turn });
+  for (const point of moves) {
+    const legal = point === null ? passTurn(state) : playStone(state, ...absolute(point));
+    if (!legal) throw new Error('课程演示中有不合法的着法。');
+  }
+  return state;
+}
+
+export function createLifeDirectoryBank() {
+  function position(item) {
+    const shape = lifeCourse.shapes[item.shape];
+    const anchor = shape.origin === 'corner' ? 'top-left' : shape.origin === 'edge' ? 'top' : '';
+    const positions = Object.fromEntries(BOARD_SIZES.map(size => {
+      const { board } = makeShapeGame(shape, size, item.surround, item.moves, item.turn);
+      const [row, col] = absoluteShapePoint(shape, size, [0, 0]);
+      return [size, board.flatMap((line, r) => line.flatMap((color, c) => color ? [[r - row, c - col, color]] : []))];
+    }));
+    return { anchor, stones: positions[9], positions };
+  }
+  return {
+    revision: 1,
+    demos: lifeCourse.demos.map(demo => ({
+      label: demo.label, steps: [{ ...position(demo.steps[0]), text: demo.steps[0].text }]
+    })),
+    practices: lifeCourse.practices.map(item => ({
+      label: item.label, hint: item.hint, ...position(item)
+    })),
+    quizzes: lifeCourse.quizzes.map(item => ({
+      label: item.label, question: item.question, answers: item.answers, correct: item.correct, ...position(item)
+    }))
+  };
+}
+
+export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition, cornerError = '', setBoard, setFeedback: reportFeedback }) {
+  let course = kind === 'pattern' ? patternCourse : kind === 'life' ? lifeCourse : kind === 'twoEyes' ? twoEyesCourse : kind === 'falseEye' ? falseEyeCourse : kind === 'oneEye' ? oneEyeCourse : kind === 'makeEyes' ? makeEyesCourse : kind === 'eyeVital' ? eyeVitalCourse : kind === 'atari' ? atariCourse : kind === 'cut' ? cutCourse : kind === 'hane' ? haneCourse : kind === 'snapback' ? snapbackCourse : kind === 'squeeze' ? squeezeCourse : kind === 'attack' ? attackCourse : kind === 'escape' ? escapeCourse : kind === 'connect' ? connectDefenseCourse : kind === 'seal' ? sealCourse : kind === 'sacrifice' ? sacrificeCourse : kind === 'invasion' ? invasionCourse : kind === 'block' ? blockCourse : kind === 'main' ? mainCourse : kind === 'double-hane' ? doubleHaneCourse : kind === 'compare' ? compareCourse : kind === 'opening' ? openingCourse : kind === 'fourCorners' ? fourCornersCourse : kind === 'cornerSide' ? cornerSideCourse : kind === 'lineStudy' ? lineStudyCourse : kind === 'influenceTerritory' ? influenceTerritoryCourse : kind === 'weakStudy' ? weakStudyCourse : kind === 'attackStudy' ? attackStudyCourse : kind === 'connectStudy' ? connectStudyCourse : kind === 'moyoStudy' ? moyoStudyCourse : kind === 'runStudy' ? runStudyCourse : null;
   if (!course) throw new Error('未知的棋形课程。');
+  if (kind === 'life') {
+    let shape;
+    if (!cornerError) {
+      try {
+        shape = savedCornerShape(cornerPosition);
+      } catch (error) {
+        cornerError = `角上的双眼棋局加载失败：${error.message}`;
+      }
+    }
+    course = {
+      ...lifeCourse,
+      shapes: { ...lifeCourse.shapes, savedCorner: shape },
+      demos: [{ ...lifeCourse.demos[0], steps: savedCornerSteps }, ...lifeCourse.demos.slice(1)]
+    };
+  }
   const prefix = kind;
   const content = document.getElementById(`${prefix}Content`);
   const controls = document.getElementById(`${prefix}Controls`);
@@ -2035,8 +2146,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
   }
 
   function absolute(shape, [row, col]) {
-    return [(shape.origin === 'edge' || shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + row,
-      (shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + col];
+    return absoluteShapePoint(shape, size, [row, col]);
   }
 
   function coordinate(row, col) {
@@ -2044,28 +2154,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
   }
 
   function makeGame(shape, surround = false, moves = [], turn = BLACK) {
-    const board = createEmptyBoard(size);
-    for (const point of shape.stones) {
-      const [row, col] = absolute(shape, point);
-      board[row][col] = BLACK;
-    }
-    for (const point of shape.white || []) {
-      const [row, col] = absolute(shape, point);
-      board[row][col] = WHITE;
-    }
-    if (surround) {
-      const eyes = new Set(shape.eyes.map(point => key(...absolute(shape, point))));
-      const liberties = (shape.seeds || [shape.seed]).flatMap(seed => getGroupInfo(board, ...absolute(shape, seed)).liberties);
-      for (const { row, col } of liberties) {
-        if (!eyes.has(key(row, col))) board[row][col] = WHITE;
-      }
-    }
-    const state = createGame(size, { board, turn });
-    for (const point of moves) {
-      const legal = point === null ? passTurn(state) : playStone(state, ...absolute(shape, point));
-      if (!legal) throw new Error('课程演示中有不合法的着法。');
-    }
-    return state;
+    return makeShapeGame(shape, size, surround, moves, turn);
   }
 
   function groupOf(shape, state) {
@@ -2104,12 +2193,22 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
 
   function showDemo() {
     const item = course.demos[index].steps[step];
+    if (item.shape === 'savedCorner' && cornerError) {
+      stop();
+      setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), focus: new Set() });
+      setFeedback(cornerError, 'error');
+      updateButtons();
+      return;
+    }
     const shape = course.shapes[item.shape];
     const state = makeGame(shape, item.surround, item.moves, item.turn);
     if (item.verify || item.verifyEmpty) {
-      const info = groupOf(shape, state);
+      const groups = (item.allGroups ? shape.seeds : [shape.seed]).map(seed => getGroupInfo(state.board, ...absolute(shape, seed)));
       const emptyEyes = absolutePoints(shape, shape.eyes).filter(({ row, col }) => !state.board[row][col]);
-      if (info.liberties.length !== (item.verifyEmpty || 2) || info.liberties.length !== emptyEyes.length) {
+      const eyeKeys = new Set(emptyEyes.map(({ row, col }) => key(row, col)));
+      if (groups.some(info => info.liberties.length !== (item.verifyEmpty || 2)
+        || info.liberties.length !== emptyEyes.length
+        || info.liberties.some(({ row, col }) => !eyeKeys.has(key(row, col))))) {
         throw new Error('眼形示例的剩余气与眼点不符。');
       }
       for (const { row, col } of emptyEyes) {
@@ -2191,6 +2290,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, setBoard, setFe
   }
 
   function narrate() {
+    if (course.demos[index].steps[step].shape === 'savedCorner' && cornerError) return;
     const token = sequence;
     const text = course.demos[index].steps[step].text;
     if (!voice) {

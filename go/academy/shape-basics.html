@@ -7,7 +7,7 @@
   <title>棋形基础 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css" />
   <link rel="stylesheet" href="./basic-rules.css" />
-  <link rel="stylesheet" href="./shape-basics.css" />
+  <link rel="stylesheet" href="./shape-basics.css?v=connection-pattern-1" />
 </head>
 <body>
   <header class="topbar">
@@ -35,9 +35,8 @@
         <button type="button" class="lesson-nav-item" data-shape-lesson="connect"><span>02</span>连接点</button>
         <button type="button" class="lesson-nav-item" data-shape-lesson="cut"><span>03</span>分断与断点</button>
         <button type="button" class="lesson-nav-item" data-shape-lesson="eye"><span>04</span>眼点与眼形</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="patterns"><span>05</span>基本棋形与坚实度</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="life"><span>06</span>双眼与经典眼形</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>07</span>综合观察</button>
+        <button type="button" class="lesson-nav-item" data-shape-lesson="life"><span>05</span>双眼与经典眼形</button>
+        <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>06</span>综合观察</button>
       </nav>
 
       <section class="board-panel lesson-board-panel" aria-label="棋形练习棋盘">
@@ -179,7 +178,8 @@
             <div id="stringsQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
-        <div id="connectionContent" hidden>
+        <div id="connectionCourse" hidden>
+        <div id="connectionContent">
           <div class="content-kicker">棋形基础 · 互动课程</div>
           <h2>连接点</h2>
           <p class="lesson-intro">先找到两块尚未直接连通的同色棋串，再寻找能让它们连成一串的合法落点。</p>
@@ -202,6 +202,24 @@
             <div class="liberty-buttons" id="connectionQuizzes"></div>
             <div id="connectionQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
+        </div>
+        <div id="patternContent">
+          <h2>基本棋形与坚实度</h2>
+          <p class="lesson-intro">认识相连棋子的基本形状，比较并、直三、曲三和拐四的棋串与外围气。</p>
+          <p class="board-lesson-note">这里的直三、曲三和拐四指棋子的排列，不是眼内空点。相连不等于不会被提；坚实与否还要看周围局面。</p>
+          <section class="liberty-section">
+            <h3>动态观察</h3><div class="liberty-buttons" id="patternDemos"></div>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3><p class="board-lesson-prompt" id="patternPrompt">选择一道练习。</p>
+            <div class="liberty-buttons" id="patternPractices"></div>
+            <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3><div class="liberty-buttons" id="patternQuizzes"></div>
+            <div id="patternQuestion" class="liberty-question" aria-live="polite"></div>
+          </section>
+        </div>
         </div>
         <div id="cutContent" hidden>
           <div class="content-kicker">棋形基础 · 互动课程</div>
@@ -251,24 +269,6 @@
             <div id="eyeQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
-        <div id="patternContent" hidden>
-          <div class="content-kicker">棋形基础 · 互动课程</div>
-          <h2>基本棋形与坚实度</h2>
-          <p class="lesson-intro">认识相连棋子的基本形状，比较并、直三、曲三和拐四的棋串与外围气。</p>
-          <p class="board-lesson-note">这里的直三、曲三和拐四指棋子的排列，不是眼内空点。相连不等于不会被提；坚实与否还要看周围局面。</p>
-          <section class="liberty-section">
-            <h3>动态观察</h3><div class="liberty-buttons" id="patternDemos"></div>
-          </section>
-          <section class="liberty-section">
-            <h3>操作练习</h3><p class="board-lesson-prompt" id="patternPrompt">选择一道练习。</p>
-            <div class="liberty-buttons" id="patternPractices"></div>
-            <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
-          </section>
-          <section class="liberty-section">
-            <h3>问答练习</h3><div class="liberty-buttons" id="patternQuizzes"></div>
-            <div id="patternQuestion" class="liberty-question" aria-live="polite"></div>
-          </section>
-        </div>
         <div id="lifeContent" hidden>
           <div class="content-kicker">棋形基础 · 互动课程</div>
           <h2>双眼与经典眼形</h2>
@@ -291,7 +291,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shape-basics.mjs"></script>
+  <script type="module" src="./shape-basics.mjs?v=knife-five-vital-1"></script>
   <script type="module" src="./study-play.mjs"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ import { createLibertiesLesson } from './liberties-lesson.mjs';
 import { createCaptureLesson } from './capture-lesson.mjs';
 import { createSuicideLesson } from './suicide-lesson.mjs';
 import { createKoLesson } from './ko-lesson.mjs';
-import { createPassLesson } from './pass-lesson.mjs';
+import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
 import { createScoreLesson } from './score-lesson.mjs';
 import { createPracticeLesson } from './practice-lesson.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';

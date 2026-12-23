@@ -1,9 +1,26 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
 import { createStringsLesson } from './strings-lesson.mjs';
 import { createConnectionLesson } from './connection-lesson.mjs';
-import { createCutLesson } from './cut-lesson.mjs';
-import { createEyeLesson } from './eye-lesson.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs';
+import { createCutLesson } from './cut-lesson.mjs?v=cut-capture-branch-2';
+import { createEyeLesson } from './eye-lesson.mjs?v=direct-narration-1';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=knife-five-vital-1';
+import lifeMetadata from './life-bank.mjs';
+import { libertyPosition, validatePosition } from './liberties-schema.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+
+let lifeCornerPosition;
+let lifeCornerError = '';
+try {
+  const metadata = { ...lifeMetadata, demos: lifeMetadata.demos.slice(0, 1), practices: [], quizzes: [] };
+  const bank = await loadStoredLibertiesBank(metadata, new URL('./life-bank.mjs', import.meta.url), value => {
+    if (value.demos[0]?.label !== '角上的双眼' || !value.demos[0].steps?.[0]) throw new Error('题库缺少角上的双眼棋局。');
+    validatePosition(value.demos[0].steps[0], '角上的双眼', false, false);
+    return value;
+  });
+  lifeCornerPosition = libertyPosition(bank.demos[0].steps[0], 9).board;
+} catch (error) {
+  lifeCornerError = `角上的双眼棋局加载失败：${error.message}`;
+}
 
 const boardElement = document.getElementById('shapeBoard');
 const turnDot = document.getElementById('shapeTurnDot');
@@ -54,13 +71,6 @@ const LESSONS = [
     setup: () => createGame(9)
   },
   {
-    id: 'patterns', title: '基本棋形与坚实度', focus: '观察棋形、连接与气',
-    intro: '比较并、直三、曲三和拐四等棋子形状。',
-    task: '观察棋串和它的外围气。',
-    explanation: '连接与气都要结合周围局面判断。',
-    setup: () => createGame(9)
-  },
-  {
     id: 'life', title: '双眼与经典眼形', focus: '认识双眼与眼内空间',
     intro: '比较角、边、中的双眼和经典眼形。',
     task: '观察眼点、眼内空间和相连的棋串。',
@@ -97,8 +107,59 @@ const connectionLesson = createConnectionLesson({ setBoard: setInteractiveBoard,
 const cutLesson = createCutLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const eyeLesson = createEyeLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const patternLesson = createShapeStudyLesson({ kind: 'pattern', setBoard: setInteractiveBoard, setFeedback: showFeedback });
-const lifeLesson = createShapeStudyLesson({ kind: 'life', setBoard: setInteractiveBoard, setFeedback: showFeedback });
-const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'patterns', 'life'];
+const lifeLesson = createShapeStudyLesson({
+  kind: 'life', cornerPosition: lifeCornerPosition, cornerError: lifeCornerError,
+  setBoard: setInteractiveBoard, setFeedback: showFeedback
+});
+const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life'];
+const connectionParts = {
+  connection: { lesson: connectionLesson, content: document.getElementById('connectionContent'), controls: document.getElementById('connectionControls') },
+  pattern: { lesson: patternLesson, content: document.getElementById('patternContent'), controls: document.getElementById('patternControls') }
+};
+let activeConnectionPart = 'connection';
+
+for (const list of document.querySelectorAll('.lesson-content .liberty-buttons:not(.liberty-help)')) {
+  [...list.querySelectorAll('[data-mode]')].forEach((button, index) => {
+    button.textContent = `${String(index + 1).padStart(2, '0')}. ${button.textContent}`;
+  });
+}
+
+document.getElementById('connectionCourse').addEventListener('click', event => {
+  const button = event.target.closest('button[data-mode], button[data-action]');
+  if (!button) return;
+  const next = button.closest('#patternContent') ? 'pattern' : 'connection';
+  if (next === activeConnectionPart) return;
+
+  const previous = connectionParts[activeConnectionPart];
+  const current = connectionParts[next];
+  previous.lesson.leave();
+  for (const selected of previous.content.querySelectorAll('[data-mode][aria-pressed="true"]')) {
+    selected.setAttribute('aria-pressed', 'false');
+  }
+  previous.content.querySelector('.liberty-question').replaceChildren();
+  previous.content.querySelector('.board-lesson-prompt').textContent = next === 'pattern'
+    ? '选择一道练习，寻找合法的连接点。' : '选择一道练习。';
+
+  current.lesson.enter();
+  for (const setting of ['volume', 'speed']) {
+    const source = previous.controls.querySelector(`[data-setting="${setting}"]`);
+    const target = current.controls.querySelector(`[data-setting="${setting}"]`);
+    target.value = source.value;
+    if (setting === 'speed') target.dispatchEvent(new Event('input'));
+  }
+  const sourceVoice = previous.controls.querySelector('[data-action="voice"]');
+  const targetVoice = current.controls.querySelector('[data-action="voice"]');
+  if (sourceVoice.getAttribute('aria-pressed') !== targetVoice.getAttribute('aria-pressed')) targetVoice.click();
+  const sourceSize = previous.controls.querySelector('[data-setting="board-size"]');
+  const targetSize = current.controls.querySelector('[data-setting="board-size"]');
+  if (sourceSize.value !== targetSize.value) {
+    targetSize.value = sourceSize.value;
+    targetSize.dispatchEvent(new Event('change'));
+  }
+  activeConnectionPart = next;
+  previous.controls.hidden = true;
+  current.controls.hidden = false;
+}, true);
 window.addEventListener('pagehide', () => {
   stringsLesson.leave();
   connectionLesson.leave();
@@ -144,22 +205,20 @@ function resetLesson() {
   const isConnect = lesson.id === 'connect';
   const isCut = lesson.id === 'cut';
   const isEye = lesson.id === 'eye';
-  const isPattern = lesson.id === 'patterns';
   const isLife = lesson.id === 'life';
   const isInteractive = interactiveIds.includes(lesson.id);
   document.getElementById('shapeLegacyContent').hidden = isInteractive;
   document.getElementById('stringsContent').hidden = !isStrings;
-  document.getElementById('connectionContent').hidden = !isConnect;
+  document.getElementById('connectionCourse').hidden = !isConnect;
   document.getElementById('cutContent').hidden = !isCut;
   document.getElementById('eyeContent').hidden = !isEye;
-  document.getElementById('patternContent').hidden = !isPattern;
   document.getElementById('lifeContent').hidden = !isLife;
   document.getElementById('shapeGameControls').hidden = isInteractive;
   document.getElementById('stringsControls').hidden = !isStrings;
-  document.getElementById('connectionControls').hidden = !isConnect;
+  document.getElementById('connectionControls').hidden = !isConnect || activeConnectionPart !== 'connection';
   document.getElementById('cutControls').hidden = !isCut;
   document.getElementById('eyeControls').hidden = !isEye;
-  document.getElementById('patternControls').hidden = !isPattern;
+  document.getElementById('patternControls').hidden = !isConnect || activeConnectionPart !== 'pattern';
   document.getElementById('lifeControls').hidden = !isLife;
   boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup(variant);
@@ -167,10 +226,9 @@ function resetLesson() {
   renderContent();
   render();
   if (isStrings) stringsLesson.enter();
-  else if (isConnect) connectionLesson.enter();
+  else if (isConnect) connectionParts[activeConnectionPart].lesson.enter();
   else if (isCut) cutLesson.enter();
   else if (isEye) eyeLesson.enter();
-  else if (isPattern) patternLesson.enter();
   else if (isLife) lifeLesson.enter();
   else showFeedback(initialFeedback());
 }
@@ -220,7 +278,7 @@ function handlePoint(row, col) {
     return;
   }
   if (lesson.id === 'connect') {
-    connectionLesson.handlePoint(row, col);
+    connectionParts[activeConnectionPart].lesson.handlePoint(row, col);
     return;
   }
   if (lesson.id === 'cut') {
@@ -229,10 +287,6 @@ function handlePoint(row, col) {
   }
   if (lesson.id === 'eye') {
     eyeLesson.handlePoint(row, col);
-    return;
-  }
-  if (lesson.id === 'patterns') {
-    patternLesson.handlePoint(row, col);
     return;
   }
   if (lesson.id === 'life') {

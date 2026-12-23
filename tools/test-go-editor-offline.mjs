@@ -70,8 +70,9 @@ globalThis.document = {
 const listeners = {};
 let confirmResult = true;
 globalThis.DOMParser = class {
-  parseFromString() {
-    return { querySelectorAll: () => ['棋盘与落子', '提子'].map(title => ({
+  parseFromString(content) {
+    const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '提子'];
+    return { querySelectorAll: () => titles.map(title => ({
       cloneNode: () => ({ textContent: title, querySelector: () => null })
     })) };
   }
@@ -92,6 +93,7 @@ let savedCapture;
 let outdatedCapture = false;
 globalThis.fetch = async (url, options = {}) => {
   if (String(url).endsWith('/academy/basic-rules.html')) return { ok: true, text: async () => '' };
+  if (String(url).endsWith('/academy/shape-basics.html')) return { ok: true, text: async () => 'shape' };
   const bankType = new URL(String(url)).searchParams.get('course');
   if (bankType === 'capture' && online) {
     if (outdatedCapture) return { ok: false, status: 404 };
@@ -381,6 +383,19 @@ outdatedCapture = true;
 await element('reload').dispatch('click');
 assert.match(element('status').textContent, /统一围棋题库接口.*重启/);
 assert.equal(element('courseLesson').value, 'capture');
+element('editMode').dispatch('click');
+element('courseGroup').value = 'shape-basics.html';
+await element('courseGroup').dispatch('change');
+assert.equal(element('courseGroup').value, 'shape-basics.html');
+assert.equal(element('courseLesson').value, 'life');
+assert.equal(element('entry').options.length, 9);
+assert.match(element('status').textContent, /从网页载入双眼与经典眼形题库/);
+assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
+element('editMode').dispatch('click');
+assert.match(element('boardStatus').textContent, /不会改变教学内容/);
+element('courseGroup').value = 'basic-rules.html';
+await element('courseGroup').dispatch('change');
+assert.equal(element('courseLesson').value, 'liberties');
 for (const name of await readdir(directory)) await unlink(path.join(directory, name));
 await rmdir(directory);
 console.log('Go editor offline passed: static loading, editable draft, failed save and reconnect.');

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css" />
-  <link rel="stylesheet" href="./basic-rules.css" />
+  <link rel="stylesheet" href="./basic-rules.css?v=pass-practice-prompt-1" />
 </head>
 <body>
   <header class="topbar">
@@ -47,6 +47,7 @@
             <span class="turn-dot black-turn" id="lessonTurnDot" aria-hidden="true"></span>
             <div><strong id="lessonTurnText">黑方行棋</strong><span id="lessonBoardHint">9 路练习棋盘</span></div>
           </div>
+          <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
           <span class="lesson-counter" id="lessonCounter">01 / 08</span>
         </div>
         <div class="board-stage lesson-board-stage">
@@ -462,7 +463,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs"></script>
+  <script type="module" src="./basic-rules.mjs?v=pass-practice-prompt-1"></script>
   <script type="module" src="./study-play.mjs"></script>
 </body>
 </html>

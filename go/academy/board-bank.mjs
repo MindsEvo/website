@@ -217,7 +217,7 @@ export default {
         {
           "selected": "centerRight",
           "turn": "W",
-          "text": "黑方在 {centerRight} 落子。双方轮流落一子，落下的棋子不会移动。",
+          "text": "黑方在 {centerRight} 落子。黑先白后，一人一手，落下的棋子不会移动。",
           "sgfFiles": {
             "9": "go-position-3e850fa765e72a18337e7683b797b0d72594d7da49e8561294faa93ca23d556c.sgf",
             "13": "go-position-ed54754c11daf6d01c7840f1e6037a1cbb4cb052b7b1a2d4b37a4f4e24f08b16.sgf",

@@ -18,27 +18,26 @@ const demos = [
   },
   {
     label: '沿棋串找连接', steps: [
-      { stones: bend, seed: [0, 0], text: '从圈出的黑棋出发，沿上下左右一步一步找同色棋子，即使拐弯也是同一串。' },
+      { stones: bend, seed: [0, 0], text: '从圈出的黑棋出发，沿上下左右，即使拐弯也是同一串。' },
       { stones: bend, seed: [0, 0], group: true, text: '这四颗黑棋通过相邻的同色棋子连通，所以是一整串。' }
     ]
   },
   {
     label: '斜向与连接', steps: [
       { stones: diagonal, seed: [0, 0], group: true, text: '这两颗黑棋只斜着相邻，眼下没有通过其他棋子相连，是两串。' },
-      { stones: diagonal, seed: [1, 1], group: true, text: '从另一颗黑棋出发，也只能找到它自己。' },
-      { stones: diagonal, move: [0, 1], seed: [0, 0], group: true, text: '黑棋在中间落子后，三颗棋子上下左右连通，成为一串。' }
+      { stones: diagonal, move: [0, 1], seed: [0, 0], group: true, text: '黑棋在中间落子后，三颗棋子连通，成为一串。' }
     ]
   },
   {
     label: '不同颜色不相连', steps: [
-      { stones: mixed, seed: [0, 0], group: true, text: '圈出黑棋串。相邻的白棋颜色不同，不属于这串黑棋。' },
-      { stones: mixed, seed: [0, 1], group: true, text: '再看白棋：即使紧挨黑棋，它仍是另一串。' }
+      { stones: mixed, seed: [0, 0], group: true, text: '两个黑棋是同一串。相邻的白棋颜色不同，不属于这串黑棋。' },
+      { stones: mixed, seed: [0, 1], group: true, text: '这一个白棋是白棋的一串。' }
     ]
   },
   {
     label: '整串共同的气', steps: [
       { stones: bend, seed: [0, 0], group: true, text: '先找到整块棋串，再观察这整串周围的空交叉点。' },
-      { stones: bend, seed: [0, 0], group: true, liberties: true, text: '绿色点是整串共同的气。同一个空点即使挨着多颗棋子，也只算一次。' }
+      { stones: bend, seed: [0, 0], group: true, liberties: true, text: '绿色点是整串共同的气。同一个空点即使挨着多颗棋子，也只算一口气。' }
     ]
   }
 ];

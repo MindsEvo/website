@@ -22,6 +22,7 @@ for (let row = -1; row <= 1; row += 1) twoEyeSides.push([row, -3, WHITE], [row, 
 
 const shapes = {
   center: { stones: ring, eyes: [[0, 0]], seed: [-1, 0] },
+  centerSeven: { stones: ring.filter(([row, col]) => row !== -1 || col !== -1), eyes: [[0, 0]], seed: [-1, 0] },
   edge: { origin: 'edge', stones: [[0, -1, BLACK], [0, 1, BLACK], [1, -1, BLACK], [1, 0, BLACK], [1, 1, BLACK]], eyes: [[0, 0]], seed: [1, 0] },
   corner: { origin: 'corner', stones: [[0, 1, BLACK], [1, 0, BLACK], [1, 1, BLACK]], eyes: [[0, 0]], seed: [1, 1] },
   surrounded: { stones: [...ring, ...outerWhite], eyes: [[0, 0]], seed: [-1, 0] },
@@ -38,13 +39,15 @@ const shapes = {
 
 const demos = [
   { label: '认识眼点', steps: [
-    { shape: 'center', group: true, text: '圈出的黑棋连成一串，中间围出了一个空点。' },
+    { shape: 'center', group: true, text: '圈出的黑棋连成一串，中间围出了一个空点， 点。' },
     { shape: 'center', focus: true, group: true, illegal: true, text: '红圈是这串黑棋的一只真眼，也是它的一口气。现在白棋下在这里无气，也不能提子，所以不能落入。' },
-    { shape: 'center', focus: true, text: '这只是一个眼点。只有一只眼，并不能保证整串黑棋活棋。' }
+    { shape: 'center', focus: true, text: '这只是一个眼点。只有一只眼，并不能保证整串黑棋活棋。' },
+    { shape: 'center', focus: [[-1, -1]], text: '再看另一种棋形，可以省去红圈处这颗角上的黑棋。' },
+    { shape: 'centerSeven', focus: true, group: true, illegal: true, text: '少用一颗棋，剩下的七颗黑棋仍连成一串，眼点四周仍是黑棋，白棋现在不能落入。这个局部形状更省子，但一只眼不能保证活棋，实战还要看周围局面。' }
   ] },
   { label: '边和角的眼', steps: [
-    { shape: 'edge', focus: true, group: true, illegal: true, text: '在棋盘边上，红圈空点只有三个棋盘内的相邻位置。本例被同一串黑棋围住，白棋现在不能落入。' },
-    { shape: 'corner', focus: true, group: true, illegal: true, text: '在角上，红圈空点只有两个棋盘内的相邻位置。本例同样被一串黑棋围住，白棋现在不能落入。' }
+    { shape: 'edge', focus: true, group: true, illegal: true, text: '在棋盘边上，棋子和边线做成了一个眼点，白棋现在不能落入。' },
+    { shape: 'corner', focus: true, group: true, illegal: true, text: '在角上，棋子和角落的边线做成了一个眼点，白棋现在不能落入。' }
   ] },
   { label: '一眼也可能被提', steps: [
     { shape: 'center', focus: true, group: true, illegal: true, text: '现在黑棋有一只眼和外面的气，白棋暂时不能直接下入眼点。' },
@@ -57,11 +60,11 @@ const demos = [
   ] },
   { label: '两只独立的眼', steps: [
     { shape: 'two', group: true, text: '先看圈出的黑棋：它们上下左右连成同一串。' },
-    { shape: 'two', group: true, focus: true, illegal: true, text: '同一串黑棋围住两个分开的眼点。接下来为了观察，我们逐步添加白棋围住外气，这不是双方轮流落子的棋谱。' },
-    { shape: 'twoTop', group: true, focus: true, text: '先在上方添加白棋，占住黑棋上面的外气。两只眼还在。' },
-    { shape: 'twoTopBottom', group: true, focus: true, text: '再在下方添加白棋，占住下面的外气。' },
-    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '左右也被白棋围住了，黑棋整串只剩两只眼这两口气。白棋下入任何一只眼都会无气，且不能提掉黑棋，因此不能落入。' },
-    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '即使外面被围住，白棋也不能一手同时填掉两只眼。本例黑棋凭两只独立的真眼活着。' }
+    { shape: 'two', group: true, focus: true, illegal: true, text: '同一串黑棋围住两个分开的眼点。这是经典的活棋形状。接下来看看白棋围住外气后会怎样。' },
+    { shape: 'twoTop', group: true, focus: true, text: '黑棋上方的外气被白棋占住。' },
+    { shape: 'twoTopBottom', group: true, focus: true, text: '下方的外气也被白棋占住。' },
+    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '左右也被白棋围住了，黑棋整串只剩两只眼这两口气。白棋无法下入任何一只眼。' },
+    { shape: 'twoSurrounded', group: true, focus: true, illegal: true, text: '即使外面被围住，白棋也不能一手同时填掉两只眼。围棋要活棋，必须有两只独立的眼。' }
   ] }
 ];
 
@@ -179,7 +182,8 @@ export function createEyeLesson({ setBoard, setFeedback: reportFeedback }) {
         if (playStone(makeGame(shape), ...absolute(shape, point))) throw new Error('眼形课程中的禁入点应当不合法。');
       }
     }
-    draw(shape, state, { focus: item.focus ? shape.eyes : [], group: item.group });
+    const focus = Array.isArray(item.focus) ? item.focus : item.focus ? shape.eyes : [];
+    draw(shape, state, { focus, group: item.group });
     setFeedback(`${step + 1} / ${demos[index].steps.length}：${item.text}`);
     updateButtons();
   }

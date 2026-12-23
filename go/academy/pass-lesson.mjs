@@ -2,11 +2,7 @@ import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, finishScoring, passTurn, playStone, resumeAfterScoring } from '../core.mjs';
 
 const demos = [
-  { label: '一次停着', stages: [0, 1] },
-  { label: '落子后重新计数', stages: [1, 2] },
-  { label: '连续停着进入数子', stages: [2, 3, 4] },
-  { label: '有争议时恢复对弈', stages: [4, 6] },
-  { label: '确认结果后结束', stages: [4, 5] }
+  { label: '停着与终局全过程', stages: [0, 1, 2, 3, 4, 4, 4] }
 ];
 
 const practices = [
@@ -47,6 +43,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
   const prompt = document.getElementById('passPracticePrompt');
   const questionElement = document.getElementById('passQuestion');
   const phaseElement = document.getElementById('passPhase');
+  const passCue = document.getElementById('passCue');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -120,9 +117,9 @@ export function createPassLesson({ setBoard, setFeedback }) {
   function description(stage) {
     switch (stage) {
       case 0: return '这是规则示例。轮到黑方，可以落子，也可以选择停着，把这一手让给白方。';
-      case 1: return '黑方停着一次，棋局没有结束。连续停着是一次，现在轮到白方。';
-      case 2: return `白方在 ${coordinate(point())} 落子，连续停着次数清零，棋局继续，轮到黑方。`;
-      case 3: return '假设双方认为不必继续落子。黑方先停着一次，现在轮到白方，棋局还没有结束。';
+      case 1: return '黑方停着一次，棋局没有结束，现在轮到白方。';
+      case 2: return `白方在 ${coordinate(point())} 落子，此时停着次数清零，棋局继续，轮到黑方。`;
+      case 3: return '假设双方认为不必继续落子。黑方先停着一次，棋局还没有结束。';
       case 4: return '白方接着停着，双方连续停着两次，进入数子阶段。先确认死活和结果，还没有宣布胜负。';
       case 5: return '假设双方已经确认死活和数子结果。确认结果后，这局棋才正式结束。这里只演示流程，不计算胜负。';
       case 6: return '如果双方对死活有争议，可以恢复对弈，继续处理棋局；连续停着次数重新归零。';
@@ -183,20 +180,32 @@ export function createPassLesson({ setBoard, setFeedback }) {
     playButton.disabled = mode !== 'demo';
     const expected = mode === 'practice' && !complete ? practices[index].actions[practiceStep] : null;
     for (const action of ['pass', 'resume', 'confirm']) {
-      controls.querySelector(`[data-action="${action}"]`).disabled = expected !== action;
+      const button = controls.querySelector(`[data-action="${action}"]`);
+      button.disabled = expected !== action;
+      button.classList.toggle('is-practice-prompt', expected === action);
     }
   }
 
   function showDemo() {
     const stage = demos[index].stages[step];
-    publish(makeGame(stage), null, stage === 1 && index === 1);
-    const text = description(stage);
+    publish(makeGame(stage), null, stage === 2);
+    const passColor = step === 1 || step === 3 ? BLACK : step === 4 ? WHITE : null;
+    passCue.hidden = !passColor;
+    if (passColor) {
+      passCue.dataset.color = passColor;
+      passCue.textContent = `✋ ${passColor === BLACK ? '黑方' : '白方'}停着（Pass）`;
+    }
+    const text = step === 5
+      ? '进入数子后，如果双方对死活有争议，可以恢复对弈，继续处理棋局。'
+      : step === 6
+        ? '如果双方确认了死活和数子结果，就可以确认结束。'
+        : description(stage);
     setFeedback(`${step + 1} / ${demos[index].stages.length}：${text}`);
     updateButtons();
     return text;
   }
 
-  function scheduleNext(token) {
+  function scheduleNext(token, readingText = '') {
     if (!playing || token !== sequence) return;
     if (step === demos[index].stages.length - 1) {
       stop();
@@ -207,23 +216,23 @@ export function createPassLesson({ setBoard, setFeedback }) {
       if (!playing || token !== sequence) return;
       step += 1;
       narrate(showDemo());
-    }, 900 / rate());
+    }, (readingText ? Math.max(2400, readingText.length * 140) : 900) / rate());
   }
 
   function narrate(text) {
     const token = sequence;
     if (!voice) {
-      scheduleNext(token);
+      scheduleNext(token, text);
       return;
     }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
-      scheduleNext(token);
+      scheduleNext(token, text);
       return;
     }
     speak(text, 'demo', token, () => scheduleNext(token), () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      scheduleNext(token);
+      scheduleNext(token, text);
     });
   }
 
@@ -251,8 +260,8 @@ export function createPassLesson({ setBoard, setFeedback }) {
     complete = false;
     prompt.textContent = practiceText();
     publish(game);
-    say(prompt.textContent);
     updateButtons();
+    say(prompt.textContent);
   }
 
   function showQuiz() {
@@ -282,6 +291,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
 
   function select(nextMode, nextIndex = 0) {
     stop();
+    passCue.hidden = true;
     mode = nextMode;
     index = nextIndex;
     step = 0;
@@ -305,6 +315,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
     practiceStep += 1;
     complete = practiceStep === practices[index].actions.length;
     publish(game);
+    updateButtons();
     if (complete) {
       const resultStages = [2, 4, 6, 5];
       prompt.textContent = '练习完成。点击重置可以再试一次。';
@@ -314,7 +325,6 @@ export function createPassLesson({ setBoard, setFeedback }) {
       const text = action === 'pass' && index === 0 ? `${description(1)}${prompt.textContent}` : `${description(3)}${prompt.textContent}`;
       say(text);
     }
-    updateButtons();
   }
 
   for (const [id, items, itemMode] of [
@@ -375,7 +385,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
     speak(text, kind, token, kind === 'demo' && playing ? () => scheduleNext(token) : null, () => {
       if (kind === 'feedback') { onError?.(); return; }
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      if (kind === 'demo' && playing) scheduleNext(token);
+      if (kind === 'demo' && playing) scheduleNext(token, text);
     });
   });
 
@@ -407,7 +417,13 @@ export function createPassLesson({ setBoard, setFeedback }) {
       size = 9;
       select('none');
     },
-    leave: stop,
+    leave() {
+      stop();
+      passCue.hidden = true;
+      for (const action of ['pass', 'resume', 'confirm']) {
+        controls.querySelector(`[data-action="${action}"]`).classList.remove('is-practice-prompt');
+      }
+    },
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
       const expected = practices[index].actions[practiceStep];

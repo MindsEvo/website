@@ -83,7 +83,7 @@ assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.equal(ids.scoreDemos.children[0].textContent, '9、13、19路比较');
 demo('棋子、围空与中立点');
-assert.match(spoken.at(-1).text, /简化的示意图/);
+assert.match(spoken.at(-1).text, /黑白棋子和棋墙之间的空点/);
 speed.value = '10';
 speed.listeners.input();
 assert.equal(spoken.at(-1).rate, 1.6);
@@ -247,7 +247,7 @@ const neutralChangeSize = size => { neutralSize.value = String(size); neutralSiz
 neutralLesson.enter();
 assert.equal(board.size, 9);
 ids.neutralStudyDemos.children[0].click();
-assert.match(spoken.at(-1).text, /简化示意图/);
+assert.match(spoken.at(-1).text, /假设双方棋子都存活/);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 neutralLesson.leave();
@@ -352,7 +352,7 @@ const valueHelp = action => ids.valueStudyContent.listeners.click({ target: { cl
 const valueChangeSize = size => { valueSize.value = String(size); valueSize.listeners.change(); };
 valueLesson.enter();
 ids.valueStudyDemos.children[0].click();
-assert.match(spoken.at(-1).text, /简化示意/);
+assert.match(spoken.at(-1).text, /假设相关棋子存活/);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 valueLesson.leave();
@@ -465,7 +465,7 @@ const initiativeHelp = action => ids.initiativeStudyContent.listeners.click({ ta
 const initiativeChangeSize = size => { initiativeSize.value = String(size); initiativeSize.listeners.change(); };
 initiativeLesson.enter();
 ids.initiativeStudyDemos.children[0].click();
-assert.match(spoken.at(-1).text, /简化示意/);
+assert.match(spoken.at(-1).text, /圈出的白子现在有/);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 initiativeLesson.leave();
@@ -585,7 +585,7 @@ const comparisonHelp = action => ids.comparisonStudyContent.listeners.click({ ta
 const comparisonChangeSize = size => { comparisonSize.value = String(size); comparisonSize.listeners.change(); };
 comparisonLesson.enter();
 ids.comparisonStudyDemos.children[0].click();
-assert.match(spoken.at(-1).text, /简化示意/);
+assert.match(spoken.at(-1).text, /假设相关棋子存活/);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 comparisonLesson.leave();
@@ -722,7 +722,7 @@ const closingChangeSize = size => { closingSize.value = String(size); closingSiz
 const closingChangeKomi = value => { closingKomi.value = String(value); closingKomi.listeners.change(); };
 closingLesson.enter();
 ids.closingStudyDemos.children[0].click();
-assert.match(spoken.at(-1).text, /简化示意/);
+assert.match(spoken.at(-1).text, /假设双方都认为可以停着/);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 closingLesson.leave();

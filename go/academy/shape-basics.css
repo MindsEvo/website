@@ -3,6 +3,9 @@
 #shapeBoard .intersection.group-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
 #shapeBoard .shape-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ""; pointer-events: none; }
 #shapeBoard .intersection.dead-selected .stone { opacity: .38; }
+#patternContent { margin-top: 24px; padding-top: 18px; border-top: 1px solid #d5e1df; }
+.shape-shell .lesson-content .liberty-buttons:not(.liberty-help) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shape-shell .lesson-content .liberty-buttons button[data-mode] { text-align: left; overflow-wrap: anywhere; }
 @media (max-width: 980px) {
   .shape-shell .shape-layout { grid-template-columns: minmax(145px, 170px) minmax(0, 1fr); }
 }

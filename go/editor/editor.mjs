@@ -15,8 +15,10 @@ const courses = {
   board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank },
   capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank },
   suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank },
-  ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank }
+  ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank },
+  life: { title: '双眼与经典眼形', group: 'shape-basics.html', file: 'life-bank.mjs', validate: validateLibertiesBank }
 };
+const courseGroupFor = id => courses[id].group || 'basic-rules.html';
 const numberedCourse = id => id === 'liberties' || id === 'capture';
 const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'hintField', 'hint', 'partField', 'part', 'addPart', 'deletePart',
   'exampleLabelField', 'exampleLabel',
@@ -43,7 +45,7 @@ let latestGameMoves = { size: null, moves: [] };
 let savedPartIndexes = new WeakMap();
 const directoryLists = new Map();
 const directoryBanks = new Map();
-const basicLessons = new Map();
+const groupLessons = new Map();
 const answerNames = { center: '中央', top: '上边', corner: '左上角', right: '右边', bottom: '下边', bottomLeft: '左下角', bottomRight: '右下角' };
 const regionNames = Object.fromEntries(Object.entries(boardRegionLabels).map(([key, value]) => [value, key]));
 const frameTimer = window.setTimeout(() => {
@@ -267,7 +269,8 @@ function renderForm() {
   const part = currentPart();
   renderExplanation();
   const demo = kind === 'demos';
-  el.courseGroup.value = 'basic-rules.html';
+  el.courseGroup.value = courseGroupFor(course);
+  renderCourseLessons(el.courseGroup.value);
   el.courseLesson.value = course;
   el.kind.value = kind;
   for (const option of el.kind.options) option.disabled = !bank[option.value]?.length;
@@ -286,7 +289,7 @@ function renderForm() {
   el.addPart.hidden = demo || course === 'board' || !numberedCourse(course) || Boolean(entry.steps) || kind === 'quizzes';
   el.deletePart.hidden = course === 'board' || demo
     || (!demo && !numberedCourse(course)) || kind === 'quizzes';
-  const fixedLessonLayout = course === 'suicide' || course === 'ko';
+  const fixedLessonLayout = course === 'suicide' || course === 'ko' || course === 'life';
   el.addEntry.hidden = fixedLessonLayout;
   el.deleteEntry.hidden = fixedLessonLayout;
   fillOptions(el.part, demo ? [] : parts().map((item, index) => numberedCourse(course)
@@ -317,7 +320,7 @@ function renderBoard() {
     el.boardStatus.textContent = '当前尺寸可独立摆子；请检查步骤解说、标记和练习答案是否仍与局面一致。';
     return;
   }
-  el.boardStatus.textContent = '';
+  el.boardStatus.textContent = course === 'life' ? '此题库与现有教学演示独立，编辑棋局不会改变教学内容。' : '';
 }
 
 function renderRecord() {
@@ -436,6 +439,9 @@ async function request(options, courseId = course) {
   } catch {
     throw new Error(`本地服务返回了无效响应（HTTP ${response.status}），请刷新题库核对。`);
   }
+  if (response.status === 400 && courseId === 'life' && result.error === '不支持的围棋题库类型。') {
+    throw new ServiceVersionError('本地服务尚未支持双眼题库，请重启本地服务后保存');
+  }
   if (!response.ok || !result.ok) throw new Error(result.error || `本地服务错误（HTTP ${response.status}）。`);
   return courses[courseId].validate(result.bank);
 }
@@ -482,6 +488,13 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
 }
 
 el.kind.addEventListener('change', () => { kind = el.kind.value; entryIndex = 0; partIndex = 0; renderForm(); });
+el.courseGroup.addEventListener('change', async () => {
+  const selectedGroup = el.courseGroup.value;
+  const firstCourse = Object.keys(courses).find(id => courseGroupFor(id) === selectedGroup);
+  if (firstCourse && selectedGroup !== courseGroupFor(course)) await load(firstCourse);
+  el.courseGroup.value = courseGroupFor(course);
+  renderCourseLessons(el.courseGroup.value);
+});
 el.courseLesson.addEventListener('change', async () => {
   await load(el.courseLesson.value);
 });
@@ -742,19 +755,27 @@ el.playFrame.addEventListener('error', () => {
   window.clearTimeout(frameTimer);
   status('棋盘加载失败，请刷新页面重试。', true);
 });
+function renderCourseLessons(groupFile) {
+  el.courseLesson.replaceChildren();
+  const lessons = groupLessons.get(groupFile);
+  if (!lessons) return;
+  [...lessons.entries()].sort((a, b) => a[0] - b[0]).forEach(([, item]) => {
+    const option = document.createElement('option');
+    option.value = item.id || '';
+    option.textContent = item.title + (item.id ? '' : '（暂不可编辑）');
+    option.disabled = !item.id;
+    el.courseLesson.append(option);
+  });
+  el.courseLesson.value = course;
+}
+
 loadCourseDirectory(el.bankTree, el.bankStatus, ({ course: group, lesson, level, button, list }) => {
-  const courseId = group.file === 'basic-rules.html' && Object.keys(courses).find(id => courses[id].title === lesson.title);
-  if (group.file === 'basic-rules.html' && !basicLessons.has(lesson.index)) {
-    basicLessons.set(lesson.index, { title: lesson.title, id: courseId });
-    el.courseLesson.replaceChildren();
-    [...basicLessons.entries()].sort((a, b) => a[0] - b[0]).forEach(([, item]) => {
-      const option = document.createElement('option');
-      option.value = item.id || '';
-      option.textContent = item.title + (item.id ? '' : '（暂不可编辑）');
-      option.disabled = !item.id;
-      el.courseLesson.append(option);
-    });
-    el.courseLesson.value = course;
+  const courseId = Object.keys(courses).find(id => courseGroupFor(id) === group.file && courses[id].title === lesson.title);
+  if (!groupLessons.has(group.file)) groupLessons.set(group.file, new Map());
+  const lessons = groupLessons.get(group.file);
+  if (!lessons.has(lesson.index)) {
+    lessons.set(lesson.index, { title: lesson.title, id: courseId });
+    if (el.courseGroup.value === group.file) renderCourseLessons(group.file);
   }
   if (!courseId) {
     button.disabled = true;
@@ -771,8 +792,9 @@ loadCourseDirectory(el.bankTree, el.bankStatus, ({ course: group, lesson, level,
 for (const [title, file] of courseGroups) {
   const option = document.createElement('option');
   option.value = file;
-  option.textContent = title + (file === 'basic-rules.html' ? '' : '（暂不可编辑）');
-  option.disabled = file !== 'basic-rules.html';
+  const supported = Object.keys(courses).some(id => courseGroupFor(id) === file);
+  option.textContent = title + (supported ? '' : '（暂不可编辑）');
+  option.disabled = !supported;
   el.courseGroup.append(option);
 }
 el.courseGroup.value = 'basic-rules.html';

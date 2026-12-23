@@ -4,6 +4,7 @@ import boardMetadata from '../academy/board-bank.mjs';
 import captureMetadata from '../academy/capture-bank.mjs';
 import suicideMetadata from '../academy/suicide-bank.mjs';
 import koMetadata from '../academy/ko-bank.mjs';
+import lifeMetadata from '../academy/life-bank.mjs';
 import { validateCaptureBank } from '../academy/capture-schema.mjs';
 import { validateSuicideBank } from '../academy/suicide-schema.mjs';
 import { validateKoBank } from '../academy/ko-schema.mjs';
@@ -25,7 +26,8 @@ if (!embedded) {
     ['棋盘与落子', boardMetadata, 'board-bank.mjs', validateBoardBank],
     ['提子', captureMetadata, 'capture-bank.mjs', validateCaptureBank],
     ['禁入点', suicideMetadata, 'suicide-bank.mjs', validateSuicideBank],
-    ['打劫', koMetadata, 'ko-bank.mjs', validateKoBank]
+    ['打劫', koMetadata, 'ko-bank.mjs', validateKoBank],
+    ['双眼与经典眼形', lifeMetadata, 'life-bank.mjs']
   ];
   await Promise.all(configs.map(async ([title, metadata, file, validate]) => {
     try {
@@ -37,7 +39,8 @@ if (!embedded) {
   const failures = [...banks].filter(([, value]) => value instanceof Error);
 
   await loadCourseDirectory(tree, status, ({ course, lesson, level, button, list }) => {
-    const bank = course.file === 'basic-rules.html' && banks.get(lesson.title);
+    const bank = (course.file === 'basic-rules.html'
+      || (course.file === 'shape-basics.html' && lesson.title === '双眼与经典眼形')) && banks.get(lesson.title);
     if (!bank || bank instanceof Error) {
       button.disabled = true;
       button.title = bank instanceof Error ? `题库加载失败：${bank.message}` : '尚未迁移为独立棋局';

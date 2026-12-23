@@ -170,6 +170,23 @@ for (const size of [9, 13, 19]) {
   control('next');
   assert.equal(board.selected.size, 8);
   assert.equal(playStone(whiteGame(), m, m), false);
+  control('next');
+  control('next');
+  const fullRing = board.board.map(row => [...row]);
+  assert.equal(fullRing[m - 1][m - 1], BLACK);
+  assert.deepEqual([...board.focus], [`${m - 1},${m - 1}`]);
+  assert.match(feedback.text, /另一种棋形/);
+  control('next');
+  const reducedRing = fullRing.map(row => [...row]);
+  reducedRing[m - 1][m - 1] = null;
+  assert.deepEqual(board.board, reducedRing);
+  assert.equal(board.selected.size, 7);
+  assert.equal(getGroupInfo(board.board, m - 1, m).stones.length, 7);
+  assert.equal(playStone(whiteGame(), m, m), false);
+  assert.deepEqual([...board.focus], [`${m},${m}`]);
+  assert.match(feedback.text, /一只眼不能保证活棋/);
+  control('previous');
+  assert.deepEqual(board.board, fullRing);
   demo(1);
   assert.equal(playStone(whiteGame(), 0, m), false);
   control('next');
@@ -214,6 +231,12 @@ for (const size of [9, 13, 19]) {
   control('next');
   assert.match(feedback.text, /两只独立的真眼活着/);
 }
+control('voice');
+demo(0);
+for (let step = 0; step < 3; step += 1) control('next');
+assert.match(spoken.at(-1).text, /另一种棋形/);
+control('next');
+assert.match(spoken.at(-1).text, /七颗黑棋仍连成一串/);
 lesson.enter();
 assert.equal(board.size, 19);
 lesson.leave();

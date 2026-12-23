@@ -43,6 +43,12 @@
 .lesson-board-head .turn-indicator { gap: 8px; }
 .lesson-board-head .turn-indicator strong { font-size: 12px; }
 .lesson-board-head .turn-indicator div span { font-size: 10px; }
+.pass-cue { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 6px; background: #eaf5f1; color: #245c53; font-size: 13px; font-weight: 800; animation: pass-cue-appear .3s ease-out; }
+.pass-cue[hidden] { display: none; }
+.pass-cue::before { content: ""; width: 14px; height: 14px; flex: none; border: 1px solid #596662; border-radius: 50%; background: #1b2425; }
+.pass-cue[data-color="W"]::before { background: #fff; }
+@keyframes pass-cue-appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .pass-cue { animation: none; } }
 .lesson-counter { padding: 4px 7px; border-radius: 3px; background: #eff5f3; color: #38796b; font-size: 10px; font-weight: 900; }
 .lesson-board-stage { width: min(100%, 620px); }
 .board-coordinate { position: absolute; z-index: 4; color: #786548; font-size: 9px; font-weight: 800; line-height: 1; pointer-events: none; }
@@ -110,6 +116,9 @@
 .liberty-controls button, .liberty-buttons button, .liberty-question button { min-height: 32px; padding: 4px 9px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; cursor: pointer; }
 .liberty-controls button[aria-pressed="true"], .liberty-buttons button[aria-pressed="true"] { border-color: #187c77; background: #187c77; color: #fff; }
 .liberty-controls button:disabled, .liberty-buttons button:disabled, .liberty-question button:disabled { opacity: .5; cursor: default; }
+#passControls button.is-practice-prompt { border-color: #b45217; background: #fff1d2; color: #693300; box-shadow: 0 0 0 3px rgba(225, 121, 51, .45); animation: pass-practice-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pass-practice-pulse { to { background: #ffd28b; box-shadow: 0 0 0 5px rgba(225, 121, 51, .7); } }
+@media (prefers-reduced-motion: reduce) { #passControls button.is-practice-prompt { animation: none; } }
 .liberty-controls label { display: flex; align-items: center; gap: 3px; color: #536974; font-size: 12px; }
 .liberty-controls input { width: 65px; accent-color: #187c77; }
 .liberty-controls select { min-height: 32px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; }
