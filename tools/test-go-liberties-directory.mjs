@@ -9,6 +9,7 @@ import suicideBank from '../go/academy/suicide-bank.mjs';
 import { validateSuicideBank } from '../go/academy/suicide-schema.mjs';
 import { levels } from '../go/play/bank-directory.mjs';
 import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../go/academy/editor-bank.mjs';
+import { loadPendingDirectory, pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import boardBank from '../go/academy/board-bank.mjs';
 import captureBank from '../go/academy/capture-bank.mjs';
 import lifeBank from '../go/academy/life-bank.mjs';
@@ -117,6 +118,8 @@ for (const [course, source, validator] of [
   for (const type of ['demos', 'practices', 'quizzes']) {
     const first = editorDirectoryEntries(loaded, type, course)[0];
     if (!first) continue;
+    const published = structuredClone(loaded);
+    assert.equal(pendingDirectoryEntries(published, loaded, course)[type].length, 0);
     const original = structuredClone(first.position);
     const numbers = editorDirectoryEntries(loaded, type, course).filter(item => item.group === first.group).map(item => item.number);
     const number = Math.max(...numbers) + 1;
@@ -130,11 +133,46 @@ for (const [course, source, validator] of [
     assert.deepEqual(first.position, original);
     assert.equal(added.position.records, undefined);
     assert.equal(added.position.explanations, undefined);
+    const pending = pendingDirectoryEntries(published, loaded, course)[type];
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0].number, number);
+    assert.equal(pending[0].group, first.group);
+    assert.equal(pending[0].changed, false);
+    const released = [{ type, group: first.group, number, position: added.position, label: loaded[type].at(-1).label }];
+    assert.equal(pendingDirectoryEntries(published, loaded, course, released)[type].length, 0);
+    const edited = structuredClone(published);
+    const editedItem = editorDirectoryEntries(edited, type, course)[0];
+    const oldTurn = editedItem.position.turn || (type === 'quizzes' ? edited[type][editedItem.entryIndex].turn : null) || 'B';
+    editedItem.position.turn = oldTurn === 'B' ? 'W' : 'B';
+    const changed = pendingDirectoryEntries(published, edited, course)[type];
+    assert.equal(changed.length, 1);
+    assert.equal(changed[0].changed, true);
+    assert.equal(changed[0].group, first.group);
     for (const size of [9, 13, 19]) assert.deepEqual(libertyPosition(added.position, size).board, libertyPosition(original, size).board);
     const duplicate = structuredClone(loaded);
     duplicate[type].at(-1).editorNumber = first.number;
     assert.throws(() => validateEditorBank(duplicate, course), /序号不能重复/);
     loaded[type].pop();
   }
+}
+
+const originalFetch = globalThis.fetch;
+try {
+  const workspace = structuredClone(suicideBank);
+  const first = editorDirectoryEntries(workspace, 'demos', 'suicide')[0];
+  workspace.demos.push({ label: '新增棋局', editorGroup: first.group,
+    editorGroupLabel: first.groupLabel, editorNumber: 2, steps: [copyEditorPosition(first.position)] });
+  let source = `export default ${JSON.stringify(workspace)};`;
+  globalThis.fetch = async () => ({ status: 200, ok: true, text: async () => source });
+  assert.equal((await loadPendingDirectory('suicide', 'suicide-bank.mjs')).demos.length, 1);
+  workspace.demos.at(-1).label = '更新的棋局';
+  source = `export default ${JSON.stringify(workspace)};`;
+  assert.equal((await loadPendingDirectory('suicide', 'suicide-bank.mjs')).demos[0].label, '更新的棋局');
+  globalThis.fetch = async () => ({ status: 404, ok: false });
+  assert.equal((await loadPendingDirectory('suicide', 'suicide-bank.mjs')).demos.length, 0);
+  globalThis.fetch = async () => ({ status: 500, ok: false });
+  await assert.rejects(loadPendingDirectory('suicide', 'suicide-bank.mjs'), /HTTP 500/);
+} finally {
+  globalThis.fetch = originalFetch;
 }
 console.log('Go liberties directory passed: directories expose initial positions without answer layouts.');

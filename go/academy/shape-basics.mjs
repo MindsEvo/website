@@ -7,6 +7,7 @@ import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=knife-five-vi
 import lifeMetadata from './life-bank.mjs';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { createPendingPreview } from './pending-directory.mjs';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -111,6 +112,16 @@ const lifeLesson = createShapeStudyLesson({
   kind: 'life', cornerPosition: lifeCornerPosition, cornerError: lifeCornerError,
   setBoard: setInteractiveBoard, setFeedback: showFeedback
 });
+const lifePendingPreview = createPendingPreview({
+  course: 'life', file: 'life-bank.mjs', content: document.getElementById('lifeContent'),
+  controls: document.getElementById('lifeControls'),
+  containers: {
+    demos: document.getElementById('lifeDemos'),
+    practices: document.getElementById('lifePractices'),
+    quizzes: document.getElementById('lifeQuizzes')
+  },
+  lesson: lifeLesson, setBoard: setInteractiveBoard, setFeedback: showFeedback
+});
 const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life'];
 const connectionParts = {
   connection: { lesson: connectionLesson, content: document.getElementById('connectionContent'), controls: document.getElementById('connectionControls') },
@@ -189,6 +200,7 @@ document.getElementById('shapeResetButton').addEventListener('click', resetLesso
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
+  lifePendingPreview.leave();
   stringsLesson.leave();
   connectionLesson.leave();
   cutLesson.leave();
@@ -271,6 +283,7 @@ function initialFeedback() {
 }
 
 function handlePoint(row, col) {
+  if (lesson.id === 'life' && lifePendingPreview.active) return;
   if (game.finished) return;
 
   if (lesson.id === 'strings') {

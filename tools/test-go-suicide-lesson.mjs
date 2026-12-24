@@ -35,7 +35,8 @@ class Element {
 const ids = Object.fromEntries([
   'suicideContent', 'suicideControls', 'suicideQuestion', 'suicidePracticePrompt',
   'suicideDemos', 'suicidePractices', 'suicideQuizzes', 'suicideExamplePicker',
-  'suicidePracticeExample', 'suicidePracticeNavigation', 'suicidePreviousExercise', 'suicideNextExercise'
+  'suicidePracticeExample', 'suicidePracticeNavigation', 'suicidePreviousExercise', 'suicideNextExercise',
+  'suicideDemoPicker', 'suicideDemoExample'
 ].map(id => [id, new Element()]));
 const controls = ids.suicideControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
@@ -80,6 +81,13 @@ const chooseExercise = (group, choice) => {
   ids.suicidePracticeExample.value = String(choice);
   ids.suicidePracticeExample.listeners.change();
 };
+
+const originalDemoText = [
+  '再看盘中、边上和角上的三个空点。黑棋围住了它们，轮到白方，想一想白棋能不能落进去。',
+  '盘中空点的四个相邻交叉点都有黑棋。白棋落下没有气，也不能提走黑棋，因此这里是白方的禁入点。',
+  '边上空点的三个相邻交叉点都有黑棋，棋盘外没有气。白棋落下无气，也不能提子，因此这里是白方的禁入点。',
+  '角上空点的两个相邻交叉点都有黑棋，棋盘外没有气。白棋落下无气，也不能提子，因此这里是白方的禁入点。'
+];
 
 lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
@@ -129,6 +137,10 @@ for (const sizeButton of sizeButtons) {
   assert.equal(actions.next.disabled, true);
 
   ids.suicideDemos.children[1].click();
+  assert.equal(ids.suicideDemoExample.value, '0');
+  assert.equal(feedback.text, `1 / 4：${originalDemoText[0]}`);
+  assert.equal(spoken.at(-1).text, originalDemoText[0]);
+  assert.deepEqual(board.board, libertyPosition(metadata.demos[1].steps[0], size).board);
   assert.equal(board.highlights.intersections.size, 3);
   const closed = board.board.map(row => [...row]);
   for (const [i, point] of points.entries()) {
@@ -138,7 +150,9 @@ for (const sizeButton of sizeButtons) {
     assert.equal(board.incorrect, point.join(','));
     assert.equal(board.highlights.intersections.has(point.join(',')), true);
     assert.deepEqual(board.board, closed);
-    assert.match(feedback.text, /禁入点/);
+    assert.equal(feedback.text, `${i + 2} / 4：${originalDemoText[i + 1]}`);
+    assert.equal(spoken.at(-1).text, originalDemoText[i + 1]);
+    assert.deepEqual(board.board, libertyPosition(metadata.demos[1].steps[i + 1], size).board);
     assert.equal(libertyPosition(metadata.demos[1].steps[i + 1], size).board[point[0]][point[1]], null);
   }
   assert.equal(actions.next.disabled, true);
@@ -156,6 +170,51 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[middle][middle], 'W');
   assert.match(feedback.text, /行棋方和当前局面/);
 }
+control(sizeButtons[1]);
+ids.suicideDemos.children[1].click();
+assert.equal(ids.suicideDemoPicker.hidden, false);
+assert.equal(ids.suicideDemoExample.children.length, 2);
+assert.deepEqual(ids.suicideDemoExample.children.map(option => option.textContent), [
+  '01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）'
+]);
+ids.suicideDemoExample.value = '1';
+ids.suicideDemoExample.listeners.change();
+assert.equal(board.size, 9);
+assert.equal(board.turn, 'W');
+assert.equal(board.board.flat().filter(Boolean).length, 16);
+assert.equal(board.board[3][4], 'W');
+assert.equal(board.board[8][5], 'W');
+assert.equal(board.board[8][0], 'W');
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+assert.equal(board.highlights.intersections.size, 3);
+assert.match(spoken.at(-1).text, /连入已有白棋/);
+const connectedBoard = board.board.map(row => [...row]);
+for (const [point, stone] of [[[4, 4], [3, 4]], [[8, 6], [8, 5]], [[8, 1], [8, 0]]]) {
+  const game = createGame(9, { board: connectedBoard, turn: 'W' });
+  assert.deepEqual(getGroupInfo(game.board, ...stone).liberties.map(({ row, col }) => [row, col]), [point]);
+  assert.equal(playStone(game, ...point), false);
+  control(actions.next);
+  assert.deepEqual(board.board, connectedBoard);
+  assert.equal(board.incorrect, point.join(','));
+  assert.equal(board.highlights.intersections.has(point.join(',')), true);
+  assert.equal(board.selected.has(stone.join(',')), true);
+  assert.equal(board.liberties.has(point.join(',')), true);
+  assert.match(feedback.text, /禁入点/);
+  assert.match(spoken.at(-1).text, /禁入点/);
+}
+assert.equal(actions.next.disabled, true);
+control(actions.reset);
+assert.equal(ids.suicideDemoExample.value, '1');
+assert.equal(board.highlights.intersections.size, 3);
+ids.suicideDemoExample.value = '0';
+ids.suicideDemoExample.listeners.change();
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
+assert.equal(feedback.text, `1 / 4：${originalDemoText[0]}`);
+assert.deepEqual(board.board, libertyPosition(metadata.demos[1].steps[0], 9).board);
+control(sizeButtons[2]);
+assert.equal(board.size, 19);
+ids.suicideDemos.children[0].click();
+assert.equal(ids.suicideDemoPicker.hidden, true);
 control(sizeButtons[0]);
 
 assert.deepEqual(ids.suicidePractices.children.map(button => button.textContent), [

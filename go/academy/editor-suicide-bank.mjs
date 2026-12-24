@@ -1,5 +1,5 @@
 export default {
-  "revision": 4,
+  "revision": 7,
   "demos": [
     {
       "label": "虎口",
@@ -179,6 +179,24 @@ export default {
             "9": "go-position-473a1e7bbce1b9c74a63ff7af3e39227a2a474197eeaf68abf858f81194595fa.sgf",
             "13": "go-position-3646b3373533416d4dfd995786e6752865b3799440e5c898e2a3d0472ec34617.sgf",
             "19": "go-position-7e901e0ce1750ae90926be664e603a4c0f1fecef2fda6dc47282e4f6d943e33b.sgf"
+          }
+        }
+      ]
+    },
+    {
+      "label": "禁入点-02",
+      "editorGroup": "demos:1",
+      "editorGroupLabel": "禁入点",
+      "editorNumber": 2,
+      "steps": [
+        {
+          "label": "题目局面",
+          "turn": "W",
+          "positionRef": "p-931c30ed-1cb5-4f90-9800-12338deb8c99",
+          "sgfFiles": {
+            "9": "go-position-9d42bc3abfeb1e1e2d9112716cb85362ac16e9260a3a391b5da4ff8e2d5c952a.sgf",
+            "13": "go-position-086b01993437ec891e268ceb9a3500eea091f22b81401e41ae502dfc85b98804.sgf",
+            "19": "go-position-0515c35dfd514ff4b3af9c29c518de04cc04b0d9cb0afb67231fbeba25221bee.sgf"
           }
         }
       ]
@@ -420,6 +438,24 @@ export default {
         }
       ],
       "hint": "仔细观察左上角和边上，找一找黑棋围出的虎口空点。"
+    },
+    {
+      "label": "禁入点-04",
+      "editorGroup": "practices:1",
+      "editorGroupLabel": "禁入点",
+      "editorNumber": 4,
+      "steps": [
+        {
+          "label": "题目局面",
+          "corner": true,
+          "positionRef": "p-83284b3c-de21-496e-adfa-c2013a2796f2",
+          "sgfFiles": {
+            "9": "go-position-3b41daa3a2b71afcd04fa0bb734638a8b731c1b59938346e6c100a2b5b6f784a.sgf",
+            "13": "go-position-bafd805f0cd9a2de36f9962d849e723eafb3cd40c651e1e5f713ff8c9ff122bc.sgf",
+            "19": "go-position-68c737d3cbb000dbb179fb2e3e1a7849289fcc66a5f8ccd276d092662e5a891c.sgf"
+          }
+        }
+      ]
     }
   ],
   "quizzes": [

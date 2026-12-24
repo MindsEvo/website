@@ -1,7 +1,7 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './suicide-bank.mjs?v=tiger-04-1';
-import { libertyPosition } from './liberties-schema.mjs';
+import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { validateSuicideBank } from './suicide-schema.mjs?v=tiger-04-1';
 import { suicidePracticeGroups as practiceGroups } from './suicide-practice-groups.mjs?v=tiger-04-1';
@@ -13,6 +13,38 @@ try {
 } catch (error) {
   bankError = `题库加载失败：${error.message}`;
 }
+
+let connectedPosition;
+let connectedPositionError = '';
+try {
+  const saved = await loadStoredLibertiesBank({
+    format: 'sgf-positions-v2',
+    demos: [{ steps: [{
+      turn: 'W',
+      positionRef: 'p-931c30ed-1cb5-4f90-9800-12338deb8c99',
+      sgfFiles: {
+        9: 'go-position-9d42bc3abfeb1e1e2d9112716cb85362ac16e9260a3a391b5da4ff8e2d5c952a.sgf',
+        13: 'go-position-086b01993437ec891e268ceb9a3500eea091f22b81401e41ae502dfc85b98804.sgf',
+        19: 'go-position-0515c35dfd514ff4b3af9c29c518de04cc04b0d9cb0afb67231fbeba25221bee.sgf'
+      }
+    }] }],
+    practices: [],
+    quizzes: []
+  }, import.meta.url, value => {
+    validatePosition(value.demos[0].steps[0], '禁入点第二个演示', false, false);
+    return value;
+  });
+  connectedPosition = saved.demos[0].steps[0];
+} catch (error) {
+  connectedPositionError = `禁入点第二个演示加载失败：${error.message}`;
+}
+
+const connectedSteps = [
+  '轮到白方。观察盘中、边上和角附近圈出的三个空点：白棋连入已有白棋后，还会有气吗？',
+  '看盘中。白棋落在圈出的点后，和上面的白棋连成一串，整串没有气，也不能提走黑棋，因此这里是白方的禁入点。',
+  '看边上。白棋落在圈出的点后，与旁边的白棋连成一串；棋盘外没有气，整串无气，也不能提子，所以这里是白方的禁入点。',
+  '看左下角附近。白棋落在圈出的点后，与角上的白棋连成一串；整串没有气，也不能提子，这里也是白方的禁入点。'
+];
 
 const examples = [
   {
@@ -108,6 +140,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('suicideContent');
   const controls = document.getElementById('suicideControls');
   const prompt = document.getElementById('suicidePracticePrompt');
+  const demoPicker = document.getElementById('suicideDemoPicker');
+  const demoSelect = document.getElementById('suicideDemoExample');
   const examplePicker = document.getElementById('suicideExamplePicker');
   const exampleSelect = document.getElementById('suicidePracticeExample');
   const practiceNavigation = document.getElementById('suicidePracticeNavigation');
@@ -123,6 +157,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   let size = 9;
   let mode = 'none';
   let index = 0;
+  let demoChoice = 0;
   let practiceGroup = 0;
   let practiceChoice = 0;
   let step = 0;
@@ -236,6 +271,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function demoLength() {
+    if (index === 1 && demoChoice === 1) return connectedSteps.length;
     return index < 2 ? bank.demos[index].steps.length : demoExamples().length * 2;
   }
 
@@ -246,6 +282,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
+      button.disabled = mode === 'demo' && index === 1 && demoChoice === 1
+        && Number(button.dataset.boardSize) !== 9;
+      button.title = button.disabled ? '此演示目前只支持 9 路' : '';
     }
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
     controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demoLength() - 1;
@@ -253,6 +292,33 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function showDemo() {
+    if (index === 1 && demoChoice === 1) {
+      const { board } = libertyPosition(connectedPosition, 9);
+      const points = [[4, 4], [8, 6], [8, 1]];
+      const stones = [[3, 4], [8, 5], [8, 0]];
+      const marked = step === 0 ? points : [points[step - 1]];
+      const selected = new Set();
+      const liberties = new Set();
+      if (step > 0) {
+        const stone = stones[step - 1];
+        selected.add(key(...stone));
+        for (const point of getGroupInfo(board, ...stone).liberties) {
+          liberties.add(key(point.row, point.col));
+        }
+      }
+      const game = createGame(9, { board, turn: WHITE });
+      setBoard({
+        size: 9, board, turn: WHITE, game, selected, liberties,
+        incorrect: step > 0 ? key(...marked[0]) : null,
+        incorrectDescription: '禁入点',
+        highlights: { horizontal: null, vertical: null, border: false,
+          intersections: new Set(marked.map(point => key(...point))), coordinates: new Set() }
+      });
+      const text = connectedSteps[step];
+      setFeedback(`${step + 1} / ${demoLength()}：${text}`);
+      updateButtons();
+      return text;
+    }
     if (index < 2) {
       const { board } = libertyPosition(bank.demos[index].steps[step], size);
       const middle = Math.floor(size / 2);
@@ -383,10 +449,22 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
     mode = nextMode;
     index = nextIndex;
+    if (mode === 'demo' && index === 1 && demoChoice === 1) size = 9;
     step = 0;
     complete = false;
     foundPoints.clear();
     questionElement.replaceChildren();
+    demoPicker.hidden = mode !== 'demo' || index !== 1;
+    demoSelect.replaceChildren();
+    if (!demoPicker.hidden) {
+      ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）'].forEach((label, choice) => {
+        const option = document.createElement('option');
+        option.value = String(choice);
+        option.textContent = label;
+        demoSelect.append(option);
+      });
+      demoSelect.value = String(demoChoice);
+    }
     examplePicker.hidden = mode !== 'practice';
     practiceNavigation.hidden = mode !== 'practice';
     exampleSelect.replaceChildren();
@@ -402,7 +480,13 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       previousExercise.disabled = practiceChoice === 0;
       nextExercise.disabled = practiceChoice === choices.length - 1;
     }
-    if (mode === 'demo') start();
+    if (mode === 'demo' && index === 1 && demoChoice === 1 && !connectedPosition) {
+      setBoard({ size, board: createEmptyBoard(size), turn: WHITE, selected: new Set(), liberties: new Set(), incorrect: null });
+      setFeedback(connectedPositionError, 'error');
+      updateButtons();
+      playButton.disabled = true;
+      controls.querySelector('[data-action="next"]').disabled = true;
+    } else if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
@@ -434,7 +518,10 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       button.dataset.index = itemIndex;
       button.addEventListener('click', () => {
         if (itemMode === 'practice') selectPractice(itemIndex);
-        else select(itemMode, itemIndex);
+        else {
+          if (itemMode === 'demo') demoChoice = 0;
+          select(itemMode, itemIndex);
+        }
       });
       document.getElementById(id).append(button);
     });
@@ -475,6 +562,11 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   exampleSelect.addEventListener('change', () => {
     if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
+  });
+  demoSelect.addEventListener('change', () => {
+    if (mode !== 'demo' || index !== 1) return;
+    demoChoice = Number(demoSelect.value);
+    select('demo', index);
   });
   previousExercise.addEventListener('click', () => {
     if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
@@ -519,6 +611,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    publishedPositions: connectedPosition
+      ? [{ type: 'demos', group: 'demos:1', number: 2, position: connectedPosition }] : [],
     enter() {
       size = 9;
       select('none');

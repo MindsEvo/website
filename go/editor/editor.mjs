@@ -48,6 +48,8 @@ let savedPartIndexes = new WeakMap();
 const directoryLists = new Map();
 const directoryBanks = new Map();
 const groupLessons = new Map();
+const bankChanges = typeof window.BroadcastChannel === 'function'
+  ? new window.BroadcastChannel('go-editor-bank-changes') : null;
 const frameTimer = window.setTimeout(() => {
   if (!frameReady) status('棋盘加载超时，请刷新页面重试。', true);
 }, 15000);
@@ -675,6 +677,7 @@ async function saveSection(section) {
     }
     directoryBanks.set(course, bank);
     saved = JSON.stringify(result);
+    bankChanges?.postMessage({ course, revision: result.revision });
     if (playing) {
       renderRecord();
       renderDirectory();

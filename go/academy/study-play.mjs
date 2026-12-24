@@ -48,9 +48,12 @@ for (const sizes of modes.querySelectorAll('.liberty-sizes')) {
   const syncSize = () => {
     const active = sizeButtons.find(button => button.getAttribute('aria-pressed') === 'true');
     if (active) select.value = active.dataset.boardSize;
+    for (const [index, button] of sizeButtons.entries()) {
+      select.options[index].disabled = button.disabled;
+    }
   };
   for (const button of sizeButtons) {
-    new MutationObserver(syncSize).observe(button, { attributes: true, attributeFilter: ['aria-pressed'] });
+    new MutationObserver(syncSize).observe(button, { attributes: true, attributeFilter: ['aria-pressed', 'disabled'] });
   }
   select.addEventListener('change', () => {
     const button = sizeButtons.find(item => item.dataset.boardSize === select.value);

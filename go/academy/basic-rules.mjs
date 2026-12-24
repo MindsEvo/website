@@ -16,7 +16,8 @@ import { starLines } from '../board-grid.mjs';
 import { createBoardLesson } from './board-lesson.mjs';
 import { createLibertiesLesson } from './liberties-lesson.mjs';
 import { createCaptureLesson } from './capture-lesson.mjs';
-import { createSuicideLesson } from './suicide-lesson.mjs?v=tiger-04-2';
+import { createSuicideLesson } from './suicide-lesson.mjs?v=pending-directory-1';
+import { createPendingPreview } from './pending-directory.mjs';
 import { createKoLesson } from './ko-lesson.mjs';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
 import { createScoreLesson } from './score-lesson.mjs';
@@ -185,6 +186,7 @@ function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selec
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
   excludedLiberties = new Set();
+  libertyArrows = null;
   incorrectPoint = incorrect;
   incorrectDescription = description;
   deadStones = markedDead || new Set();
@@ -194,6 +196,27 @@ function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selec
 }
 const suicideLesson = createSuicideLesson({ setBoard: setRuleLessonBoard, setFeedback: showFeedback });
 const koLesson = createKoLesson({ setBoard: setRuleLessonBoard, setFeedback: showFeedback });
+const pendingPreviews = Object.fromEntries([
+  ['board', 'board', boardLesson, 'boardLessonContent', 'boardLessonControls', 'board'],
+  ['liberties', 'liberties', libertiesLesson, 'libertyContent', 'libertyControls', 'liberty'],
+  ['capture', 'capture', captureLesson, 'captureContent', 'captureControls', 'capture'],
+  ['suicide', 'suicide', suicideLesson, 'suicideContent', 'suicideControls', 'suicide'],
+  ['ko', 'ko', koLesson, 'koContent', 'koControls', 'ko']
+].map(([id, course, lessonInstance, contentId, controlsId, prefix]) => {
+  const selectors = {};
+  if (['liberties', 'capture', 'suicide'].includes(course)) {
+    selectors.practices = document.getElementById(`${prefix}PracticeExample`);
+  }
+  if (course === 'suicide') selectors.demos = document.getElementById('suicideDemoExample');
+  return [id, createPendingPreview({
+    course, file: `${course}-bank.mjs`, content: document.getElementById(contentId),
+    controls: document.getElementById(controlsId),
+    containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
+      [type, document.getElementById(`${prefix}${type[0].toUpperCase()}${type.slice(1)}`)])),
+    selectors, lesson: lessonInstance, setBoard: setRuleLessonBoard, setFeedback: showFeedback,
+    released: lessonInstance.publishedPositions || []
+  })];
+}));
 const passLesson = createPassLesson({
   setBoard(state) {
     setRuleLessonBoard(state);
@@ -233,6 +256,7 @@ undoButton.addEventListener('click', () => {
 });
 document.getElementById('lessonResetButton').addEventListener('click', resetLesson);
 mobileCourseBack.addEventListener('click', () => {
+  Object.values(pendingPreviews).forEach(preview => preview.leave());
   boardLesson.leave();
   libertiesLesson.leave();
   captureLesson.leave();
@@ -281,6 +305,7 @@ function selectLesson(id) {
     mobileCourseBack.focus();
     return;
   }
+  Object.values(pendingPreviews).forEach(preview => preview.leave());
   boardLesson.leave();
   libertiesLesson.leave();
   captureLesson.leave();
@@ -417,6 +442,7 @@ function handlePass() {
 }
 
 function handlePoint(row, col) {
+  if (pendingPreviews[lesson.id]?.active) return;
   if (game.scoring) {
     toggleDeadGroup(row, col);
     render();
