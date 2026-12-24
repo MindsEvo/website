@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import metadata from '../go/academy/suicide-bank.mjs?v=tiger-04-1';
 import { createGame, getGroupInfo, playStone } from '../go/core.mjs';
 import { libertyPosition } from '../go/academy/liberties-schema.mjs';
+import { pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 
 for (const part of metadata.practices[0].steps) {
   part.stones.push([2, 2, 'B']);
@@ -308,9 +309,11 @@ for (const sizeButton of sizeButtons) {
   }
   lesson.handlePoint(...answers[0]);
   assert.match(feedback.text, /1 \/ 3/);
+  assert.equal(spoken.at(-1).text, '已找到第 1 个虎口。');
   assert.deepEqual([...board.highlights.intersections], ['1,1']);
   lesson.handlePoint(...answers[0]);
   assert.match(feedback.text, /已经找到.*1 \/ 3/);
+  assert.equal(spoken.at(-1).text, '这个虎口已经找到，请继续寻找其他虎口。');
   lesson.handlePoint(size - 1, size - 1);
   assert.equal(feedback.state, 'error');
   assert.equal(board.highlights.intersections.has('1,1'), true);
@@ -349,6 +352,77 @@ for (const sizeButton of sizeButtons) {
   control(actions.reset);
   assert.equal(board.board[middle][middle], null);
   assert.equal(board.turn, 'B');
+}
+
+const released = lesson.publishedPositions.find(item => item.group === 'practices:1' && item.number === 4);
+assert.ok(released);
+const workspace = structuredClone(metadata);
+workspace.practices.push({
+  label: '禁入点-04', editorGroup: 'practices:1', editorGroupLabel: '禁入点', editorNumber: 4,
+  steps: [structuredClone(released.position)]
+});
+assert.equal(pendingDirectoryEntries(metadata, workspace, 'suicide', lesson.publishedPositions).practices.length, 0);
+
+let nineBoard;
+for (const sizeButton of sizeButtons) {
+  control(sizeButton);
+  const size = Number(sizeButton.dataset.boardSize);
+  chooseExercise(1, 3);
+  assert.equal(ids.suicidePracticeExample.children.length, 4);
+  assert.match(ids.suicidePracticeExample.children[3].textContent, /禁入点-04/);
+  assert.match(ids.suicidePracticePrompt.textContent, /第一步.*4 个虎口/);
+  assert.equal(board.turn, 'W');
+  const initial = board.board.map(row => [...row]);
+  if (size === 9) nineBoard = initial;
+  else {
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 9; col++) assert.equal(initial[row + size - 9][col], nineBoard[row][col]);
+    }
+  }
+  const tigers = [[size - 3, 4], [size - 2, 5], [size - 4, 5], [size - 4, 0]];
+  const forbidden = [[size - 2, 0], [size - 3, 1], [size - 5, 4]];
+  for (const point of tigers) {
+    const game = createGame(size, { board: initial, turn: 'W' });
+    assert.equal(playStone(game, ...point), true);
+    assert.equal(getGroupInfo(game.board, ...point).liberties.length, 1);
+  }
+  for (const point of forbidden) {
+    const game = createGame(size, { board: initial, turn: 'W' });
+    assert.equal(playStone(game, ...point), false);
+  }
+  lesson.handlePoint(...forbidden[1]);
+  assert.equal(feedback.state, 'error');
+  lesson.handlePoint(...tigers[0]);
+  assert.match(feedback.text, /1 \/ 4/);
+  assert.equal(spoken.at(-1).text, '已找到第 1 个虎口。');
+  lesson.handlePoint(...tigers[0]);
+  assert.match(feedback.text, /已经找到.*1 \/ 4/);
+  assert.equal(spoken.at(-1).text, '这个虎口已经找到，请继续寻找。');
+  for (const point of tigers.slice(1)) lesson.handlePoint(...point);
+  assert.match(ids.suicidePracticePrompt.textContent, /第二步.*3 个白棋/);
+  assert.deepEqual(board.highlights.intersections, new Set(tigers.map(point => point.join(','))));
+  assert.deepEqual(board.highlights.tigerIntersections, new Set(tigers.map(point => point.join(','))));
+  assert.equal(board.highlights.forbiddenIntersections.size, 0);
+  lesson.handlePoint(...tigers[0]);
+  assert.equal(feedback.state, 'error');
+  assert.deepEqual(board.highlights.intersections, new Set(tigers.map(point => point.join(','))));
+  lesson.handlePoint(...forbidden[0]);
+  assert.equal(spoken.at(-1).text, '已找到第 1 个白方禁入点。');
+  assert.equal(board.highlights.intersections.size, 5);
+  assert.deepEqual(board.highlights.forbiddenIntersections, new Set([forbidden[0].join(',')]));
+  for (const point of forbidden.slice(1)) lesson.handlePoint(...point);
+  assert.match(feedback.text, /全部找对.*A2、B3、E5/);
+  assert.deepEqual(board.board, initial);
+  assert.deepEqual(board.highlights.intersections, new Set([...tigers, ...forbidden].map(point => point.join(','))));
+  assert.deepEqual(board.highlights.tigerIntersections, new Set(tigers.map(point => point.join(','))));
+  assert.deepEqual(board.highlights.forbiddenIntersections, new Set(forbidden.map(point => point.join(','))));
+  control(actions.reset);
+  assert.equal(board.highlights.intersections.size, 0);
+  help('answer');
+  assert.match(feedback.text, /虎口是 E3、F2、F4、A4.*禁入点是 A2、B3、E5/);
+  assert.equal(board.highlights.intersections.size, 7);
+  assert.equal(board.highlights.tigerIntersections.size, 4);
+  assert.equal(board.highlights.forbiddenIntersections.size, 3);
 }
 lesson.leave();
 console.log('Go suicide lesson passed: demonstrations, feedback, legal exceptions, quizzes and board sizes.');

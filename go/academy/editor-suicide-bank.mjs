@@ -1,5 +1,5 @@
 export default {
-  "revision": 7,
+  "revision": 8,
   "demos": [
     {
       "label": "虎口",
@@ -451,8 +451,8 @@ export default {
           "positionRef": "p-83284b3c-de21-496e-adfa-c2013a2796f2",
           "sgfFiles": {
             "9": "go-position-3b41daa3a2b71afcd04fa0bb734638a8b731c1b59938346e6c100a2b5b6f784a.sgf",
-            "13": "go-position-bafd805f0cd9a2de36f9962d849e723eafb3cd40c651e1e5f713ff8c9ff122bc.sgf",
-            "19": "go-position-68c737d3cbb000dbb179fb2e3e1a7849289fcc66a5f8ccd276d092662e5a891c.sgf"
+            "13": "go-position-2b463e919d64e91a1ce151c8479724f629ef4155eac2efb1e9dc567d1a242f5d.sgf",
+            "19": "go-position-2a1056c69a22c970be532453c6dfdb05d84ec2fbdf9b2a9e2d0c3a3655a67681.sgf"
           }
         }
       ]
