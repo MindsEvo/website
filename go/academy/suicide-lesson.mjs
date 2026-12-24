@@ -1,9 +1,10 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
-import metadata from './suicide-bank.mjs';
+import metadata from './suicide-bank.mjs?v=tiger-practice-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { validateSuicideBank } from './suicide-schema.mjs';
+import { validateSuicideBank } from './suicide-schema.mjs?v=tiger-practice-1';
+import { suicidePracticeGroups as practiceGroups } from './suicide-practice-groups.mjs';
 
 let bank;
 let bankError = '';
@@ -53,11 +54,19 @@ const examples = [
 ];
 
 const demos = [
-  { examples: [0] },
-  { examples: [1, 2] },
+  { label: '虎口' },
+  { label: '禁入点' },
   { examples: [3] },
   { examples: [4, 5] }
 ];
+
+const practiceExamples = [
+  ...examples.slice(0, 5),
+  { anchor: 'center', move: [0, 0], tiger: true },
+  { anchor: 'top', move: [0, 0], tiger: true },
+  { anchor: 'corner', move: [0, 0], tiger: true }
+];
+const tigerReason = '这里是黑棋的虎口。白棋落入后只剩一口气，可以被打吃；这个点不是禁入点。';
 
 const quizzes = [
   {
@@ -98,6 +107,11 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('suicideContent');
   const controls = document.getElementById('suicideControls');
   const prompt = document.getElementById('suicidePracticePrompt');
+  const examplePicker = document.getElementById('suicideExamplePicker');
+  const exampleSelect = document.getElementById('suicidePracticeExample');
+  const practiceNavigation = document.getElementById('suicidePracticeNavigation');
+  const previousExercise = document.getElementById('suicidePreviousExercise');
+  const nextExercise = document.getElementById('suicideNextExercise');
   const questionElement = document.getElementById('suicideQuestion');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
@@ -108,6 +122,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   let size = 9;
   let mode = 'none';
   let index = 0;
+  let practiceGroup = 0;
+  let practiceChoice = 0;
   let step = 0;
   let complete = false;
   let playing = false;
@@ -147,7 +163,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     const game = createGame(size, { board: sourceBoard, turn: color });
     const selected = new Set();
     const liberties = new Set();
-    if (result) {
+    if (result && !example.tiger) {
       const legal = playStone(game, ...layout.move);
       if (legal && example.legal) {
         selected.add(key(...layout.move));
@@ -158,12 +174,14 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       game.board = layout.board;
       game.turn = example.legal ? (color === BLACK ? 'W' : BLACK) : color;
     }
+    if (result && example.tiger) game.board = layout.board;
     setBoard({
       size, board: game.board, turn: game.turn, game, selected, liberties,
-      incorrect: wrong || (result && !example.legal ? key(...layout.move) : null),
-      incorrectDescription: result && !example.legal ? '禁入点' : '选择错误',
+      incorrect: wrong || (result && !example.legal && !example.tiger ? key(...layout.move) : null),
+      incorrectDescription: result && !example.legal && !example.tiger ? '禁入点' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,
-        intersections: markPoint && !result ? new Set([key(...layout.move)]) : new Set(), coordinates: new Set() }
+        intersections: (markPoint && !result) || (result && example.tiger)
+          ? new Set([key(...layout.move)]) : new Set(), coordinates: new Set() }
     });
     return layout;
   }
@@ -214,12 +232,13 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function demoLength() {
-    return demoExamples().length * 2;
+    return index < 2 ? bank.demos[index].steps.length : demoExamples().length * 2;
   }
 
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode
+        && Number(button.dataset.index) === (mode === 'practice' ? practiceGroup : index)));
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
@@ -230,6 +249,37 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function showDemo() {
+    if (index < 2) {
+      const { board } = libertyPosition(bank.demos[index].steps[step], size);
+      const middle = Math.floor(size / 2);
+      const points = [[middle, middle], [size - 1, middle + 1], [size - 1, 0]];
+      const pointIndex = index === 0 ? [null, 0, 0, 0, 1, 2][step] : step - 1;
+      const marked = step === 0 ? points : [points[pointIndex]];
+      const turn = index === 0 && step === 2 ? BLACK : WHITE;
+      const game = createGame(size, { board, turn });
+      const selected = new Set();
+      const liberties = new Set();
+      if (index === 0 && (step === 2 || step === 3)) {
+        const move = step === 2 ? points[0] : [middle + 1, middle];
+        selected.add(key(...move));
+        if (step === 2) {
+          for (const point of getGroupInfo(board, ...move).liberties) {
+            liberties.add(key(point.row, point.col));
+          }
+        }
+      }
+      setBoard({
+        size, board, turn, game, selected, liberties,
+        incorrect: index === 1 && step > 0 ? key(...marked[0]) : null,
+        incorrectDescription: '禁入点',
+        highlights: { horizontal: null, vertical: null, border: false,
+          intersections: new Set(marked.map(point => key(...point))), coordinates: new Set() }
+      });
+      const text = bank.demos[index].steps[step].text;
+      setFeedback(`${step + 1} / ${demoLength()}：${text}`);
+      updateButtons();
+      return text;
+    }
     const example = examples[demoExamples()[Math.floor(step / 2)]];
     const result = step % 2 === 1;
     const layout = publish(example, result, null, true);
@@ -282,9 +332,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function showPractice() {
-    const example = examples[index];
+    const example = practiceExamples[index];
     complete = false;
-    prompt.textContent = example.legal
+    prompt.textContent = example.tiger ? '请找出黑棋围出的虎口空点。' : example.legal
       ? index === 3 ? '轮到黑方，请找出可以提子的落点。' : '轮到黑方，请找出圈住的空点中，连入己方棋串后仍有气的落点。'
       : '轮到黑方，请找出黑棋不能落子的空交叉点。';
     publish(example);
@@ -331,29 +381,55 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     step = 0;
     complete = false;
     questionElement.replaceChildren();
+    examplePicker.hidden = mode !== 'practice';
+    practiceNavigation.hidden = mode !== 'practice';
+    exampleSelect.replaceChildren();
+    if (mode === 'practice') {
+      const choices = practiceGroups[practiceGroup].examples;
+      choices.forEach((practiceIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(choiceIndex);
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${bank.practices[practiceIndex].label}`;
+        exampleSelect.append(option);
+      });
+      exampleSelect.value = String(practiceChoice);
+      previousExercise.disabled = practiceChoice === 0;
+      nextExercise.disabled = practiceChoice === choices.length - 1;
+    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
       setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
-      prompt.textContent = '选择一道练习，判断黑棋的落点。';
+      prompt.textContent = '选择一道练习，观察棋形并回答问题。';
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
       updateButtons();
     }
   }
 
+  function selectPractice(group, choice = 0) {
+    practiceGroup = group;
+    practiceChoice = choice;
+    select('practice', practiceGroups[group].examples[choice]);
+  }
+
   for (const [id, items, itemMode] of [
     ['suicideDemos', bank?.demos || demos, 'demo'],
-    ['suicidePractices', bank?.practices || examples.slice(0, 5), 'practice'],
+    ['suicidePractices', practiceGroups, 'practice'],
     ['suicideQuizzes', bank?.quizzes || quizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = item.label || item.hint;
+      button.textContent = itemMode === 'demo' || itemMode === 'practice'
+        ? `${String(itemIndex + 1).padStart(2, '0')}. ${item.label}`
+        : item.label || item.hint;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      button.addEventListener('click', () => {
+        if (itemMode === 'practice') selectPractice(itemIndex);
+        else select(itemMode, itemIndex);
+      });
       document.getElementById(id).append(button);
     });
   }
@@ -391,6 +467,18 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
   });
 
+  exampleSelect.addEventListener('change', () => {
+    if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
+  });
+  previousExercise.addEventListener('click', () => {
+    if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
+  });
+  nextExercise.addEventListener('click', () => {
+    if (mode === 'practice' && practiceChoice < practiceGroups[practiceGroup].examples.length - 1) {
+      selectPractice(practiceGroup, practiceChoice + 1);
+    }
+  });
+
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
     if (!activeSpeech) return;
@@ -412,14 +500,14 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       say('请先选择一道操作练习。');
       return;
     }
-    const example = examples[index];
+    const example = practiceExamples[index];
     if (action === 'hint') {
       say(bank.practices[index].hint);
     } else if (action === 'answer') {
       step = 1;
       const answerLayout = publish(example, true);
       complete = true;
-      say(`参考答案：${coordinate(answerLayout.move)}。${example.reason}点击重置可以再试一次。`);
+      say(`参考答案：${coordinate(answerLayout.move)}。${example.tiger ? tigerReason : example.reason}点击重置可以再试一次。`);
     }
   });
 
@@ -433,17 +521,20 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     leave: stop,
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
-      const example = examples[index];
+      const example = practiceExamples[index];
       const layout = position(example);
       if (row !== layout.move[0] || col !== layout.move[1]) {
         publish(example, false, key(row, col));
-        say(index === 3 ? '这不是本题要求的提子点，再找找白棋的最后一口气。' : example.legal ? '这不是本题要求的落点，再找找可以连入的棋串。' : '这不是本题指定的禁入点，再检查黑棋落子后有没有气。', 'error');
+        say(example.tiger ? '这不是虎口空点，再看看黑棋围住的位置。'
+          : index === 3 ? '这不是本题要求的提子点，再找找白棋的最后一口气。'
+            : example.legal ? '这不是本题要求的落点，再找找可以连入的棋串。'
+              : '这不是本题指定的禁入点，再检查黑棋落子后有没有气。', 'error');
         return;
       }
       step = 1;
       publish(example, true);
       complete = true;
-      say(`答对了！${coordinate(layout.move)}：${example.reason}`, 'success');
+      say(`答对了！${coordinate(layout.move)}：${example.tiger ? tigerReason : example.reason}`, 'success');
     }
   };
 }

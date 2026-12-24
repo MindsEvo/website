@@ -2,15 +2,15 @@ import { loadCourseDirectory } from './bank-directory.mjs';
 import libertiesMetadata from '../academy/liberties-bank.mjs';
 import boardMetadata from '../academy/board-bank.mjs';
 import captureMetadata from '../academy/capture-bank.mjs';
-import suicideMetadata from '../academy/suicide-bank.mjs';
+import suicideMetadata from '../academy/suicide-bank.mjs?v=tiger-practice-1';
 import koMetadata from '../academy/ko-bank.mjs';
 import lifeMetadata from '../academy/life-bank.mjs';
 import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs';
+import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-practice-1';
 import { validateKoBank } from '../academy/ko-schema.mjs';
 import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
 import { coordinateName } from '../board-grid.mjs';
-import { libertyDirectoryEntries, libertyExplanation } from '../academy/liberties-directory.mjs';
+import { libertyDirectoryEntries, libertyExplanation, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=suicide-practice-directory-1';
 import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 
@@ -51,7 +51,9 @@ if (!embedded) {
       : level.heading === '操作练习' ? 'practices' : 'quizzes';
     list.hidden = true;
     button.addEventListener('click', () => { list.hidden = !list.hidden; });
-    for (const item of libertyDirectoryEntries(bank, type, ['气与棋串', '提子'].includes(lesson.title))) {
+    const items = lesson.title === '禁入点' ? suicideDirectoryEntries(bank, type)
+      : libertyDirectoryEntries(bank, type, ['气与棋串', '提子'].includes(lesson.title));
+    for (const item of items) {
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'bank-item';
@@ -66,7 +68,7 @@ if (!embedded) {
           const size = Number(sizeSelect.value);
           const { board } = libertyPosition(item.position, size);
           const record = item.position.records?.[size];
-          const detail = { board, label: label(), turn: record?.turn || item.position.turn || 'B', komi: record?.komi,
+          const detail = { board, label: label(), turn: record?.turn || item.position.turn || item.turn || 'B', komi: record?.komi,
             record, explanation: lesson.title !== '棋盘与落子' ? libertyExplanation(item.position, size)
               : item.position.explanations?.[size] ?? record?.explanation ?? '', loaded: false };
           window.dispatchEvent(new CustomEvent('go-bank-load-position', { detail }));

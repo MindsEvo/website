@@ -17,12 +17,12 @@ function point(row, col) {
   return String.fromCharCode(97 + col, 97 + row);
 }
 
-function setupTree(ref, size, board, record) {
+function setupTree(ref, size, board, record, turn = 'B') {
   const stones = { B: [], W: [] };
   board.forEach((row, r) => row.forEach((color, c) => {
     if (color) stones[color].push(`[${point(r, c)}]`);
   }));
-  return `(;FF[4]GM[1]CA[UTF-8]SZ[${size}]GN[${ref}-${size}]PL[${record?.turn || 'B'}]`
+  return `(;FF[4]GM[1]CA[UTF-8]SZ[${size}]GN[${ref}-${size}]PL[${record?.turn || turn}]`
     + (record ? `KM[${record.komi}]` : '')
     + (stones.B.length ? `AB${stones.B.join('')}` : '')
     + (stones.W.length ? `AW${stones.W.join('')}` : '')
@@ -41,7 +41,7 @@ export function packLibertiesBank(input, nameForSgf, makeId, validate = validate
     refs.add(ref);
     part.sgfFiles = {};
     for (const size of sizes) {
-      const sgf = `${setupTree(ref, size, libertyPosition(part, size).board, part.records?.[size])}\n`;
+      const sgf = `${setupTree(ref, size, libertyPosition(part, size).board, part.records?.[size], part.turn)}\n`;
       const name = nameForSgf(sgf);
       if (!positionFilePattern.test(name)) throw new Error('围棋棋谱文件名无效。');
       part.sgfFiles[size] = name;
@@ -198,8 +198,11 @@ export function unpackLibertiesBank(metadata, files, validate = validateLibertie
           throw new Error('题库棋谱解说无效。');
         }
         part.records[size] = { turn: game.turn, komi: game.komi, moves: game.moves, explanation: record.explanation };
-      } else if (game.moves.length || game.komi !== null || game.turn !== 'B') {
-        throw new Error('棋谱着法缺少对应题库记录。');
+      } else {
+        // Older position-only SGFs always used PL[B], even when the metadata specified white.
+        if (game.moves.length || game.komi !== null || !['B', part.turn].includes(game.turn)) {
+          throw new Error('棋谱着法缺少对应题库记录。');
+        }
       }
     }
     part.stones = structuredClone(part.positions[9]);

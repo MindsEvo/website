@@ -18,6 +18,13 @@ This project inherits the global working agreement from `/home/xliu/CLAUDE.md`.
 - Use persistent memory only for concise durable preferences, facts, lessons, and pointers that remain useful across sessions.
 - Keep active investigation and transient reasoning in the current conversation.
 
+## Go course board sizes
+- Keep the existing 9x9, 13x13, and 19x19 support, including local examples that already support all three sizes.
+- Treat 19x19 as the main learning goal; opening and middlegame lessons use 19x19 to develop whole-board thinking.
+- Use 9x9 to learn local concepts and experience a complete game quickly. Offer 13x13 as an optional further transition, not a required stage.
+- Encourage an early transition to 19x19 without imposing a fixed duration; avoid treating small-board whole-game strategy as interchangeable with 19x19 strategy.
+- Add vivid comparisons and standard-board examples as needed during future course development; preserve existing material unless a change is requested.
+
 ## Repository boundary
 - MindsEvo is maintained as a personal project intended for GitHub-oriented work.
 - Do not apply QNX company, GitLab, Coverity, SPI unit-test, or BSP-integration procedures unless explicitly requested for a relevant task.

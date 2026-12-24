@@ -1,11 +1,11 @@
 import { validateLibertiesBank } from './liberties-schema.mjs';
 
-const demoCases = [[0], [1, 2], [3], [4, 5]];
+const demoSteps = [6, 4, 2, 4];
 
 export function validateSuicideBank(bank) {
   validateLibertiesBank(bank);
-  if (bank.demos.length !== demoCases.length || bank.practices.length !== 5
-    || bank.demos.some((demo, index) => demo.steps.length !== demoCases[index].length * 2)
+  if (bank.demos.length !== demoSteps.length || bank.practices.length !== 8
+    || bank.demos.some((demo, index) => demo.steps.length !== demoSteps[index])
     || bank.practices.some(practice => practice.steps?.length !== 2)
     || bank.quizzes?.length !== 5
     || bank.quizzes.some(quiz => quiz.steps?.length !== 2)) {

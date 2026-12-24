@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { createHash, randomUUID } from 'node:crypto';
 import metadata from '../go/academy/liberties-bank.mjs';
-import { libertyDirectoryEntries, libertyExplanation } from '../go/academy/liberties-directory.mjs';
+import { libertyDirectoryEntries, libertyExplanation, suicideDirectoryEntries } from '../go/academy/liberties-directory.mjs';
 import { libertyPosition } from '../go/academy/liberties-schema.mjs';
-import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
+import { loadStoredLibertiesBank, packLibertiesBank, unpackLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import koBank from '../go/academy/ko-bank.mjs';
 import suicideBank from '../go/academy/suicide-bank.mjs';
+import { validateSuicideBank } from '../go/academy/suicide-schema.mjs';
 import { levels } from '../go/play/bank-directory.mjs';
 
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
@@ -52,11 +54,40 @@ for (const ruleBank of [koBank, suicideBank]) {
     && item.position === ruleBank.practices[item.entryIndex].steps[0]));
   assert.ok(mappedQuizzes.every(item => item.partIndex === 0
     && item.position === ruleBank.quizzes[item.entryIndex].steps[0]));
-  const editablePractices = libertyDirectoryEntries(ruleBank, 'practices', false, true);
-  const editableQuizzes = libertyDirectoryEntries(ruleBank, 'quizzes', false, true);
-  assert.equal(editablePractices.length, ruleBank.practices.length * 2);
-  assert.equal(editableQuizzes.length, ruleBank.quizzes.length * 2);
-  assert.ok(editablePractices.some(item => item.partIndex === 1));
-  assert.ok(editableQuizzes.some(item => item.partIndex === 1));
+  assert.ok([...mappedPractices, ...mappedQuizzes].every(item => !item.label.includes('参考答案')));
 }
-console.log('Go liberties directory passed: play exposes initial positions; editor can expose answer layouts.');
+const suicideDemos = libertyDirectoryEntries(suicideBank, 'demos');
+assert.deepEqual(suicideDemos.slice(0, 2).map(item => item.label), ['虎口', '禁入点']);
+assert.deepEqual(suicideDemos.slice(0, 2).map(item => item.position.turn), ['W', 'W']);
+assert.equal(libertyDirectoryEntries(suicideBank, 'quizzes')[4].turn, 'W');
+const suicidePractices = suicideDirectoryEntries(suicideBank, 'practices');
+assert.deepEqual(suicidePractices.map(item => item.label), [
+  '01. 虎口 · 01. 盘中虎口', '01. 虎口 · 02. 边上虎口', '01. 虎口 · 03. 角上虎口',
+  '02. 禁入点 · 01. 中央禁入点', '02. 禁入点 · 02. 边上禁入点', '02. 禁入点 · 03. 角上禁入点',
+  '03. 提子后可以落', '04. 连入有气的棋串'
+]);
+assert.deepEqual(suicidePractices.map(item => item.entryIndex), [5, 6, 7, 0, 1, 2, 3, 4]);
+for (const item of suicidePractices) {
+  assert.equal(item.position, suicideBank.practices[item.entryIndex].steps[0]);
+  assert.equal(item.partIndex, 0);
+  assert.ok(!item.label.includes('参考答案'));
+  for (const size of [9, 13, 19]) {
+    assert.deepEqual(libertyPosition(item.position, size).board,
+      libertyPosition(suicideBank.practices[item.entryIndex].steps[0], size).board);
+  }
+}
+assert.deepEqual(suicideDirectoryEntries(suicideBank, 'demos'), suicideDemos);
+assert.deepEqual(suicideDirectoryEntries(suicideBank, 'quizzes'), libertyDirectoryEntries(suicideBank, 'quizzes'));
+const renamed = structuredClone(suicideBank);
+renamed.practices[5].label = '新盘中虎口';
+assert.match(suicideDirectoryEntries(renamed, 'practices')[0].label, /新盘中虎口/);
+assert.deepEqual(suicideBank.quizzes.flatMap(quiz => quiz.steps.map(step => step.label)),
+  Array(5).fill(['题目局面', '参考答案']).flat());
+const packed = packLibertiesBank(suicideBank,
+  text => `go-position-${createHash('sha256').update(text).digest('hex')}.sgf`, randomUUID, validateSuicideBank);
+for (const demo of packed.metadata.demos.slice(0, 2)) {
+  for (const size of [9, 13, 19]) assert.match(packed.files.get(demo.steps[0].sgfFiles[size]), /PL\[W\]/);
+}
+const restored = unpackLibertiesBank(packed.metadata, packed.files, validateSuicideBank);
+assert.deepEqual(restored.demos.slice(0, 2).map(demo => demo.steps[0].turn), ['W', 'W']);
+console.log('Go liberties directory passed: directories expose initial positions without answer layouts.');

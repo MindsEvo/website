@@ -335,15 +335,23 @@
         <div id="suicideContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>禁入点</h2>
-          <p class="lesson-intro">观察落子后的整个棋串有没有气，以及能不能提走对方棋子。红叉表示禁入点或选错的位置，绿色数字表示气。</p>
+          <p class="lesson-intro">先认识盘中、边上和角上的虎口，再观察禁入点。判断落子时，要看整个棋串有没有气，以及能不能提走对方棋子。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="suicideDemos"></div>
           </section>
           <section class="liberty-section">
             <h3>操作练习</h3>
-            <p class="board-lesson-prompt" id="suicidePracticePrompt">选择一道练习，判断黑棋的落点。</p>
+            <p class="board-lesson-prompt" id="suicidePracticePrompt">选择一道练习，观察棋形并回答问题。</p>
             <div class="liberty-buttons" id="suicidePractices"></div>
+            <label class="liberty-example-picker" id="suicideExamplePicker" hidden>
+              <span>选择题目</span>
+              <select id="suicidePracticeExample" aria-label="选择练习例子"></select>
+            </label>
+            <div class="liberty-buttons" id="suicidePracticeNavigation" hidden>
+              <button type="button" id="suicidePreviousExercise">← 上一题</button>
+              <button type="button" id="suicideNextExercise">下一题 →</button>
+            </div>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -463,7 +471,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=pass-practice-prompt-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=suicide-practice-directory-1"></script>
   <script type="module" src="./study-play.mjs"></script>
 </body>
 </html>

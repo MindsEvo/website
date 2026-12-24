@@ -53,6 +53,8 @@ The Go editor uses `/api/v1/go/liberties-bank`, `/api/v1/go/board-bank` and
 and “提子” store each position and size as an individual SGF file in
 `web/go/academy`, with lesson text and references in their respective bank
 indexes after the first save.
+Restart the local server after changes to the Go bank validation or storage
+modules, then refresh the editor so it can load and save the updated bank.
 One recorded line is supported per position and size. In “气与棋串”, an
 explanation can also be saved without a recorded line. Existing recorded-line
 explanations remain readable. The lesson keeps answers and practice materials

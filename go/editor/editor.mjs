@@ -2,19 +2,19 @@ import { createGame } from '../core.mjs';
 import { libertyAnchor, libertyPosition, validateLibertiesBank } from '../academy/liberties-schema.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 import { courses as courseGroups, loadCourseDirectory } from '../play/bank-directory.mjs';
-import { libertyDirectoryEntries, libertyExerciseName } from '../academy/liberties-directory.mjs';
+import { libertyDirectoryEntries, libertyExerciseName, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=suicide-practice-directory-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { boardPoint, boardRegionLabels, validateBoardBank } from '../academy/board-schema.mjs';
 import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs';
+import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-practice-1';
 import { validateKoBank } from '../academy/ko-schema.mjs';
 
 const courses = {
   liberties: { title: '气与棋串', file: 'liberties-bank.mjs', validate: validateLibertiesBank },
   board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank },
   capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank },
-  suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank },
+  suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank, version: 'tiger-practice-1' },
   ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank },
   life: { title: '双眼与经典眼形', group: 'shape-basics.html', file: 'life-bank.mjs', validate: validateLibertiesBank }
 };
@@ -160,7 +160,8 @@ function renderDirectory() {
     if (listedBank instanceof Error) button.title = `题库加载失败：${listedBank.message}`;
     list.replaceChildren();
     if (!listedBank || listedBank instanceof Error) continue;
-    const items = libertyDirectoryEntries(listedBank, type, numberedCourse(courseId), type !== 'demos');
+    const items = courseId === 'suicide' ? suicideDirectoryEntries(listedBank, type)
+      : libertyDirectoryEntries(listedBank, type, numberedCourse(courseId));
     button.disabled = button.disabled || !items.length;
     items.forEach(item => {
       const entry = document.createElement('button');
@@ -807,6 +808,7 @@ setBusy(true);
 load();
 for (const [id, config] of Object.entries(courses)) {
   const url = new URL(`../academy/${config.file}`, import.meta.url);
+  if (config.version) url.searchParams.set('v', config.version);
   import(url.href)
     .then(module => loadStoredLibertiesBank(module.default, url, config.validate))
     .then(value => { if (!directoryBanks.has(id)) directoryBanks.set(id, value); renderDirectory(); })

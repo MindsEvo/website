@@ -61,6 +61,7 @@ export function validatePosition(item, label, practice = false, requireTarget = 
   if (item.number !== undefined && (!Number.isSafeInteger(item.number) || item.number < 1)) throw new Error(`${label}序号无效。`);
   if (item.positionRef !== undefined && !/^p-[0-9a-f-]{36}$/.test(item.positionRef)) throw new Error(`${label}局面编号无效。`);
   if (item.anchor !== undefined && !anchors.includes(item.anchor)) throw new Error(`${label}锚点无效。`);
+  if (item.turn !== undefined && !['B', 'W'].includes(item.turn)) throw new Error(`${label}行棋方无效。`);
   if (item.pendingTargets !== undefined && (!Array.isArray(item.pendingTargets)
     || item.pendingTargets.some(size => !sizes.includes(size))
     || new Set(item.pendingTargets).size !== item.pendingTargets.length)) {
@@ -142,7 +143,7 @@ export function validateLibertiesBank(bank) {
     if (!Array.isArray(demo.steps) || !demo.steps.length || demo.steps.length > 50) throw new Error(`${label}的步骤数量无效。`);
     demo.steps.forEach((step, stepIndex) => {
       const stepLabel = `${label}步骤 ${stepIndex + 1}`;
-      keys(step, ['label', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets'], stepLabel);
+      keys(step, ['label', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets', 'turn'], stepLabel);
       text(step.text, `${stepLabel}解说`);
       if (step.label !== undefined) text(step.label, `${stepLabel}名称`, 120);
       validatePosition(step, stepLabel, false, false);
