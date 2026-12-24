@@ -1,5 +1,5 @@
 export default {
-  "revision": 8,
+  "revision": 10,
   "demos": [
     {
       "label": "虎口",
@@ -197,6 +197,23 @@ export default {
             "9": "go-position-9d42bc3abfeb1e1e2d9112716cb85362ac16e9260a3a391b5da4ff8e2d5c952a.sgf",
             "13": "go-position-086b01993437ec891e268ceb9a3500eea091f22b81401e41ae502dfc85b98804.sgf",
             "19": "go-position-0515c35dfd514ff4b3af9c29c518de04cc04b0d9cb0afb67231fbeba25221bee.sgf"
+          }
+        }
+      ]
+    },
+    {
+      "label": "提子后可以落-02",
+      "editorGroup": "demos:2",
+      "editorGroupLabel": "提子后可以落",
+      "editorNumber": 2,
+      "steps": [
+        {
+          "label": "题目局面",
+          "positionRef": "p-b9d5a3dc-9ffe-492d-a44d-11ce3144b798",
+          "sgfFiles": {
+            "9": "go-position-55198a4483b62ee4a9edbfed173543c9a4556101273eb38dd0de6600d4f2ac6c.sgf",
+            "13": "go-position-198adb01ea7ddddc970ec1fb07c09b11bd7bbfd2c282b80492a6e5f2b9ee570d.sgf",
+            "19": "go-position-30b54874bcd5c69b1842de41f05c77dd94e446e5b4a2615937e897cd0a65220a.sgf"
           }
         }
       ]
@@ -454,6 +471,23 @@ export default {
             "13": "go-position-2b463e919d64e91a1ce151c8479724f629ef4155eac2efb1e9dc567d1a242f5d.sgf",
             "19": "go-position-2a1056c69a22c970be532453c6dfdb05d84ec2fbdf9b2a9e2d0c3a3655a67681.sgf"
           }
+        }
+      ]
+    },
+    {
+      "label": "可吃即可落-02",
+      "editorGroup": "practices:2",
+      "editorGroupLabel": "可吃即可落",
+      "editorNumber": 2,
+      "steps": [
+        {
+          "label": "题目局面",
+          "sgfFiles": {
+            "9": "go-position-71f8bace6048d7729f5063e141db6ce25ce3ddd2c57ba28b0a5e878000ea0a02.sgf",
+            "13": "go-position-3971d3d821acf418ac3a351281e9fced2f8b6c0a5dc694f12557b5b118dfb91d.sgf",
+            "19": "go-position-3241e604210285ba09ee346e5ef0e8c66bae35e44e785a89ce8e8de790904af1.sgf"
+          },
+          "positionRef": "p-539d4592-b977-4129-ae87-cee8529c3d74"
         }
       ]
     }

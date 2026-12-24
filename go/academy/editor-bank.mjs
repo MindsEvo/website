@@ -44,7 +44,14 @@ export function editorDirectoryEntries(bank, type, course) {
     if (last < 0) throw new Error('新增棋局的原分类不存在。');
     result.splice(last + 1, 0, item);
   });
-  return result;
+  return result.map(item => {
+    if (course !== 'suicide' || !['demos:2', 'practices:2'].includes(item.group)) return item;
+    return {
+      ...item,
+      label: item.label.replace(/提子后可以落(?=$|-\d+(?:$| · )| · )/g, '可吃即可落'),
+      groupLabel: item.groupLabel === '提子后可以落' ? '可吃即可落' : item.groupLabel
+    };
+  });
 }
 
 export function validateEditorBank(bank, course) {

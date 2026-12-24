@@ -3,7 +3,7 @@ import { libertyAnchor, libertyPosition, validateLibertiesBank } from '../academ
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 import { courses as courseGroups, loadCourseDirectory } from '../play/bank-directory.mjs';
 import { libertyExerciseName } from '../academy/liberties-directory.mjs?v=tiger-04-1';
-import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=tiger-04-1';
+import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=capture-name-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';

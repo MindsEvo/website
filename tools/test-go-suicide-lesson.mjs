@@ -103,7 +103,7 @@ control(actions.next);
 assert.match(feedback.text, /盘中/);
 
 assert.deepEqual(ids.suicideDemos.children.map(button => button.textContent), [
-  '01. 虎口', '02. 禁入点', '03. 提子后可以落', '04. 连成棋串与行棋方'
+  '01. 虎口', '02. 禁入点', '03. 可吃即可落', '04. 连成棋串与行棋方'
 ]);
 for (const sizeButton of sizeButtons) {
   control(sizeButton);
@@ -159,10 +159,21 @@ for (const sizeButton of sizeButtons) {
   assert.equal(actions.next.disabled, true);
 
   ids.suicideDemos.children[2].click();
+  ids.suicideDemoExample.value = '1';
+  ids.suicideDemoExample.listeners.change();
+  control(sizeButton);
+  const captureCoordinate = `${'ABCDEFGHJKLMNOPQRST'[middle]}${size - middle - 1}`;
+  const originalCaptureBoard = libertyPosition(metadata.demos[2].steps[0], size).board;
+  assert.deepEqual(board.board, originalCaptureBoard);
+  assert.equal(spoken.at(-1).text, `轮到黑方。观察圈出的 ${captureCoordinate}，想一想能不能落在这里。`);
   control(actions.next);
   assert.equal(board.board[middle + 1][middle], 'B');
   assert.equal(board.board[middle][middle], null);
-  assert.match(feedback.text, /提走白棋/);
+  assert.equal(spoken.at(-1).text, `${captureCoordinate}：黑棋占住白棋最后一口气，先提走白棋；腾出的交叉点成为黑棋的气，所以这手可以落。这是一种特殊的情况，叫打劫，我们将单独讲解。`);
+  const afterCapture = createGame(size, { board: originalCaptureBoard, turn: 'B' });
+  assert.equal(playStone(afterCapture, middle + 1, middle), true);
+  assert.equal(playStone(afterCapture, middle, middle), false);
+  assert.equal(playStone(createGame(size, { board: afterCapture.board, turn: 'W' }), middle, middle), true);
   ids.suicideDemos.children[3].click();
   control(actions.next);
   assert.equal(board.board[middle][middle], 'B');
@@ -171,6 +182,38 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[middle][middle], 'W');
   assert.match(feedback.text, /行棋方和当前局面/);
 }
+control(sizeButtons[1]);
+ids.suicideDemos.children[2].click();
+assert.deepEqual(ids.suicideDemoExample.children.map(option => option.textContent), [
+  '01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）'
+]);
+assert.equal(board.size, 9);
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+assert.equal(board.turn, 'B');
+assert.equal(board.board.flat().filter(Boolean).length, 15);
+assert.equal(board.highlights.intersections.has('5,4'), true);
+const newCaptureBoard = board.board.map(row => [...row]);
+assert.match(spoken.at(-1).text, /E4.*能在这里落子/);
+control(actions.next);
+assert.deepEqual(board.board, newCaptureBoard);
+assert.deepEqual(board.selected, new Set(['4,4', '4,5', '5,5']));
+assert.deepEqual(board.liberties, new Set(['5,4']));
+assert.match(spoken.at(-1).text, /三颗白棋.*只剩 E4 一口气/);
+control(actions.next);
+const captured = createGame(9, { board: newCaptureBoard, turn: 'B' });
+assert.equal(playStone(captured, 5, 4), true);
+assert.deepEqual(board.board, captured.board);
+assert.equal(board.board[4][4], null);
+assert.equal(board.board[4][5], null);
+assert.equal(board.board[5][5], null);
+assert.equal(board.board[5][4], 'B');
+assert.equal(board.turn, 'W');
+assert.match(spoken.at(-1).text, /提走这三颗白棋.*可吃即可落/);
+control(actions.reset);
+assert.deepEqual(board.board, newCaptureBoard);
+ids.suicideDemoExample.value = '1';
+ids.suicideDemoExample.listeners.change();
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
 control(sizeButtons[1]);
 ids.suicideDemos.children[1].click();
 assert.equal(ids.suicideDemoPicker.hidden, false);
@@ -219,8 +262,48 @@ assert.equal(ids.suicideDemoPicker.hidden, true);
 control(sizeButtons[0]);
 
 assert.deepEqual(ids.suicidePractices.children.map(button => button.textContent), [
-  '01. 虎口', '02. 禁入点', '03. 提子后可以落', '04. 连入有气的棋串'
+  '01. 虎口', '02. 禁入点', '03. 可吃即可落', '04. 连入有气的棋串'
 ]);
+control(sizeButtons[2]);
+chooseExercise(2, 1);
+assert.equal(board.size, 9);
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+assert.equal(ids.suicidePracticeExample.children.length, 2);
+assert.match(ids.suicidePracticeExample.children[1].textContent, /可吃即可落-02.*仅 9 路/);
+assert.match(ids.suicidePracticePrompt.textContent, /黑方.*提走一串白棋/);
+const captureInitial = board.board.map(row => [...row]);
+const whiteGroup = getGroupInfo(captureInitial, 3, 3);
+assert.equal(whiteGroup.stones.length, 5);
+assert.deepEqual(whiteGroup.liberties.map(point => [point.row, point.col]), [[4, 4]]);
+lesson.handlePoint(8, 8);
+assert.equal(feedback.state, 'error');
+assert.equal(board.incorrect, '8,8');
+assert.deepEqual(board.board, captureInitial);
+help('hint');
+assert.match(feedback.text, /最后的一口气/);
+lesson.handlePoint(4, 4);
+assert.equal(feedback.state, 'success');
+assert.match(spoken.at(-1).text, /五颗白棋.*E5.*可以落子.*两颗白棋还有气/);
+const expectedCapture = createGame(9, { board: captureInitial, turn: 'B' });
+assert.equal(playStone(expectedCapture, 4, 4), true);
+assert.deepEqual(board.board, expectedCapture.board);
+assert.equal(board.board.flat().filter(stone => stone === 'W').length, 2);
+assert.equal(board.turn, 'W');
+assert.ok(board.liberties.size > 0);
+control(actions.reset);
+assert.deepEqual(board.board, captureInitial);
+help('answer');
+assert.match(feedback.text, /参考答案：E5/);
+assert.deepEqual(board.board, expectedCapture.board);
+ids.suicidePreviousExercise.click();
+assert.equal(ids.suicidePracticeExample.value, '0');
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
+control(sizeButtons[1]);
+assert.equal(board.size, 13);
+ids.suicideNextExercise.click();
+assert.equal(board.size, 9);
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+control(sizeButtons[0]);
 chooseExercise(1, 0);
 assert.equal(board.board[6][6], 'B');
 lesson.handlePoint(8, 8);
@@ -357,11 +440,27 @@ for (const sizeButton of sizeButtons) {
 const released = lesson.publishedPositions.find(item => item.group === 'practices:1' && item.number === 4);
 assert.ok(released);
 const workspace = structuredClone(metadata);
+const releasedCapture = lesson.publishedPositions.find(item => item.group === 'demos:2' && item.number === 2);
+assert.ok(releasedCapture);
+workspace.demos.push({
+  label: '提子后可以落-02', editorGroup: 'demos:2', editorGroupLabel: '提子后可以落', editorNumber: 2,
+  steps: [structuredClone(releasedCapture.position)]
+});
+assert.equal(pendingDirectoryEntries(metadata, workspace, 'suicide', lesson.publishedPositions).demos.length, 0);
 workspace.practices.push({
   label: '禁入点-04', editorGroup: 'practices:1', editorGroupLabel: '禁入点', editorNumber: 4,
   steps: [structuredClone(released.position)]
 });
 assert.equal(pendingDirectoryEntries(metadata, workspace, 'suicide', lesson.publishedPositions).practices.length, 0);
+const releasedCapturePractice = lesson.publishedPositions.find(item => item.group === 'practices:2' && item.number === 2);
+assert.ok(releasedCapturePractice);
+workspace.practices.push({
+  label: '可吃即可落-02', editorGroup: 'practices:2', editorGroupLabel: '可吃即可落', editorNumber: 2,
+  steps: [structuredClone(releasedCapturePractice.position)]
+});
+assert.equal(pendingDirectoryEntries(metadata, workspace, 'suicide', lesson.publishedPositions).practices.length, 0);
+workspace.practices.at(-1).steps[0].turn = 'W';
+assert.equal(pendingDirectoryEntries(metadata, workspace, 'suicide', lesson.publishedPositions).practices.length, 1);
 
 let nineBoard;
 for (const sizeButton of sizeButtons) {

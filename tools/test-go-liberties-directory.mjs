@@ -96,6 +96,23 @@ oldWorkspace.practices.push({
 });
 validateEditorBank(oldWorkspace, 'suicide');
 assert.equal(editorDirectoryEntries(oldWorkspace, 'practices', 'suicide')[3].label, '01. 虎口 · 04. 虎口-04');
+const captureWorkspace = structuredClone(suicideBank);
+captureWorkspace.demos.push({
+  label: '提子后可以落-02', editorGroup: 'demos:2', editorGroupLabel: '提子后可以落',
+  editorNumber: 2, steps: [copyEditorPosition(captureWorkspace.demos[2].steps[0])]
+});
+const captureDemos = editorDirectoryEntries(captureWorkspace, 'demos', 'suicide')
+  .filter(item => item.group === 'demos:2');
+assert.deepEqual(captureDemos.map(item => item.label), ['可吃即可落', '可吃即可落-02']);
+assert.deepEqual(captureDemos.map(item => item.number), [1, 2]);
+assert.ok(captureDemos.every(item => item.groupLabel === '可吃即可落'));
+assert.equal(editorDirectoryEntries(captureWorkspace, 'practices', 'suicide')
+  .find(item => item.group === 'practices:2').label, '03. 可吃即可落');
+assert.equal(captureWorkspace.demos[2].label, '提子后可以落');
+assert.equal(captureWorkspace.demos.at(-1).label, '提子后可以落-02');
+captureWorkspace.demos.at(-1).label = '自定义棋局';
+assert.equal(editorDirectoryEntries(captureWorkspace, 'demos', 'suicide')
+  .find(item => item.group === 'demos:2' && item.number === 2).label, '自定义棋局');
 const renamed = structuredClone(suicideBank);
 renamed.practices[5].label = '新盘中虎口';
 assert.match(suicideDirectoryEntries(renamed, 'practices')[0].label, /新盘中虎口/);

@@ -39,6 +39,54 @@ try {
   connectedPositionError = `禁入点第二个演示加载失败：${error.message}`;
 }
 
+let capturePosition;
+let capturePositionError = '';
+try {
+  const saved = await loadStoredLibertiesBank({
+    format: 'sgf-positions-v2',
+    demos: [{ steps: [{
+      positionRef: 'p-b9d5a3dc-9ffe-492d-a44d-11ce3144b798',
+      sgfFiles: {
+        9: 'go-position-55198a4483b62ee4a9edbfed173543c9a4556101273eb38dd0de6600d4f2ac6c.sgf',
+        13: 'go-position-198adb01ea7ddddc970ec1fb07c09b11bd7bbfd2c282b80492a6e5f2b9ee570d.sgf',
+        19: 'go-position-30b54874bcd5c69b1842de41f05c77dd94e446e5b4a2615937e897cd0a65220a.sgf'
+      }
+    }] }],
+    practices: [],
+    quizzes: []
+  }, import.meta.url, value => {
+    validatePosition(value.demos[0].steps[0], '新演示', false, false);
+    return value;
+  });
+  capturePosition = saved.demos[0].steps[0];
+} catch (error) {
+  capturePositionError = `可吃即可落新演示加载失败：${error.message}`;
+}
+
+let capturePracticePosition;
+let capturePracticeError = '';
+try {
+  const saved = await loadStoredLibertiesBank({
+    format: 'sgf-positions-v2',
+    demos: [{ steps: [{
+      positionRef: 'p-539d4592-b977-4129-ae87-cee8529c3d74',
+      sgfFiles: {
+        9: 'go-position-71f8bace6048d7729f5063e141db6ce25ce3ddd2c57ba28b0a5e878000ea0a02.sgf',
+        13: 'go-position-3971d3d821acf418ac3a351281e9fced2f8b6c0a5dc694f12557b5b118dfb91d.sgf',
+        19: 'go-position-3241e604210285ba09ee346e5ef0e8c66bae35e44e785a89ce8e8de790904af1.sgf'
+      }
+    }] }],
+    practices: [],
+    quizzes: []
+  }, import.meta.url, value => {
+    validatePosition(value.demos[0].steps[0], '可吃即可落第二题', false, false);
+    return value;
+  });
+  capturePracticePosition = saved.demos[0].steps[0];
+} catch (error) {
+  capturePracticeError = `可吃即可落第二题加载失败：${error.message}`;
+}
+
 let compositePosition;
 let compositePositionError = '';
 try {
@@ -69,6 +117,12 @@ const connectedSteps = [
   '看盘中。白棋落在圈出的点后，和上面的白棋连成一串，整串没有气，也不能提走黑棋，因此这里是白方的禁入点。',
   '看边上。白棋落在圈出的点后，与旁边的白棋连成一串；棋盘外没有气，整串无气，也不能提子，所以这里是白方的禁入点。',
   '看左下角附近。白棋落在圈出的点后，与角上的白棋连成一串；整串没有气，也不能提子，这里也是白方的禁入点。'
+];
+
+const captureSteps = [
+  '现在轮到黑方。E4 的上下左右都有白棋，黑棋能在这里落子吗？',
+  '观察圈出的三颗白棋，它们连成一串，只剩 E4 一口气。',
+  '黑棋落在 E4，先提走这三颗白棋，腾出的空点成为黑棋的气。所以，这手棋可以落，这叫可吃即可落。'
 ];
 
 const examples = [
@@ -106,7 +160,7 @@ const examples = [
     label: '换一方来看', anchor: 'center', move: [0, 0], turn: WHITE,
     practiceIndex: 0,
     legal: true, captures: 0,
-    reason: '同一个空点对黑方是禁入点，但白棋落下后连入有气的白棋串，可以落子。禁入点要看行棋方和当前局面。'
+    reason: '同一个空点对黑方是禁入点，但白棋落下后连入有气的白棋串，可以落子。这里只是讲解，实际通常不会这样下， 要看具体情况'
   }
 ];
 
@@ -123,12 +177,16 @@ const practiceExamples = [
   { anchor: 'top', move: [0, 0], tiger: true },
   { anchor: 'corner', move: [0, 0], tiger: true },
   { anchor: 'corner', moves: [[1, 1], [0, 0], [0, 2]], tiger: true },
-  { label: '禁入点-04', composite: true }
+  { label: '禁入点-04', composite: true },
+  { label: '可吃即可落-02（仅 9 路）', capturePractice: true }
 ];
-const compositeIndex = practiceExamples.length - 1;
+const compositeIndex = practiceExamples.length - 2;
+const capturePracticeIndex = practiceExamples.length - 1;
 const practiceGroups = suicidePracticeGroups.map(group => ({ ...group, examples: [...group.examples] }));
 practiceGroups[1].examples.push(compositeIndex);
+practiceGroups[2].examples.push(capturePracticeIndex);
 const tigerReason = '这里是黑棋的虎口。白棋落入后只剩一口气，可以被打吃；这个点不是禁入点。';
+const capturePracticeReason = '这五颗白棋连成一串，只剩 E5 一口气。黑棋落在 E5 后先提走它们，腾出的空点成为黑棋的气，所以可以落子。下方两颗白棋还有气，不会被提走。';
 
 const quizzes = [
   {
@@ -302,6 +360,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   function demoLength() {
     if (index === 1 && demoChoice === 1) return connectedSteps.length;
+    if (index === 2 && demoChoice === 0) return captureSteps.length;
     return index < 2 ? bank.demos[index].steps.length : demoExamples().length * 2;
   }
 
@@ -312,9 +371,10 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
-      button.disabled = mode === 'demo' && index === 1 && demoChoice === 1
+      button.disabled = ((mode === 'demo' && ((index === 1 && demoChoice === 1) || (index === 2 && demoChoice === 0)))
+        || (mode === 'practice' && index === capturePracticeIndex))
         && Number(button.dataset.boardSize) !== 9;
-      button.title = button.disabled ? '此演示目前只支持 9 路' : '';
+      button.title = button.disabled ? '此棋局目前只支持 9 路' : '';
     }
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
     controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demoLength() - 1;
@@ -345,6 +405,32 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
           intersections: new Set(marked.map(point => key(...point))), coordinates: new Set() }
       });
       const text = connectedSteps[step];
+      setFeedback(`${step + 1} / ${demoLength()}：${text}`);
+      updateButtons();
+      return text;
+    }
+    if (index === 2 && demoChoice === 0) {
+      const { board } = libertyPosition(capturePosition, 9);
+      const game = createGame(9, { board, turn: BLACK });
+      const move = [5, 4];
+      const selected = new Set();
+      const liberties = new Set();
+      if (step === 1) {
+        for (const point of [[4, 4], [4, 5], [5, 5]]) selected.add(key(...point));
+        liberties.add(key(...move));
+      } else if (step === 2) {
+        if (!playStone(game, ...move)) throw new Error('可吃即可落演示的提子无效。');
+        selected.add(key(...move));
+        for (const point of getGroupInfo(game.board, ...move).liberties) {
+          liberties.add(key(point.row, point.col));
+        }
+      }
+      setBoard({
+        size: 9, board: game.board, turn: game.turn, game, selected, liberties, incorrect: null,
+        highlights: { horizontal: null, vertical: null, border: false,
+          intersections: new Set([key(...move)]), coordinates: new Set() }
+      });
+      const text = captureSteps[step];
       setFeedback(`${step + 1} / ${demoLength()}：${text}`);
       updateButtons();
       return text;
@@ -383,9 +469,12 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     const example = examples[demoExamples()[Math.floor(step / 2)]];
     const result = step % 2 === 1;
     const layout = publish(example, result, null, true);
-    const text = result
+    let text = result
       ? `${coordinate(layout.move)}：${example.reason}`
       : `轮到${example.turn === WHITE ? '白' : '黑'}方。观察圈出的 ${coordinate(layout.move)}，想一想能不能落在这里。`;
+    if (index === 2 && demoChoice === 1 && result) {
+      text += '这是一种特殊的情况，叫打劫，我们将单独讲解。';
+    }
     setFeedback(`${step + 1} / ${demoLength()}：${text}`);
     updateButtons();
     return text;
@@ -434,6 +523,13 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   function showPractice() {
     const example = practiceExamples[index];
     complete = false;
+    if (example.capturePractice) {
+      prompt.textContent = '轮到黑方，请找出能提走一串白棋的落点。';
+      showCapturePractice();
+      say(prompt.textContent);
+      updateButtons();
+      return;
+    }
     if (example.composite) {
       prompt.textContent = '第一步：找出黑棋围出的 4 个虎口，用绿圈标记。';
       showComposite();
@@ -448,6 +544,25 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     publish(example);
     say(prompt.textContent);
     updateButtons();
+  }
+
+  function showCapturePractice(result = false, wrong = null) {
+    const { board } = libertyPosition(capturePracticePosition, 9);
+    const game = createGame(9, { board, turn: BLACK });
+    const move = [4, 4];
+    const selected = new Set();
+    const liberties = new Set();
+    if (result) {
+      if (!playStone(game, ...move)) throw new Error('可吃即可落第二题的提子无效。');
+      selected.add(key(...move));
+      for (const point of getGroupInfo(game.board, ...move).liberties) {
+        liberties.add(key(point.row, point.col));
+      }
+    }
+    setBoard({ size: 9, board: game.board, turn: game.turn, game, selected, liberties,
+      incorrect: wrong, incorrectDescription: '选择错误',
+      highlights: { horizontal: null, vertical: null, border: false,
+        intersections: new Set(), coordinates: new Set() } });
   }
 
   function compositePoints(stage) {
@@ -517,15 +632,21 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     mode = nextMode;
     index = nextIndex;
     if (mode === 'demo' && index === 1 && demoChoice === 1) size = 9;
+    if (mode === 'demo' && index === 2 && demoChoice === 0) size = 9;
+    if (mode === 'practice' && index === capturePracticeIndex) size = 9;
     step = 0;
     complete = false;
     compositeStage = 0;
     foundPoints.clear();
     questionElement.replaceChildren();
-    demoPicker.hidden = mode !== 'demo' || index !== 1;
+    demoPicker.hidden = mode !== 'demo' || (index !== 1 && index !== 2);
     demoSelect.replaceChildren();
     if (!demoPicker.hidden) {
-      ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）'].forEach((label, choice) => {
+      const labels = index === 1
+        ? ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）']
+        : ['01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）'];
+      demoSelect.setAttribute('aria-label', index === 1 ? '选择禁入点演示' : '选择可吃即可落演示');
+      labels.forEach((label, choice) => {
         const option = document.createElement('option');
         option.value = String(choice);
         option.textContent = label;
@@ -541,8 +662,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       choices.forEach((practiceIndex, choiceIndex) => {
         const option = document.createElement('option');
         option.value = String(choiceIndex);
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${practiceIndex === compositeIndex
-          ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label}`;
+        const label = practiceIndex >= compositeIndex ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label;
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`;
         exampleSelect.append(option);
       });
       exampleSelect.value = String(practiceChoice);
@@ -555,9 +676,19 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       updateButtons();
       playButton.disabled = true;
       controls.querySelector('[data-action="next"]').disabled = true;
+    } else if (mode === 'demo' && index === 2 && demoChoice === 0 && !capturePosition) {
+      setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      setFeedback(capturePositionError, 'error');
+      updateButtons();
+      playButton.disabled = true;
+      controls.querySelector('[data-action="next"]').disabled = true;
     } else if (mode === 'practice' && index === compositeIndex && !compositePosition) {
       setBoard({ size, board: createEmptyBoard(size), turn: WHITE, selected: new Set(), liberties: new Set(), incorrect: null });
       setFeedback(compositePositionError, 'error');
+      updateButtons();
+    } else if (mode === 'practice' && index === capturePracticeIndex && !capturePracticePosition) {
+      setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      setFeedback(capturePracticeError, 'error');
       updateButtons();
     } else if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -584,8 +715,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
+      const label = (itemMode === 'demo' || itemMode === 'practice') && itemIndex === 2 ? '可吃即可落' : item.label;
       button.textContent = itemMode === 'demo' || itemMode === 'practice'
-        ? `${String(itemIndex + 1).padStart(2, '0')}. ${item.label}`
+        ? `${String(itemIndex + 1).padStart(2, '0')}. ${label}`
         : item.label || item.hint;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
@@ -637,7 +769,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
   });
   demoSelect.addEventListener('change', () => {
-    if (mode !== 'demo' || index !== 1) return;
+    if (mode !== 'demo' || (index !== 1 && index !== 2)) return;
     demoChoice = Number(demoSelect.value);
     select('demo', index);
   });
@@ -672,6 +804,18 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       return;
     }
     const example = practiceExamples[index];
+    if (example.capturePractice) {
+      if (!capturePracticePosition) {
+        setFeedback(capturePracticeError, 'error');
+      } else if (action === 'hint') {
+        say('观察中间相连的白棋，找找它们最后的一口气。');
+      } else if (action === 'answer') {
+        complete = true;
+        showCapturePractice(true);
+        say(`参考答案：E5。${capturePracticeReason}点击重置可以再试一次。`);
+      }
+      return;
+    }
     if (example.composite) {
       if (!compositePosition) {
         setFeedback(compositePositionError, 'error');
@@ -696,8 +840,12 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   return {
     publishedPositions: [
       ...(connectedPosition ? [{ type: 'demos', group: 'demos:1', number: 2, position: connectedPosition }] : []),
+      ...(capturePosition ? [{ type: 'demos', group: 'demos:2', number: 2,
+        label: '提子后可以落-02', position: capturePosition }] : []),
       ...(compositePosition ? [{ type: 'practices', group: 'practices:1', number: 4,
-        label: '禁入点-04', position: compositePosition }] : [])
+        label: '禁入点-04', position: compositePosition }] : []),
+      ...(capturePracticePosition ? [{ type: 'practices', group: 'practices:2', number: 2,
+        label: '可吃即可落-02', position: capturePracticePosition }] : [])
     ],
     enter() {
       size = 9;
@@ -708,6 +856,19 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
       const example = practiceExamples[index];
+      if (example.capturePractice) {
+        if (!capturePracticePosition) {
+          setFeedback(capturePracticeError, 'error');
+        } else if (row !== 4 || col !== 4) {
+          showCapturePractice(false, key(row, col));
+          say('这不是本题的提子点，再找找白棋的最后一口气。', 'error');
+        } else {
+          showCapturePractice(true);
+          complete = true;
+          say(`答对了！E5：${capturePracticeReason}`, 'success');
+        }
+        return;
+      }
       if (example.composite) {
         if (!compositePosition) {
           setFeedback(compositePositionError, 'error');
