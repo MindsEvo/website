@@ -41,20 +41,28 @@ and `.exp.txt` files under the matching course directory. The browser never
 chooses a folder or sends an arbitrary filesystem path. Start this server before
 using “存储到题库”.
 
-## Go liberties editor
+## Go position editor
 
 The “双眼与经典眼形” initial positions are also available in the play directory
 and editor under “棋形基础”. Its bank is independent of the existing lesson:
 editing a position, record or explanation does not change the teaching script.
 Restart the local server after updating it to enable saving this bank.
 
-The Go editor uses `/api/v1/go/liberties-bank`, `/api/v1/go/board-bank` and
-`/api/v1/go/capture-bank` on the local server. “气与棋串”, “棋盘与落子”
-and “提子” store each position and size as an individual SGF file in
-`web/go/academy`, with lesson text and references in their respective bank
-indexes after the first save.
-Restart the local server after changes to the Go bank validation or storage
-modules, then refresh the editor so it can load and save the updated bank.
+The editor uses `/api/v1/go/bank/workspace?course=...` for all six mapped
+lessons. Its separate `editor-<lesson-bank>.mjs` index is initialized from the
+published bank on first save; edits do not change the published lesson. Existing
+positions may be updated, or copied under an unused number in the same group.
+Original lesson entries cannot be deleted in the workspace; added entries can.
+The `editorGroup` and `editorNumber` fields identify an added position for later
+manual course integration. Explanations and exercise judgments must be reviewed
+and updated separately; editing a position does not publish them.
+
+Each position and size is stored in an individual SGF file in `web/go/academy`.
+The first workspace save can create many files for an inline bank, including
+unchanged positions. Restart the local server after changes to the Go bank
+validation or storage modules, then refresh the editor so it can load and save
+the updated bank. Older servers return 404 for the workspace endpoint rather
+than saving into a published bank.
 One recorded line is supported per position and size. In “气与棋串”, an
 explanation can also be saved without a recorded line. Existing recorded-line
 explanations remain readable. The lesson keeps answers and practice materials
@@ -66,10 +74,9 @@ Practice examples retain their assigned numbers when other examples are removed.
 The existing operation exercises are L2; L3 is reserved for future exercises.
 Demonstration steps, narration and highlights are configured in the lesson bank,
 not through the editor.
-Editing a “气与棋串” or “提子” position marks that size in `pendingTargets`; new
-positions mark all three sizes. The lesson does not guess an answer while the
-target is pending. Teaching configuration must be updated separately before
-removing the corresponding size from `pendingTargets`.
+The editor does not automatically alter `pendingTargets`, targets or solutions
+when a position changes. These teaching fields must be reviewed separately
+before the workspace position is integrated into the published lesson.
 An optional `targets` map identifies the target black stone by absolute
 zero-based row and column for each configured size, independently of the
 position's storage anchor. Existing entries without it retain their original

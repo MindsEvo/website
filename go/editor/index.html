@@ -24,12 +24,8 @@
         <label>小节<select id="courseLesson"></select></label>
         <label>内容类型<select id="kind"><option value="demos">L1 · 动态观察</option><option value="practices">L2 · 操作练习</option><option value="quizzes">L3 · 问答练习</option></select></label>
         <label>选择类别<select id="entry"></select></label>
-        <div class="editor-actions"><button type="button" id="addEntry">新增题目</button><button type="button" id="deleteEntry">删除题目</button></div>
+        <div class="editor-actions"><button type="button" id="addEntry">另存为新棋局</button><button type="button" id="deleteEntry">删除新增棋局</button></div>
         <label>题目名称<input id="label" maxlength="120" /></label>
-        <label id="hintField" hidden>练习提示<textarea id="hint" maxlength="2000" rows="3"></textarea></label>
-        <label id="answersField" hidden>落子答案（依次填写，用顿号分隔）<input id="answers" maxlength="300" />
-          <span class="editor-note">可填写中央、上边、左上角等位置或 A1、E5 等坐标；也可填写角部星位、左右星位、上下星位、中央星位、四个角、左右边、上下边，用 *数字 表示不同位置的落子次数，如角部星位*4。区域答案和坐标答案不能混用，须适用于三种棋盘。提示中的坐标可写成 {center} 或 {A1}。</span>
-        </label>
         <label id="partField">选择棋局<select id="part"></select></label>
         <div class="editor-actions"><button type="button" id="addPart">新增棋局</button><button type="button" id="deletePart">删除棋局</button></div>
         <label id="exampleLabelField" hidden>例子名称<input id="exampleLabel" maxlength="120" /></label>
@@ -58,7 +54,7 @@
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">与对弈页使用相同题目目录，仅列出初始局面。其他局面可在左侧“选择棋局”中查看。</p>
+          <p class="bank-help">编辑题库独立保存，不改变已发布课程；目录仅列出初始局面。</p>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
@@ -89,14 +85,26 @@
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
     <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
+    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号；课程解说和判题不会自动修改。</p>
+    <p>原课程题目不能在编辑题库中删除，以保持已有目录分类稳定；另存的新增棋局可以删除。</p>
     <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
     <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。更改起始局面会删除不再匹配的已保存棋谱。</p>
-    <p>9、13、19 路局面分别编辑。打劫题库会校验起始局面及规则序列。</p>
+    <p>9、13、19 路局面分别编辑。课程解说及判题须另行同步。</p>
     <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
     <p>局面和已记录着法写入 SGF 文件。载入棋局后可使用棋盘控制栏播放已保存的棋谱；暂不支持外部 SGF 导入。</p>
-    <p>保存需要运行本地服务（端口 8787）；成功后刷新教学页和对弈页即可使用。不同编辑窗口同时修改时，后保存者需重新载入。</p>
+    <p>保存需要运行本地服务（端口 8787）；不同编辑窗口同时修改时，后保存者需重新载入。</p>
     <form method="dialog"><button type="submit">关闭</button></form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=suicide-practice-directory-1"></script>
+  <dialog id="copyDialog" class="editor-help" aria-labelledby="copyTitle">
+    <form id="copyForm">
+      <h2 id="copyTitle">另存为新棋局</h2>
+      <p id="copyGroup"></p>
+      <label>新棋局序号 <input id="copyNumber" type="number" min="1" step="1" required /></label>
+      <p>将保留当前摆子并恢复原题已保存的内容，原题其他未保存修改也会被撤销。</p>
+      <div class="editor-actions"><button type="submit">创建草稿</button><button type="button" id="cancelCopy">取消</button></div>
+      <p id="copyError" role="alert"></p>
+    </form>
+  </dialog>
+  <script type="module" src="./editor.mjs?v=tiger-04-1"></script>
 </body>
 </html>

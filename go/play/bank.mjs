@@ -2,15 +2,15 @@ import { loadCourseDirectory } from './bank-directory.mjs';
 import libertiesMetadata from '../academy/liberties-bank.mjs';
 import boardMetadata from '../academy/board-bank.mjs';
 import captureMetadata from '../academy/capture-bank.mjs';
-import suicideMetadata from '../academy/suicide-bank.mjs?v=tiger-practice-1';
+import suicideMetadata from '../academy/suicide-bank.mjs?v=tiger-04-1';
 import koMetadata from '../academy/ko-bank.mjs';
 import lifeMetadata from '../academy/life-bank.mjs';
 import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-practice-1';
+import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-04-1';
 import { validateKoBank } from '../academy/ko-schema.mjs';
 import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
 import { coordinateName } from '../board-grid.mjs';
-import { libertyDirectoryEntries, libertyExplanation, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=suicide-practice-directory-1';
+import { libertyDirectoryEntries, libertyExplanation, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=tiger-04-1';
 import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 

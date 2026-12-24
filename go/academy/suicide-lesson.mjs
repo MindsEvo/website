@@ -1,10 +1,10 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
-import metadata from './suicide-bank.mjs?v=tiger-practice-1';
+import metadata from './suicide-bank.mjs?v=tiger-04-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { validateSuicideBank } from './suicide-schema.mjs?v=tiger-practice-1';
-import { suicidePracticeGroups as practiceGroups } from './suicide-practice-groups.mjs';
+import { validateSuicideBank } from './suicide-schema.mjs?v=tiger-04-1';
+import { suicidePracticeGroups as practiceGroups } from './suicide-practice-groups.mjs?v=tiger-04-1';
 
 let bank;
 let bankError = '';
@@ -64,7 +64,8 @@ const practiceExamples = [
   ...examples.slice(0, 5),
   { anchor: 'center', move: [0, 0], tiger: true },
   { anchor: 'top', move: [0, 0], tiger: true },
-  { anchor: 'corner', move: [0, 0], tiger: true }
+  { anchor: 'corner', move: [0, 0], tiger: true },
+  { anchor: 'corner', moves: [[1, 1], [0, 0], [0, 2]], tiger: true }
 ];
 const tigerReason = '这里是黑棋的虎口。白棋落入后只剩一口气，可以被打吃；这个点不是禁入点。';
 
@@ -126,6 +127,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   let practiceChoice = 0;
   let step = 0;
   let complete = false;
+  const foundPoints = new Set();
   let playing = false;
   let voice = true;
   let sequence = 0;
@@ -145,7 +147,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       ? bank.demos[index].steps[step]
       : mode === 'quiz' ? bank.quizzes[index].steps[step] : bank.practices[index].steps[step];
     const { board } = libertyPosition(source, size);
-    return { board, move: [row + example.move[0], col + example.move[1]] };
+    const moves = (example.moves || [example.move]).map(([dr, dc]) => [row + dr, col + dc]);
+    return { board, move: moves[0], moves };
   }
 
   function coordinate([row, col]) {
@@ -180,8 +183,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       incorrect: wrong || (result && !example.legal && !example.tiger ? key(...layout.move) : null),
       incorrectDescription: result && !example.legal && !example.tiger ? '禁入点' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,
-        intersections: (markPoint && !result) || (result && example.tiger)
-          ? new Set([key(...layout.move)]) : new Set(), coordinates: new Set() }
+        intersections: result && example.tiger ? new Set(layout.moves.map(point => key(...point)))
+          : mode === 'practice' && example.tiger && layout.moves.length > 1 ? new Set(foundPoints)
+          : markPoint && !result ? new Set([key(...layout.move)]) : new Set(), coordinates: new Set() }
     });
     return layout;
   }
@@ -334,7 +338,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   function showPractice() {
     const example = practiceExamples[index];
     complete = false;
-    prompt.textContent = example.tiger ? '请找出黑棋围出的虎口空点。' : example.legal
+    prompt.textContent = example.tiger ? example.moves?.length > 1
+      ? `请找出黑棋围出的全部 ${example.moves.length} 个虎口空点。` : '请找出黑棋围出的虎口空点。' : example.legal
       ? index === 3 ? '轮到黑方，请找出可以提子的落点。' : '轮到黑方，请找出圈住的空点中，连入己方棋串后仍有气的落点。'
       : '轮到黑方，请找出黑棋不能落子的空交叉点。';
     publish(example);
@@ -380,6 +385,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     index = nextIndex;
     step = 0;
     complete = false;
+    foundPoints.clear();
     questionElement.replaceChildren();
     examplePicker.hidden = mode !== 'practice';
     practiceNavigation.hidden = mode !== 'practice';
@@ -507,7 +513,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       step = 1;
       const answerLayout = publish(example, true);
       complete = true;
-      say(`参考答案：${coordinate(answerLayout.move)}。${example.tiger ? tigerReason : example.reason}点击重置可以再试一次。`);
+      say(`参考答案：${answerLayout.moves.map(coordinate).join('、')}。${example.tiger ? tigerReason : example.reason}点击重置可以再试一次。`);
     }
   });
 
@@ -523,7 +529,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       if (mode !== 'practice' || complete) return;
       const example = practiceExamples[index];
       const layout = position(example);
-      if (row !== layout.move[0] || col !== layout.move[1]) {
+      if (!layout.moves.some(point => row === point[0] && col === point[1])) {
         publish(example, false, key(row, col));
         say(example.tiger ? '这不是虎口空点，再看看黑棋围住的位置。'
           : index === 3 ? '这不是本题要求的提子点，再找找白棋的最后一口气。'
@@ -531,10 +537,26 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
               : '这不是本题指定的禁入点，再检查黑棋落子后有没有气。', 'error');
         return;
       }
+      if (example.tiger && layout.moves.length > 1) {
+        const point = key(row, col);
+        if (foundPoints.has(point)) {
+          publish(example);
+          say(`这个虎口已经找到，请继续寻找其他虎口（${foundPoints.size} / ${layout.moves.length}）。`);
+          return;
+        }
+        foundPoints.add(point);
+        if (foundPoints.size < layout.moves.length) {
+          publish(example);
+          say(`找对了！${coordinate([row, col])}是虎口。已找到 ${foundPoints.size} / ${layout.moves.length}，继续找一找。`, 'success');
+          return;
+        }
+      }
       step = 1;
       publish(example, true);
       complete = true;
-      say(`答对了！${coordinate(layout.move)}：${example.tiger ? tigerReason : example.reason}`, 'success');
+      say(example.tiger && layout.moves.length > 1
+        ? `全部找对了！${layout.moves.map(coordinate).join('、')}都是虎口。${tigerReason}`
+        : `答对了！${coordinate([row, col])}：${example.tiger ? tigerReason : example.reason}`, 'success');
     }
   };
 }

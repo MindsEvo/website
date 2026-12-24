@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -7,9 +7,11 @@ import { randomUUID } from 'node:crypto';
 import metadata from '../go/academy/liberties-bank.mjs';
 import boardMetadata from '../go/academy/board-bank.mjs';
 import captureMetadata from './fixtures/go-capture-bank.mjs';
+import suicideMetadata from '../go/academy/suicide-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { validateBoardBank } from '../go/academy/board-schema.mjs';
 import { validateCaptureBank } from '../go/academy/capture-schema.mjs';
+import { libertyPosition } from '../go/academy/liberties-schema.mjs';
 
 const originalBank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
 const boardBank = await loadStoredLibertiesBank(boardMetadata, new URL('../go/academy/board-bank.mjs', import.meta.url), validateBoardBank);
@@ -21,7 +23,10 @@ const { createService } = createRequire(import.meta.url)('../server/src/goLibert
 const directory = await mkdtemp(path.join(tmpdir(), 'mindsevo-editor-sections-'));
 const bankFile = path.join(directory, 'bank.mjs');
 await writeFile(bankFile, `export default ${JSON.stringify(originalBank)};\n`);
-const service = createService(bankFile);
+const service = createService(bankFile, 'liberties', true);
+const suicideFile = path.join(directory, 'suicide.mjs');
+await writeFile(suicideFile, `export default ${JSON.stringify(suicideMetadata)};\n`);
+const suicideService = createService(suicideFile, 'suicide', true);
 
 class Element {
   constructor() {
@@ -39,11 +44,12 @@ class Element {
   }
   get options() { return this.children; }
   addEventListener(type, handler) { this.listeners[type] = handler; }
-  dispatch(type) { return this.listeners[type]?.({ target: this }); }
+  dispatch(type) { return this.listeners[type]?.({ target: this, preventDefault() {} }); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   showModal() { this.open = true; }
+  close() { this.open = false; }
 }
 
 const elements = new Map();
@@ -71,7 +77,7 @@ const listeners = {};
 let confirmResult = true;
 globalThis.DOMParser = class {
   parseFromString(content) {
-    const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '提子'];
+    const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '提子', '禁入点'];
     return { querySelectorAll: () => titles.map(title => ({
       cloneNode: () => ({ textContent: title, querySelector: () => null })
     })) };
@@ -94,7 +100,17 @@ let outdatedCapture = false;
 globalThis.fetch = async (url, options = {}) => {
   if (String(url).endsWith('/academy/basic-rules.html')) return { ok: true, text: async () => '' };
   if (String(url).endsWith('/academy/shape-basics.html')) return { ok: true, text: async () => 'shape' };
-  const bankType = new URL(String(url)).searchParams.get('course');
+  const endpoint = new URL(String(url));
+  assert.equal(endpoint.pathname, '/api/v1/go/bank/workspace');
+  const bankType = endpoint.searchParams.get('course');
+  if (bankType === 'suicide' && online) {
+    try {
+      const bank = options.method === 'PUT' ? await suicideService.save(JSON.parse(options.body)) : await suicideService.load();
+      return { ok: true, json: async () => ({ ok: true, workspace: true, bank }) };
+    } catch (error) {
+      return { ok: false, status: error.status || 500, json: async () => ({ ok: false, error: error.message }) };
+    }
+  }
   if (bankType === 'capture' && online) {
     if (outdatedCapture) return { ok: false, status: 404 };
     if (options.method === 'PUT') {
@@ -104,17 +120,17 @@ globalThis.fetch = async (url, options = {}) => {
         ...savedCapture.practices.flatMap(entry => entry.examples || [entry]),
         ...(savedCapture.quizzes || []).flatMap(entry => entry.steps || [entry])];
       for (const part of parts) if (!part.positionRef) part.positionRef = `p-${randomUUID()}`;
-      return { ok: true, json: async () => ({ ok: true, bank: savedCapture }) };
+      return { ok: true, json: async () => ({ ok: true, workspace: true, bank: savedCapture }) };
     }
-    return { ok: true, json: async () => ({ ok: true, bank: structuredClone(captureBank) }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: true, bank: structuredClone(captureBank) }) };
   }
   if (bankType === 'board' && online) {
     if (options.method === 'PUT') {
       savedBoard = JSON.parse(options.body);
       savedBoard.revision += 1;
-      return { ok: true, json: async () => ({ ok: true, bank: savedBoard }) };
+      return { ok: true, json: async () => ({ ok: true, workspace: true, bank: savedBoard }) };
     }
-    return { ok: true, json: async () => ({ ok: true, bank: structuredClone(boardBank) }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: true, bank: structuredClone(boardBank) }) };
   }
   if (bankType !== 'liberties' || !online) throw new TypeError('service unavailable');
   if (failLoad) return { ok: false, status: 500, json: async () => ({ ok: false, error: '读取失败' }) };
@@ -125,9 +141,9 @@ globalThis.fetch = async (url, options = {}) => {
     } catch (error) {
       return { ok: false, status: error.status || 500, json: async () => ({ ok: false, error: error.message }) };
     }
-    return { ok: true, json: async () => ({ ok: true, bank: saved }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: true, bank: saved }) };
   }
-  return { ok: true, json: async () => ({ ok: true, bank: await service.load() }) };
+  return { ok: true, json: async () => ({ ok: true, workspace: true, bank: await service.load() }) };
 };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
@@ -289,7 +305,6 @@ element('kind').value = 'practices';
 element('kind').dispatch('change');
 element('entry').value = '2';
 element('entry').dispatch('change');
-assert.equal(element('hintField').hidden, true);
 assert.equal(element('partField').hidden, false);
 assert.equal(element('addPart').hidden, false);
 element('addPart').dispatch('click');
@@ -304,7 +319,7 @@ listeners.message({ origin: window.location.origin, source: frameWindow, data: {
 await element('save').dispatch('click');
 assert.equal(saved.practices[2].examples.at(-1).anchor, 'top');
 assert.deepEqual(saved.practices[2].examples.at(-1).positions[9], [[8, -4, 'B']]);
-assert.deepEqual(saved.practices[2].examples.at(-1).pendingTargets, [9, 13, 19]);
+assert.equal(saved.practices[2].examples.at(-1).pendingTargets, undefined);
 assert.match(element('status').textContent, /棋局已保存/);
 assert.equal(saved.practices[2].examples.at(-1).number, 6);
 assert.equal(saved.practices[2].examples.at(-1).explanations, undefined);
@@ -323,29 +338,11 @@ for (let i = 0; i < 50 && !boardPracticeList?.children.length; i += 1) {
 }
 assert.ok(boardPracticeList?.children.length);
 await boardPracticeList.children[0].dispatch('click');
-assert.equal(element('hintField').hidden, false);
 element('explanation').value = '棋盘课程解说。';
 element('explanation').dispatch('input');
 await element('saveExplanation').dispatch('click');
 assert.equal(savedBoard.practices[0].explanations[9], '棋盘课程解说。');
-assert.match(element('answers').value, /角部星位\*4/);
-element('answers').value = '角部星位×4、左右星位×2、上下星位×2、中央星位、四个角×4、左右边×2、上下边×2';
-element('answers').dispatch('input');
-element('kind').value = 'demos';
-element('kind').dispatch('change');
-element('kind').value = 'practices';
-element('kind').dispatch('change');
-assert.match(element('answers').value, /中央星位\*1/);
-await element('save').dispatch('click');
 assert.deepEqual(savedBoard.practices[0].moves, boardBank.practices[0].moves);
-element('answers').value = '角部星位*5';
-element('answers').dispatch('input');
-await element('save').dispatch('click');
-assert.match(element('status').textContent, /无法保存.*区域或数量无效/);
-element('answers').value = 'centerUp、A1';
-element('answers').dispatch('input');
-await element('save').dispatch('click');
-assert.deepEqual(savedBoard.practices[0].moves, [{ point: 'centerUp' }, { point: 'A1' }]);
 element('courseLesson').value = 'capture';
 await element('courseLesson').dispatch('change');
 assert.equal(frameMessages.at(-1).type, 'go-play-position');
@@ -368,7 +365,7 @@ assert.equal(element('part').options[1].textContent, '中央提一子-02-L2');
 element('clearBoard').dispatch('click');
 listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 0, col: 0 } });
 await element('save').dispatch('click');
-assert.deepEqual(savedCapture.practices[0].examples[1].pendingTargets, [9, 13, 19]);
+assert.equal(savedCapture.practices[0].examples[1].pendingTargets, undefined);
 assert.equal(savedCapture.practices[0].examples[1].positions[9][0][2], 'B');
 let captureDemos;
 for (let i = 0; i < 50 && !captureDemos?.children.length; i += 1) {
@@ -392,10 +389,71 @@ assert.equal(element('entry').options.length, 9);
 assert.match(element('status').textContent, /从网页载入双眼与经典眼形题库/);
 assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
 element('editMode').dispatch('click');
-assert.match(element('boardStatus').textContent, /不会改变教学内容/);
+assert.match(element('boardStatus').textContent, /教学内容需另行同步/);
 element('courseGroup').value = 'basic-rules.html';
 await element('courseGroup').dispatch('change');
 assert.equal(element('courseLesson').value, 'liberties');
+element('courseLesson').value = 'suicide';
+await element('courseLesson').dispatch('change');
+element('editMode').dispatch('click');
+element('kind').value = 'practices';
+element('kind').dispatch('change');
+element('entry').value = '7';
+element('entry').dispatch('change');
+const originalTiger = structuredClone(suicideMetadata.practices[7]);
+assert.equal(element('deleteEntry').hidden, true);
+element('clearBoard').dispatch('click');
+listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 0, col: 0 } });
+element('addEntry').dispatch('click');
+assert.equal(element('copyDialog').open, true);
+for (const input of ['3', '4', '0', '-1', '1.5', 'abc']) {
+  element('copyNumber').value = input;
+  element('copyForm').dispatch('submit');
+  assert.match(element('copyError').textContent, /未使用的正整数/);
+  assert.equal(element('entry').options.length, 9);
+}
+element('cancelCopy').dispatch('click');
+assert.equal(element('copyDialog').open, false);
+assert.equal(element('entry').options.length, 9);
+element('addEntry').dispatch('click');
+element('copyNumber').value = '5';
+element('copyForm').dispatch('submit');
+assert.equal(element('label').value, '虎口-05');
+assert.equal(element('deleteEntry').hidden, false);
+assert.equal(frameMessages.at(-1).game.board[0][0], 'B');
+await element('save').dispatch('click');
+assert.match(element('status').textContent, /棋局已保存/);
+let savedSuicide = await suicideService.load();
+for (const boardSize of [9, 13, 19]) {
+  assert.deepEqual(libertyPosition(savedSuicide.practices[7].steps[0], boardSize).board, libertyPosition(originalTiger.steps[0], boardSize).board);
+}
+assert.equal(savedSuicide.practices[9].editorGroup, 'practices:0');
+assert.equal(savedSuicide.practices[9].editorNumber, 5);
+assert.equal(savedSuicide.practices[9].steps[0].records, undefined);
+assert.equal(savedSuicide.practices[9].steps[0].explanations, undefined);
+assert.equal(frameMessages.at(-1).game.board[0][0], 'B');
+for (const boardSize of [13, 19]) {
+  listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-size', size: boardSize } });
+  assert.deepEqual(libertyPosition(savedSuicide.practices[9].steps[0], boardSize).board, libertyPosition(originalTiger.steps[0], boardSize).board);
+}
+await element('reload').dispatch('click');
+element('editMode').dispatch('click');
+element('kind').value = 'practices';
+element('kind').dispatch('change');
+element('entry').value = '9';
+element('entry').dispatch('change');
+assert.equal(element('label').value, '虎口-05');
+element('clearBoard').dispatch('click');
+await element('save').dispatch('click');
+savedSuicide = await suicideService.load();
+assert.deepEqual(savedSuicide.practices[9].steps[0].positions[19], []);
+for (const boardSize of [9, 13, 19]) {
+  assert.deepEqual(libertyPosition(savedSuicide.practices[7].steps[0], boardSize).board, libertyPosition(originalTiger.steps[0], boardSize).board);
+}
+element('deleteEntry').dispatch('click');
+await element('save').dispatch('click');
+assert.equal((await suicideService.load()).practices.length, 9);
+assert.equal(await readFile(suicideFile, 'utf8'), `export default ${JSON.stringify(suicideMetadata)};\n`);
 for (const name of await readdir(directory)) await unlink(path.join(directory, name));
 await rmdir(directory);
 console.log('Go editor offline passed: static loading, editable draft, failed save and reconnect.');

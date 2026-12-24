@@ -1826,6 +1826,14 @@ export default {
         { "label": "题目局面", "corner": true, "stones": [[0,1,"B"]] },
         { "label": "参考答案", "corner": true, "stones": [[0,1,"B"]] }
       ]
+    },
+    {
+      "label": "虎口-04",
+      "hint": "仔细观察左上角和边上，找一找黑棋围出的虎口空点。",
+      "steps": [
+        { "label": "题目局面", "corner": true, "stones": [[0,1,"B"],[1,2,"B"],[2,1,"B"]] },
+        { "label": "参考答案", "corner": true, "stones": [[0,1,"B"],[1,2,"B"],[2,1,"B"]] }
+      ]
     }
   ],
   "quizzes": [

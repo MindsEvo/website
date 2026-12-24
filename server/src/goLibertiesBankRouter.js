@@ -6,9 +6,10 @@ function createGoLibertiesBankRouter(file, type) {
   const bankTypes = ["liberties", "board", "capture", "suicide", "ko", "life"];
   const configuredTypes = type ? [type] : file ? ["liberties"] : bankTypes;
   const services = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType)]));
-  const getService = (req, res) => {
+  const workspaces = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType, true)]));
+  const getService = (req, res, workspace) => {
     const bankType = typeof req.query.course === "string" ? req.query.course : type || "liberties";
-    const service = services.get(bankType);
+    const service = (workspace ? workspaces : services).get(bankType);
     if (!service) {
       res.status(400).json({ ok: false, error: "不支持的围棋题库类型。" });
       return null;
@@ -34,24 +35,26 @@ function createGoLibertiesBankRouter(file, type) {
     }
     return next();
   });
-  router.get("/", async (req, res) => {
-    const service = getService(req, res);
-    if (!service) return;
-    try {
-      return res.json({ ok: true, bank: await service.load() });
-    } catch (error) {
-      return res.status(500).json({ ok: false, error: error.message });
-    }
-  });
-  router.put("/", async (req, res) => {
-    const service = getService(req, res);
-    if (!service) return;
-    try {
-      return res.json({ ok: true, bank: await service.save(req.body) });
-    } catch (error) {
-      return res.status(error.status || 500).json({ ok: false, error: error.message });
-    }
-  });
+  for (const [route, workspace] of [["/", false], ["/workspace", true]]) {
+    router.get(route, async (req, res) => {
+      const service = getService(req, res, workspace);
+      if (!service) return;
+      try {
+        return res.json({ ok: true, workspace, bank: await service.load() });
+      } catch (error) {
+        return res.status(500).json({ ok: false, error: error.message });
+      }
+    });
+    router.put(route, async (req, res) => {
+      const service = getService(req, res, workspace);
+      if (!service) return;
+      try {
+        return res.json({ ok: true, workspace, bank: await service.save(req.body) });
+      } catch (error) {
+        return res.status(error.status || 500).json({ ok: false, error: error.message });
+      }
+    });
+  }
   return router;
 }
 

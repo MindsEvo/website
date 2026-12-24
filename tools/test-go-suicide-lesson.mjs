@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import metadata from '../go/academy/suicide-bank.mjs?v=tiger-practice-1';
+import metadata from '../go/academy/suicide-bank.mjs?v=tiger-04-1';
 import { createGame, getGroupInfo, playStone } from '../go/core.mjs';
 import { libertyPosition } from '../go/academy/liberties-schema.mjs';
 
@@ -204,7 +204,7 @@ for (const sizeButton of sizeButtons) {
   for (const [choice, point] of tigerPoints.entries()) {
     chooseExercise(0, choice);
     assert.equal(ids.suicideExamplePicker.hidden, false);
-    assert.equal(ids.suicidePracticeExample.children.length, 3);
+    assert.equal(ids.suicidePracticeExample.children.length, 4);
     assert.equal(ids.suicidePracticeExample.value, String(choice));
     assert.equal(ids.suicidePractices.children[0].attributes['aria-pressed'], 'true');
     const before = board.board.map(row => [...row]);
@@ -232,11 +232,45 @@ for (const sizeButton of sizeButtons) {
     assert.deepEqual(board.board, before);
     assert.equal(board.highlights.intersections.has(point.join(',')), true);
   }
-  assert.equal(ids.suicideNextExercise.disabled, true);
-  ids.suicidePreviousExercise.click();
-  assert.equal(ids.suicidePracticeExample.value, '1');
+  assert.equal(ids.suicideNextExercise.disabled, false);
   ids.suicideNextExercise.click();
+  assert.equal(ids.suicidePracticeExample.value, '3');
+  assert.equal(ids.suicideNextExercise.disabled, true);
+  const before = board.board.map(row => [...row]);
+  assert.equal(before[0][1], 'B');
+  assert.equal(before[1][2], 'B');
+  assert.equal(before[2][1], 'B');
+  const answers = [[1, 1], [0, 0], [0, 2]];
+  assert.match(ids.suicidePracticePrompt.textContent, /全部 3 个虎口/);
+  for (const point of answers) {
+    const white = createGame(size, { board: before, turn: 'W' });
+    assert.equal(playStone(white, ...point), true);
+    assert.equal(getGroupInfo(white.board, ...point).liberties.length, 1);
+  }
+  lesson.handlePoint(...answers[0]);
+  assert.match(feedback.text, /1 \/ 3/);
+  assert.deepEqual([...board.highlights.intersections], ['1,1']);
+  lesson.handlePoint(...answers[0]);
+  assert.match(feedback.text, /已经找到.*1 \/ 3/);
+  lesson.handlePoint(size - 1, size - 1);
+  assert.equal(feedback.state, 'error');
+  assert.equal(board.highlights.intersections.has('1,1'), true);
+  lesson.handlePoint(...answers[1]);
+  assert.match(feedback.text, /2 \/ 3/);
+  assert.equal(board.highlights.intersections.has('0,0'), true);
+  assert.equal(board.highlights.intersections.has('0,2'), false);
+  lesson.handlePoint(...answers[2]);
+  assert.match(feedback.text, /全部找对/);
+  for (const point of answers) assert.equal(board.highlights.intersections.has(point.join(',')), true);
+  control(actions.reset);
+  assert.equal(board.highlights.intersections.size, 0);
+  help('answer');
+  assert.match(feedback.text, new RegExp(`B${size - 1}、A${size}、C${size}`));
+  for (const point of answers) assert.equal(board.highlights.intersections.has(point.join(',')), true);
+  ids.suicidePreviousExercise.click();
   assert.equal(ids.suicidePracticeExample.value, '2');
+  ids.suicideNextExercise.click();
+  assert.equal(ids.suicidePracticeExample.value, '3');
   const moves = [[middle, middle], [0, middle], [0, 0], [middle + 1, middle], [middle, middle]];
   for (const [i, move] of moves.entries()) {
     chooseExercise(i < 3 ? 1 : i - 1, i < 3 ? i : 0);

@@ -160,11 +160,48 @@ try {
     });
     assert.equal(conflict.status, 409);
     assert.equal((await service.load()).practices.at(-1).hint, '修改后的提示');
+
+    const workspaceUrl = url.replace('/bank?', '/bank/workspace?');
+    const publishedBefore = await readFile(file, 'utf8');
+    const workspace = await (await fetch(workspaceUrl, { headers: { origin } })).json();
+    assert.equal(workspace.workspace, true);
+    workspace.bank.demos[0].steps[0].positions[9] = [];
+    delete workspace.bank.demos[0].steps[0].records;
+    const workspaceUpdate = await fetch(workspaceUrl, {
+      method: 'PUT', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(workspace.bank)
+    });
+    assert.equal(workspaceUpdate.status, 200);
+    assert.equal((await workspaceUpdate.json()).workspace, true);
+    const workspaceConflict = await fetch(workspaceUrl, {
+      method: 'PUT', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(workspace.bank)
+    });
+    assert.equal(workspaceConflict.status, 409);
+    assert.equal(await readFile(file, 'utf8'), publishedBefore);
+    const reloadedWorkspace = await (await fetch(workspaceUrl, { headers: { origin } })).json();
+    assert.deepEqual(reloadedWorkspace.bank.demos[0].steps[0].positions[9], []);
+    assert.notDeepEqual((await service.load()).demos[0].steps[0].positions[9], []);
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
+  const legacyApp = express();
+  legacyApp.use(express.json());
+  let legacyWrites = 0;
+  legacyApp.put('/api/v1/go/bank', (_req, res) => { legacyWrites += 1; res.json({ ok: true }); });
+  const legacyServer = await new Promise(resolve => {
+    const listener = legacyApp.listen(0, '127.0.0.1', () => resolve(listener));
+  });
+  try {
+    const response = await fetch(`http://127.0.0.1:${legacyServer.address().port}/api/v1/go/bank/workspace?course=liberties`, {
+      method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(bank)
+    });
+    assert.equal(response.status, 404);
+    assert.equal(legacyWrites, 0);
+  } finally {
+    await new Promise((resolve, reject) => legacyServer.close(error => error ? reject(error) : resolve()));
+  }
 } finally {
   await unlink(file);
+  await unlink(path.join(directory, 'editor-bank.mjs')).catch(error => { if (error.code !== 'ENOENT') throw error; });
   for (const name of await readdir(directory)) {
     if (/^(liberties-positions-[0-9a-f-]{36}|go-position-[0-9a-f]{64})\.sgf$/.test(name)) await unlink(path.join(directory, name));
   }

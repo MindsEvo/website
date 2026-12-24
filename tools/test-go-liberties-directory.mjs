@@ -8,6 +8,14 @@ import koBank from '../go/academy/ko-bank.mjs';
 import suicideBank from '../go/academy/suicide-bank.mjs';
 import { validateSuicideBank } from '../go/academy/suicide-schema.mjs';
 import { levels } from '../go/play/bank-directory.mjs';
+import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../go/academy/editor-bank.mjs';
+import boardBank from '../go/academy/board-bank.mjs';
+import captureBank from '../go/academy/capture-bank.mjs';
+import lifeBank from '../go/academy/life-bank.mjs';
+import { validateBoardBank } from '../go/academy/board-schema.mjs';
+import { validateCaptureBank } from '../go/academy/capture-schema.mjs';
+import { validateKoBank } from '../go/academy/ko-schema.mjs';
+import { validateLibertiesBank } from '../go/academy/liberties-schema.mjs';
 
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
 
@@ -63,10 +71,11 @@ assert.equal(libertyDirectoryEntries(suicideBank, 'quizzes')[4].turn, 'W');
 const suicidePractices = suicideDirectoryEntries(suicideBank, 'practices');
 assert.deepEqual(suicidePractices.map(item => item.label), [
   '01. 虎口 · 01. 盘中虎口', '01. 虎口 · 02. 边上虎口', '01. 虎口 · 03. 角上虎口',
+  '01. 虎口 · 04. 虎口-04',
   '02. 禁入点 · 01. 中央禁入点', '02. 禁入点 · 02. 边上禁入点', '02. 禁入点 · 03. 角上禁入点',
   '03. 提子后可以落', '04. 连入有气的棋串'
 ]);
-assert.deepEqual(suicidePractices.map(item => item.entryIndex), [5, 6, 7, 0, 1, 2, 3, 4]);
+assert.deepEqual(suicidePractices.map(item => item.entryIndex), [5, 6, 7, 8, 0, 1, 2, 3, 4]);
 for (const item of suicidePractices) {
   assert.equal(item.position, suicideBank.practices[item.entryIndex].steps[0]);
   assert.equal(item.partIndex, 0);
@@ -78,6 +87,14 @@ for (const item of suicidePractices) {
 }
 assert.deepEqual(suicideDirectoryEntries(suicideBank, 'demos'), suicideDemos);
 assert.deepEqual(suicideDirectoryEntries(suicideBank, 'quizzes'), libertyDirectoryEntries(suicideBank, 'quizzes'));
+const oldWorkspace = structuredClone(suicideBank);
+const oldTiger = oldWorkspace.practices.pop();
+oldWorkspace.practices.push({
+  label: oldTiger.label, editorGroup: 'practices:0', editorGroupLabel: '虎口',
+  editorNumber: 4, steps: [oldTiger.steps[0]]
+});
+validateEditorBank(oldWorkspace, 'suicide');
+assert.equal(editorDirectoryEntries(oldWorkspace, 'practices', 'suicide')[3].label, '01. 虎口 · 04. 虎口-04');
 const renamed = structuredClone(suicideBank);
 renamed.practices[5].label = '新盘中虎口';
 assert.match(suicideDirectoryEntries(renamed, 'practices')[0].label, /新盘中虎口/);
@@ -90,4 +107,34 @@ for (const demo of packed.metadata.demos.slice(0, 2)) {
 }
 const restored = unpackLibertiesBank(packed.metadata, packed.files, validateSuicideBank);
 assert.deepEqual(restored.demos.slice(0, 2).map(demo => demo.steps[0].turn), ['W', 'W']);
+for (const [course, source, validator] of [
+  ['liberties', metadata, validateLibertiesBank], ['board', boardBank, validateBoardBank],
+  ['capture', captureBank, validateCaptureBank], ['suicide', suicideBank, validateSuicideBank],
+  ['ko', koBank, validateKoBank], ['life', lifeBank, validateLibertiesBank]
+]) {
+  const loaded = await loadStoredLibertiesBank(source, new URL(`../go/academy/${course}-bank.mjs`, import.meta.url), validator);
+  validateEditorBank(loaded, course);
+  for (const type of ['demos', 'practices', 'quizzes']) {
+    const first = editorDirectoryEntries(loaded, type, course)[0];
+    if (!first) continue;
+    const original = structuredClone(first.position);
+    const numbers = editorDirectoryEntries(loaded, type, course).filter(item => item.group === first.group).map(item => item.number);
+    const number = Math.max(...numbers) + 1;
+    loaded[type].push({ label: `${first.groupLabel}-${number}`, editorGroup: first.group,
+      editorGroupLabel: first.groupLabel, editorNumber: number, steps: [copyEditorPosition(first.position)] });
+    validateEditorBank(loaded, course);
+    const items = editorDirectoryEntries(loaded, type, course);
+    const added = items.find(item => item.entryIndex === loaded[type].length - 1);
+    assert.equal(added.number, number);
+    assert.equal(added.group, first.group);
+    assert.deepEqual(first.position, original);
+    assert.equal(added.position.records, undefined);
+    assert.equal(added.position.explanations, undefined);
+    for (const size of [9, 13, 19]) assert.deepEqual(libertyPosition(added.position, size).board, libertyPosition(original, size).board);
+    const duplicate = structuredClone(loaded);
+    duplicate[type].at(-1).editorNumber = first.number;
+    assert.throws(() => validateEditorBank(duplicate, course), /序号不能重复/);
+    loaded[type].pop();
+  }
+}
 console.log('Go liberties directory passed: directories expose initial positions without answer layouts.');

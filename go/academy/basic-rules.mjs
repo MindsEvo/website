@@ -16,7 +16,7 @@ import { starLines } from '../board-grid.mjs';
 import { createBoardLesson } from './board-lesson.mjs';
 import { createLibertiesLesson } from './liberties-lesson.mjs';
 import { createCaptureLesson } from './capture-lesson.mjs';
-import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-practice-directory-1';
+import { createSuicideLesson } from './suicide-lesson.mjs?v=tiger-04-2';
 import { createKoLesson } from './ko-lesson.mjs';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
 import { createScoreLesson } from './score-lesson.mjs';

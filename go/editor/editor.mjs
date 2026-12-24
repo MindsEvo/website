@@ -2,29 +2,31 @@ import { createGame } from '../core.mjs';
 import { libertyAnchor, libertyPosition, validateLibertiesBank } from '../academy/liberties-schema.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 import { courses as courseGroups, loadCourseDirectory } from '../play/bank-directory.mjs';
-import { libertyDirectoryEntries, libertyExerciseName, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=suicide-practice-directory-1';
+import { libertyExerciseName } from '../academy/liberties-directory.mjs?v=tiger-04-1';
+import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=tiger-04-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
-import { boardPoint, boardRegionLabels, validateBoardBank } from '../academy/board-schema.mjs';
+import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
 import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-practice-1';
+import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-04-1';
 import { validateKoBank } from '../academy/ko-schema.mjs';
 
 const courses = {
   liberties: { title: '气与棋串', file: 'liberties-bank.mjs', validate: validateLibertiesBank },
   board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank },
   capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank },
-  suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank, version: 'tiger-practice-1' },
+  suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank, version: 'tiger-04-1' },
   ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank },
   life: { title: '双眼与经典眼形', group: 'shape-basics.html', file: 'life-bank.mjs', validate: validateLibertiesBank }
 };
 const courseGroupFor = id => courses[id].group || 'basic-rules.html';
 const numberedCourse = id => id === 'liberties' || id === 'capture';
-const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'hintField', 'hint', 'partField', 'part', 'addPart', 'deletePart',
+const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'partField', 'part', 'addPart', 'deletePart',
   'exampleLabelField', 'exampleLabel',
   'playFrame', 'editMode', 'playMode', 'clearBoard', 'boardStatus', 'status', 'save', 'reload', 'bankTree', 'bankStatus',
   'captureRecord', 'deleteRecord', 'saveRecord', 'recordStatus', 'moveCount', 'moveList', 'moveNumbersButton', 'moveNumbersIndicator',
-  'answersField', 'answers', 'explanation', 'saveExplanation', 'explanationStatus'];
+  'explanation', 'saveExplanation', 'explanationStatus',
+  'copyDialog', 'copyForm', 'copyGroup', 'copyNumber', 'copyError', 'cancelCopy'];
 const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 const controls = [...document.querySelectorAll('.editor-layout button, .editor-layout input, .editor-layout select, .editor-layout textarea')];
 const palette = [...document.querySelectorAll('[data-color]')];
@@ -46,8 +48,6 @@ let savedPartIndexes = new WeakMap();
 const directoryLists = new Map();
 const directoryBanks = new Map();
 const groupLessons = new Map();
-const answerNames = { center: '中央', top: '上边', corner: '左上角', right: '右边', bottom: '下边', bottomLeft: '左下角', bottomRight: '右下角' };
-const regionNames = Object.fromEntries(Object.entries(boardRegionLabels).map(([key, value]) => [value, key]));
 const frameTimer = window.setTimeout(() => {
   if (!frameReady) status('棋盘加载超时，请刷新页面重试。', true);
 }, 15000);
@@ -160,8 +160,7 @@ function renderDirectory() {
     if (listedBank instanceof Error) button.title = `题库加载失败：${listedBank.message}`;
     list.replaceChildren();
     if (!listedBank || listedBank instanceof Error) continue;
-    const items = courseId === 'suicide' ? suicideDirectoryEntries(listedBank, type)
-      : libertyDirectoryEntries(listedBank, type, numberedCourse(courseId));
+    const items = editorDirectoryEntries(listedBank, type, courseId);
     button.disabled = button.disabled || !items.length;
     items.forEach(item => {
       const entry = document.createElement('button');
@@ -244,7 +243,7 @@ function updateActions() {
   const baseline = JSON.parse(saved);
   const part = currentPart();
   const old = savedPartFor(part, baseline);
-  el.deleteEntry.disabled = busy || playing || bank[kind].length <= 1;
+  el.deleteEntry.disabled = busy || playing || !currentEntry().editorGroup;
   el.deletePart.disabled = busy || playing || parts().length <= 1;
   el.save.disabled = busy || (boardSnapshot(bank) === boardSnapshot(baseline)
     && bankParts(bank).every(item => item.positionRef));
@@ -277,12 +276,6 @@ function renderForm() {
   for (const option of el.kind.options) option.disabled = !bank[option.value]?.length;
   fillOptions(el.entry, bank[kind].map(item => item.label), entryIndex);
   el.label.value = entry.label;
-  el.hintField.hidden = demo || course !== 'board';
-  el.hint.value = (course === 'board' ? entry.prompt : entry.hint) || '';
-  el.answersField.hidden = demo || course !== 'board';
-  el.answers.value = !demo && course === 'board' ? entry.moves.map(move => (
-    move.region ? `${boardRegionLabels[move.region]}*${move.count}` : answerNames[move.point] || move.point
-  )).join('、') : '';
   const hasExamples = !demo && Boolean(entry.examples);
   el.exampleLabelField.hidden = !hasExamples || numberedCourse(course);
   el.exampleLabel.value = hasExamples ? part.label : '';
@@ -290,9 +283,7 @@ function renderForm() {
   el.addPart.hidden = demo || course === 'board' || !numberedCourse(course) || Boolean(entry.steps) || kind === 'quizzes';
   el.deletePart.hidden = course === 'board' || demo
     || (!demo && !numberedCourse(course)) || kind === 'quizzes';
-  const fixedLessonLayout = course === 'suicide' || course === 'ko' || course === 'life';
-  el.addEntry.hidden = fixedLessonLayout;
-  el.deleteEntry.hidden = fixedLessonLayout;
+  el.deleteEntry.hidden = !entry.editorGroup;
   fillOptions(el.part, demo ? [] : parts().map((item, index) => numberedCourse(course)
     ? libertyExerciseName(entry.label, index, 'L2', item.number) : item.label || '当前局面'), partIndex);
   palette.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === color)));
@@ -321,7 +312,7 @@ function renderBoard() {
     el.boardStatus.textContent = '当前尺寸可独立摆子；请检查步骤解说、标记和练习答案是否仍与局面一致。';
     return;
   }
-  el.boardStatus.textContent = course === 'life' ? '此题库与现有教学演示独立，编辑棋局不会改变教学内容。' : '';
+  el.boardStatus.textContent = '编辑题库与已发布课程分开；教学内容需另行同步。';
 }
 
 function renderRecord() {
@@ -385,12 +376,6 @@ function discardRecordForPositionChange() {
   return true;
 }
 
-function markTeachingTargetPending() {
-  if (!numberedCourse(course)) return;
-  const pending = currentPart().pendingTargets || [];
-  if (!pending.includes(size)) currentPart().pendingTargets = [...pending, size];
-}
-
 function place(row, col, targetRow, targetCol, stoneColor) {
   if (busy || playing || !bank) return;
   const dr = row - targetRow;
@@ -408,7 +393,6 @@ function place(row, col, targetRow, targetCol, stoneColor) {
   }
   if (!discardRecordForPositionChange()) return;
   currentPart().positions = candidate.positions;
-  markTeachingTargetPending();
   status(`${size} 路局面已修改，其他尺寸不受影响；保存后生效。`);
   renderBoard();
   updateActions();
@@ -421,7 +405,7 @@ async function request(options, courseId = course) {
   let response;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 5000);
-  const endpoint = new URL('http://localhost:8787/api/v1/go/bank');
+  const endpoint = new URL('http://localhost:8787/api/v1/go/bank/workspace');
   endpoint.searchParams.set('course', courseId);
   try {
     response = await fetch(endpoint, { ...options, signal: controller.signal });
@@ -444,7 +428,8 @@ async function request(options, courseId = course) {
     throw new ServiceVersionError('本地服务尚未支持双眼题库，请重启本地服务后保存');
   }
   if (!response.ok || !result.ok) throw new Error(result.error || `本地服务错误（HTTP ${response.status}）。`);
-  return courses[courseId].validate(result.bank);
+  if (result.workspace !== true) throw new ServiceVersionError('本地服务尚未支持独立编辑题库，请重启本地服务后保存');
+  return validateEditorBank(result.bank, courseId);
 }
 
 async function load(courseId = course, selection = { kind: 'demos', entryIndex: 0, partIndex: 0 }) {
@@ -517,23 +502,6 @@ el.explanation.addEventListener('input', () => {
   el.explanationStatus.dataset.error = 'false';
   updateActions();
 });
-el.hint.addEventListener('input', () => {
-  if (course !== 'board') return;
-  currentEntry().prompt = el.hint.value;
-  updateActions();
-});
-el.answers.addEventListener('input', () => {
-  if (course !== 'board' || kind !== 'practices') return;
-  const names = Object.fromEntries(Object.entries(answerNames).map(([key, value]) => [value, key]));
-  currentEntry().moves = el.answers.value.split(/[、,，\s]+/).filter(Boolean).map(value => {
-    const match = /^([^*×]+)(?:[*×](\d+))?$/.exec(value);
-    if (match && Object.hasOwn(regionNames, match[1])) {
-      return { region: regionNames[match[1]], count: match[2] === undefined ? 1 : Number(match[2]) };
-    }
-    return { point: names[value] || (Object.hasOwn(answerNames, value) || ['centerUp', 'centerRight'].includes(value) ? value : value.toUpperCase()) };
-  });
-  updateActions();
-});
 el.deleteRecord.addEventListener('click', () => {
   if (!currentPart().records?.[size] || !window.confirm(`删除 ${size} 路棋谱？点击“保存棋谱”后生效。`)) return;
   if (currentPart().explanations?.[size] === undefined && currentPart().records[size].explanation) {
@@ -557,25 +525,77 @@ el.exampleLabel.addEventListener('input', () => {
   el.part.options[partIndex].textContent = el.exampleLabel.value || '（未命名）';
   updateActions();
 });
+function currentDirectoryItem() {
+  const items = editorDirectoryEntries(bank, kind, course);
+  const item = items.find(value => value.entryIndex === entryIndex
+    && (value.partIndex === partIndex || currentEntry().steps));
+  return { items, item };
+}
+
+el.addEntry.addEventListener('click', () => {
+  if (busy || playing || !bank) return;
+  const { items, item } = currentDirectoryItem();
+  if (!item) {
+    status('当前棋局不在题库目录中，无法另存。', true);
+    return;
+  }
+  const numbers = items.filter(value => value.group === item.group).map(value => value.number);
+  el.copyGroup.textContent = `分类：${item.groupLabel}`;
+  el.copyNumber.value = String(Math.max(...numbers) + 1);
+  el.copyError.textContent = '';
+  el.copyDialog.showModal();
+});
+el.cancelCopy.addEventListener('click', () => el.copyDialog.close());
+el.copyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (busy || playing || !bank) return;
+  const baseline = JSON.parse(saved);
+  const oldIndexes = parts().map(part => savedPartIndexes.get(part));
+  const firstSavedPart = bankParts(baseline)[oldIndexes[0]];
+  const original = baseline[kind]?.find(entry => (entry.steps || entry.examples || [entry]).includes(firstSavedPart));
+  if (!original) {
+    el.copyError.textContent = '请先保存当前新棋局，再另存一份。';
+    return;
+  }
+  const originalParts = original.steps || original.examples || [original];
+  if (originalParts.length !== oldIndexes.length || oldIndexes.some(index => index === undefined)) {
+    el.copyError.textContent = '请先保存当前题目的结构修改，再另存棋局。';
+    return;
+  }
+  const { items, item } = currentDirectoryItem();
+  if (!item) {
+    el.copyError.textContent = '当前棋局不在题库目录中，无法另存。';
+    return;
+  }
+  const numbers = new Set(items.filter(value => value.group === item.group).map(value => value.number));
+  const input = el.copyNumber.value.trim();
+  const number = Number(input);
+  if (!/^[1-9]\d*$/.test(input) || !Number.isSafeInteger(number) || numbers.has(number)) {
+    el.copyError.textContent = '序号必须是此分类中未使用的正整数。';
+    return;
+  }
+  const position = copyEditorPosition(currentPart());
+  if (position.turn === undefined && currentEntry().turn !== undefined) position.turn = currentEntry().turn;
+  const restored = structuredClone(original);
+  const restoredParts = restored.steps || restored.examples || [restored];
+  restoredParts.forEach((part, index) => savedPartIndexes.set(part, oldIndexes[index]));
+  bank[kind][entryIndex] = restored;
+  bank[kind].push({
+    label: `${item.groupLabel}-${String(number).padStart(2, '0')}`,
+    editorGroup: item.group, editorGroupLabel: item.groupLabel, editorNumber: number, steps: [position]
+  });
+  entryIndex = bank[kind].length - 1;
+  partIndex = 0;
+  el.copyDialog.close();
+  renderForm();
+  status('已创建新棋局草稿；请点击“保存到题库”。');
+});
 palette.forEach(button => button.addEventListener('click', () => {
   color = button.dataset.color;
   palette.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
 }));
-el.addEntry.addEventListener('click', () => {
-  const part = course === 'board' ? { stones: [] } : { stones: [[0, 0, course === 'capture' ? 'W' : 'B']], pendingTargets: [9, 13, 19] };
-  bank[kind].push(kind === 'demos'
-    ? { label: '新动态观察', steps: [{ ...part, text: course === 'board' ? '请观察棋盘。' : '请观察棋盘上的棋子。' }] }
-    : course === 'board'
-      ? { label: '新落子练习', ...part, prompt: '请在 {center} 落子。', moves: [{ point: 'center' }] }
-      : { label: course === 'capture' ? '新提子练习' : '新找气练习', ...part,
-        hint: course === 'capture' ? '请找出白棋串的最后一口气。' : '请点击黑棋串上下左右相邻的空点。' });
-  entryIndex = bank[kind].length - 1;
-  partIndex = 0;
-  renderForm();
-  status('已新增题目，保存后生效。');
-});
 el.deleteEntry.addEventListener('click', () => {
-  if (bank[kind].length <= 1 || !window.confirm(`删除“${currentEntry().label}”及其棋谱和解说？保存后才会生效。`)) return;
+  if (!currentEntry().editorGroup || !window.confirm(`删除“${currentEntry().label}”及其棋谱和解说？保存后才会生效。`)) return;
   bank[kind].splice(entryIndex, 1);
   entryIndex = Math.min(entryIndex, bank[kind].length - 1);
   partIndex = 0;
@@ -592,9 +612,11 @@ el.addPart.addEventListener('click', () => {
     entry.examples = [first];
   }
   entry.examples.forEach((example, index) => { if (example.number === undefined) example.number = index + 1; });
-  const number = Math.max(...entry.examples.map(example => example.number)) + 1;
+  const group = `${kind}:${entryIndex}`;
+  const number = Math.max(...editorDirectoryEntries(bank, kind, course)
+    .filter(item => item.group === group).map(item => item.number)) + 1;
   entry.examples.push({ label: `例子 ${number}`, number, anchor: libertyAnchor(currentPart()),
-    stones: [[0, 0, course === 'capture' ? 'W' : 'B']], pendingTargets: [9, 13, 19] });
+    stones: [[0, 0, course === 'capture' ? 'W' : 'B']] });
   partIndex = parts().length - 1;
   renderForm();
 });
@@ -626,7 +648,7 @@ async function saveSection(section) {
   try {
     const baseline = JSON.parse(saved);
     candidate = section === 'board' ? boardSavePayload(baseline) : componentSavePayload(baseline, section);
-    courses[course].validate(candidate);
+    validateEditorBank(candidate, course);
   } catch (error) {
     message(`无法保存${label}：${error.message}`, true);
     return;
@@ -681,7 +703,6 @@ el.clearBoard.addEventListener('click', () => {
   const { board } = libertyPosition(currentPart(), size);
   if (!board.some(row => row.some(Boolean)) || !discardRecordForPositionChange()) return;
   currentPart().positions = { ...currentPart().positions, [size]: [] };
-  markTeachingTargetPending();
   status(`已清空 ${size} 路棋盘，其他尺寸不受影响；保存后生效。`);
   renderBoard();
   updateActions();
@@ -737,7 +758,7 @@ window.addEventListener('message', event => {
       explanation: currentPart().explanations?.[size] ?? currentPart().records?.[size]?.explanation ?? ''
     } };
     try {
-      courses[course].validate(candidate);
+      validateEditorBank(candidate, course);
     } catch (error) {
       setRecordStatus(`无法记录棋谱：${error.message}`, true);
       return;
@@ -809,8 +830,11 @@ load();
 for (const [id, config] of Object.entries(courses)) {
   const url = new URL(`../academy/${config.file}`, import.meta.url);
   if (config.version) url.searchParams.set('v', config.version);
-  import(url.href)
-    .then(module => loadStoredLibertiesBank(module.default, url, config.validate))
+  request({ cache: 'no-store' }, id)
+    .catch(error => {
+      if (!(error instanceof ServiceUnavailableError)) throw error;
+      return import(url.href).then(module => loadStoredLibertiesBank(module.default, url, config.validate));
+    })
     .then(value => { if (!directoryBanks.has(id)) directoryBanks.set(id, value); renderDirectory(); })
     .catch(error => { if (!directoryBanks.has(id)) directoryBanks.set(id, error); renderDirectory(); });
 }

@@ -4,7 +4,7 @@ const demoSteps = [6, 4, 2, 4];
 
 export function validateSuicideBank(bank) {
   validateLibertiesBank(bank);
-  if (bank.demos.length !== demoSteps.length || bank.practices.length !== 8
+  if (bank.demos.length !== demoSteps.length || bank.practices.length !== 9
     || bank.demos.some((demo, index) => demo.steps.length !== demoSteps[index])
     || bank.practices.some(practice => practice.steps?.length !== 2)
     || bank.quizzes?.length !== 5

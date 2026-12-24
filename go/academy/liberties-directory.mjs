@@ -1,4 +1,4 @@
-import { suicidePracticeGroups } from './suicide-practice-groups.mjs';
+import { suicidePracticeGroups } from './suicide-practice-groups.mjs?v=tiger-04-1';
 
 export function libertyExerciseName(label, index, level = 'L2', number = index + 1) {
   return `${label}-${String(number).padStart(2, '0')}-${level}`;
@@ -45,11 +45,11 @@ export function libertyDirectoryEntries(bank, type, numbered = false) {
   throw new Error('不支持的题库类型。');
 }
 
-export function suicideDirectoryEntries(bank, type) {
+export function suicideDirectoryEntries(bank, type, groups = suicidePracticeGroups) {
   const entries = libertyDirectoryEntries(bank, type);
   if (type !== 'practices') return entries;
   const byIndex = new Map(entries.map(entry => [entry.entryIndex, entry]));
-  return suicidePracticeGroups.flatMap((group, groupIndex) => group.examples.map((entryIndex, exampleIndex) => {
+  return groups.flatMap((group, groupIndex) => group.examples.map((entryIndex, exampleIndex) => {
     const entry = byIndex.get(entryIndex);
     if (!entry) throw new Error('禁入点练习目录与题库不匹配。');
     const number = String(groupIndex + 1).padStart(2, '0');

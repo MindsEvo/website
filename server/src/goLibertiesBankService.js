@@ -15,15 +15,22 @@ const lifeFile = path.resolve(__dirname, "../../go/academy/life-bank.mjs");
 const suicideSchemaFile = path.resolve(__dirname, "../../go/academy/suicide-schema.mjs");
 const koSchemaFile = path.resolve(__dirname, "../../go/academy/ko-schema.mjs");
 const storageFile = path.resolve(__dirname, "../../go/academy/liberties-storage.mjs");
+const editorSchemaFile = path.resolve(__dirname, "../../go/academy/editor-bank.mjs");
 const prefix = "export default ";
 
-function createService(file, type = "liberties") {
+function createService(file, type = "liberties", working = false) {
   if (!["liberties", "board", "capture", "suicide", "ko", "life"].includes(type)) throw new Error("不支持的围棋题库。");
   file = file || (type === "board" ? boardFile : type === "capture" ? captureFile
     : type === "suicide" ? suicideFile : type === "ko" ? koFile : type === "life" ? lifeFile : defaultFile);
+  const publishedFile = file;
+  if (working) file = path.join(path.dirname(file), `editor-${path.basename(file)}`);
   let pending = Promise.resolve();
 
   async function validator() {
+    if (working) {
+      const { validateEditorBank } = await import(pathToFileURL(editorSchemaFile).href);
+      return bank => validateEditorBank(bank, type);
+    }
     const schemaFileForType = type === "board" ? boardSchemaFile : type === "capture" ? captureSchemaFile
       : type === "suicide" ? suicideSchemaFile : type === "ko" ? koSchemaFile : schemaFile;
     const schema = await import(pathToFileURL(schemaFileForType).href);
@@ -32,7 +39,13 @@ function createService(file, type = "liberties") {
   }
 
   async function load() {
-    const source = await fs.readFile(file, "utf8");
+    let source;
+    try {
+      source = await fs.readFile(file, "utf8");
+    } catch (error) {
+      if (!working || error.code !== "ENOENT") throw error;
+      return createService(publishedFile, type).load();
+    }
     if (!source.startsWith(prefix) || !source.trimEnd().endsWith(";")) throw new Error("围棋题库文件格式无效。");
     const data = JSON.parse(source.slice(prefix.length).trimEnd().slice(0, -1));
     const { loadStoredLibertiesBank } = await import(pathToFileURL(storageFile).href);
