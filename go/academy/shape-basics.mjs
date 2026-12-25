@@ -1,5 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createStringsLesson } from './strings-lesson.mjs?v=stone-focus-1';
+import { createStringsLesson } from './strings-lesson.mjs?v=shared-liberties-1';
 import { createConnectionLesson } from './connection-lesson.mjs?v=stone-focus-1';
 import { createCutLesson } from './cut-lesson.mjs?v=stone-focus-1';
 import { createEyeLesson } from './eye-lesson.mjs?v=stone-focus-1';
@@ -93,12 +93,14 @@ let game = lesson.setup(variant);
 window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
+let emphasizedLiberties = new Set();
 let focusedPoints = new Set();
 let incorrectPoint = null;
-function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, focus: highlighted, incorrect }) {
+function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, emphasizedLiberties: emphasized, focus: highlighted, incorrect }) {
   game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
+  emphasizedLiberties = emphasized || new Set();
   focusedPoints = highlighted || new Set();
   incorrectPoint = incorrect || null;
   render();
@@ -242,6 +244,7 @@ function resetLesson() {
 function clearHighlights() {
   selectedGroup = new Set();
   highlightedLiberties = new Set();
+  emphasizedLiberties = new Set();
   focusedPoints = new Set();
   incorrectPoint = null;
 }
@@ -396,7 +399,7 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${selectedGroup.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${selectedGroup.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? emphasizedLiberties.has(key) ? '，重点气' : '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
       if (selectedGroup.has(key)) button.classList.add('group-selected');
       if (focusedPoints.has(key)) button.classList.add('shape-focus-point');
       button.disabled = false;
@@ -409,6 +412,7 @@ function renderBoard() {
       if (highlightedLiberties.has(key) && !stone) {
         const marker = document.createElement('span');
         marker.className = 'liberty-mark';
+        if (emphasizedLiberties.has(key)) marker.classList.add('liberty-mark-emphasized');
         button.append(marker);
       }
       if (incorrectPoint === key) {

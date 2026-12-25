@@ -505,7 +505,7 @@ const eyeVitalCourse = {
       success: '这是本题的一个参考要点，仍需观察白方应对。' },
     { ...lifeCourse.practices[6], label: '丁四：黑方要点',
       resultEyes: [[0, -1], [0, 1], [1, 0]], success: '黑棋占住中间，留下三个分开的单点眼。' },
-    { ...lifeCourse.practices[7], label: '刀把五：黑方要点',
+    { ...lifeCourse.practices[7], label: '五：黑方要点',
       success: '本例黑棋占住关键点后，已经是活棋。' }
   ],
   quizzes: [

@@ -12,8 +12,8 @@ const mixed = [[0, 0, BLACK], [0, 1, WHITE], [1, 0, BLACK]];
 const demos = [
   {
     label: '一颗也是一串', steps: [
-      { stones: single, seed: [0, 0], text: '一颗独立的黑棋，也是一块棋串。' },
-      { stones: line, seed: [0, 0], group: true, text: '同色棋子上下左右相邻，就直接连在一起。圈出的三颗黑棋是一串。' }
+      { stones: single, seed: [0, 0], text: '一个棋子也是一个棋串。' },
+      { stones: line, seed: [0, 0], group: true, text: '同色棋子直接连在一起， 这三颗黑棋是一串。' }
     ]
   },
   {
@@ -37,7 +37,7 @@ const demos = [
   {
     label: '整串共同的气', steps: [
       { stones: bend, seed: [0, 0], group: true, text: '先找到整块棋串，再观察这整串周围的空交叉点。' },
-      { stones: bend, seed: [0, 0], group: true, liberties: true, text: '绿色点是整串共同的气。同一个空点即使挨着多颗棋子，也只算一口气。' }
+      { stones: bend, seed: [0, 0], group: true, liberties: true, emphasizedLiberties: [[1, 0], [0, 2]], text: '棋串周围标出的点都是共同的气。看看红色闪烁的两个空点，同一个空点即使挨着多颗棋子，也只算一口气。' }
     ]
   }
 ];
@@ -156,13 +156,13 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     return new Set(info.stones.map(({ row, col }) => key(row, col)));
   }
 
-  function draw(item, { selected = new Set(), liberties = false, wrong = null, focus = null, state = makeGame(item) } = {}) {
+  function draw(item, { selected = new Set(), liberties = false, emphasizedLiberties = [], wrong = null, focus = null, state = makeGame(item) } = {}) {
     const info = groupOf(state, item.seed);
     const marked = liberties ? new Set(info.liberties.map(({ row, col }) => key(row, col))) : new Set();
     const focused = focus || [item.seed];
     setBoard({
       size, board: state.board, turn: state.turn, game: state,
-      selected, liberties: marked, incorrect: wrong,
+      selected, liberties: marked, emphasizedLiberties: new Set(emphasizedLiberties.map(point => key(...absolute(point)))), incorrect: wrong,
       focus: new Set(focused.map(point => key(...absolute(point))))
     });
     return info;
@@ -172,7 +172,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     const item = demos[index].steps[step];
     const state = makeGame(item);
     const info = groupOf(state, item.seed);
-    draw(item, { state, selected: item.group ? groupKeys(info) : new Set(), liberties: item.liberties });
+    draw(item, { state, selected: item.group ? groupKeys(info) : new Set(), liberties: item.liberties, emphasizedLiberties: item.emphasizedLiberties });
     setFeedback(`${step + 1} / ${demos[index].steps.length}：${item.text}`);
     updateButtons();
   }
