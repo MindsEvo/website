@@ -6,8 +6,69 @@ const demos = [
   { label: '9、13、19路比较', stages: ['size9', 'size13', 'size19'] },
   { label: '棋子、围空与中立点', stages: ['overview', 'black', 'white', 'neutral', 'result'] },
   { label: '贴目与胜负', stages: ['result', 'blackWins'] },
-  { label: '确认死棋后数子', stages: ['deadStart', 'deadMarked', 'deadRemoved'] }
+  { label: '确认死棋后数子', stages: ['deadStart', 'deadMarked', 'deadRemoved'] },
+  { label: '人工手动数子', stages: [
+    'manualStart', 'manualFillRight', 'manualSwapRight', 'manualFillTop', 'manualSwapTop',
+    'manualFillRemainder', 'manualRectangle',
+    'manualRemoveRectangle', 'manualColumns', 'manualRemoveColumns', 'manualPair',
+    'manualRemovePair', 'manualRemainder', 'manualResult'
+  ] }
 ];
+
+const manualRows = [
+  '.BWWW.W..', '.BBW.W.W.', 'B.BW.WW..', 'BBWWWWWW.', '..BWWBBWW',
+  'BBBWB.BBW', 'B..BB.BWW', '.B.B..BWB', '..B..BBBB'
+];
+const manualStones = manualRows.flatMap((line, row) => [...line].flatMap((color, col) =>
+  color === '.' ? [] : [[row, col, color]]));
+const manualPosition = { anchor: 'top-left', turn: BLACK, stones: manualStones,
+  positions: { 9: manualStones, 13: [], 19: [] } };
+const manualStages = demos[4].stages;
+const manualRectangle = Array.from({ length: 4 }, (_, row) =>
+  Array.from({ length: 5 }, (_, col) => [row + 5, col + 4])).flat();
+const manualColumns = Array.from({ length: 9 }, (_, row) => [[row, 0], [row, 1]]).flat();
+const manualPair = [[4, 2], [5, 2]];
+const manualRight = [[4, 5], [4, 6], [7, 7], [6, 7]];
+const manualTop = [[2, 2], [1, 2], [6, 8], [5, 8]];
+const manualFillRight = [[5, 5]];
+const manualFillTop = [[2, 1]];
+const manualFillRemainder = [[7, 2], [6, 2], [8, 3]];
+
+function manualBoard(stage) {
+  const stageIndex = manualStages.indexOf(stage);
+  if (stageIndex < 0) throw new Error('未知的人工数子步骤。');
+  const board = manualRows.map(line => [...line].map(color => color === '.' ? null : color));
+  const fill = points => {
+    for (const [row, col] of points) {
+      if (board[row][col]) throw new Error('人工数子填入的位置不是空点。');
+      board[row][col] = BLACK;
+    }
+  };
+  const swap = points => {
+    for (const [index, [row, col]] of points.entries()) {
+      const expected = index < 2 ? BLACK : WHITE;
+      if (board[row][col] !== expected) throw new Error('人工数子交换的棋子与示例不符。');
+      board[row][col] = expected === BLACK ? WHITE : BLACK;
+    }
+  };
+  if (stageIndex >= manualStages.indexOf('manualFillRight')) fill(manualFillRight);
+  if (stageIndex >= manualStages.indexOf('manualSwapRight')) swap(manualRight);
+  if (stageIndex >= manualStages.indexOf('manualFillTop')) fill(manualFillTop);
+  if (stageIndex >= manualStages.indexOf('manualSwapTop')) swap(manualTop);
+  if (stageIndex >= manualStages.indexOf('manualFillRemainder')) fill(manualFillRemainder);
+  const remove = (points, allowEmpty = false) => {
+    for (const [row, col] of points) {
+      if (board[row][col] !== BLACK && !(allowEmpty && board[row][col] === null)) {
+        throw new Error('人工数子整理的棋子与示例不符。');
+      }
+      board[row][col] = null;
+    }
+  };
+  if (stageIndex >= manualStages.indexOf('manualRemoveRectangle')) remove(manualRectangle, true);
+  if (stageIndex >= manualStages.indexOf('manualRemoveColumns')) remove(manualColumns, true);
+  if (stageIndex >= manualStages.indexOf('manualRemovePair')) remove(manualPair);
+  return board;
+}
 
 const practices = [
   { label: '找黑方空点', owner: BLACK, prompt: '点击一个由黑棋单独包围的空交叉点。', hint: '看看左侧黑棋墙围住的空点，不要点击棋子。' },
@@ -275,6 +336,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   }
 
   function position(stage) {
+    if (stage.startsWith('manual')) return { board: manualBoard(stage), markedDead: new Set(), game: null };
     const isDead = stage.startsWith('dead') || stage.startsWith('closing');
     let board = makeBoard(stage.startsWith('compare') ? 'comparison' : stage.startsWith('initiativeQuiet') ? 'balanced' : stage.startsWith('initiative') ? 'initiative' : stage.startsWith('value') ? 'value' : isDead ? 'dead' : stage === 'blackWins' ? 'strongBlack' : stage.startsWith('wide') ? 'wide' : 'balanced');
     let positionGame = null;
@@ -380,7 +442,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     return { board, markedDead, game: positionGame };
   }
 
-  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [] } = {}) {
+  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [] } = {}) {
     const ownership = getAreaOwnership(state.board, size, state.markedDead);
     const territory = new Map();
     const selected = new Set();
@@ -393,6 +455,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     }
     if (focus) selected.add(key(...focus));
     for (const point of focuses) selected.add(key(...point));
+    for (const [row, col] of blackEmpty) {
+      if (!state.board[row][col]) territory.set(key(row, col), BLACK);
+    }
     setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong });
     summary.hidden = !showScore;
     if (showScore) {
@@ -417,6 +482,27 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function describe(stage) {
     const state = position(stage);
+    if (stage.startsWith('manual')) {
+      const initial = manualBoard('manualStart');
+      const score = calculateAreaScore(initial, 9, new Set(), komi);
+      switch (stage) {
+        case 'manualStart': return '这是九路对局的终局。假设双方已确认死活，没有需要移除的死棋；本例也没有中立空点。下面用数子时的整理方式来数黑方。';
+        case 'manualFillRight': return '先在交界处 F4 的黑空摆一颗黑子，方便整理右下角。不需要填满黑空；这里摆子只是数子，不是对弈落子。';
+        case 'manualSwapRight': return '把 F5、G5 的两颗黑子与 H2、H3 的两颗白子交换。黑白棋子各拿出两颗再放回两颗，双方总数不变。';
+        case 'manualFillTop': return '再在交界处 B7 的黑空摆一颗黑子，便于整理左边两列。';
+        case 'manualSwapTop': return '再把 C7、C8 的两颗黑子与 J3、J4 的两颗白子交换，双方棋子数仍然不变。整理棋子不是实际行棋。';
+        case 'manualFillRemainder': return '在两块整区之外，把 C2、C3 和 D1 这三个黑空摆上黑子，方便最后数零散的点。其他黑空不必填。';
+        case 'manualRectangle': return '现在右下角从 E1 到 J4，五列四行，都是黑棋或黑空。空点不必填子，也一起算；五乘四是二十。';
+        case 'manualRemoveRectangle': return '拿开这块区域里现有的黑子，记住整块棋子和黑空共二十点。拿开只是为了计数，不是提子。';
+        case 'manualColumns': return '再看 A、B 两列，棋子和黑空一起算，每列九点，共十八点。';
+        case 'manualRemoveColumns': return '拿开 A、B 两列里现有的黑子，记住这两列一共十八点。';
+        case 'manualPair': return '再从盘上拿 C5、C4 两颗黑子，与刚才的十八颗合成第二组二十。';
+        case 'manualRemovePair': return '这两颗也拿开，第二组二十数好了。';
+        case 'manualRemainder': return '盘上还剩六颗黑子。因此黑方是二十加二十再加六，共四十六点。';
+        case 'manualResult': return `九路棋盘共八十一点。本例没有中立点，所以白方是八十一减四十六，等于三十五点；白方加贴目 ${score.komi} 目，得到 ${score.whiteScore} 点。黑方 ${score.blackScore} 点，${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。`;
+        default: throw new Error('未知的人工数子步骤。');
+      }
+    }
     const score = calculateAreaScore(state.board, size, state.markedDead, komi);
     const difference = score.blackArea - score.whiteArea;
     switch (stage) {
@@ -496,8 +582,8 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       case 'valueBlackReply': return '假设黑方先占关键点，白方接着在上方中立点另投。两手后，黑方面积比原局面增加 3 点，白方增加 1 点。';
       case 'valueWhiteReply': return '假设白方先占关键点，黑方接着在左侧缺口应手。两手后，黑方面积比原局面增加 2 点，白方增加 1 点。与另一条两手变化相比，黑白面积分差相差 1 点；这不是最终胜负或所有后续的保证。';
       case 'overview': return isNeutral ? '假设双方棋子都存活。先看黑白棋墙、棋盘边界和空点。' : '先看看黑白棋子和棋墙之间的空点。';
-      case 'black': return `橙圈是黑棋，深色方块是黑方单独包围的空点。棋子和空点一起数，黑方面积共 ${score.blackArea} 点。`;
-      case 'white': return `橙圈是白棋，浅色圆点是白方单独包围的空点。棋子和空点一起数，白方面积共 ${score.whiteArea} 点。`;
+      case 'black': return `绿圈是黑棋，深色方块是黑方单独包围的空点。棋子和空点一起数，黑方面积共 ${score.blackArea} 点。`;
+      case 'white': return `红圈是白棋，浅色圆点是白方单独包围的空点。棋子和空点一起数，白方面积共 ${score.whiteArea} 点。`;
       case 'neutral': return `绿色菱形是同时接触黑白双方的中立点，共 ${score.neutralPoints} 个，不算给任何一方。`;
       case 'wide': return '黑白棋墙之间有两列相连的空点。判断整片空区时，要沿上下左右的空点一起观察。';
       case 'wideLeft': return '圈出的空点直接挨着黑棋，没有直接挨着白棋；但它与右边的空点连通。';
@@ -523,7 +609,20 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   function showStage(stage) {
     const state = position(stage);
     const options = {};
-    if (stage.startsWith('closing')) {
+    if (stage.startsWith('manual')) {
+      if (stage === 'manualFillRight') options.focuses = manualFillRight;
+      else if (stage === 'manualSwapRight') options.focuses = manualRight;
+      else if (stage === 'manualFillTop') options.focuses = manualFillTop;
+      else if (stage === 'manualSwapTop') options.focuses = manualTop;
+      else if (stage === 'manualFillRemainder') options.focuses = manualFillRemainder;
+      else if (stage === 'manualRectangle' || stage === 'manualColumns') {
+        const area = stage === 'manualRectangle' ? manualRectangle : manualColumns;
+        options.focuses = area.filter(([row, col]) => state.board[row][col] === BLACK);
+        options.blackEmpty = area;
+      }
+      else if (stage === 'manualPair') options.focuses = manualPair;
+      else if (stage === 'manualRemainder' || stage === 'manualResult') options.selectedColors = [BLACK];
+    } else if (stage.startsWith('closing')) {
       if (stage === 'closingDead') options.focus = deadPoint();
       if (stage === 'closingBlackArea') {
         options.owners = [BLACK];
@@ -637,10 +736,12 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
     }
     sizeSelect.value = String(size);
+    sizeSelect.disabled = mode === 'demo' && courseDemos[index].stages[0] === 'manualStart';
     if (komiSelect) komiSelect.value = String(komi);
-    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
-    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === courseDemos[index].stages.length - 1;
-    playButton.disabled = mode !== 'demo';
+    const pending = mode === 'demo' && courseDemos[index].pending;
+    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || pending || step === 0;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || pending || step === courseDemos[index].stages.length - 1;
+    playButton.disabled = mode !== 'demo' || pending;
     if (isClosing) {
       const flow = mode === 'practice' && coursePractices[index].action === 'flow' && closingGame;
       controls.querySelector('[data-action="pass"]').disabled = !flow || closingGame.scoring || closingGame.finished;
@@ -694,7 +795,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   }
 
   function start() {
-    if (mode !== 'demo') return;
+    if (mode !== 'demo' || courseDemos[index].pending) return;
     stop();
     if (step === courseDemos[index].stages.length - 1) step = 0;
     playing = true;
@@ -850,8 +951,20 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     index = nextIndex;
     step = 0;
     complete = false;
+    if (mode === 'demo' && courseDemos[index].stages[0] === 'manualStart' && size !== 9) {
+      size = 9;
+      komi = defaultKomi(size);
+      saveSettings();
+    }
     questionElement.replaceChildren();
-    if (mode === 'demo') start();
+    if (mode === 'demo' && courseDemos[index].pending) {
+      setBoard({ size, board: createEmptyBoard(size) });
+      summary.hidden = true;
+      prompt.textContent = '人工手动数子的棋局与讲解待配置。';
+      setFeedback('人工手动数子：请先在题库编辑器中保存对局棋谱，教学讲解待配置。');
+      updateButtons();
+    }
+    else if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
@@ -937,7 +1050,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     size = nextSize;
     komi = defaultKomi(size);
     saveSettings();
-    if (mode === 'demo' && courseDemos[index].stages[0].startsWith('size')) {
+    if (mode === 'demo' && courseDemos[index].stages[0]?.startsWith('size')) {
       stop();
       step = courseDemos[index].stages.indexOf(`size${size}`);
       say(showDemo());
@@ -1014,12 +1127,18 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    publishedPositions: profile === 'score' ? [{
+      type: 'demos', group: 'demos:4', number: 2, label: '人工手动数子-02', position: manualPosition
+    }] : [],
     enter() {
       ({ size, komi } = loadGoSettings());
       storageWarning = false;
       select('none');
     },
-    leave: stop,
+    leave() {
+      stop();
+      sizeSelect.disabled = false;
+    },
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
       const practice = coursePractices[index];

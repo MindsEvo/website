@@ -1,6 +1,5 @@
 .endgame-shell .endgame-layout { grid-template-columns: minmax(158px, 185px) minmax(360px, 1fr) minmax(260px, 315px); }
 .endgame-state-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
-#endgameBoard .intersection.endgame-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
 #endgameBoard .intersection.endgame-selected::after { position: absolute; z-index: 4; width: 70%; aspect-ratio: 1; border: 2px solid #e45745; border-radius: 50%; content: ""; pointer-events: none; }
 .endgame-shell .lesson-options button { min-height: 34px; }
 .endgame-shell .lesson-options button.answer-correct { border-color: #75b59b; background: #e8f5ed; color: #28694b; }

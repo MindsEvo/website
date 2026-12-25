@@ -3,7 +3,7 @@ const { createService } = require("./goLibertiesBankService");
 
 function createGoLibertiesBankRouter(file, type) {
   const router = express.Router();
-  const bankTypes = ["liberties", "board", "capture", "suicide", "ko", "life"];
+  const bankTypes = ["liberties", "board", "capture", "suicide", "ko", "life", "score"];
   const configuredTypes = type ? [type] : file ? ["liberties"] : bankTypes;
   const services = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType)]));
   const workspaces = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType, true)]));

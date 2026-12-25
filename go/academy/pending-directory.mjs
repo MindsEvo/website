@@ -1,6 +1,8 @@
-import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=tiger-04-1';
+import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=score-directory-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { createGame, passTurn, playStone } from '../core.mjs';
+import { defaultKomi } from '../settings.mjs';
 
 const sizes = [9, 13, 19];
 const types = ['demos', 'practices', 'quizzes'];
@@ -10,6 +12,14 @@ const loadedBanks = new Map();
 function samePosition(left, right) {
   return (left.turn || 'B') === (right.turn || 'B') && sizes.every(size =>
     JSON.stringify(libertyPosition(left, size).board) === JSON.stringify(libertyPosition(right, size).board));
+}
+
+function sameRecords(left, right) {
+  const recordFor = (position, size) => {
+    const record = position.records?.[size];
+    return record ? [record.turn, record.komi, record.moves] : null;
+  };
+  return sizes.every(size => JSON.stringify(recordFor(left, size)) === JSON.stringify(recordFor(right, size)));
 }
 
 export function pendingDirectoryEntries(published, workspace, course, released = []) {
@@ -30,6 +40,7 @@ export function pendingDirectoryEntries(published, workspace, course, released =
       const position = positionFor(workspace, item);
       const displayLabel = workspace[type][item.entryIndex].label;
       if (original && samePosition(original.position, position)
+        && (course !== 'score' || sameRecords(original.position, position))
         && (original.label === undefined || original.label === displayLabel)) return [];
       return [{ ...item, position, displayLabel, changed: Boolean(original) }];
     }).sort((a, b) => a.number - b.number);
@@ -74,7 +85,10 @@ export function createPendingPreview({ course, file, content, controls, containe
   let disabled = new Map();
   let promptState = null;
   let questionState = null;
+  let komiState = null;
   let generation = 0;
+  let selectionVersion = 0;
+  let keepPublished = false;
   const generated = new Map();
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -89,12 +103,32 @@ export function createPendingPreview({ course, file, content, controls, containe
     promptState = null;
     if (questionState) questionState.element.hidden = questionState.hidden;
     questionState = null;
+    if (komiState) komiState.element.value = komiState.value;
+    komiState = null;
     preview = null;
   }
 
   function show(item, size) {
     const position = libertyPosition(item.position, size);
+    const record = course === 'score' ? item.position.records?.[size] : null;
+    if (komiState) komiState.element.value = String(record?.komi ?? defaultKomi(size));
+    if (record) {
+      const game = createGame(size, { board: position.board, turn: record.turn });
+      for (const move of record.moves) {
+        if (game.turn !== move.color || !(move.pass ? passTurn(game) : playStone(game, move.row, move.col))) {
+          throw new Error('棋谱包含非法着法，无法预览终局。');
+        }
+      }
+      setBoard({ size, board: game.board, turn: game.turn });
+      const ended = record.moves.length >= 2 && record.moves.slice(-2).every(move => move.pass);
+      setFeedback(`${item.displayLabel}：已保存棋谱的${ended ? '终局' : '最后局面'}预览；人工数子讲解待配置。`);
+      return;
+    }
     setBoard({ size, board: position.board, turn: item.position.turn || 'B' });
+    if (course === 'score') {
+      setFeedback(`${item.displayLabel}：当前 ${size} 路尚未保存棋谱；人工数子讲解待配置。`);
+      return;
+    }
     setFeedback(`${item.displayLabel}：棋局待配置，仅供预览；暂不提供解说、判题或参考答案。`);
   }
 
@@ -102,7 +136,11 @@ export function createPendingPreview({ course, file, content, controls, containe
     restore();
     lesson.leave();
     const sizeSelect = controls.querySelector('select[aria-label="棋盘尺寸"]');
-    const size = sizes.includes(Number(sizeSelect?.value)) ? Number(sizeSelect.value) : 9;
+    let size = sizes.includes(Number(sizeSelect?.value)) ? Number(sizeSelect.value) : 9;
+    if (course === 'score' && !item.position.records?.[size] && item.position.records?.[9]) {
+      size = 9;
+      if (sizeSelect) sizeSelect.value = '9';
+    }
     preview = { item, size };
     const prompt = current.container.parentElement.querySelector('.board-lesson-prompt');
     if (prompt) {
@@ -114,9 +152,12 @@ export function createPendingPreview({ course, file, content, controls, containe
       questionState = { element: question, hidden: question.hidden };
       question.hidden = true;
     }
+    const komiSelect = course === 'score' && controls.querySelector('select[data-setting="komi"]');
+    if (komiSelect) komiState = { element: komiSelect, value: komiSelect.value };
     for (const element of [
       ...controls.querySelectorAll('button[data-action], button[data-go-mode]'),
-      ...current.container.parentElement.querySelectorAll('.liberty-help button, .liberty-question button')
+      ...current.container.parentElement.querySelectorAll('.liberty-help button, .liberty-question button'),
+      ...(komiSelect ? [komiSelect] : [])
     ]) {
       disabled.set(element, element.disabled);
       element.disabled = true;
@@ -126,7 +167,7 @@ export function createPendingPreview({ course, file, content, controls, containe
 
   function selectorFor(type, container) {
     const existing = selectors[type];
-    if (existing) return existing;
+    if (existing && !existing.closest('[hidden]')) return existing;
     if (!generated.has(type)) {
       const label = document.createElement('label');
       label.className = 'liberty-example-picker';
@@ -142,17 +183,21 @@ export function createPendingPreview({ course, file, content, controls, containe
   }
 
   function renderChoices() {
-    if (!current) return;
+    if (!current) return null;
     const { type, group, container } = current;
     const items = entries[type].filter(item => item.group === group);
     const select = selectorFor(type, container);
-    const created = generated.get(type);
+    const generatedSelector = generated.get(type);
+    const created = generatedSelector?.select === select ? generatedSelector : null;
+    if (generatedSelector && !created) generatedSelector.label.hidden = true;
     if (created) {
       created.label.hidden = !items.length;
       select.replaceChildren();
       const original = document.createElement('option');
       original.value = 'published';
-      original.textContent = '原有教学内容';
+      original.textContent = course === 'score' && group === 'demos:4'
+        ? released.some(item => item.type === type && item.group === group && item.number === 2) ? '已配置示例 02' : '待配置入口'
+        : '原有教学内容';
       select.append(original);
     } else {
       for (const option of [...select.options]) {
@@ -167,24 +212,50 @@ export function createPendingPreview({ course, file, content, controls, containe
     }
     if (preview) select.value = `pending:${preview.item.number}`;
     updateNavigation(select);
+    return select;
   }
 
   function updateNavigation(select) {
-    if (generated.has(current.type)) return;
+    if (generated.get(current.type)?.select === select) return;
     const parent = current.container.parentElement;
     const previous = parent.querySelector('[id$="PreviousExercise"]');
     const next = parent.querySelector('[id$="NextExercise"]');
     if (!previous || !next) return;
-    const index = select.selectedIndex;
+    const index = navigationIndex(select);
     previous.disabled = index <= 0;
-    next.disabled = index < 0 || index >= select.options.length - 1;
+    next.disabled = index < 0 || index >= navigationOptions(select).length - 1;
   }
 
-  async function refresh() {
+  function navigationOptions(select) {
+    return [...select.options].filter(option => {
+      if (!option.value.startsWith('pending:')) return true;
+      const number = Number(option.value.slice('pending:'.length));
+      return !entries[current.type].some(item => item.group === current.group && item.number === number && item.changed);
+    });
+  }
+
+  function navigationIndex(select) {
+    const options = navigationOptions(select);
+    if (preview?.item.changed) {
+      const index = options.findIndex(option =>
+        Number(option.dataset.positionNumber) === preview.item.number);
+      if (index >= 0) return index;
+    }
+    return options.indexOf(select.options[select.selectedIndex]);
+  }
+
+  function changedForOption(select, option) {
+    const number = generated.get(current.type)?.select === select
+      ? 1 : Number(option?.dataset.positionNumber);
+    return entries[current.type].find(item => item.group === current.group && item.number === number && item.changed);
+  }
+
+  async function refresh(showChanged = false) {
     const request = ++generation;
+    const selection = selectionVersion;
     try {
       const result = await loadPendingDirectory(course, file, released);
-      if (request !== generation) return;
+      if (request !== generation || !current) return;
       entries = result;
       status.hidden = true;
       if (preview && current) {
@@ -198,7 +269,14 @@ export function createPendingPreview({ course, file, content, controls, containe
           return;
         }
       }
-      renderChoices();
+      const select = renderChoices();
+      if (showChanged && !preview && selection === selectionVersion) {
+        const item = changedForOption(select, select.options[select.selectedIndex]);
+        if (item) {
+          start(item);
+          renderChoices();
+        }
+      }
     } catch (error) {
       if (request !== generation) return;
       status.textContent = `待配置棋局目录加载失败：${error.message}`;
@@ -211,10 +289,11 @@ export function createPendingPreview({ course, file, content, controls, containe
     if (navigation && current) {
       const select = selectorFor(current.type, current.container);
       const delta = navigation.id.endsWith('NextExercise') ? 1 : -1;
-      const option = select.options[select.selectedIndex + delta];
-      if (option && (preview || option.value.startsWith('pending:'))) {
+      const option = navigationOptions(select)[navigationIndex(select) + delta];
+      if (option && (preview || option.value.startsWith('pending:') || changedForOption(select, option))) {
         event.stopPropagation();
-        select.value = option.value;
+        const changed = changedForOption(select, option);
+        select.value = changed ? `pending:${changed.number}` : option.value;
         select.dispatchEvent(new Event('change', { bubbles: true }));
       }
       queueMicrotask(renderChoices);
@@ -227,14 +306,20 @@ export function createPendingPreview({ course, file, content, controls, containe
     restore();
     for (const { label } of generated.values()) label.hidden = true;
     current = { type, group: `${type}:${button.dataset.index}`, container: containers[type], button };
+    const showChanged = !keepPublished;
+    keepPublished = false;
     queueMicrotask(renderChoices);
-    refresh();
+    refresh(showChanged);
   }, true);
 
   content.addEventListener('change', event => {
     if (!current) return;
     const select = selectorFor(current.type, current.container);
     if (event.target !== select) return;
+    selectionVersion += 1;
+    const changed = !preview && !select.value.startsWith('pending:')
+      ? changedForOption(select, select.options[select.selectedIndex]) : null;
+    if (changed) select.value = `pending:${changed.number}`;
     if (select.value.startsWith('pending:')) {
       event.stopPropagation();
       const number = Number(select.value.slice('pending:'.length));
@@ -248,7 +333,10 @@ export function createPendingPreview({ course, file, content, controls, containe
     } else {
       const wasPreview = Boolean(preview);
       restore();
-      if (wasPreview && generated.get(current.type)?.select === select) current.button.click();
+      if (wasPreview && generated.get(current.type)?.select === select) {
+        keepPublished = true;
+        current.button.click();
+      }
       else queueMicrotask(renderChoices);
     }
   }, true);
@@ -265,17 +353,18 @@ export function createPendingPreview({ course, file, content, controls, containe
     show(preview.item, size);
   }, true);
 
-  window.addEventListener('focus', () => { if (!content.hidden && current) refresh(); });
+  window.addEventListener('focus', () => { if (!content.hidden && current) refresh(true); });
   if (typeof window.BroadcastChannel === 'function') {
     const channel = new window.BroadcastChannel('go-editor-bank-changes');
     channel.addEventListener('message', event => {
-      if (event.data?.course === course && current) refresh();
+      if (event.data?.course === course && current) refresh(true);
     });
   }
 
   return {
     get active() { return Boolean(preview); },
     leave() {
+      generation += 1;
       restore();
       current = null;
       for (const { label } of generated.values()) label.hidden = true;

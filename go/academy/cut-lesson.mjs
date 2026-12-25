@@ -21,7 +21,7 @@ const shapes = {
 const demos = [
   {
     label: '占住中间断点', shape: 'horizontal', steps: [
-      { focus: 'anchors', text: '两颗红圈黑棋还没有连成一串，中间有一个一手连接点。轮到白方。' },
+      { focus: 'anchors', text: '两颗绿圈黑棋还没有连成一串，中间有一个一手连接点。轮到白方。' },
       { focus: 'connections', text: '红圈空点是黑棋在这个局面下的一手连接点，白棋也要检查能否合法落在那里。' },
       { moves: [[0, 0]], focus: 'last', text: '白棋占住这个点后，两颗黑棋仍是两串，现在不能一手直接连成一串。' }
     ]
@@ -319,9 +319,9 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
 
   function practiceInstruction() {
     const item = practices[index];
-    if (item.kind === 'connect' || phase === 1) return '轮到黑方，请在剩余连接点落子，把红圈黑棋所在的两串连成一串。';
+    if (item.kind === 'connect' || phase === 1) return '轮到黑方，请在剩余连接点落子，把绿圈黑棋所在的两串连成一串。';
     if (item.kind === 'blockThenConnect') return '轮到白方，请先占住一个连接点；接下来再让黑方尝试连接。';
-    return '轮到白方，请合法占住断点，使红圈黑棋在当前局面下不能一手直接连接。';
+    return '轮到白方，请合法占住断点，使绿圈黑棋在当前局面下不能一手直接连接。';
   }
 
   function candidates() {

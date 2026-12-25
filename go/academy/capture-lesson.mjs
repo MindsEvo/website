@@ -275,7 +275,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     }
     const text = after
       ? `黑棋落在 ${coordinate(layout.move)}，占住最后一口气，提走了 ${layout.count} 颗白棋，简称气尽提子`
-      : `观察圈出的白棋${layout.count > 1 ? '串' : ''}：只剩 ${coordinate(layout.move)} 一口气。黑棋怎样提子？`;
+      : `观察圈出的白棋${layout.count > 1 ? '串' : ''}：只剩 ${coordinate(layout.move)} 一口气，任何一个只剩一口气的棋串， 就是被叫吃`;
     setFeedback(`${step + 1} / ${demoLength()}：${text}`);
     updateButtons();
     return text;
@@ -378,6 +378,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     choices.forEach((example, i) => {
       const option = document.createElement('option');
       option.value = String(i);
+      option.dataset.positionNumber = String(example.number ?? i + 1);
       option.textContent = libertyExerciseName(practices[index].label, i, 'L2', example.number);
       exampleSelect.append(option);
     });

@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import metadata from '../go/academy/ko-bank.mjs';
 import { createGame, getGroupInfo, playStone } from '../go/core.mjs';
+import { libertyPosition } from '../go/academy/liberties-schema.mjs';
+import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
+import { pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 
+const published = await loadStoredLibertiesBank(metadata, new URL('../go/academy/ko-bank.mjs', import.meta.url), value => value);
+const lessonBank = structuredClone(published);
 const bankParts = [
-  ...metadata.demos.flatMap(demo => demo.steps),
-  ...metadata.practices.flatMap(practice => practice.steps),
-  ...metadata.quizzes.flatMap(quiz => quiz.steps)
+  ...lessonBank.demos.flatMap(demo => demo.steps),
+  ...lessonBank.practices.flatMap(practice => practice.steps),
+  ...lessonBank.quizzes.flatMap(quiz => quiz.steps)
 ];
 for (const part of bankParts) {
   for (const size of [9, 13, 19]) {
@@ -78,10 +83,17 @@ let board;
 let feedback;
 const lesson = createKoLesson({
   setBoard: state => { board = state; },
-  setFeedback: (text, state) => { feedback = { text, state }; }
+  setFeedback: (text, state) => { feedback = { text, state }; },
+  lessonBank
 });
 const control = button => controls.listeners.click({ target: { closest: () => button } });
 const help = action => ids.koContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const advanceTimer = () => {
+  assert.equal(timers.size, 1);
+  const [id, callback] = [...timers.entries()][0];
+  timers.delete(id);
+  callback();
+};
 
 lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
@@ -185,6 +197,28 @@ for (const sizeButton of sizeButtons) {
       assert.equal(board.board[size - 3][size - 4], 'B');
       assert.equal(board.turn, 'B');
       assert.match(feedback.text, /黑方也不能立即回提/);
+      assert.equal(playStone(structuredClone(board.game), 2, 1), false);
+      assert.equal(actions.play.disabled, false);
+      assert.equal(actions.previous.disabled, true);
+      spoken.at(-1).onend();
+      advanceTimer();
+      assert.equal(board.board[size - 2][size - 3], 'B');
+      assert.equal(board.turn, 'W');
+      assert.equal(board.selected.has(`${size - 2},${size - 3}`), true);
+      assert.match(feedback.text, /没有合适的劫材.*争取别处的利益/);
+      spoken.at(-1).onend();
+      advanceTimer();
+      assert.equal(board.board[2][1], 'W');
+      assert.equal(board.turn, 'B');
+      assert.equal(board.selected.has('1,1'), true);
+      assert.equal(board.selected.has('2,1'), true);
+      assert.match(feedback.text, /粘劫.*这次劫争结束/);
+      assert.equal(actions.next.disabled, true);
+      spoken.at(-1).onend();
+      assert.equal(timers.size, 0);
+      control(actions.previous);
+      assert.equal(board.board[size - 2][size - 3], 'B');
+      assert.equal(board.board[2][1], null);
     }
   }
   control(actions.reset);
@@ -219,48 +253,108 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[1][1], 'W');
   assert.equal(board.board[2][1], null);
 
-  ids.koDemos.children[2].click();
-  const groupPoint = [size - 2, size - 3];
-  const threat = [size - 1, size - 3];
-  const save = [size - 3, size - 2];
-  assert.equal(getGroupInfo(board.board, ...groupPoint).liberties.length, 2);
-  assert.equal(board.selected.size, 3);
-  const responseLine = createGame(size, { board: board.board, turn: board.turn });
-  for (const move of [threat, save, [1, 1], [size - 1, 2], [size - 2, 3], [2, 1], [size - 4, size - 2]]) {
-    assert.equal(playStone(responseLine, ...move), true);
-  }
-  assert.deepEqual(getGroupInfo(responseLine.board, ...groupPoint).liberties, [{ row: size - 3, col: size - 1 }]);
-  control(actions.next);
-  assert.equal(board.board[threat[0]][threat[1]], 'W');
-  assert.deepEqual(getGroupInfo(board.board, ...groupPoint).liberties, [{ row: save[0], col: save[1] }]);
-  control(actions.next);
-  assert.equal(board.board[save[0]][save[1]], 'B');
-  assert.ok(getGroupInfo(board.board, ...groupPoint).liberties.length >= 2);
-  control(actions.next);
-  assert.equal(board.board[1][1], 'W');
-  assert.equal(board.board[2][1], null);
-  control(actions.next);
-  assert.equal(board.board[size - 1][2], 'B');
-  assert.deepEqual(getGroupInfo(board.board, size - 2, 1).liberties, [{ row: size - 2, col: 3 }]);
-  control(actions.next);
-  assert.equal(board.board[size - 2][3], 'W');
-  assert.ok(getGroupInfo(board.board, size - 2, 1).liberties.length >= 2);
-  control(actions.next);
-  assert.equal(board.board[1][1], null);
-  assert.equal(board.board[2][1], 'B');
-  control(actions.next);
-  assert.equal(board.board[size - 4][size - 2], 'W');
-  assert.deepEqual(getGroupInfo(board.board, ...groupPoint).liberties, [{ row: size - 3, col: size - 1 }]);
-  control(actions.next);
-  assert.equal(board.board[1][1], 'B');
-  assert.equal(board.board[2][1], 'B');
-  assert.equal(getGroupInfo(board.board, ...groupPoint).liberties.length, 1);
-  assert.equal(board.board[size - 2][size - 4], 'B');
-  assert.equal(board.game.captures.W, 1);
-  assert.match(spoken.at(-1).text, /白方不必马上提子/);
-  assert.equal(actions.next.disabled, true);
 }
+control(sizeButtons[0]);
+ids.koPractices.children[3].click();
+help('answer');
+assert.match(feedback.text, /参考答案：B8/);
+const originalSpeech = spoken.at(-1);
+speed.value = '5';
+speed.listeners.input();
+originalSpeech.onend();
+assert.equal(timers.size, 0);
+const interrupted = spoken.at(-1);
+assert.equal(interrupted.rate, 1);
+control(actions.reset);
+interrupted.onend();
+assert.equal(timers.size, 0);
+assert.equal(board.board[2][1], 'B');
+lesson.handlePoint(1, 1);
+spoken.at(-1).onerror();
+assert.match(feedback.text, /语音播放失败/);
+assert.equal(timers.size, 1);
+control(actions.reset);
+assert.equal(timers.size, 0);
+control(actions.voice);
+lesson.handlePoint(1, 1);
+assert.equal(timers.size, 1);
+control(actions.next);
+assert.equal(timers.size, 0);
+assert.equal(board.board[7][6], 'B');
+control(actions.play);
+assert.equal(timers.size, 1);
+ids.koPractices.children[0].click();
+assert.equal(timers.size, 0);
+control(actions.voice);
+
+const released = lesson.publishedPositions.find(item => item.group === 'demos:2' && item.number === 1);
+assert.ok(released);
+const workspace = structuredClone(published);
+workspace.demos[2].steps[0] = structuredClone(released.position);
+assert.equal(pendingDirectoryEntries(published, workspace, 'ko', lesson.publishedPositions).demos.length, 0);
+workspace.demos[2].steps[0].turn = 'W';
+assert.equal(pendingDirectoryEntries(published, workspace, 'ko', lesson.publishedPositions).demos.length, 1);
+
+ids.koDemos.children[2].click();
+assert.equal(board.size, 9);
+assert.deepEqual(board.board, libertyPosition(released.position, 9).board);
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+assert.equal(board.highlights.intersections.has('3,4'), true);
+assert.match(spoken.at(-1).text, /黑方.*E6/);
+control(sizeButtons[2]);
+assert.equal(board.size, 9);
+const game = createGame(9, { board: board.board, turn: 'B' });
+const moves = [[3, 4], [2, 4], [6, 6], [5, 7], [3, 4], [6, 2], [5, 1], [2, 4], [1, 6], [3, 4]];
+for (const [moveIndex, move] of moves.entries()) {
+  assert.equal(playStone(game, ...move), true);
+  control(actions.next);
+  assert.deepEqual(board.board, game.board);
+  assert.equal(board.turn, game.turn);
+  if ([1, 4, 7].includes(moveIndex)) {
+    const illegal = moveIndex === 4 ? [2, 4] : [3, 4];
+    assert.equal(playStone(structuredClone(board.game), ...illegal), false);
+    assert.equal(board.incorrect, illegal.join(','));
+    assert.equal(board.incorrectDescription, '禁止立即回提');
+  }
+  if (moveIndex === 2) {
+    assert.deepEqual(getGroupInfo(board.board, 6, 7).liberties, [{ row: 5, col: 7 }]);
+    assert.match(spoken.at(-1).text, /G3.*两颗白棋.*H4.*劫材/);
+  }
+  if (moveIndex === 3) assert.ok(getGroupInfo(board.board, 6, 7).liberties.length >= 2);
+  if (moveIndex === 5) {
+    assert.deepEqual(getGroupInfo(board.board, 6, 1).liberties, [{ row: 5, col: 1 }]);
+    assert.match(spoken.at(-1).text, /C3.*两颗黑棋.*B4.*劫材/);
+  }
+  if (moveIndex === 6) assert.ok(getGroupInfo(board.board, 6, 1).liberties.length >= 2);
+  if (moveIndex === 7) assert.match(spoken.at(-1).text, /E7 回提.*不能立即在 E6 回提/);
+  if (moveIndex === 8) {
+    assert.equal(board.board[1][6], 'B');
+    assert.equal(board.highlights.tigerIntersections.has('1,5'), true);
+    assert.equal(board.incorrect, null);
+    assert.match(spoken.at(-1).text, /G8.*虎口.*F8/);
+  }
+  if (moveIndex === 9) {
+    assert.equal(board.board[3][4], 'W');
+    assert.equal(board.board[2][4], 'W');
+    assert.equal(board.selected.has('2,4'), true);
+    assert.equal(board.selected.has('3,4'), true);
+    assert.equal(playStone(structuredClone(board.game), 3, 4), false);
+    assert.match(spoken.at(-1).text, /E6 粘上.*赢得了这次劫争/);
+  }
+}
+assert.equal(actions.next.disabled, true);
+control(actions.previous);
+assert.deepEqual(board.board, (() => {
+  const before = createGame(9, { board: libertyPosition(released.position, 9).board, turn: 'B' });
+  for (const move of moves.slice(0, -1)) assert.equal(playStone(before, ...move), true);
+  return before.board;
+})());
+control(actions.reset);
+assert.deepEqual(board.board, libertyPosition(released.position, 9).board);
 ids.koDemos.children[1].click();
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
+control(sizeButtons[1]);
+assert.equal(board.size, 13);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 lesson.leave();

@@ -385,6 +385,10 @@ document.getElementById('resetButton').addEventListener('click', () => {
 });
 
 function setMode(nextMode) {
+  if (editingPosition) {
+    if (!editorLocked) window.parent.postMessage({ type: 'go-editor-start-play', mode: nextMode }, window.location.origin);
+    return;
+  }
   if (nextMode === mode) return;
   if ((game.scoring || game.finished) && nextMode !== 'manual') {
     ruleNote.textContent = '请先完成数子或重新开始棋局，再切换 AI 模式。';
@@ -744,7 +748,8 @@ function render() {
     turnText.textContent = '编辑摆子';
     gameStatus.textContent = editorLocked ? '请先连接题库服务' : '单击摆子，双击删除';
     for (const control of [document.getElementById('resetButton'), undoButton, redoButton, passButton,
-      manualModeButton, humanAiModeButton, aiAiModeButton, komiSelect]) control.disabled = true;
+      komiSelect]) control.disabled = true;
+    for (const control of [manualModeButton, humanAiModeButton, aiAiModeButton]) control.disabled = editorLocked;
     boardSizeSelect.disabled = editorLocked;
   } else {
     document.getElementById('resetButton').disabled = recordPlaybackActive;
@@ -1057,11 +1062,19 @@ if (embedded) {
         mode = 'manual';
         importNotice.hidden = true;
         importTurnControl.hidden = true;
-        ruleNote.textContent = '摆子用于编辑题目；切换到对弈验证后可使用对弈控制面板。';
+        ruleNote.textContent = '摆子用于编辑题目；可直接选择对弈模式开始对弈。';
         render();
       } catch (error) {
         window.parent.postMessage({ type: 'go-play-position-error', message: error.message }, window.location.origin);
       }
+    } else if (editorEmbedded && event.data?.type === 'go-editor-request-snapshot' && embeddedActive && !editingPosition) {
+      stopRecordPlayback();
+      cancelAiWork();
+      audio.stop();
+      aiAutoplay = false;
+      humanAiPaused = true;
+      render();
+      window.parent.postMessage({ type: 'go-editor-snapshot', game, komi }, window.location.origin);
     } else if (editorEmbedded && event.data?.type === 'go-editor-request-record' && embeddedActive && !editingPosition) {
       const initial = game.history[0] || game;
       window.parent.postMessage({
@@ -1116,7 +1129,8 @@ if (embedded) {
       if (editorEmbedded) document.body.classList.remove('go-editor-editing');
       game = prepared;
       if (editorEmbedded) {
-        bankInitialPosition = { board: structuredClone(position.board), turn: position.turn, label: '当前题目' };
+        const initial = position.history[0] || position;
+        bankInitialPosition = { board: structuredClone(initial.board), turn: initial.turn, label: '当前题目' };
         bankRecord = event.data.record || null;
         bankMaterials.hidden = true;
       }
@@ -1141,7 +1155,7 @@ if (embedded) {
       importNotice.hidden = false;
       importTurnControl.hidden = false;
       importNotice.textContent = [
-        editorEmbedded ? '已载入编辑局面；点击“编辑摆子”返回原题目。' : '已载入教学局面；选择课程或教学内容可返回。',
+        editorEmbedded ? '已载入编辑局面；点击“编辑摆子”保留当前局面。' : '已载入教学局面；选择课程或教学内容可返回。',
         resumed ? '原局面处于数子或终局，已恢复为可落子状态。' : '',
         historyUnknown ? '示意局面仅包含示例内棋谱，之前的劫争无法判断；可选择行棋方。' : '',
         invalid ? '示意图含无气棋串，并非合法实战局面，AI 结果可能不可靠。' : ''

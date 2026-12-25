@@ -649,6 +649,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       labels.forEach((label, choice) => {
         const option = document.createElement('option');
         option.value = String(choice);
+        option.dataset.positionNumber = String(index === 2 ? 2 - choice : choice + 1);
         option.textContent = label;
         demoSelect.append(option);
       });
@@ -662,6 +663,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       choices.forEach((practiceIndex, choiceIndex) => {
         const option = document.createElement('option');
         option.value = String(choiceIndex);
+        option.dataset.positionNumber = String(choiceIndex + 1);
         const label = practiceIndex >= compositeIndex ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label;
         option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`;
         exampleSelect.append(option);

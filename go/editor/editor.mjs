@@ -3,7 +3,7 @@ import { libertyAnchor, libertyPosition, validateLibertiesBank } from '../academ
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 import { courses as courseGroups, loadCourseDirectory } from '../play/bank-directory.mjs';
 import { libertyExerciseName } from '../academy/liberties-directory.mjs?v=tiger-04-1';
-import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=capture-name-1';
+import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=score-directory-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
@@ -17,6 +17,7 @@ const courses = {
   capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank },
   suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank, version: 'tiger-04-1' },
   ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank },
+  score: { title: '数子与胜负', file: 'score-bank.mjs', validate: bank => validateEditorBank(bank, 'score') },
   life: { title: '双眼与经典眼形', group: 'shape-basics.html', file: 'life-bank.mjs', validate: validateLibertiesBank }
 };
 const courseGroupFor = id => courses[id].group || 'basic-rules.html';
@@ -45,6 +46,9 @@ let playAfterLoad = false;
 let moveNumbersVisible = false;
 let latestGameMoves = { size: null, moves: [] };
 let savedPartIndexes = new WeakMap();
+let editingSnapshots = new Map();
+let editRequest = false;
+let editTimer = null;
 const directoryLists = new Map();
 const directoryBanks = new Map();
 const groupLessons = new Map();
@@ -59,7 +63,28 @@ document.getElementById('showHelp').addEventListener('click', () => document.get
 const currentEntry = () => bank[kind][entryIndex];
 const parts = () => currentEntry().steps || currentEntry().examples || [currentEntry()];
 const currentPart = () => parts()[partIndex];
-const dirty = () => bank && JSON.stringify(bank) !== saved;
+const dirty = () => {
+  if (!bank) return false;
+  if (playing && latestGameMoves.size === size && latestGameMoves.moves.length) return true;
+  if (JSON.stringify(bank) !== saved) return true;
+  const baseline = JSON.parse(saved);
+  for (const [part, snapshots] of editingSnapshots) {
+    const old = savedPartFor(part, baseline);
+    for (const [boardSize, snapshot] of snapshots) {
+      const record = recordWithoutExplanation({ turn: snapshot.initial.turn, komi: snapshot.komi, moves: snapshot.game.moves });
+      if (!snapshot.savedCopy
+        || JSON.stringify(recordWithoutExplanation(old?.records?.[boardSize])) !== JSON.stringify(record)) return true;
+    }
+  }
+  return false;
+};
+const currentSnapshot = () => bank ? editingSnapshots.get(currentPart())?.get(size) : undefined;
+
+function positionFromBoard(part, board) {
+  const { row, col } = libertyPosition(part, size);
+  return board.flatMap((line, r) => line.flatMap((stone, c) =>
+    stone ? [[r - row, c - col, stone]] : []));
+}
 
 function bankParts(value) {
   return [
@@ -93,8 +118,13 @@ function explanationOf(part, boardSize) {
 
 function recordWithoutExplanation(record) {
   if (!record) return null;
-  const { explanation, ...moves } = record;
-  return moves;
+  const { explanation, ...data } = record;
+  if (Array.isArray(data.moves)) {
+    data.moves = data.moves.map(move => move.pass
+      ? { color: move.color, pass: true }
+      : { color: move.color, row: move.row, col: move.col, pass: false });
+  }
+  return data;
 }
 
 function savedPartFor(part, baseline) {
@@ -201,25 +231,35 @@ function returnToEditing() {
   playing = false;
   el.editMode.setAttribute('aria-pressed', 'true');
   el.playMode.setAttribute('aria-pressed', 'false');
-  renderBoard();
   setBusy(false);
 }
 
-function enterPlayMode() {
+function enterPlayMode(nextMode = 'manual') {
   if (!frameReady || !bank || busy || playing) return;
   playAfterLoad = false;
-  const { board } = libertyPosition(currentPart(), size);
-  const record = currentPart().records?.[size];
+  const snapshot = currentSnapshot();
+  const record = snapshot ? null : currentPart().records?.[size];
+  const startFresh = snapshot && (snapshot.edited || snapshot.game.scoring || snapshot.game.finished);
+  if (startFresh && snapshot.game.moves.length
+    && JSON.stringify(recordWithoutExplanation(currentPart().records?.[size]))
+      !== JSON.stringify(recordWithoutExplanation({ turn: snapshot.initial.turn, komi: snapshot.komi, moves: snapshot.game.moves }))) {
+    status('请先记录原对局棋谱，再从修改后的局面开始新对弈。', true);
+    return;
+  }
+  const board = snapshot?.board || libertyPosition(currentPart(), size).board;
   const settings = loadGoSettings();
+  const game = snapshot && !startFresh ? structuredClone(snapshot.game)
+    : createGame(size, { board, turn: snapshot?.game.turn || currentPart().turn || currentEntry().turn || 'B' });
+  latestGameMoves = { size, moves: structuredClone(game.moves) };
   playing = true;
   el.editMode.setAttribute('aria-pressed', 'false');
   el.playMode.setAttribute('aria-pressed', 'true');
   setBusy(false);
-  el.boardStatus.textContent = '正在对弈；返回“编辑摆子”可修改题目起始局面。完成后可记录棋谱。';
-  send({ type: 'go-play-position', game: createGame(size, {
-    board, turn: record?.turn || currentPart().turn || currentEntry().turn || 'B'
-  }),
-  komi: record?.komi ?? (settings.size === size ? settings.komi : defaultKomi(size)), mode: 'manual', record });
+  el.boardStatus.textContent = '正在对弈；点击“编辑摆子”可保留并编辑当前局面。完成后可记录棋谱。';
+  if (record) game.turn = record.turn;
+  send({ type: 'go-play-position', game,
+    komi: snapshot?.komi ?? record?.komi ?? (settings.size === size ? settings.komi : defaultKomi(size)),
+    mode: nextMode, record });
 }
 
 function status(message, error = false) {
@@ -230,7 +270,7 @@ function status(message, error = false) {
 function setBusy(value) {
   busy = value;
   controls.forEach(control => { control.disabled = value || !bank || (playing
-    && ![el.editMode, el.captureRecord, el.moveNumbersButton, el.save, el.explanation, el.saveRecord, el.saveExplanation].includes(control)); });
+    && ![el.editMode, el.addEntry, el.captureRecord, el.moveNumbersButton, el.save, el.explanation, el.saveRecord, el.saveExplanation].includes(control)); });
   el.reload.disabled = value || playing;
   el.playMode.disabled = value || !bank || !frameReady || playing;
   el.clearBoard.disabled = value || !bank || !frameReady || playing;
@@ -307,9 +347,13 @@ function renderBoard() {
     send({ type: 'go-editor-position', game: createGame(size), target: null, locked: true });
     return;
   }
-  const { board } = libertyPosition(currentPart(), size);
+  const board = currentSnapshot()?.board || libertyPosition(currentPart(), size).board;
   send({ type: 'go-editor-position', game: createGame(size, { board }), target: null, locked: busy });
   renderRecord();
+  if (currentSnapshot()) {
+    el.boardStatus.textContent = '保留当前对局局面；可继续摆子，保存终局请使用“另存为新棋局”。原题棋谱不变。';
+    return;
+  }
   if (course === 'board') {
     el.boardStatus.textContent = '当前尺寸可独立摆子；请检查步骤解说、标记和练习答案是否仍与局面一致。';
     return;
@@ -319,7 +363,7 @@ function renderBoard() {
 
 function renderRecord() {
   const record = currentPart().records?.[size];
-  el.captureRecord.disabled = busy || !frameReady || !playing;
+  el.captureRecord.disabled = busy || !frameReady || (!playing && !currentSnapshot()?.game.moves.length);
   el.deleteRecord.disabled = busy || playing || !record;
   el.recordStatus.dataset.error = 'false';
   el.recordStatus.textContent = record
@@ -380,6 +424,16 @@ function discardRecordForPositionChange() {
 
 function place(row, col, targetRow, targetCol, stoneColor) {
   if (busy || playing || !bank) return;
+  const snapshot = currentSnapshot();
+  if (snapshot) {
+    if (snapshot.board[row][col] === stoneColor) return;
+    snapshot.board[row][col] = stoneColor;
+    snapshot.edited = true;
+    snapshot.savedCopy = false;
+    status('当前对局局面已修改；请另存为新棋局，原题及棋谱不变。');
+    renderBoard();
+    return;
+  }
   const dr = row - targetRow;
   const dc = col - targetCol;
   const candidate = structuredClone(currentPart());
@@ -426,8 +480,8 @@ async function request(options, courseId = course) {
   } catch {
     throw new Error(`本地服务返回了无效响应（HTTP ${response.status}），请刷新题库核对。`);
   }
-  if (response.status === 400 && courseId === 'life' && result.error === '不支持的围棋题库类型。') {
-    throw new ServiceVersionError('本地服务尚未支持双眼题库，请重启本地服务后保存');
+  if (response.status === 400 && ['life', 'score'].includes(courseId) && result.error === '不支持的围棋题库类型。') {
+    throw new ServiceVersionError(`本地服务尚未支持${courseId === 'life' ? '双眼' : '数子'}题库，请重启本地服务后保存`);
   }
   if (!response.ok || !result.ok) throw new Error(result.error || `本地服务错误（HTTP ${response.status}）。`);
   if (result.workspace !== true) throw new ServiceVersionError('本地服务尚未支持独立编辑题库，请重启本地服务后保存');
@@ -462,6 +516,7 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
       if (bank && courseId !== course) directoryBanks.set(course, JSON.parse(saved));
       course = courseId;
       bank = loaded;
+      editingSnapshots = new Map();
       directoryBanks.set(course, bank);
       saved = JSON.stringify(bank);
       rememberSavedParts();
@@ -485,6 +540,7 @@ el.courseGroup.addEventListener('change', async () => {
 });
 el.courseLesson.addEventListener('change', async () => {
   await load(el.courseLesson.value);
+  el.courseLesson.value = course;
 });
 el.entry.addEventListener('change', () => { entryIndex = Number(el.entry.value); partIndex = 0; renderForm(); });
 el.part.addEventListener('change', () => { partIndex = Number(el.part.value); renderForm(); });
@@ -517,6 +573,10 @@ el.deleteRecord.addEventListener('click', () => {
 });
 el.captureRecord.addEventListener('click', () => {
   if (playing && !busy) send({ type: 'go-editor-request-record' });
+  else if (!busy && currentSnapshot()) {
+    const snapshot = currentSnapshot();
+    recordGame({ initial: snapshot.initial, moves: snapshot.game.moves, komi: snapshot.komi, recordSize: size });
+  }
 });
 el.moveNumbersButton.addEventListener('click', () => {
   setMoveNumbersControl(!moveNumbersVisible);
@@ -534,8 +594,7 @@ function currentDirectoryItem() {
   return { items, item };
 }
 
-el.addEntry.addEventListener('click', () => {
-  if (busy || playing || !bank) return;
+function openCopyDialog() {
   const { items, item } = currentDirectoryItem();
   if (!item) {
     status('当前棋局不在题库目录中，无法另存。', true);
@@ -546,9 +605,18 @@ el.addEntry.addEventListener('click', () => {
   el.copyNumber.value = String(Math.max(...numbers) + 1);
   el.copyError.textContent = '';
   el.copyDialog.showModal();
+}
+
+el.addEntry.addEventListener('click', () => {
+  if (busy || !bank) return;
+  if (playing) {
+    requestEditing('copy');
+    return;
+  }
+  openCopyDialog();
 });
 el.cancelCopy.addEventListener('click', () => el.copyDialog.close());
-el.copyForm.addEventListener('submit', event => {
+el.copyForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (busy || playing || !bank) return;
   const baseline = JSON.parse(saved);
@@ -577,11 +645,24 @@ el.copyForm.addEventListener('submit', event => {
     return;
   }
   const position = copyEditorPosition(currentPart());
+  const snapshot = currentSnapshot();
+  if (snapshot) {
+    position.positions = { ...position.positions, [size]: positionFromBoard(currentPart(), snapshot.board) };
+    position.turn = snapshot.game.turn;
+    snapshot.copyPart = position;
+    snapshot.copiedBoard = structuredClone(snapshot.board);
+    const savedBoard = libertyPosition(originalParts[partIndex], size).board;
+    if (JSON.stringify(libertyPosition(currentPart(), size).board) !== JSON.stringify(savedBoard)) {
+      currentPart().positions = { ...currentPart().positions, [size]: positionFromBoard(currentPart(), savedBoard) };
+    }
+  }
   if (position.turn === undefined && currentEntry().turn !== undefined) position.turn = currentEntry().turn;
-  const restored = structuredClone(original);
-  const restoredParts = restored.steps || restored.examples || [restored];
-  restoredParts.forEach((part, index) => savedPartIndexes.set(part, oldIndexes[index]));
-  bank[kind][entryIndex] = restored;
+  if (!snapshot) {
+    const restored = structuredClone(original);
+    const restoredParts = restored.steps || restored.examples || [restored];
+    restoredParts.forEach((part, index) => savedPartIndexes.set(part, oldIndexes[index]));
+    bank[kind][entryIndex] = restored;
+  }
   bank[kind].push({
     label: `${item.groupLabel}-${String(number).padStart(2, '0')}`,
     editorGroup: item.group, editorGroupLabel: item.groupLabel, editorNumber: number, steps: [position]
@@ -590,7 +671,7 @@ el.copyForm.addEventListener('submit', event => {
   partIndex = 0;
   el.copyDialog.close();
   renderForm();
-  status('已创建新棋局草稿；请点击“保存到题库”。');
+  await saveSection('board');
 });
 palette.forEach(button => button.addEventListener('click', () => {
   color = button.dataset.color;
@@ -598,6 +679,7 @@ palette.forEach(button => button.addEventListener('click', () => {
 }));
 el.deleteEntry.addEventListener('click', () => {
   if (!currentEntry().editorGroup || !window.confirm(`删除“${currentEntry().label}”及其棋谱和解说？保存后才会生效。`)) return;
+  for (const part of parts()) editingSnapshots.delete(part);
   bank[kind].splice(entryIndex, 1);
   entryIndex = Math.min(entryIndex, bank[kind].length - 1);
   partIndex = 0;
@@ -666,10 +748,23 @@ async function saveSection(section) {
       const merged = structuredClone(result);
       const updated = bankParts(merged);
       if (updated.length !== drafts.length) throw new Error('保存响应的棋局数量不匹配，请重新载入核对。');
+      const snapshots = new Map();
+      for (const sizeSnapshots of editingSnapshots.values()) {
+        for (const [boardSize, snapshot] of sizeSnapshots) {
+          if (snapshot.copyPart && drafts.includes(snapshot.copyPart)) {
+            snapshot.savedCopy = JSON.stringify(snapshot.board) === JSON.stringify(snapshot.copiedBoard)
+              && JSON.stringify(libertyPosition(snapshot.copyPart, boardSize).board) === JSON.stringify(snapshot.copiedBoard);
+            delete snapshot.copyPart;
+            delete snapshot.copiedBoard;
+          }
+        }
+      }
       updated.forEach((part, index) => {
         copyField(part, drafts[index], 'records');
         copyField(part, drafts[index], 'explanations');
+        if (editingSnapshots.has(drafts[index])) snapshots.set(part, editingSnapshots.get(drafts[index]));
       });
+      editingSnapshots = snapshots;
       bank = merged;
       rememberSavedParts();
     } else {
@@ -697,12 +792,31 @@ el.save.addEventListener('click', () => saveSection('board'));
 el.saveRecord.addEventListener('click', () => saveSection('record'));
 el.saveExplanation.addEventListener('click', () => saveSection('explanation'));
 el.reload.addEventListener('click', () => load());
-el.editMode.addEventListener('click', () => {
+function requestEditing(purpose) {
   playAfterLoad = false;
-  if (playing) returnToEditing();
-});
+  if (!playing || busy || editRequest) return;
+  editRequest = purpose;
+  setBusy(true);
+  editTimer = window.setTimeout(() => {
+    if (!editRequest) return;
+    editRequest = false;
+    setBusy(false);
+    status('无法读取当前对局，棋盘未切换；请重试。', true);
+  }, 5000);
+  send({ type: 'go-editor-request-snapshot' });
+}
+el.editMode.addEventListener('click', () => requestEditing('edit'));
 el.clearBoard.addEventListener('click', () => {
   if (busy || playing || !bank || !frameReady) return;
+  const snapshot = currentSnapshot();
+  if (snapshot) {
+    snapshot.board = snapshot.board.map(row => row.map(() => null));
+    snapshot.edited = true;
+    snapshot.savedCopy = false;
+    status(`已清空 ${size} 路临时棋盘；原题及棋谱不变。`);
+    renderBoard();
+    return;
+  }
   const { board } = libertyPosition(currentPart(), size);
   if (!board.some(row => row.some(Boolean)) || !discardRecordForPositionChange()) return;
   currentPart().positions = { ...currentPart().positions, [size]: [] };
@@ -710,16 +824,81 @@ el.clearBoard.addEventListener('click', () => {
   renderBoard();
   updateActions();
 });
-el.playMode.addEventListener('click', enterPlayMode);
+el.playMode.addEventListener('click', () => enterPlayMode());
+function recordGame({ initial, moves, komi, recordSize }) {
+  const movesToRecord = Array.isArray(moves) && moves.length
+    ? moves : latestGameMoves.size === size ? latestGameMoves.moves : moves;
+  const { board } = libertyPosition(currentPart(), size);
+  if (recordSize !== size || !initial || JSON.stringify(initial.board) !== JSON.stringify(board)
+    || initial.previousPositionKey || initial.moves?.length || initial.captures?.B || initial.captures?.W) {
+    setRecordStatus('当前对弈的起始局面与题目不一致，请返回编辑并重新开始验证。', true);
+    return;
+  }
+  if (!Array.isArray(movesToRecord) || !movesToRecord.length) {
+    setRecordStatus('尚无落子记录，请先完成至少一手。', true);
+    return;
+  }
+  if (currentPart().records?.[size] && !window.confirm(`替换已有的 ${size} 路棋谱？`)) return;
+  const candidate = structuredClone(bank);
+  const candidateEntry = candidate[kind][entryIndex];
+  const candidatePart = candidateEntry.steps ? candidateEntry.steps[partIndex]
+    : (candidateEntry.examples || [candidateEntry])[partIndex];
+  candidatePart.records = { ...candidatePart.records, [size]: {
+    turn: initial.turn, komi, moves: movesToRecord,
+    explanation: currentPart().explanations?.[size] ?? currentPart().records?.[size]?.explanation ?? ''
+  } };
+  try {
+    validateEditorBank(candidate, course);
+  } catch (error) {
+    setRecordStatus(`无法记录棋谱：${error.message}`, true);
+    return;
+  }
+  candidatePart.records[size].moves = recordWithoutExplanation(candidatePart.records[size]).moves;
+  currentPart().records = candidatePart.records;
+  if (playing && !currentSnapshot()) send({ type: 'go-editor-set-record', record: candidatePart.records[size] });
+  renderRecord();
+  updateActions();
+  setRecordStatus('棋谱已记录到草稿；点击“保存棋谱”后生效。');
+}
+
 window.addEventListener('message', event => {
   if (event.origin !== window.location.origin || event.source !== el.playFrame.contentWindow) return;
   if (event.data?.type === 'go-play-ready') {
     frameReady = true;
     window.clearTimeout(frameTimer);
     setBusy(busy);
+  } else if (event.data?.type === 'go-editor-snapshot' && editRequest && playing && bank) {
+    window.clearTimeout(editTimer);
+    const purpose = editRequest;
+    editRequest = false;
+    const { game, komi } = event.data;
+    try {
+      if (!game || game.size !== size || !Array.isArray(game.moves) || !Array.isArray(game.history)
+        || !Number.isFinite(komi)) throw new Error('对局状态无效。');
+      createGame(size, { board: game.board, turn: game.turn });
+      if (game.moves.length) {
+        const snapshots = editingSnapshots.get(currentPart()) || new Map();
+        snapshots.set(size, { board: structuredClone(game.board), game: structuredClone(game),
+          initial: structuredClone(game.history[0] || game), komi, edited: false });
+        editingSnapshots.set(currentPart(), snapshots);
+      }
+      returnToEditing();
+      if (purpose === 'copy') openCopyDialog();
+    } catch (error) {
+      setBusy(false);
+      status(`无法保留当前对局：${error.message}`, true);
+    }
+  } else if (event.data?.type === 'go-editor-start-play' && !playing && !busy
+    && ['manual', 'human-ai', 'ai-ai'].includes(event.data.mode)) {
+    enterPlayMode(event.data.mode);
   } else if (event.data?.type === 'go-play-height' && Number.isFinite(event.data.height)) {
     el.playFrame.style.height = `${Math.max(200, event.data.height)}px`;
   } else if (event.data?.type === 'go-editor-moves' && event.data.size === size && Array.isArray(event.data.moves)) {
+    if (!playing && currentSnapshot()) {
+      renderMoveList(currentSnapshot().game.moves, size);
+      setMoveNumbersControl(Boolean(event.data.showMoveNumbers));
+      return;
+    }
     latestGameMoves = { size, moves: event.data.moves.map(move => ({ ...move })) };
     const loadedRecord = !event.data.moves.length && Array.isArray(event.data.recordMoves) && event.data.recordMoves.length;
     renderMoveList(loadedRecord ? event.data.recordMoves : event.data.moves, size, Boolean(loadedRecord));
@@ -738,39 +917,7 @@ window.addEventListener('message', event => {
     const { row, col } = libertyPosition(currentPart(), size);
     place(event.data.row, event.data.col, row, col, event.data.type === 'go-editor-remove' ? null : color);
   } else if (event.data?.type === 'go-editor-record' && playing && bank && !busy) {
-    const { initial, moves, komi, recordSize } = event.data;
-    const movesToRecord = Array.isArray(moves) && moves.length
-      ? moves : latestGameMoves.size === size ? latestGameMoves.moves : moves;
-    const { board } = libertyPosition(currentPart(), size);
-    if (recordSize !== size || !initial || JSON.stringify(initial.board) !== JSON.stringify(board)
-      || initial.previousPositionKey || initial.moves?.length || initial.captures?.B || initial.captures?.W) {
-      setRecordStatus('当前对弈的起始局面与题目不一致，请返回编辑并重新开始验证。', true);
-      return;
-    }
-    if (!Array.isArray(movesToRecord) || !movesToRecord.length) {
-      setRecordStatus('尚无落子记录，请先完成至少一手。', true);
-      return;
-    }
-    if (currentPart().records?.[size] && !window.confirm(`替换已有的 ${size} 路棋谱？`)) return;
-    const candidate = structuredClone(bank);
-    const candidateEntry = candidate[kind][entryIndex];
-    const candidatePart = candidateEntry.steps ? candidateEntry.steps[partIndex]
-      : (candidateEntry.examples || [candidateEntry])[partIndex];
-    candidatePart.records = { ...candidatePart.records, [size]: {
-      turn: initial.turn, komi, moves: movesToRecord,
-      explanation: currentPart().explanations?.[size] ?? currentPart().records?.[size]?.explanation ?? ''
-    } };
-    try {
-      validateEditorBank(candidate, course);
-    } catch (error) {
-      setRecordStatus(`无法记录棋谱：${error.message}`, true);
-      return;
-    }
-    currentPart().records = candidatePart.records;
-    send({ type: 'go-editor-set-record', record: candidatePart.records[size] });
-    renderRecord();
-    updateActions();
-    setRecordStatus('棋谱已记录到草稿；点击“保存棋谱”后生效。');
+    recordGame(event.data);
   } else if (event.data?.type === 'go-play-position-error') {
     returnToEditing();
     status(`无法载入棋盘：${event.data.message}`, true);

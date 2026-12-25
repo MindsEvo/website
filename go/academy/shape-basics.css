@@ -1,6 +1,5 @@
 .shape-shell .shape-layout { grid-template-columns: minmax(158px, 185px) minmax(360px, 1fr) minmax(260px, 315px); }
 .shape-turn-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
-#shapeBoard .intersection.group-selected .stone { box-shadow: 0 0 0 3px rgba(0, 136, 112, .35); }
 #shapeBoard .shape-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ""; pointer-events: none; }
 #shapeBoard .intersection.dead-selected .stone { opacity: .38; }
 #patternContent { margin-top: 24px; padding-top: 18px; border-top: 1px solid #d5e1df; }

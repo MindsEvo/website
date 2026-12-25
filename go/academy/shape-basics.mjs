@@ -1,13 +1,13 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createStringsLesson } from './strings-lesson.mjs';
-import { createConnectionLesson } from './connection-lesson.mjs';
-import { createCutLesson } from './cut-lesson.mjs?v=cut-capture-branch-2';
-import { createEyeLesson } from './eye-lesson.mjs?v=direct-narration-1';
+import { createStringsLesson } from './strings-lesson.mjs?v=stone-focus-1';
+import { createConnectionLesson } from './connection-lesson.mjs?v=stone-focus-1';
+import { createCutLesson } from './cut-lesson.mjs?v=stone-focus-1';
+import { createEyeLesson } from './eye-lesson.mjs?v=stone-focus-1';
 import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=knife-five-vital-1';
 import lifeMetadata from './life-bank.mjs';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs';
+import { createPendingPreview } from './pending-directory.mjs?v=edited-preview-1';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -128,12 +128,6 @@ const connectionParts = {
   pattern: { lesson: patternLesson, content: document.getElementById('patternContent'), controls: document.getElementById('patternControls') }
 };
 let activeConnectionPart = 'connection';
-
-for (const list of document.querySelectorAll('.lesson-content .liberty-buttons:not(.liberty-help)')) {
-  [...list.querySelectorAll('[data-mode]')].forEach((button, index) => {
-    button.textContent = `${String(index + 1).padStart(2, '0')}. ${button.textContent}`;
-  });
-}
 
 document.getElementById('connectionCourse').addEventListener('click', event => {
   const button = event.target.closest('button[data-mode], button[data-action]');

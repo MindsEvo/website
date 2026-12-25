@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import metadata from '../go/academy/liberties-bank.mjs';
+import scoreBank from '../go/academy/score-bank.mjs';
 import { libertyPosition, validateLibertiesBank } from '../go/academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank, unpackLibertiesBank } from '../go/academy/liberties-storage.mjs';
 
@@ -16,6 +17,7 @@ const express = createRequire(new URL('../server/package.json', import.meta.url)
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
 const directory = await mkdtemp(path.join(tmpdir(), 'mindsevo-go-editor-'));
 const file = path.join(directory, 'bank.mjs');
+const scoreFile = path.join(directory, 'score-bank.mjs');
 try {
   await writeFile(file, `export default ${JSON.stringify(bank)};\n`);
   const service = createService(file);
@@ -199,8 +201,41 @@ try {
   } finally {
     await new Promise((resolve, reject) => legacyServer.close(error => error ? reject(error) : resolve()));
   }
+
+  await writeFile(scoreFile, `export default ${JSON.stringify(scoreBank)};\n`);
+  const scoreApp = express();
+  scoreApp.use(express.json());
+  scoreApp.use('/api/v1/go/bank', createGoLibertiesBankRouter(scoreFile, 'score'));
+  scoreApp.use('/api/v1/go/default-bank', createGoLibertiesBankRouter());
+  const scoreServer = await new Promise(resolve => {
+    const listener = scoreApp.listen(0, '127.0.0.1', () => resolve(listener));
+  });
+  try {
+    const url = `http://127.0.0.1:${scoreServer.address().port}/api/v1/go/bank/workspace?course=score`;
+    const defaultUrl = `http://127.0.0.1:${scoreServer.address().port}/api/v1/go/default-bank?course=score`;
+    assert.equal((await (await fetch(defaultUrl)).json()).bank.demos[0].label, '人工手动数子');
+    const loaded = await (await fetch(url)).json();
+    assert.equal(loaded.bank.demos[0].steps[0].positionRef, scoreBank.demos[0].steps[0].positionRef);
+    loaded.bank.demos[0].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '',
+      moves: [{ color: 'B', row: 0, col: 0, pass: false }, { color: 'W', pass: true }, { color: 'B', pass: true }] } };
+    const response = await fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(loaded.bank) });
+    assert.equal(response.status, 200);
+    const reloaded = (await (await fetch(url)).json()).bank;
+    assert.deepEqual(reloaded.demos[0].steps[0].records[9], loaded.bank.demos[0].steps[0].records[9]);
+    assert.equal(libertyPosition(reloaded.demos[0].steps[0], 9).board.flat().filter(Boolean).length, 0);
+    reloaded.demos[0].steps[0].records[9].moves[0].row = 9;
+    const invalid = await fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(reloaded) });
+    assert.equal(invalid.status, 400);
+    assert.equal((await (await fetch(url)).json()).bank.demos[0].steps[0].records[9].moves[0].row, 0);
+  } finally {
+    await new Promise((resolve, reject) => scoreServer.close(error => error ? reject(error) : resolve()));
+  }
 } finally {
   await unlink(file);
+  await unlink(scoreFile).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  await unlink(path.join(directory, 'editor-score-bank.mjs')).catch(error => { if (error.code !== 'ENOENT') throw error; });
   await unlink(path.join(directory, 'editor-bank.mjs')).catch(error => { if (error.code !== 'ENOENT') throw error; });
   for (const name of await readdir(directory)) {
     if (/^(liberties-positions-[0-9a-f-]{36}|go-position-[0-9a-f]{64})\.sgf$/.test(name)) await unlink(path.join(directory, name));

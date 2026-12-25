@@ -1,5 +1,32 @@
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
+const topicListSelector = '.liberty-section .liberty-buttons:not(.liberty-help)';
+const lessonContent = document.querySelector('.lesson-content');
+const topicNumbers = new WeakMap();
+function numberTopicButtons(list) {
+  const buttons = list.querySelectorAll(':scope > button[data-mode]');
+  if (!buttons.length) return;
+  list.classList.add('lesson-topic-list');
+  buttons.forEach((button, index) => {
+    const number = String(index + 1).padStart(2, '0');
+    const previous = topicNumbers.get(button) || number;
+    const label = button.textContent.replace(new RegExp(`^(?:${previous}|${number})\\.?\\s+`), '');
+    const text = `${number}. ${label}`;
+    topicNumbers.set(button, number);
+    if (button.textContent !== text) button.textContent = text;
+  });
+}
+lessonContent.querySelectorAll(topicListSelector).forEach(numberTopicButtons);
+new MutationObserver(records => {
+  const lists = new Set();
+  for (const record of records) {
+    const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+    const list = target.closest(topicListSelector);
+    if (list) lists.add(list);
+  }
+  lists.forEach(numberTopicButtons);
+}).observe(lessonContent, { childList: true, characterData: true, subtree: true });
+
 const panel = document.querySelector('.lesson-board-panel');
 const layout = panel.closest('.rules-layout');
 const board = panel.querySelector('.go-board');

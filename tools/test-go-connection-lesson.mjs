@@ -100,7 +100,7 @@ assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 demo(0);
-assert.match(spoken.at(-1).text, /两串/);
+assert.match(spoken.at(-1).text, /绿圈黑棋.*两串/);
 speed.value = '10';
 speed.listeners.input();
 assert.equal(spoken.at(-1).rate, 1.6);

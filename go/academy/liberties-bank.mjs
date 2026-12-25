@@ -68,7 +68,7 @@ export default {
         },
         {
           "highlight": true,
-          "text": "另一颗黑棋上下左右相连，它们组成一串，整串共同拥有六口气。",
+          "text": "另一颗黑棋相连，它们组成一串，整串共同拥有六口气。",
           "positionRef": "p-188b82d4-7c2f-44e8-8e9b-f73331a1fe66",
           "sgfFiles": {
             "9": "go-position-eaf8976801903f2a752f50269a5cacd5d9917c2e6210e6b8a691f1a05c816ced.sgf",

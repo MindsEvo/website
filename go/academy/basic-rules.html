@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
-  <link rel="stylesheet" href="../play/play.css" />
-  <link rel="stylesheet" href="./basic-rules.css?v=suicide-practice-04-4" />
+  <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
 </head>
 <body>
   <header class="topbar">
@@ -247,7 +247,7 @@
         <div id="libertyContent" hidden>
           <div class="content-kicker">基础规则 · 互动样板</div>
           <h2>气与棋串</h2>
-          <p class="lesson-intro">先看一看，再动手找气，最后回答问题。橙色圈表示要观察的棋子，绿色数字表示气，红叉表示选错。</p>
+          <p class="lesson-intro">先看一看，再动手找气，最后回答问题。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="libertyDemos"></div>
@@ -293,7 +293,7 @@
         <div id="captureContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>提子</h2>
-          <p class="lesson-intro">先找出棋串和它的最后一口气，再观察占住这口气后整串棋子怎样被提走。橙色圈标出观察目标，绿色数字表示气，红叉表示选错。</p>
+          <p class="lesson-intro">先找出棋串和它的最后一口气，再观察占住这口气后整串棋子怎样被提走。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="captureDemos"></div>
@@ -370,7 +370,7 @@
         <div id="koContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>打劫</h2>
-          <p class="lesson-intro">观察单劫中提子、禁止立即回提和隔手后回提。橙色圈标出观察目标，绿色数字表示气，红叉表示禁止立即回提或选错。</p>
+          <p class="lesson-intro">观察单劫中提子、禁止立即回提和隔手后回提。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示禁止立即回提或选错。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="koDemos"></div>
@@ -422,8 +422,9 @@
           <h2>数子与胜负</h2>
           <p class="lesson-intro">先确认并移除死棋，再数各方棋子和单方包围的空点。中立点不计双方；白方按所选贴目加分，提子数不另加。</p>
           <p class="board-lesson-note">这里直接比较双方的面积分。传统数子法常通过数一方的子数判断胜负；所得胜负子数与双方面积分之差不是同一个数字。不同规则的贴目也可能不同。</p>
-          <p class="board-lesson-note">9路、13路、19路分别有 81、169、361 个交叉点。可以先学9路，再切换到13路、19路；选择“9、13、19路比较”可依次观察三个棋盘。本节棋形只是数子示意，并非真实终局。实际对局应先确认死活，有争议时可恢复对弈。</p>
-          <p class="board-lesson-note">棋盘上的深色方块表示黑方空点，浅色圆点表示白方空点，绿色菱形表示中立点；橙圈标出棋子，叉号标记待移除的死棋。</p>
+          <p class="board-lesson-note">9路、13路、19路分别有 81、169、361 个交叉点。可以先学9路，再切换到13路、19路；选择“9、13、19路比较”可依次观察三个棋盘。前四个动态观察的棋形只是数子示意，并非真实终局。实际对局应先确认死活，有争议时可恢复对弈。</p>
+          <p class="board-lesson-note">人工手动数子使用九路棋局 02：只填方便整理的少数黑空，整块中的棋子和空点一起数。摆子、交换和拿开棋子仅为计数，不是对局落子或提子；只有没有中立点时，才可用总点数减黑方面积求白方面积。</p>
+          <p class="board-lesson-note">棋盘上的深色方块表示黑方空点，浅色圆点表示白方空点，绿色菱形表示中立点；黑棋用绿圈、白棋用红圈标出，叉号标记待移除的死棋。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="scoreDemos"></div>
@@ -475,7 +476,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=capture-practice-02-1"></script>
-  <script type="module" src="./study-play.mjs?v=suicide-demo-02-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=stone-focus-1"></script>
+  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
 </body>
 </html>

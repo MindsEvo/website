@@ -21,12 +21,15 @@ export function editorDirectoryEntries(bank, type, course) {
     const entry = entries[item.entryIndex];
     const special = course === 'suicide' && type === 'practices';
     const groupIndex = special
-      ? suicidePracticeGroups.findIndex(group => group.examples.includes(item.entryIndex)) : item.entryIndex;
-    if (groupIndex < 0) throw new Error('棋局分类与目录不匹配。');
+      ? suicidePracticeGroups.findIndex(group => group.examples.includes(item.entryIndex))
+      : entry.editorLessonIndex ?? item.entryIndex;
+    if (!Number.isSafeInteger(groupIndex) || groupIndex < 0) throw new Error('棋局分类与目录不匹配。');
     const groupLabel = special ? suicidePracticeGroups[groupIndex].label : entry.label;
     const number = special ? suicidePracticeGroups[groupIndex].examples.indexOf(item.entryIndex) + 1
       : entry.examples ? item.position.number ?? item.partIndex + 1 : entry.number ?? 1;
-    return { ...item, group: `${type}:${groupIndex}`, groupLabel, number };
+    const label = entry.editorLessonIndex === undefined ? item.label
+      : `${String(groupIndex + 1).padStart(2, '0')}. ${item.label}`;
+    return { ...item, label, group: `${type}:${groupIndex}`, groupLabel, number };
   });
   entries.slice(count).forEach((entry, offset) => {
     if (!entry.editorGroup || !Number.isSafeInteger(entry.editorNumber) || entry.editorNumber < 1
@@ -65,6 +68,10 @@ export function validateEditorBank(bank, course) {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)
         || typeof entry.label !== 'string' || !entry.label.trim() || entry.label.length > 120) {
         throw new Error('编辑题库的题目名称无效。');
+      }
+      if (entry.editorLessonIndex !== undefined && (!Number.isSafeInteger(entry.editorLessonIndex)
+        || entry.editorLessonIndex < 0 || entry.editorGroup !== undefined)) {
+        throw new Error('棋局分类与目录不匹配。');
       }
       const positions = entry.steps || entry.examples || [entry];
       if (!Array.isArray(positions) || !positions.length || positions.length > 50) throw new Error('编辑棋局数量无效。');

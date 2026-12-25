@@ -42,7 +42,7 @@ const demos = [
     { shape: 'center', group: true, text: '圈出的黑棋连成一串，中间围出了一个空点， 点。' },
     { shape: 'center', focus: true, group: true, illegal: true, text: '红圈是这串黑棋的一只真眼，也是它的一口气。现在白棋下在这里无气，也不能提子，所以不能落入。' },
     { shape: 'center', focus: true, text: '这只是一个眼点。只有一只眼，并不能保证整串黑棋活棋。' },
-    { shape: 'center', focus: [[-1, -1]], text: '再看另一种棋形，可以省去红圈处这颗角上的黑棋。' },
+    { shape: 'center', focus: [[-1, -1]], text: '再看另一种棋形，可以省去绿圈处这颗角上的黑棋。' },
     { shape: 'centerSeven', focus: true, group: true, illegal: true, text: '少用一颗棋，剩下的七颗黑棋仍连成一串，眼点四周仍是黑棋，白棋现在不能落入。这个局部形状更省子，但一只眼不能保证活棋，实战还要看周围局面。' }
   ] },
   { label: '边和角的眼', steps: [

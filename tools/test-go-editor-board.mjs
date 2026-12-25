@@ -110,10 +110,13 @@ for (let i = 0; i < 12; i += 1) await Promise.resolve();
 assert.equal(worker.requests.length, 1);
 send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: false });
 assert.match(point(0, 0).attributes['aria-label'], /空位/);
-assert.equal(element('humanAiModeButton').disabled, true);
+assert.equal(element('humanAiModeButton').disabled, false);
 assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
+element('humanAiModeButton').dispatch('click');
+assert.deepEqual(messages.at(-1), { type: 'go-editor-start-play', mode: 'human-ai' });
 send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: true });
 assert.equal(point(0, 0).disabled, true);
+assert.equal(element('humanAiModeButton').disabled, true);
 
 const record = {
   turn: 'B', komi: 3.5, explanation: '',
@@ -139,6 +142,11 @@ assert.equal(element('moveCount').textContent, '2 手');
 assert.equal(element('resetButton').disabled, false);
 element('aiRunButton').dispatch('click');
 assert.match(point(0, 0).attributes['aria-label'], /黑棋/);
+send({ type: 'go-editor-request-snapshot' });
+assert.equal(messages.at(-1).type, 'go-editor-snapshot');
+assert.equal(messages.at(-1).game.board[0][0], 'B');
+assert.equal(messages.at(-1).game.moves.length, 1);
+assert.equal(timers.size, 0);
 send({ type: 'go-editor-position', game: position, target: null, locked: false });
 assert.equal(timers.size, 0);
 assert.equal(element('aiRunButton').disabled, true);

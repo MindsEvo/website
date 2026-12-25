@@ -1,7 +1,7 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './ko-bank.mjs';
-import { libertyPosition } from './liberties-schema.mjs';
+import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { validateKoBank } from './ko-schema.mjs';
 
@@ -13,10 +13,35 @@ try {
   bankError = `题库加载失败：${error.message}`;
 }
 
+let threatPosition;
+let threatPositionError = '';
+try {
+  const saved = await loadStoredLibertiesBank({
+    format: 'sgf-positions-v2',
+    demos: [{ steps: [{
+      anchor: 'top-left',
+      positionRef: 'p-03b78ac7-e002-42ca-82f2-2ac3022e4753',
+      sgfFiles: {
+        9: 'go-position-0fb885bd4c7273d677d757679d2babc475367e5be7ad6d21347c8785a62d5732.sgf',
+        13: 'go-position-06e2ba81c998b1b143ab3b64633f2d440acf2512fdb511f893d43a00b271af39.sgf',
+        19: 'go-position-f353e409bfde8aedebb5b50bc7ece7a53efde4ebc4c3033d2fa9e5c01dd805f3.sgf'
+      }
+    }] }],
+    practices: [],
+    quizzes: []
+  }, import.meta.url, value => {
+    validatePosition(value.demos[0].steps[0], '认识劫材新棋局', false, false);
+    return value;
+  });
+  threatPosition = saved.demos[0].steps[0];
+} catch (error) {
+  threatPositionError = `认识劫材新棋局加载失败：${error.message}`;
+}
+
 const demos = [
   { label: '提劫与立即回提', stages: [0, 1, 2] },
   { label: '隔手后再回提', stages: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { label: '认识劫材', stages: [10, 11, 12, 13, 14, 15, 16, 17, 18] }
+  { label: '认识劫材', stages: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }
 ];
 
 const practices = [
@@ -68,7 +93,8 @@ export function createKoStartingGame(size) {
   return createGame(size, { board, turn: BLACK });
 }
 
-export function createKoLesson({ setBoard, setFeedback }) {
+export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
+  const bank = lessonBank;
   const content = document.getElementById('koContent');
   const controls = document.getElementById('koControls');
   const prompt = document.getElementById('koPracticePrompt');
@@ -89,6 +115,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
   let sequence = 0;
   let timer = null;
   let activeSpeech = null;
+  let continuation = null;
 
   function rate() {
     const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
@@ -99,12 +126,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
     return {
       capture: [2, 1], recapture: [1, 1],
       elsewhere: [size - 3, size - 3], response: [size - 3, size - 4],
-      secondElsewhere: [size - 5, size - 3], secondResponse: [size - 5, size - 4],
-      threat: [size - 1, size - 3], save: [size - 3, size - 2],
-      threatened: [[size - 2, size - 4], [size - 2, size - 3], [size - 2, size - 2]],
-      counterThreat: [size - 1, 2], counterSave: [size - 2, 3],
-      counterGroup: [[size - 2, 1], [size - 2, 2]],
-      secondThreat: [size - 4, size - 2], remainingLiberty: [size - 3, size - 1]
+      secondElsewhere: [size - 5, size - 3], secondResponse: [size - 5, size - 4]
     };
   }
 
@@ -154,73 +176,47 @@ export function createKoLesson({ setBoard, setFeedback }) {
   }
 
   function makeThreatGame(stage) {
-    const board = libertyPosition(bank.demos[2].steps[0], size).board;
-    const p = points();
-    const game = createGame(size, { board, turn: WHITE });
-    game.captures[BLACK] = 1;
-    if (getGroupInfo(game.board, ...p.threatened[0]).liberties.length !== 2) throw new Error('劫材示例的黑棋串应有两口气。');
-    if (stage >= 11) {
-      if (!playStone(game, ...p.threat) || getGroupInfo(game.board, ...p.threatened[0]).liberties.length !== 1) {
-        throw new Error('劫材示例的打吃不合法。');
-      }
+    const board = libertyPosition(threatPosition, 9).board;
+    const game = createGame(9, { board, turn: BLACK });
+    const moves = [[3, 4], [2, 4], [6, 6], [5, 7], [3, 4], [6, 2], [5, 1], [2, 4], [1, 6], [3, 4]];
+    for (const [moveIndex, move] of moves.slice(0, stage - 10).entries()) {
+      if (!playStone(game, ...move)) throw new Error(`认识劫材第 ${moveIndex + 1} 手不合法。`);
     }
-    if (stage >= 12) {
-      if (!playStone(game, ...p.save) || getGroupInfo(game.board, ...p.threatened[0]).liberties.length < 2) {
-        throw new Error('劫材示例的应劫不合法。');
-      }
-    }
-    if (stage >= 13 && (!playStone(game, ...p.recapture) || game.captures[WHITE] !== 1)) {
-      throw new Error('劫材示例的回提不合法。');
-    }
-    if (stage >= 14 && (!playStone(game, ...p.counterThreat) || getGroupInfo(game.board, ...p.counterGroup[0]).liberties.length !== 1)) {
-      throw new Error('劫材示例的黑方打吃不合法。');
-    }
-    if (stage >= 15 && (!playStone(game, ...p.counterSave) || getGroupInfo(game.board, ...p.counterGroup[0]).liberties.length < 2)) {
-      throw new Error('劫材示例的白方应劫不合法。');
-    }
-    if (stage >= 16 && (!playStone(game, ...p.capture) || game.captures[BLACK] !== 2)) {
-      throw new Error('劫材示例的黑方回提不合法。');
-    }
-    if (stage >= 17 && (!playStone(game, ...p.secondThreat) || getGroupInfo(game.board, ...p.threatened[0]).liberties.length !== 1)) {
-      throw new Error('劫材示例的第二次打吃不合法。');
-    }
-    if (stage >= 18 && !playStone(game, ...p.recapture)) throw new Error('劫材示例的粘劫不合法。');
     return game;
   }
 
   function publishThreat(stage) {
-    const game = useEditedPosition(makeThreatGame(stage));
-    const p = points();
-    const group = getGroupInfo(game.board, ...(stage === 14 || stage === 15 ? p.counterGroup[0] : p.threatened[0]));
-    const selected = stage === 13 ? new Set([key(...p.recapture)])
-      : stage === 16 ? new Set([key(...p.capture)])
-      : new Set(group.stones.map(point => key(point.row, point.col)));
-    if (stage === 18) selected.add(key(...p.recapture));
+    const game = makeThreatGame(stage);
+    const point = stage === 11 || stage === 15 ? [3, 4] : stage === 12 || stage === 18 ? [2, 4] : null;
+    const groupPoint = stage === 13 || stage === 14 ? [6, 7]
+      : stage === 16 || stage === 17 ? [6, 1] : stage === 20 ? [3, 4] : point;
+    const group = groupPoint ? getGroupInfo(game.board, ...groupPoint) : null;
+    const selected = new Set((group?.stones || []).map(stone => key(stone.row, stone.col)));
+    const liberties = new Set((group?.liberties || []).map(point => key(point.row, point.col)));
+    const incorrect = stage === 12 || stage === 18 ? key(3, 4) : stage === 15 ? key(2, 4) : null;
+    if (incorrect) liberties.delete(incorrect);
     setBoard({
-      size, board: game.board, turn: game.turn, game, selected,
-      liberties: stage === 13 || stage === 16 ? new Set() : new Set(group.liberties.map(point => key(point.row, point.col))),
-      incorrect: null,
+      size: 9, board: game.board, turn: game.turn, game, selected, liberties, incorrect,
+      incorrectDescription: incorrect ? '禁止立即回提' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,
-        intersections: new Set(), coordinates: new Set() }
+        intersections: stage === 10 ? new Set([key(3, 4)]) : stage === 19 ? new Set([key(1, 5)]) : new Set(),
+        tigerIntersections: stage === 19 ? new Set([key(1, 5)]) : new Set(), coordinates: new Set() }
     });
   }
 
   function threatDescription(stage) {
-    const p = points();
-    const take = coordinate(p.capture);
-    const back = coordinate(p.recapture);
-    const threat = coordinate(p.threat);
-    const save = coordinate(p.save);
     switch (stage) {
-      case 10: return `黑棋在 ${take} 提劫，白棋不能立即回提。观察右下角圈出的三颗黑棋，它们还有两口气。`;
-      case 11: return `白棋在 ${threat} 打吃，三颗黑棋只剩 ${save} 一口气。如果黑方不理，白方下一手可以提掉它们，这就是一个劫材。`;
-      case 12: return `黑方选择在 ${save} 长出，棋串又有了两口气，暂时避免被提。这一步是应劫。`;
-      case 13: return `黑方应劫后，白棋可以在 ${back} 回提，劫争继续。棋串只是暂时脱离打吃，之后仍需关注它的安全。`;
-      case 14: return `轮到黑方，黑棋先在 ${coordinate(p.counterThreat)} 打吃左下角两颗白棋，给白方出了一个劫材。`;
-      case 15: return `白方在 ${coordinate(p.counterSave)} 长出应劫，让白棋串暂时脱离打吃。`;
-      case 16: return `白方应劫后，黑方可以在 ${take} 回提，劫争继续。`;
-      case 17: return `白方在 ${coordinate(p.secondThreat)} 打吃右下角的黑棋串，只剩 ${coordinate(p.remainingLiberty)} 一口气。黑方若在这里应劫，可以向外长出，暂时获得三口气。`;
-      case 18: return `这次黑方不应劫，而是在 ${back} 粘住劫点。白方不能再从这里回提；右下角的黑棋仍只剩一口气，但白方不必马上提子，认识劫材的示例到此结束。`;
+      case 10: return '轮到黑方，先在 E6 落子，看看双方怎样开始劫争。';
+      case 11: return '黑棋落在 E6，周围的白棋让它只剩 E7 一口气。';
+      case 12: return '白棋在 E7 提走黑棋。黑方不能立即在 E6 回提，否则会还原上一手之前的局面。';
+      case 13: return '黑棋在 G3 打吃右下角两颗白棋，它们只剩 H4 一口气。如果白方不应，黑棋下一手可以提子。这是黑方的一个劫材。';
+      case 14: return '白棋在 H4 长出，棋串暂时脱离打吃。这一步是应劫。';
+      case 15: return '白方应劫后，黑棋可以在 E6 回提。现在白方不能立即在 E7 回提。';
+      case 16: return '白棋在 C3 打吃左下角两颗黑棋，它们只剩 B4 一口气。如果黑方不应，白棋下一手可以提子。这是白方的一个劫材。';
+      case 17: return '黑棋在 B4 长出，棋串暂时脱离打吃。这一步是应劫。';
+      case 18: return '黑方应劫后，白棋可以在 E7 回提。接下来黑方不能立即在 E6 回提，可以继续寻找劫材或选择其他合法着法。';
+      case 19: return '黑棋没有找劫材，而是在 G8 做出虎口，F8 就是虎口。这样白方不必应劫，可以选择粘住劫。';
+      case 20: return '白棋在 E6 粘上，连接周围的白棋，堵住了劫点。黑棋不能再在这里回提，白方赢得了这次劫争。';
       default: throw new Error('未知的劫材示例步骤。');
     }
   }
@@ -245,6 +241,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       highlights: { horizontal: null, vertical: null, border: false,
         intersections: mark && target ? new Set([key(...p[target])]) : new Set(), coordinates: new Set() }
     });
+    return game;
   }
 
   function description(stage) {
@@ -256,7 +253,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
     switch (stage) {
       case 0: return `轮到黑方。圈出的白棋只剩 ${take} 一口气，黑棋可以在这里提子。`;
       case 1: return `黑棋在 ${take} 提走白棋，轮到白方。黑棋只剩 ${back} 一口气，但白棋能立即回提吗？`;
-      case 2: return `白棋不能立即在 ${back} 回提：那样会立刻还原黑方提劫前的棋盘局面，这就是单劫规则。`;
+      case 2: return `白棋不能立即在 ${back} 回提：那样会立刻还原黑方提劫前的棋盘局面，这就是单劫规则， 也叫打劫。`;
       case 3: return `白棋先在 ${elsewhere} 落子。这里仅用来示意别处落子，不一定是劫材。劫材是对方若不应会造成损失的威胁。`;
       case 4: return `本例中黑棋选择在 ${response} 应对，双方已在别处各下一手。对方不一定应劫，也可能选择其他合法着法。`;
       case 5: return `白棋现在可以在 ${back} 回提，提走 ${take} 的黑棋；局面不会立即还原上一手之前的局面。轮到黑方后，黑方也不能立即回提。`;
@@ -315,13 +312,36 @@ export function createKoLesson({ setBoard, setFeedback }) {
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
+      button.disabled = mode === 'demo' && index === 2 && Number(button.dataset.boardSize) !== 9;
+      button.title = button.disabled ? '此演示目前只支持 9 路' : '';
     }
-    controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
-    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demos[index].stages.length - 1;
-    playButton.disabled = mode !== 'demo';
+    const position = continuation ? continuation.step : step;
+    const length = continuation ? continuation.games.length : mode === 'demo' ? demos[index].stages.length : 0;
+    controls.querySelector('[data-action="previous"]').disabled = !length || position === 0;
+    controls.querySelector('[data-action="next"]').disabled = !length || position === length - 1;
+    playButton.disabled = !length;
   }
 
-  function showDemo() {
+  function showCurrent() {
+    if (continuation) {
+      if (continuation.step === 0) {
+        publish(practices[index].result);
+      } else {
+        const game = continuation.games[continuation.step];
+        const point = continuation.step === 1 ? [size - 2, size - 3] : points().capture;
+        const group = getGroupInfo(game.board, ...point);
+        setBoard({
+          size, board: game.board, turn: game.turn, game,
+          selected: new Set(group.stones.map(stone => key(stone.row, stone.col))),
+          liberties: new Set(group.liberties.map(point => key(point.row, point.col))),
+          incorrect: null
+        });
+      }
+      const text = continuation.texts[continuation.step];
+      setFeedback(text, 'success');
+      updateButtons();
+      return text;
+    }
     const stage = demos[index].stages[step];
     if (stage >= 10) {
       publishThreat(stage);
@@ -337,44 +357,76 @@ export function createKoLesson({ setBoard, setFeedback }) {
     return text;
   }
 
-  function scheduleNext(token) {
+  function scheduleNext(token, readingText = '') {
     if (!playing || token !== sequence) return;
-    if (step === demos[index].stages.length - 1) {
+    const position = continuation ? continuation.step : step;
+    const length = continuation ? continuation.games.length : demos[index].stages.length;
+    if (position === length - 1) {
       stop();
       return;
     }
     timer = window.setTimeout(() => {
       timer = null;
       if (!playing || token !== sequence) return;
-      step += 1;
-      narrate(showDemo());
-    }, 900 / rate());
+      if (continuation) continuation.step += 1;
+      else step += 1;
+      narrate(showCurrent());
+    }, (readingText ? Math.max(2400, readingText.length * 140) : 900) / rate());
   }
 
   function narrate(text) {
     const token = sequence;
     if (!voice) {
-      scheduleNext(token);
+      scheduleNext(token, continuation ? text : '');
       return;
     }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setFeedback(`${text}（当前浏览器不支持语音，可继续阅读文字。）`);
-      scheduleNext(token);
+      scheduleNext(token, continuation ? text : '');
       return;
     }
     speak(text, 'demo', token, () => scheduleNext(token), () => {
       setFeedback(`${text}（语音播放失败，可继续阅读文字。）`);
-      scheduleNext(token);
+      scheduleNext(token, continuation ? text : '');
     });
   }
 
   function start() {
-    if (mode !== 'demo') return;
+    if (mode !== 'demo' && !continuation) return;
     stop();
-    if (step === demos[index].stages.length - 1) step = 0;
+    if (continuation) {
+      if (continuation.step === continuation.games.length - 1) continuation.step = 0;
+    } else if (step === demos[index].stages.length - 1) step = 0;
     playing = true;
     playButton.textContent = 'Ⅱ 暂停';
-    narrate(showDemo());
+    narrate(showCurrent());
+  }
+
+  function completePractice(prefix, state = '', suffix = '') {
+    const practice = practices[index];
+    step = 1;
+    const game = publish(practice.result);
+    complete = true;
+    const text = `${prefix}${description(practice.result)}${suffix}`;
+    if (index !== 3) {
+      say(text, state);
+      return;
+    }
+    const elsewhere = [size - 2, size - 3];
+    const next = structuredClone(game);
+    if (!playStone(next, ...elsewhere)) throw new Error('隔手后回提练习的黑方后续落子不合法。');
+    const settled = structuredClone(next);
+    if (!playStone(settled, ...points().capture)) throw new Error('隔手后回提练习的白方粘劫不合法。');
+    continuation = {
+      step: 0,
+      games: [game, next, settled],
+      texts: [
+        text,
+        `假设黑方暂时没有合适的劫材，黑棋在 ${coordinate(elsewhere)} 落子，争取别处的利益。`,
+        `白棋在 ${coordinate(points().capture)} 粘劫，连接周围的白棋，补上劫点。这次劫争结束，白方取得了这个劫。`
+      ]
+    };
+    start();
   }
 
   function practicePrompt() {
@@ -429,10 +481,18 @@ export function createKoLesson({ setBoard, setFeedback }) {
     }
     mode = nextMode;
     index = nextIndex;
+    continuation = null;
+    if (mode === 'demo' && index === 2) size = 9;
     step = 0;
     complete = false;
     questionElement.replaceChildren();
-    if (mode === 'demo') start();
+    if (mode === 'demo' && index === 2 && !threatPosition) {
+      setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
+      setFeedback(threatPositionError, 'error');
+      updateButtons();
+      playButton.disabled = true;
+      controls.querySelector('[data-action="next"]').disabled = true;
+    } else if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
@@ -462,6 +522,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.boardSize) {
+      if (mode === 'demo' && index === 2 && Number(button.dataset.boardSize) !== 9) return;
       size = Number(button.dataset.boardSize);
       select(mode, index);
       return;
@@ -472,10 +533,15 @@ export function createKoLesson({ setBoard, setFeedback }) {
       if (playing) stop();
       else start();
     }
-    if (action === 'previous' || action === 'next') {
+    if ((action === 'previous' || action === 'next') && (mode === 'demo' || continuation)) {
+      const position = continuation ? continuation.step : step;
+      const length = continuation ? continuation.games.length : demos[index].stages.length;
+      const next = position + (action === 'next' ? 1 : -1);
+      if (next < 0 || next >= length) return;
       stop();
-      step += action === 'next' ? 1 : -1;
-      narrate(showDemo());
+      if (continuation) continuation.step = next;
+      else step = next;
+      narrate(showCurrent());
     }
     if (action === 'voice') {
       const wasPlaying = playing;
@@ -486,7 +552,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       if (wasPlaying) {
         playing = true;
         playButton.textContent = 'Ⅱ 暂停';
-        narrate(showDemo());
+        narrate(showCurrent());
       }
     }
   });
@@ -513,6 +579,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
       return;
     }
     if (action === 'hint') {
+      if (continuation) stop();
       const hints = [
         '找出白棋最后一口气，黑棋占住它就能提子。',
         '找到刚被黑棋提走的白棋所在位置，想一想立即回提会不会重复局面。',
@@ -522,15 +589,17 @@ export function createKoLesson({ setBoard, setFeedback }) {
       say(hints[index]);
     } else if (action === 'answer') {
       const practice = practices[index];
-      step = 1;
-      publish(practice.result);
-      complete = true;
-      say(`参考答案：${coordinate(points()[practice.target])}。${description(practice.result)}点击重置可以再试一次。`);
+      if (continuation) stop();
+      continuation = null;
+      completePractice(`参考答案：${coordinate(points()[practice.target])}。`, '',
+        index === 3 ? '' : '点击重置可以再试一次。');
     }
   });
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    publishedPositions: threatPosition ? [{ type: 'demos', group: 'demos:2', number: 1,
+      label: '认识劫材', position: threatPosition }] : [],
     enter() {
       size = 9;
       select('none');
@@ -546,10 +615,7 @@ export function createKoLesson({ setBoard, setFeedback }) {
         say('这不是本题要求的位置。请结合题目和棋盘再找一找。', 'error');
         return;
       }
-      step = 1;
-      publish(practice.result);
-      complete = true;
-      say(`答对了！${coordinate(target)}。${description(practice.result)}`, 'success');
+      completePractice(`答对了！${coordinate(target)}。`, 'success');
     }
   };
 }

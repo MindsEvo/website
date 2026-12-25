@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { BLACK, WHITE, calculateAreaScore, createGame, getAreaOwnership, getGroupInfo, playStone } from '../go/core.mjs';
 import { createScoreLesson } from '../go/academy/score-lesson.mjs';
+import scoreBank from '../go/academy/score-bank.mjs';
+import { pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import { defaultKomi } from '../go/settings.mjs';
 
 class Element {
@@ -82,6 +84,91 @@ assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.equal(ids.scoreDemos.children[0].textContent, '9、13、19路比较');
+assert.equal(ids.scoreDemos.children[4].textContent, '人工手动数子');
+demo('人工手动数子');
+assert.match(feedback.text, /双方已确认死活/);
+assert.ok(!actions.play.disabled);
+assert.equal(actions.previous.disabled, true);
+assert.equal(sizeSelect.disabled, true);
+assert.match(spoken.at(-1).text, /九路对局/);
+const originalManualBoard = board.board.map(row => [...row]);
+const originalManualScore = calculateAreaScore(originalManualBoard, 9, new Set(), 3.5);
+assert.deepEqual([originalManualScore.blackArea, originalManualScore.whiteArea, originalManualScore.neutralPoints], [46, 35, 0]);
+const blackCount = () => board.board.flat().filter(stone => stone === BLACK).length;
+assert.equal(blackCount(), 29);
+control(actions.next);
+assert.equal(blackCount(), 30);
+assert.deepEqual([...board.selected], ['5,5']);
+assert.equal(board.board[5][5], BLACK);
+assert.equal(board.board[2][1], null);
+control(actions.next);
+for (const [row, col] of [[4, 5], [4, 6]]) assert.equal(board.board[row][col], WHITE);
+for (const [row, col] of [[7, 7], [6, 7]]) assert.equal(board.board[row][col], BLACK);
+assert.equal(blackCount(), 30);
+control(actions.next);
+assert.equal(blackCount(), 31);
+assert.deepEqual([...board.selected], ['2,1']);
+assert.equal(board.board[2][1], BLACK);
+control(actions.next);
+for (const [row, col] of [[2, 2], [1, 2]]) assert.equal(board.board[row][col], WHITE);
+for (const [row, col] of [[6, 8], [5, 8]]) assert.equal(board.board[row][col], BLACK);
+control(actions.next);
+assert.equal(blackCount(), 34);
+assert.deepEqual([...board.selected], ['7,2', '6,2', '8,3']);
+for (const [row, col] of [[7, 2], [6, 2], [8, 3]]) assert.equal(board.board[row][col], BLACK);
+const originalOwnership = getAreaOwnership(originalManualBoard, 9);
+const filled = new Set(['5,5', '2,1', '7,2', '6,2', '8,3']);
+for (let row = 0; row < 9; row += 1) for (let col = 0; col < 9; col += 1) {
+  if (!originalManualBoard[row][col] && originalOwnership[row][col] === BLACK && !filled.has(`${row},${col}`)) {
+    assert.equal(board.board[row][col], null);
+  }
+}
+control(actions.next);
+assert.equal(board.selected.size, 16);
+assert.equal(board.territory.size, 4);
+for (let row = 5; row < 9; row += 1) for (let col = 4; col < 9; col += 1) {
+  assert.ok(board.board[row][col] === BLACK || board.territory.get(`${row},${col}`) === BLACK);
+}
+control(actions.next);
+assert.equal(blackCount(), 18);
+control(actions.next);
+assert.equal(board.selected.size, 10);
+assert.equal(board.territory.size, 8);
+control(actions.next);
+assert.equal(blackCount(), 8);
+control(actions.next);
+assert.deepEqual([...board.selected], ['4,2', '5,2']);
+control(actions.next);
+assert.equal(blackCount(), 6);
+control(actions.next);
+assert.equal(board.selected.size, 6);
+assert.match(feedback.text, /二十加二十再加六/);
+control(actions.next);
+assert.match(feedback.text, /三十五点.*3\.5.*38\.5.*46.*黑方胜 7\.5/);
+assert.equal(actions.next.disabled, true);
+control(actions.previous);
+assert.equal(blackCount(), 6);
+control(actions.reset);
+assert.deepEqual(board.board, originalManualBoard);
+const released = lesson.publishedPositions;
+const workspace = structuredClone(scoreBank);
+workspace.demos.push({
+  label: '人工手动数子-02', editorGroup: 'demos:4', editorGroupLabel: '人工手动数子',
+  editorNumber: 2, steps: [structuredClone(released[0].position)]
+});
+assert.equal(pendingDirectoryEntries(scoreBank, workspace, 'score', released).demos.length, 0);
+workspace.demos[1].steps[0].positions[9].pop();
+assert.equal(pendingDirectoryEntries(scoreBank, workspace, 'score', released).demos[0].number, 2);
+changeKomi(5.5);
+for (let i = 0; i < 13; i += 1) control(actions.next);
+assert.match(feedback.text, /5\.5.*40\.5.*黑方胜 5\.5/);
+changeKomi(3.5);
+demo('棋子、围空与中立点');
+assert.equal(sizeSelect.disabled, false);
+changeSize(13);
+demo('人工手动数子');
+assert.equal(board.size, 9);
+assert.equal(sizeSelect.disabled, true);
 demo('棋子、围空与中立点');
 assert.match(spoken.at(-1).text, /黑白棋子和棋墙之间的空点/);
 speed.value = '10';
@@ -109,6 +196,7 @@ for (const size of [9, 13, 19]) {
   const middle = Math.floor(size / 2);
   demo('棋子、围空与中立点');
   control(actions.next);
+  assert.match(feedback.text, /绿圈是黑棋/);
   let score = calculateAreaScore(board.board, size, new Set(), defaultKomi(size));
   const ownership = getAreaOwnership(board.board, size);
   const count = value => ownership.flat().filter(owner => owner === value).length;
@@ -119,6 +207,7 @@ for (const size of [9, 13, 19]) {
   assert.equal(board.territory.size, count(BLACK));
   assert.equal(board.selected.size, size);
   control(actions.next);
+  assert.match(feedback.text, /红圈是白棋/);
   assert.equal(board.territory.size, count(WHITE));
   control(actions.next);
   assert.equal(board.territory.size, size);

@@ -14,13 +14,13 @@ import {
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
 import { createBoardLesson } from './board-lesson.mjs';
-import { createLibertiesLesson } from './liberties-lesson.mjs';
-import { createCaptureLesson } from './capture-lesson.mjs';
-import { createSuicideLesson } from './suicide-lesson.mjs?v=capture-practice-02-1';
-import { createPendingPreview } from './pending-directory.mjs';
-import { createKoLesson } from './ko-lesson.mjs';
+import { createLibertiesLesson } from './liberties-lesson.mjs?v=edited-preview-1';
+import { createCaptureLesson } from './capture-lesson.mjs?v=edited-preview-1';
+import { createSuicideLesson } from './suicide-lesson.mjs?v=edited-preview-1';
+import { createPendingPreview } from './pending-directory.mjs?v=manual-score-2';
+import { createKoLesson } from './ko-lesson.mjs?v=ko-practice-continuation-1';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
-import { createScoreLesson } from './score-lesson.mjs';
+import { createScoreLesson } from './score-lesson.mjs?v=stone-focus-1';
 import { createPracticeLesson } from './practice-lesson.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
@@ -231,6 +231,19 @@ const scoreLesson = createScoreLesson({
     setRuleLessonBoard(state);
     turnDot.hidden = true;
     turnText.textContent = '数子示意';
+  },
+  setFeedback: showFeedback
+});
+pendingPreviews.score = createPendingPreview({
+  course: 'score', file: 'score-bank.mjs', content: document.getElementById('scoreContent'),
+  controls: document.getElementById('scoreControls'),
+  containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
+    [type, document.getElementById(`score${type[0].toUpperCase()}${type.slice(1)}`)])),
+  lesson: scoreLesson, released: scoreLesson.publishedPositions,
+  setBoard(state) {
+    setRuleLessonBoard(state);
+    turnDot.hidden = true;
+    turnText.textContent = '棋谱预览';
   },
   setFeedback: showFeedback
 });

@@ -21,7 +21,7 @@ const shapes = {
 const demos = [
   {
     label: '中间一手连接', shape: 'horizontal', steps: [
-      { focus: 'anchors', text: '两颗红圈黑棋中间隔着一个空点，现在还是两串。' },
+      { focus: 'anchors', text: '两颗绿圈黑棋中间隔着一个空点，现在还是两串。' },
       { focus: 'candidates', text: '中间的空点同时挨着两串黑棋，黑方可以在这里连接。' },
       { moves: [[0, 0]], merged: true, text: '黑方落在连接点后，三颗黑棋上下左右连成一串，绿色点是整串的气。' }
     ]
@@ -42,7 +42,7 @@ const demos = [
   },
   {
     label: '连接两块棋串', shape: 'groups', steps: [
-      { focus: 'anchors', text: '红圈分别属于两块黑棋串。先沿上下左右观察每一块。' },
+      { focus: 'anchors', text: '绿圈分别属于两块黑棋串。先沿上下左右观察每一块。' },
       { focus: 'candidates', text: '中间空点同时挨着两块黑棋串，是本例的一手连接点。' },
       { moves: [[0, 0]], merged: true, text: '黑棋落子后，两块棋串和新落下的棋子合成一整串。' }
     ]
@@ -60,7 +60,7 @@ const practices = [
   { label: '竖向连接', shape: 'vertical', hint: '找竖向两块黑棋中间的空点。' },
   { label: '斜向连接', shape: 'diagonal', hint: '找同时上下左右挨着两颗黑棋的空点；本例有两个答案。' },
   { label: '绕开已占的点', shape: 'blocked', hint: '一个连接点已被白棋占住，看看另一个共同相邻的空点。' },
-  { label: '连接两块棋串', shape: 'groups', hint: '先找到红圈所在的两块黑棋串，再找它们共同相邻的空点。' }
+  { label: '连接两块棋串', shape: 'groups', hint: '先找到绿圈所在的两块黑棋串，再找它们共同相邻的空点。' }
 ];
 
 const quizzes = [
@@ -275,7 +275,7 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
     game = makeGame(shape);
     if (!connectionPoints(shape, game).length) throw new Error('连接点练习没有合法答案。');
     draw(shape, game);
-    prompt.textContent = '轮到黑方，请落一子，把两颗红圈黑棋所在的棋串连接成一串。';
+    prompt.textContent = '轮到黑方，请落一子，把两颗绿圈黑棋所在的棋串连接成一串。';
     say(prompt.textContent);
     updateButtons();
   }
@@ -431,7 +431,7 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
         trial.previousPositionKey = game.previousPositionKey;
         const legal = playStone(trial, row, col);
         draw(shape, game, { wrong: key(row, col) });
-        say(legal ? '这手没有把红圈棋子所在的两串连成一串，再找找连接点。' : '这里不能落子，请寻找合法的连接点。', 'error');
+        say(legal ? '这手没有把绿圈棋子所在的两串连成一串，再找找连接点。' : '这里不能落子，请寻找合法的连接点。', 'error');
         return;
       }
       if (!playStone(game, row, col)) throw new Error('连接点练习的正确着法不合法。');

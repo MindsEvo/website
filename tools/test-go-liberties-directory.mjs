@@ -13,12 +13,31 @@ import { loadPendingDirectory, pendingDirectoryEntries } from '../go/academy/pen
 import boardBank from '../go/academy/board-bank.mjs';
 import captureBank from '../go/academy/capture-bank.mjs';
 import lifeBank from '../go/academy/life-bank.mjs';
+import scoreBank from '../go/academy/score-bank.mjs';
 import { validateBoardBank } from '../go/academy/board-schema.mjs';
 import { validateCaptureBank } from '../go/academy/capture-schema.mjs';
 import { validateKoBank } from '../go/academy/ko-schema.mjs';
 import { validateLibertiesBank } from '../go/academy/liberties-schema.mjs';
 
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
+
+validateEditorBank(scoreBank, 'score');
+const scoreItem = editorDirectoryEntries(scoreBank, 'demos', 'score')[0];
+assert.equal(scoreItem.group, 'demos:4');
+assert.equal(scoreItem.label, '05. 人工手动数子');
+assert.equal(libertyPosition(scoreItem.position, 9).board.flat().filter(Boolean).length, 0);
+const scoreWorkspace = structuredClone(scoreBank);
+scoreWorkspace.demos[0].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '',
+  moves: [{ color: 'B', row: 0, col: 0, pass: false }] } };
+validateEditorBank(scoreWorkspace, 'score');
+assert.equal(pendingDirectoryEntries(scoreBank, scoreWorkspace, 'score').demos[0].group, 'demos:4');
+scoreWorkspace.demos[0].steps[0].records[9].explanation = '仅修改解说';
+const sameScoreRecord = structuredClone(scoreWorkspace);
+sameScoreRecord.demos[0].steps[0].records[9].explanation = '';
+assert.equal(pendingDirectoryEntries(sameScoreRecord, scoreWorkspace, 'score').demos.length, 0);
+const invalidScoreIndex = structuredClone(scoreBank);
+invalidScoreIndex.demos[0].editorLessonIndex = -1;
+assert.throws(() => validateEditorBank(invalidScoreIndex, 'score'), /目录不匹配/);
 
 const demos = libertyDirectoryEntries(bank, 'demos');
 const practices = libertyDirectoryEntries(bank, 'practices');

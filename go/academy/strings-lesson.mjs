@@ -46,7 +46,7 @@ const practices = [
   {
     label: '找横向棋串',
     stones: [[0, -1, BLACK], [0, 0, BLACK], [0, 1, BLACK], [2, 1, BLACK], [1, 0, WHITE]],
-    seed: [0, 0], hint: '从红圈棋子出发，沿上下左右找同色棋子；空点和白棋不能算进去。'
+    seed: [0, 0], hint: '从绿圈棋子出发，沿上下左右找同色棋子；空点和白棋不能算进去。'
   },
   {
     label: '找弯曲棋串',
@@ -73,7 +73,7 @@ const quizzes = [
   },
   {
     label: '斜向与绕路', stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 1, BLACK]], seed: [0, 0], focus: [[0, 0], [1, 1]],
-    question: '红圈里的两颗黑棋斜着相邻，它们一定不属于同一串吗？',
+    question: '绿圈里的两颗黑棋斜着相邻，它们一定不属于同一串吗？',
     answers: ['一定不属于同一串', '不一定，它们可能通过其他同色棋子相连'], correct: 1,
     explanation: '斜向不是直接连接，但本例通过中间的黑棋上下左右连通，仍是同一串。'
   },
@@ -274,8 +274,8 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
   function practiceInstruction() {
     const item = practices[index];
     return item.kind === 'connect'
-      ? '轮到黑方，请落一子，把红圈里的黑棋和另一颗黑棋连成一串。'
-      : `请点击所有与红圈 ${coordinate(item.seed)} 属于同一串的黑棋，包括红圈里的棋子。`;
+      ? '轮到黑方，请落一子，把绿圈里的黑棋和另一颗黑棋连成一串。'
+      : `请点击所有与绿圈 ${coordinate(item.seed)} 属于同一串的黑棋，包括绿圈里的棋子。`;
   }
 
   function showPractice() {
@@ -498,7 +498,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
       const point = key(row, col);
       if (!group.has(point)) {
         draw(item, { state, selected: found, wrong: point });
-        say('这不是红圈棋子所在的棋串。沿上下左右找相连的黑棋。', 'error');
+        say('这不是绿圈棋子所在的棋串。沿上下左右找相连的黑棋。', 'error');
         return;
       }
       if (found.has(point)) {

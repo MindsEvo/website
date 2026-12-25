@@ -319,6 +319,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     examples.forEach((example, exampleNumber) => {
       const option = document.createElement('option');
       option.value = String(exampleNumber);
+      option.dataset.positionNumber = String(example.number ?? exampleNumber + 1);
       option.textContent = libertyExerciseName(practices[index].label, exampleNumber, 'L2', example.number);
       exampleSelect.append(option);
     });

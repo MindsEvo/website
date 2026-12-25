@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>围棋题库编辑器 | MindsEvo</title>
-  <link rel="stylesheet" href="../play/play.css?v=editor-board-2" />
+  <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
   <link rel="stylesheet" href="./editor.css?v=separate-saves-1" />
 </head>
 <body>
@@ -49,7 +49,7 @@
         <p id="status" role="status" aria-live="polite">正在连接本地题库服务…</p>
       </aside></div>
       <section class="editor-panel editor-board-panel" aria-label="编辑棋盘">
-        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9&amp;v=editor-record-explanation-1"></iframe>
+        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9&amp;v=stone-focus-1"></iframe>
       </section>
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
@@ -85,10 +85,11 @@
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
     <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
-    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号；课程解说和判题不会自动修改。</p>
+    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号，确认后直接保存；课程解说和判题不会自动修改。</p>
     <p>原课程题目不能在编辑题库中删除，以保持已有目录分类稳定；另存的新增棋局可以删除。</p>
     <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
     <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。更改起始局面会删除不再匹配的已保存棋谱。</p>
+    <p>从对弈切换到编辑摆子会保留当前局面和对局记录；终局可另存为新棋局，原题及棋谱不受影响。摆子模式下也可直接选择对弈模式。</p>
     <p>9、13、19 路局面分别编辑。课程解说及判题须另行同步。</p>
     <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
     <p>局面和已记录着法写入 SGF 文件。载入棋局后可使用棋盘控制栏播放已保存的棋谱；暂不支持外部 SGF 导入。</p>
@@ -100,11 +101,11 @@
       <h2 id="copyTitle">另存为新棋局</h2>
       <p id="copyGroup"></p>
       <label>新棋局序号 <input id="copyNumber" type="number" min="1" step="1" required /></label>
-      <p>将保留当前摆子并恢复原题已保存的内容，原题其他未保存修改也会被撤销。</p>
-      <div class="editor-actions"><button type="submit">创建草稿</button><button type="button" id="cancelCopy">取消</button></div>
+      <p>将当前摆子保存为新棋局，同时保存本题库中其他未保存的棋局修改；棋谱和解说仍需分别保存。原题当前尺寸的摆子恢复为已保存的局面，原有棋谱不变。</p>
+      <div class="editor-actions"><button type="submit">保存新棋局</button><button type="button" id="cancelCopy">取消</button></div>
       <p id="copyError" role="alert"></p>
     </form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=capture-name-1"></script>
+  <script type="module" src="./editor.mjs?v=editor-copy-save-1"></script>
 </body>
 </html>

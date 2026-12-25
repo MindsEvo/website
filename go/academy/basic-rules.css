@@ -104,9 +104,13 @@
 .liberty-arrow-layer { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; animation: liberty-arrow-blink .7s ease-in-out infinite alternate; }
 @keyframes liberty-arrow-blink { from { opacity: 1; } to { opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .liberty-arrow-layer { animation: none; } }
-.lesson-intersection.group-selected .stone { box-shadow: 0 0 0 3px #f0a83a, 0 1px 3px rgba(0,0,0,.4); }
 #lessonBoard .lesson-feature-point::after { position: absolute; z-index: 3; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; background: rgba(255,244,221,.35); content: ""; pointer-events: none; }
 #lessonBoard .lesson-feature-point.lesson-tiger-point::after { border-color: #087c62; background: rgba(222, 247, 232, .35); }
+:is(#lessonBoard .lesson-feature-point:not(.lesson-tiger-point), #shapeBoard .shape-focus-point, #adBoard .ad-focus-point, #endgameBoard .endgame-selected, #josekiBoard .joseki-focus-point, #layoutBoard .layout-focus-point, #lifeBoard .life-focus-point, #midBoard .mid-focus-point, #tesujiBoard .tesuji-focus-point):has(> .stone.black-stone)::after { border-color: var(--stone-focus-black); }
+:is(#lessonBoard .lesson-feature-point:not(.lesson-tiger-point), #shapeBoard .shape-focus-point, #adBoard .ad-focus-point, #endgameBoard .endgame-selected, #josekiBoard .joseki-focus-point, #layoutBoard .layout-focus-point, #lifeBoard .life-focus-point, #midBoard .mid-focus-point, #tesujiBoard .tesuji-focus-point):has(> .stone.white-stone)::after { border-color: var(--stone-focus-white); }
+:is(#lessonBoard .lesson-feature-point.group-selected:not(.lesson-tiger-point), #shapeBoard .shape-focus-point.group-selected, #adBoard .ad-focus-point.ad-selected, #endgameBoard .endgame-selected, #josekiBoard .joseki-focus-point.joseki-selected, #layoutBoard .layout-focus-point.layout-selected, #lifeBoard .life-focus-point.life-selected, #midBoard .mid-focus-point.mid-selected, #tesujiBoard .tesuji-focus-point.tesuji-selected):has(> .stone)::after { display: none; }
+:is(#lessonBoard .lesson-feature-point.group-selected:not(.lesson-tiger-point), #shapeBoard .shape-focus-point.group-selected, #adBoard .ad-focus-point.ad-selected, #josekiBoard .joseki-focus-point.joseki-selected, #layoutBoard .layout-focus-point.layout-selected, #lifeBoard .life-focus-point.life-selected, #midBoard .mid-focus-point.mid-selected, #tesujiBoard .tesuji-focus-point.tesuji-selected) > .stone.black-stone { box-shadow: 0 0 0 5px var(--stone-focus-black), 0 1px 3px rgba(0,0,0,.4); }
+:is(#lessonBoard .lesson-feature-point.group-selected:not(.lesson-tiger-point), #shapeBoard .shape-focus-point.group-selected, #adBoard .ad-focus-point.ad-selected, #josekiBoard .joseki-focus-point.joseki-selected, #layoutBoard .layout-focus-point.layout-selected, #lifeBoard .life-focus-point.life-selected, #midBoard .mid-focus-point.mid-selected, #tesujiBoard .tesuji-focus-point.tesuji-selected) > .stone.white-stone { box-shadow: 0 0 0 5px var(--stone-focus-white), 0 1px 3px rgba(0,0,0,.4); }
 .score-lesson-summary { max-width: 620px; margin: 8px auto 0; color: #285d56; font-size: 12px; line-height: 1.6; }
 .score-area-mark { position: absolute; z-index: 3; width: 42%; aspect-ratio: 1; box-shadow: 0 0 0 1px rgba(255,255,255,.9); pointer-events: none; }
 .score-area-black { background: #354b52; }
@@ -132,6 +136,8 @@
 .liberty-section { margin-top: 16px; }
 .liberty-section h3 { margin: 0 0 7px; color: #233e4d; font-size: 16px; }
 .liberty-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.liberty-buttons.lesson-topic-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lesson-topic-list > button[data-mode] { text-align: left; overflow-wrap: anywhere; }
 .liberty-buttons[hidden] { display: none; }
 #boardLessonContent .liberty-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #boardLessonContent .liberty-buttons button, #libertyContent .liberty-buttons button { overflow-wrap: anywhere; text-align: left; }

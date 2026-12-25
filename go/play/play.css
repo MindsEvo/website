@@ -7,6 +7,8 @@
   --teal: #187c77;
   --coral: #db7657;
   --wood: #e9c88d;
+  --stone-focus-black: #38e35b;
+  --stone-focus-white: #e62929;
 }
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: #f2f6f7; color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
@@ -18,7 +20,6 @@ body.go-embedded { min-width: 0; min-height: 0; background: transparent; }
 .go-embedded .game-sidebar { margin-top: 8px; }
 .go-editor-embedded .play-layout { display: block; }
 .go-editor-embedded.go-editor-editing .game-sidebar { display: none; }
-.go-editor-embedded .intersection.editor-target .stone { box-shadow: 0 0 0 3px #e1795c; }
 .go-editor-embedded.go-editor-editing .stone { pointer-events: none; }
 .go-editor-embedded .intersection.empty-editor-target::after { position: absolute; width: 45%; aspect-ratio: 1; border: 2px solid #e1795c; border-radius: 50%; content: ""; pointer-events: none; }
 @media (min-width: 781px) {
@@ -109,7 +110,8 @@ body:not(.go-embedded) .play-layout { grid-template-columns: minmax(0, 1fr) 270p
 .stone { position: relative; z-index: 2; width: 82%; height: 82%; border-radius: 50%; }
 .stone.black-stone { border: 1px solid #202831; }
 .stone.white-stone { border-color: #aab3b9; }
-.intersection.capture-target .stone { box-shadow: 0 0 0 3px #e1795c; }
+.intersection:is(.group-selected, .ad-selected, .endgame-selected, .joseki-selected, .layout-selected, .life-selected, .mid-selected, .tesuji-selected, .capture-target, .editor-target) > .stone.black-stone { box-shadow: 0 0 0 3px var(--stone-focus-black), 0 1px 3px rgba(0,0,0,.4); }
+.intersection:is(.group-selected, .ad-selected, .endgame-selected, .joseki-selected, .layout-selected, .life-selected, .mid-selected, .tesuji-selected, .capture-target, .editor-target) > .stone.white-stone { box-shadow: 0 0 0 3px var(--stone-focus-white), 0 1px 3px rgba(0,0,0,.4); }
 .last-mark { position: absolute; z-index: 3; width: 22%; aspect-ratio: 1; border: 1.5px solid #e1795c; border-radius: 50%; }
 .stone.black-stone + .last-mark { border-color: #f3b29c; }
 .intersection.has-move-number .last-mark { width: 72%; }
