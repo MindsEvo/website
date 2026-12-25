@@ -117,6 +117,7 @@ globalThis.fetch = async (url, options = {}) => {
   if (String(url).endsWith('/academy/basic-rules.html')) return { ok: true, text: async () => '' };
   if (String(url).endsWith('/academy/shape-basics.html')) return { ok: true, text: async () => 'shape' };
   const endpoint = new URL(String(url));
+  if (/\/academy\/editor-.*-bank\.mjs$/.test(endpoint.pathname)) return { status: 404, ok: false };
   assert.equal(endpoint.pathname, '/api/v1/go/bank/workspace');
   const bankType = endpoint.searchParams.get('course');
   if ((bankType === 'suicide' || bankType === 'score') && online) {
@@ -405,7 +406,8 @@ element('courseGroup').value = 'shape-basics.html';
 await element('courseGroup').dispatch('change');
 assert.equal(element('courseGroup').value, 'shape-basics.html');
 assert.equal(element('courseLesson').value, 'life');
-assert.equal(element('entry').options.length, 9);
+assert.equal(element('entry').options.length, 10);
+assert.match(element('entry').options[9].textContent, /板六：边与角/);
 assert.match(element('status').textContent, /从网页载入双眼与经典眼形题库/);
 assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
 element('editMode').dispatch('click');

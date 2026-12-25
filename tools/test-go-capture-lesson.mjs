@@ -168,12 +168,15 @@ assert.deepEqual(ids.capturePracticeExample.children.map(option => option.textCo
   ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2']);
 help('answer');
 assert.equal(ids.captureExplanation.textContent, '提子例题解说。');
+assert.equal(ids.captureMaterials.hidden, false);
 assert.match(ids.captureRecordStatus.textContent, /0 \/ 2/);
 ids.captureRecordNext.click();
 assert.equal(board.board[4][4], null);
 assert.match(ids.captureRecordStatus.textContent, /1 \/ 2/);
 ids.captureRecordPrevious.click();
 assert.equal(board.board[4][4], 'W');
+lesson.leave();
+assert.equal(ids.captureMaterials.hidden, true);
 ids.captureNextExercise.click();
 assert.match(feedback.text, /尚未配置/);
 assert.equal(board.board[4][4], 'W');

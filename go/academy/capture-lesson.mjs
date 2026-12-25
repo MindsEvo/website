@@ -521,7 +521,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
       select('none');
       if (bankError) setFeedback(bankError, 'error');
     },
-    leave: stop,
+    leave() { stop(); materials.hidden = true; },
     playTarget() {
       if (mode !== 'practice') return null;
       const layout = position(selectedPractice());

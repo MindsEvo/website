@@ -1,26 +1,14 @@
 import { createGame } from '../core.mjs';
-import { libertyAnchor, libertyPosition, validateLibertiesBank } from '../academy/liberties-schema.mjs';
+import { libertyAnchor, libertyPosition } from '../academy/liberties-schema.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 import { courses as courseGroups, loadCourseDirectory } from '../play/bank-directory.mjs';
 import { libertyExerciseName } from '../academy/liberties-directory.mjs?v=tiger-04-1';
 import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=score-directory-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { coordinateName } from '../board-grid.mjs';
-import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
-import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-04-1';
-import { validateKoBank } from '../academy/ko-schema.mjs';
-
-const courses = {
-  liberties: { title: '气与棋串', file: 'liberties-bank.mjs', validate: validateLibertiesBank },
-  board: { title: '棋盘与落子', file: 'board-bank.mjs', validate: validateBoardBank },
-  capture: { title: '提子', file: 'capture-bank.mjs', validate: validateCaptureBank },
-  suicide: { title: '禁入点', file: 'suicide-bank.mjs', validate: validateSuicideBank, version: 'tiger-04-1' },
-  ko: { title: '打劫', file: 'ko-bank.mjs', validate: validateKoBank },
-  score: { title: '数子与胜负', file: 'score-bank.mjs', validate: bank => validateEditorBank(bank, 'score') },
-  life: { title: '双眼与经典眼形', group: 'shape-basics.html', file: 'life-bank.mjs', validate: validateLibertiesBank }
-};
-const courseGroupFor = id => courses[id].group || 'basic-rules.html';
+import { boardPoint } from '../academy/board-schema.mjs';
+import { editorCourses as courses, editorCourseGroup as courseGroupFor } from '../academy/editor-courses.mjs';
+import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=record-preview-3';
 const numberedCourse = id => id === 'liberties' || id === 'capture';
 const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'partField', 'part', 'addPart', 'deletePart',
   'exampleLabelField', 'exampleLabel',
@@ -502,7 +490,8 @@ async function load(courseId = course, selection = { kind: 'demos', entryIndex: 
       try {
         const url = new URL(`../academy/${courses[courseId].file}`, import.meta.url);
         url.searchParams.set('read', String(Date.now()));
-        loaded = await loadStoredLibertiesBank((await import(url.href)).default, url, courses[courseId].validate);
+        loaded = await loadEditorDirectoryBank(courseId, courses[courseId].file)
+          || await loadStoredLibertiesBank((await import(url.href)).default, url, courses[courseId].validate);
         offline = true;
         offlineReason = error instanceof ServiceVersionError ? error.message : '尚未连接本地服务';
       } catch (fallbackError) {
@@ -983,7 +972,8 @@ for (const [id, config] of Object.entries(courses)) {
   request({ cache: 'no-store' }, id)
     .catch(error => {
       if (!(error instanceof ServiceUnavailableError)) throw error;
-      return import(url.href).then(module => loadStoredLibertiesBank(module.default, url, config.validate));
+      return loadEditorDirectoryBank(id, config.file).then(workspace => workspace
+        || import(url.href).then(module => loadStoredLibertiesBank(module.default, url, config.validate)));
     })
     .then(value => { if (!directoryBanks.has(id)) directoryBanks.set(id, value); renderDirectory(); })
     .catch(error => { if (!directoryBanks.has(id)) directoryBanks.set(id, error); renderDirectory(); });

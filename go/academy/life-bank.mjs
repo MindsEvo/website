@@ -135,6 +135,21 @@ export default {
           }
         }
       ]
+    },
+    {
+      "label": "板六：边与角",
+      "steps": [
+        {
+          "anchor": "",
+          "text": "板六棋局与讲解待配置。",
+          "positionRef": "p-49e3f367-d7da-479c-907d-69467ec636a8",
+          "sgfFiles": {
+            "9": "go-position-169b93407a68445ea3f75d00ed244d33c9c28c54453058a1036594b03932fa14.sgf",
+            "13": "go-position-624245e629927a573cdbddace942c21a221d511fe5f1afa6b517ec3a8d5bbb74.sgf",
+            "19": "go-position-b570b91911e858c3082a4875dd6cfee28507e9b41053fa582bb830cbaedde542.sgf"
+          }
+        }
+      ]
     }
   ],
   "practices": [

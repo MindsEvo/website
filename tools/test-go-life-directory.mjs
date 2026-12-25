@@ -9,12 +9,21 @@ import { createLifeDirectoryBank } from '../go/academy/shape-study-lesson.mjs';
 import { libertyPosition } from '../go/academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank, packLibertiesBank, unpackLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { libertyDirectoryEntries } from '../go/academy/liberties-directory.mjs';
+import { copyEditorPosition, editorDirectoryEntries } from '../go/academy/editor-bank.mjs';
+import { pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import { createGame, playStone } from '../go/core.mjs';
 
-await loadStoredLibertiesBank(metadata, new URL('../go/academy/life-bank.mjs', import.meta.url));
+const published = await loadStoredLibertiesBank(metadata, new URL('../go/academy/life-bank.mjs', import.meta.url));
+const boardSix = editorDirectoryEntries(published, 'demos', 'life')[9];
+assert.equal(boardSix.label, '板六：边与角');
+assert.equal(boardSix.group, 'demos:9');
+assert.equal(boardSix.number, 1);
+for (const size of [9, 13, 19]) assert.equal(libertyPosition(boardSix.position, size).board.flat().filter(Boolean).length, 0);
 const original = createLifeDirectoryBank();
 const packed = packLibertiesBank(original, text => `go-position-${createHash('sha256').update(text).digest('hex')}.sgf`, randomUUID);
 const bank = unpackLibertiesBank(packed.metadata, packed.files);
+const released = [{ type: 'demos', group: 'demos:9', number: 1, label: '板六：边与角', position: original.demos[9].steps[0] }];
+assert.equal(pendingDirectoryEntries(published, bank, 'life', released).demos.some(item => item.group === 'demos:9'), false);
 for (const type of ['demos', 'practices', 'quizzes']) {
   const entries = libertyDirectoryEntries(bank, type);
   assert.equal(entries.length, original[type].length);
@@ -34,6 +43,21 @@ const directory = await mkdtemp(path.join(tmpdir(), 'mindsevo-life-bank-'));
 const file = path.join(directory, 'life-bank.mjs');
 try {
   await writeFile(file, `export default ${JSON.stringify(bank)};\n`);
+  const workingService = createService(file, 'life', true);
+  const workspace = await workingService.load();
+  workspace.demos[9].steps[0].positions[9].push([0, 0, 'B']);
+  workspace.demos.push({
+    label: '板六-02', editorGroup: 'demos:9', editorGroupLabel: '板六：边与角', editorNumber: 2,
+    steps: [copyEditorPosition(workspace.demos[9].steps[0])]
+  });
+  await workingService.save(workspace);
+  const restored = await workingService.load();
+  const pending = pendingDirectoryEntries(bank, restored, 'life').demos.filter(item => item.group === 'demos:9');
+  assert.deepEqual(pending.map(item => [item.number, item.changed]), [[1, true], [2, false]]);
+  assert.deepEqual(pendingDirectoryEntries(published, restored, 'life', released).demos
+    .filter(item => item.group === 'demos:9').map(item => [item.number, item.changed]), [[1, true], [2, false]]);
+  assert.equal(libertyPosition(pending[0].position, 9).board[0][0], 'B');
+  assert.equal(libertyPosition(pending[1].position, 9).board[0][0], 'B');
   const service = createService(file, 'life');
   const changed = await service.load();
   const part = changed.practices[0];
@@ -73,7 +97,7 @@ try {
   }
 } finally {
   for (const name of await readdir(directory)) {
-    if (name === 'life-bank.mjs' || /^go-position-[0-9a-f]{64}\.sgf$/.test(name)) {
+    if (name === 'life-bank.mjs' || name === 'editor-life-bank.mjs' || /^go-position-[0-9a-f]{64}\.sgf$/.test(name)) {
       await unlink(path.join(directory, name));
     }
   }

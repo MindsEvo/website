@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>手筋 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
   <link rel="stylesheet" href="./tesuji.css?v=stone-focus-1" />
 </head>
 <body>
@@ -29,15 +29,17 @@
     </header>
 
     <div class="rules-layout tesuji-layout">
-      <nav class="lesson-nav" aria-label="手筋小节">
-        <p class="lesson-nav-title">课程目录</p>
-        <button type="button" class="lesson-nav-item is-current" data-tesuji-lesson="atari"><span>01</span>打吃</button>
-        <button type="button" class="lesson-nav-item" data-tesuji-lesson="cut"><span>02</span>断</button>
-        <button type="button" class="lesson-nav-item" data-tesuji-lesson="hane"><span>03</span>扳</button>
-        <button type="button" class="lesson-nav-item" data-tesuji-lesson="snapback"><span>04</span>倒扑</button>
-        <button type="button" class="lesson-nav-item" data-tesuji-lesson="squeeze"><span>05</span>紧气与次序</button>
-        <button type="button" class="lesson-nav-item" data-tesuji-lesson="review"><span>06</span>综合练习</button>
-      </nav>
+      <div class="lesson-sidebar">
+        <nav class="lesson-nav" aria-label="手筋小节">
+          <p class="lesson-nav-title">课程目录</p>
+          <button type="button" class="lesson-nav-item is-current" data-tesuji-lesson="atari"><span>01</span>打吃</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="cut"><span>02</span>断</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="hane"><span>03</span>扳</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="snapback"><span>04</span>倒扑</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="squeeze"><span>05</span>紧气与次序</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="review"><span>06</span>综合练习</button>
+        </nav>
+      </div>
 
       <section class="board-panel lesson-board-panel" aria-label="手筋练习棋盘">
         <div class="lesson-board-head">
@@ -265,6 +267,6 @@
     </div>
   </main>
   <script type="module" src="./tesuji.mjs"></script>
-  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

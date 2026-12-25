@@ -8,16 +8,17 @@ const sizes = [9, 13, 19];
 const types = ['demos', 'practices', 'quizzes'];
 const key = item => `${item.group}\0${item.number}`;
 const loadedBanks = new Map();
+const publishedBanks = new Map();
 
 function samePosition(left, right) {
   return (left.turn || 'B') === (right.turn || 'B') && sizes.every(size =>
     JSON.stringify(libertyPosition(left, size).board) === JSON.stringify(libertyPosition(right, size).board));
 }
 
-function sameRecords(left, right) {
+function sameRecords(left, right, includeExplanation = false) {
   const recordFor = (position, size) => {
     const record = position.records?.[size];
-    return record ? [record.turn, record.komi, record.moves] : null;
+    return record ? [record.turn, record.komi, record.moves, ...(includeExplanation ? [record.explanation] : [])] : null;
   };
   return sizes.every(size => JSON.stringify(recordFor(left, size)) === JSON.stringify(recordFor(right, size)));
 }
@@ -41,6 +42,8 @@ export function pendingDirectoryEntries(published, workspace, course, released =
       const displayLabel = workspace[type][item.entryIndex].label;
       if (original && samePosition(original.position, position)
         && (course !== 'score' || sameRecords(original.position, position))
+        && (course !== 'life' || (sameRecords(original.position, position, true)
+          && JSON.stringify(original.position.explanations || {}) === JSON.stringify(position.explanations || {})))
         && (original.label === undefined || original.label === displayLabel)) return [];
       return [{ ...item, position, displayLabel, changed: Boolean(original) }];
     }).sort((a, b) => a.number - b.number);
@@ -48,11 +51,10 @@ export function pendingDirectoryEntries(published, workspace, course, released =
   return pending;
 }
 
-export async function loadPendingDirectory(course, file, released = []) {
-  const publishedUrl = new URL(file, import.meta.url);
+export async function loadEditorDirectoryBank(course, file) {
   const workspaceUrl = new URL(`editor-${file}`, import.meta.url);
   const response = await fetch(workspaceUrl, { cache: 'no-store' });
-  if (response.status === 404) return { demos: [], practices: [], quizzes: [] };
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error(`编辑题库加载失败（HTTP ${response.status}）。`);
   const source = (await response.text()).trim();
   const prefix = 'export default ';
@@ -60,25 +62,39 @@ export async function loadPendingDirectory(course, file, released = []) {
   const metadata = JSON.parse(source.slice(prefix.length, -1));
   let cached = loadedBanks.get(workspaceUrl.href);
   if (!cached || cached.source !== source) {
-    const validate = bank => validateEditorBank(bank, course);
-    const banks = import(publishedUrl.href).then(({ default: publishedMetadata }) => Promise.all([
-      loadStoredLibertiesBank(publishedMetadata, publishedUrl, validate),
-      loadStoredLibertiesBank(metadata, workspaceUrl, validate)
-    ]));
-    cached = { source, banks };
+    const bank = loadStoredLibertiesBank(metadata, workspaceUrl, value => validateEditorBank(value, course));
+    cached = { source, bank };
     loadedBanks.set(workspaceUrl.href, cached);
   }
-  let published, workspace;
   try {
-    [published, workspace] = await cached.banks;
+    return await cached.bank;
   } catch (error) {
     if (loadedBanks.get(workspaceUrl.href) === cached) loadedBanks.delete(workspaceUrl.href);
+    throw error;
+  }
+}
+
+export async function loadPendingDirectory(course, file, released = []) {
+  const workspace = await loadEditorDirectoryBank(course, file);
+  if (!workspace) return { demos: [], practices: [], quizzes: [] };
+  const publishedUrl = new URL(file, import.meta.url);
+  let published = publishedBanks.get(publishedUrl.href);
+  if (!published) {
+    published = import(publishedUrl.href).then(({ default: metadata }) =>
+      loadStoredLibertiesBank(metadata, publishedUrl, value => validateEditorBank(value, course)));
+    publishedBanks.set(publishedUrl.href, published);
+  }
+  try {
+    published = await published;
+  } catch (error) {
+    publishedBanks.delete(publishedUrl.href);
     throw error;
   }
   return pendingDirectoryEntries(published, workspace, course, released);
 }
 
-export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, lesson, setBoard, setFeedback, released = [] }) {
+export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, lesson, recordContainer, setBoard, setFeedback, released = [] }) {
+  if (course === 'life' && !recordContainer) throw new Error('棋谱预览缺少课程侧栏。');
   let entries = { demos: [], practices: [], quizzes: [] };
   let current = null;
   let preview = null;
@@ -94,9 +110,21 @@ export function createPendingPreview({ course, file, content, controls, containe
   status.setAttribute('role', 'status');
   status.hidden = true;
   content.append(status);
+  const recordPanel = document.createElement('section');
+  recordPanel.className = 'lesson-record-panel';
+  recordPanel.hidden = true;
+  const recordHeading = document.createElement('h4');
+  recordHeading.textContent = '已保存棋谱与解说';
+  const recordExplanation = document.createElement('p');
+  const recordMoves = document.createElement('ol');
+  recordMoves.setAttribute('aria-label', '已保存棋谱');
+  recordPanel.append(recordHeading, recordExplanation, recordMoves);
+  recordContainer?.append(recordPanel);
 
   function restore() {
     if (!preview) return;
+    if (course === 'life') lesson.clearRecord();
+    recordPanel.hidden = true;
     for (const [element, value] of disabled) element.disabled = value;
     disabled = new Map();
     if (promptState) promptState.element.textContent = promptState.text;
@@ -110,6 +138,39 @@ export function createPendingPreview({ course, file, content, controls, containe
 
   function show(item, size) {
     const position = libertyPosition(item.position, size);
+    if (course === 'life' && current.type === 'demos') {
+      const record = item.position.records?.[size];
+      const explanation = item.position.explanations?.[size] ?? record?.explanation ?? '';
+      recordPanel.hidden = !record && !explanation;
+      recordExplanation.textContent = explanation || '暂无解说。';
+      recordMoves.replaceChildren();
+      if (record) {
+        for (const move of record.moves) {
+          const entry = document.createElement('li');
+          const coordinate = move.pass ? '停着' : `${'ABCDEFGHJKLMNOPQRST'[move.col]}${size - move.row}`;
+          entry.textContent = `${move.color === 'B' ? '黑' : '白'} ${coordinate}`;
+          recordMoves.append(entry);
+        }
+        for (const [element, value] of disabled) element.disabled = value;
+        lesson.loadRecord({
+          board: position.board, record, explanation,
+          onStep: step => [...recordMoves.children].forEach((entry, index) => {
+            entry.setAttribute('aria-current', String(index + 1 === step));
+          })
+        });
+        const sizeSelect = controls.querySelector('select[aria-label="棋盘尺寸"]');
+        if (sizeSelect) sizeSelect.disabled = false;
+        for (const button of controls.querySelectorAll('button[data-go-mode]')) button.disabled = true;
+      } else {
+        lesson.clearRecord(size);
+        for (const element of disabled.keys()) element.disabled = true;
+        const sizeSelect = controls.querySelector('select[aria-label="棋盘尺寸"]');
+        if (sizeSelect) sizeSelect.disabled = false;
+        setBoard({ size, board: position.board, turn: item.position.turn || 'B' });
+        setFeedback(`${item.displayLabel}：当前 ${size} 路尚未保存棋谱。`);
+      }
+      return;
+    }
     const record = course === 'score' ? item.position.records?.[size] : null;
     if (komiState) komiState.element.value = String(record?.komi ?? defaultKomi(size));
     if (record) {
@@ -137,13 +198,13 @@ export function createPendingPreview({ course, file, content, controls, containe
     lesson.leave();
     const sizeSelect = controls.querySelector('select[aria-label="棋盘尺寸"]');
     let size = sizes.includes(Number(sizeSelect?.value)) ? Number(sizeSelect.value) : 9;
-    if (course === 'score' && !item.position.records?.[size] && item.position.records?.[9]) {
+    if (['score', 'life'].includes(course) && !item.position.records?.[size] && item.position.records?.[9]) {
       size = 9;
       if (sizeSelect) sizeSelect.value = '9';
     }
     preview = { item, size };
     const prompt = current.container.parentElement.querySelector('.board-lesson-prompt');
-    if (prompt) {
+    if (prompt && !(course === 'life' && current.type === 'demos')) {
       promptState = { element: prompt, text: prompt.textContent };
       prompt.textContent = '棋局待配置，仅供预览。';
     }
@@ -195,7 +256,8 @@ export function createPendingPreview({ course, file, content, controls, containe
       select.replaceChildren();
       const original = document.createElement('option');
       original.value = 'published';
-      original.textContent = course === 'score' && group === 'demos:4'
+      original.textContent = course === 'life' && group === 'demos:9' ? '待配置入口'
+        : course === 'score' && group === 'demos:4'
         ? released.some(item => item.type === type && item.group === group && item.number === 2) ? '已配置示例 02' : '待配置入口'
         : '原有教学内容';
       select.append(original);
@@ -207,7 +269,8 @@ export function createPendingPreview({ course, file, content, controls, containe
     for (const item of items) {
       const option = document.createElement('option');
       option.value = `pending:${item.number}`;
-      option.textContent = `${String(item.number).padStart(2, '0')}. ${item.displayLabel}${item.changed ? '（修改待配置）' : '（待配置）'}`;
+      const saved = course === 'life' && type === 'demos' && Object.keys(item.position.records || {}).length;
+      option.textContent = `${String(item.number).padStart(2, '0')}. ${item.displayLabel}${saved ? '（已保存棋谱）' : item.changed ? '（修改待配置）' : '（待配置）'}`;
       select.append(option);
     }
     if (preview) select.value = `pending:${preview.item.number}`;

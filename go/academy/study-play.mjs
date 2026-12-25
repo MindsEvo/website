@@ -226,6 +226,9 @@ modes.addEventListener('click', event => {
 layout.querySelector('.lesson-nav').addEventListener('click', event => {
   if (event.target.closest('.lesson-nav-item')) showStudy();
 }, true);
+layout.querySelector('.lesson-sidebar')?.addEventListener('click', event => {
+  if (event.target.closest('.lesson-record-panel button')) showStudy();
+}, true);
 layout.querySelector('.lesson-content').addEventListener('click', event => {
   if (event.target.closest('button')) showStudy();
 }, true);

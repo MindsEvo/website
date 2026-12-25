@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
 </head>
 <body>
   <header class="topbar">
@@ -28,17 +28,39 @@
     </header>
 
     <div class="rules-layout">
-      <nav class="lesson-nav" aria-label="基础规则小节">
-        <p class="lesson-nav-title">课程目录</p>
-        <button type="button" class="lesson-nav-item is-current" data-lesson="board"><span>01</span>棋盘与落子</button>
-        <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与棋串</button>
-        <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>提子</button>
-        <button type="button" class="lesson-nav-item" data-lesson="suicide"><span>04</span>禁入点</button>
-        <button type="button" class="lesson-nav-item" data-lesson="ko"><span>05</span>打劫</button>
-        <button type="button" class="lesson-nav-item" data-lesson="pass"><span>06</span>停着与终局</button>
-        <button type="button" class="lesson-nav-item" data-lesson="score"><span>07</span>数子与胜负</button>
-        <button type="button" class="lesson-nav-item" data-lesson="practice"><span>08</span>综合练习</button>
-      </nav>
+      <div class="lesson-sidebar">
+        <nav class="lesson-nav" aria-label="基础规则小节">
+          <p class="lesson-nav-title">课程目录</p>
+          <button type="button" class="lesson-nav-item is-current" data-lesson="board"><span>01</span>棋盘与落子</button>
+          <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与棋串</button>
+          <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>提子</button>
+          <button type="button" class="lesson-nav-item" data-lesson="suicide"><span>04</span>禁入点</button>
+          <button type="button" class="lesson-nav-item" data-lesson="ko"><span>05</span>打劫</button>
+          <button type="button" class="lesson-nav-item" data-lesson="pass"><span>06</span>停着与终局</button>
+          <button type="button" class="lesson-nav-item" data-lesson="score"><span>07</span>数子与胜负</button>
+          <button type="button" class="lesson-nav-item" data-lesson="practice"><span>08</span>综合练习</button>
+        </nav>
+        <section class="liberty-section lesson-record-panel" id="libertyMaterials" hidden aria-label="棋谱与解说">
+          <h3>棋谱与解说</h3>
+          <p id="libertyExplanation"></p>
+          <div class="liberty-buttons">
+            <button type="button" id="libertyRecordPrevious">← 上一手</button>
+            <button type="button" id="libertyRecordPlay">▶ 播放棋谱</button>
+            <button type="button" id="libertyRecordNext">下一手 →</button>
+          </div>
+          <p id="libertyRecordStatus" role="status"></p>
+        </section>
+        <section class="liberty-section lesson-record-panel" id="captureMaterials" hidden aria-label="棋谱与解说">
+          <h3>棋谱与解说</h3>
+          <p id="captureExplanation"></p>
+          <div class="liberty-buttons">
+            <button type="button" id="captureRecordPrevious">← 上一手</button>
+            <button type="button" id="captureRecordPlay">▶ 播放棋谱</button>
+            <button type="button" id="captureRecordNext">下一手 →</button>
+          </div>
+          <p id="captureRecordStatus" role="status"></p>
+        </section>
+      </div>
 
       <section class="board-panel lesson-board-panel" aria-label="基础规则练习棋盘">
         <button type="button" class="mobile-course-back" id="mobileCourseBack">← 返回课程目录</button>
@@ -268,16 +290,6 @@
               <button type="button" data-action="answer">参考答案</button>
             </div>
           </section>
-          <section class="liberty-section" id="libertyMaterials" hidden aria-label="棋谱与解说">
-            <h3>棋谱与解说</h3>
-            <p id="libertyExplanation"></p>
-            <div class="liberty-buttons">
-              <button type="button" id="libertyRecordPrevious">← 上一手</button>
-              <button type="button" id="libertyRecordPlay">▶ 播放棋谱</button>
-              <button type="button" id="libertyRecordNext">下一手 →</button>
-            </div>
-            <p id="libertyRecordStatus" role="status"></p>
-          </section>
           <div class="liberty-buttons"><button type="button" id="libertyShowMaterials" hidden>查看棋谱与解说</button></div>
           <section class="liberty-section">
             <h3>问答练习</h3>
@@ -314,16 +326,6 @@
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
             </div>
-          </section>
-          <section class="liberty-section" id="captureMaterials" hidden aria-label="棋谱与解说">
-            <h3>棋谱与解说</h3>
-            <p id="captureExplanation"></p>
-            <div class="liberty-buttons">
-              <button type="button" id="captureRecordPrevious">← 上一手</button>
-              <button type="button" id="captureRecordPlay">▶ 播放棋谱</button>
-              <button type="button" id="captureRecordNext">下一手 →</button>
-            </div>
-            <p id="captureRecordStatus" role="status"></p>
           </section>
           <div class="liberty-buttons"><button type="button" id="captureShowMaterials" hidden>查看棋谱与解说</button></div>
           <section class="liberty-section">
@@ -476,7 +478,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=stone-focus-1"></script>
-  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=sidebar-record-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

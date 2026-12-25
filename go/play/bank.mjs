@@ -1,18 +1,12 @@
 import { loadCourseDirectory } from './bank-directory.mjs';
-import libertiesMetadata from '../academy/liberties-bank.mjs';
-import boardMetadata from '../academy/board-bank.mjs';
-import captureMetadata from '../academy/capture-bank.mjs';
-import suicideMetadata from '../academy/suicide-bank.mjs?v=tiger-04-1';
-import koMetadata from '../academy/ko-bank.mjs';
-import lifeMetadata from '../academy/life-bank.mjs';
-import { validateCaptureBank } from '../academy/capture-schema.mjs';
-import { validateSuicideBank } from '../academy/suicide-schema.mjs?v=tiger-04-1';
-import { validateKoBank } from '../academy/ko-schema.mjs';
-import { boardPoint, validateBoardBank } from '../academy/board-schema.mjs';
+import { boardPoint } from '../academy/board-schema.mjs';
 import { coordinateName } from '../board-grid.mjs';
-import { libertyDirectoryEntries, libertyExplanation, suicideDirectoryEntries } from '../academy/liberties-directory.mjs?v=tiger-04-1';
+import { libertyExplanation } from '../academy/liberties-directory.mjs?v=tiger-04-1';
 import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
+import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=record-preview-3';
+import { editorDirectoryEntries } from '../academy/editor-bank.mjs?v=score-directory-1';
+import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs';
 
 const embedded = ['study', 'editor'].includes(new URLSearchParams(window.location.search).get('embed')) && window.parent !== window;
 
@@ -21,38 +15,43 @@ if (!embedded) {
   const status = document.getElementById('bankStatus');
   const sizeSelect = document.getElementById('boardSizeSelect');
   const banks = new Map();
-  const configs = [
-    ['气与棋串', libertiesMetadata, 'liberties-bank.mjs'],
-    ['棋盘与落子', boardMetadata, 'board-bank.mjs', validateBoardBank],
-    ['提子', captureMetadata, 'capture-bank.mjs', validateCaptureBank],
-    ['禁入点', suicideMetadata, 'suicide-bank.mjs', validateSuicideBank],
-    ['打劫', koMetadata, 'ko-bank.mjs', validateKoBank],
-    ['双眼与经典眼形', lifeMetadata, 'life-bank.mjs']
-  ];
-  await Promise.all(configs.map(async ([title, metadata, file, validate]) => {
+  const configs = Object.entries(editorCourses);
+  async function loadBank([course, config]) {
     try {
-      banks.set(title, await loadStoredLibertiesBank(metadata, new URL(`../academy/${file}`, import.meta.url), validate));
+      const workspace = await loadEditorDirectoryBank(course, config.file);
+      const url = new URL(`../academy/${config.file}`, import.meta.url);
+      if (config.version) url.searchParams.set('v', config.version);
+      const bank = workspace || await loadStoredLibertiesBank((await import(url.href)).default, url, config.validate);
+      return [course, bank];
     } catch (error) {
-      banks.set(title, error);
+      return [course, error];
     }
-  }));
-  const failures = [...banks].filter(([, value]) => value instanceof Error);
-
+  }
+  for (const [course, value] of await Promise.all(configs.map(loadBank))) banks.set(course, value);
+  const sections = [];
   await loadCourseDirectory(tree, status, ({ course, lesson, level, button, list }) => {
-    const bank = (course.file === 'basic-rules.html'
-      || (course.file === 'shape-basics.html' && lesson.title === '双眼与经典眼形')) && banks.get(lesson.title);
-    if (!bank || bank instanceof Error) {
+    const courseId = Object.keys(editorCourses).find(id => editorCourseGroup(id) === course.file && editorCourses[id].title === lesson.title);
+    if (!courseId) {
       button.disabled = true;
-      button.title = bank instanceof Error ? `题库加载失败：${bank.message}` : '尚未迁移为独立棋局';
-      button.textContent += bank instanceof Error ? '（加载失败）' : '（尚未迁移）';
+      button.title = '尚未迁移为独立棋局';
+      button.textContent += '（尚未迁移）';
       return;
     }
     const type = level.heading === '动态观察' ? 'demos'
       : level.heading === '操作练习' ? 'practices' : 'quizzes';
     list.hidden = true;
     button.addEventListener('click', () => { list.hidden = !list.hidden; });
-    const items = lesson.title === '禁入点' ? suicideDirectoryEntries(bank, type)
-      : libertyDirectoryEntries(bank, type, ['气与棋串', '提子'].includes(lesson.title));
+    sections.push({ courseId, type, button, list });
+  });
+
+  function renderSection({ courseId, type, button, list }) {
+    const value = banks.get(courseId);
+    list.replaceChildren();
+    button.disabled = value instanceof Error;
+    button.title = value instanceof Error ? `题库加载失败：${value.message}` : '';
+    if (value instanceof Error) return;
+    const items = editorDirectoryEntries(value, type, courseId);
+    button.disabled = !items.length;
     for (const item of items) {
       const entry = document.createElement('button');
       entry.type = 'button';
@@ -62,6 +61,7 @@ if (!embedded) {
         return `${coordinateName(col)}${Number(sizeSelect.value) - row}`;
       });
       entry.textContent = label();
+      entry.updateLabel = () => { entry.textContent = label(); };
       entry.setAttribute('aria-pressed', 'false');
       entry.addEventListener('click', () => {
         try {
@@ -69,7 +69,7 @@ if (!embedded) {
           const { board } = libertyPosition(item.position, size);
           const record = item.position.records?.[size];
           const detail = { board, label: label(), turn: record?.turn || item.position.turn || item.turn || 'B', komi: record?.komi,
-            record, explanation: lesson.title !== '棋盘与落子' ? libertyExplanation(item.position, size)
+            record, explanation: courseId !== 'board' ? libertyExplanation(item.position, size)
               : item.position.explanations?.[size] ?? record?.explanation ?? '', loaded: false };
           window.dispatchEvent(new CustomEvent('go-bank-load-position', { detail }));
           if (!detail.loaded) return;
@@ -80,11 +80,42 @@ if (!embedded) {
         }
       });
       list.append(entry);
-      sizeSelect.addEventListener('change', () => { entry.textContent = label(); });
     }
-  });
-  if (failures.length) status.textContent += ` ${failures.map(([title, error]) => `${title}题库加载失败：${error.message}`).join('；')}`;
+  }
+  function reportFailures() {
+    const failures = [...banks].filter(([, value]) => value instanceof Error);
+    if (failures.length) status.textContent = failures.map(([id, error]) => `${editorCourses[id].title}题库加载失败：${error.message}`).join('；');
+  }
+  sections.forEach(renderSection);
+  reportFailures();
+  const refreshVersions = new Map();
+  async function refresh(course) {
+    const relevant = course ? configs.filter(config => config[0] === course) : configs;
+    const versions = new Map(relevant.map(([id]) => {
+      const version = (refreshVersions.get(id) || 0) + 1;
+      refreshVersions.set(id, version);
+      return [id, version];
+    }));
+    const results = await Promise.all(relevant.map(loadBank));
+    const updated = new Set();
+    for (const [id, value] of results) {
+      if (versions.get(id) !== refreshVersions.get(id)) continue;
+      banks.set(id, value);
+      updated.add(id);
+    }
+    sections.filter(section => updated.has(section.courseId)).forEach(renderSection);
+    status.textContent = '';
+    reportFailures();
+  }
+  window.addEventListener('focus', () => { void refresh(); });
+  if (typeof window.BroadcastChannel === 'function') {
+    const channel = new window.BroadcastChannel('go-editor-bank-changes');
+    channel.addEventListener('message', event => { if (event.data?.course) void refresh(event.data.course); });
+  }
   sizeSelect.addEventListener('change', () => {
-    tree.querySelectorAll('.bank-item[aria-pressed="true"]').forEach(selected => selected.setAttribute('aria-pressed', 'false'));
+    tree.querySelectorAll('.bank-item').forEach(entry => {
+      entry.updateLabel();
+      entry.setAttribute('aria-pressed', 'false');
+    });
   });
 }

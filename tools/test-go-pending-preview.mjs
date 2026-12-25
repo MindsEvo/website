@@ -1,10 +1,25 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import koMetadata from '../go/academy/ko-bank.mjs';
 import libertiesMetadata from '../go/academy/liberties-bank.mjs';
 import scoreMetadata from '../go/academy/score-bank.mjs';
+import lifeMetadata from '../go/academy/life-bank.mjs';
 import { copyEditorPosition } from '../go/academy/editor-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
-import { createPendingPreview } from '../go/academy/pending-directory.mjs';
+import { createPendingPreview, loadEditorDirectoryBank, pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
+
+for (const page of ['basic-rules', 'shape-basics', 'attack-defense', 'endgame', 'joseki', 'layout', 'life-and-death', 'middlegame', 'tesuji']) {
+  const html = await readFile(new URL(`../go/academy/${page}.html`, import.meta.url), 'utf8');
+  assert.match(html, /<div class="lesson-sidebar"(?: id="[^"]+")?>\s*<nav class="lesson-nav"/, `${page} 缺少统一课程侧栏`);
+  if (page === 'basic-rules') {
+    const sidebarStart = html.indexOf('<div class="lesson-sidebar">');
+    const boardStart = html.indexOf('<section class="board-panel lesson-board-panel"');
+    for (const id of ['libertyMaterials', 'captureMaterials']) {
+      const position = html.indexOf(`id="${id}"`);
+      assert.ok(position > sidebarStart && position < boardStart, `${id} 应位于课程侧栏`);
+    }
+  }
+}
 
 class Element {
   constructor(tag = '') {
@@ -73,11 +88,16 @@ class Element {
 globalThis.document = { createElement: tag => new Element(tag) };
 globalThis.window = { addEventListener() {} };
 const koBank = await loadStoredLibertiesBank(koMetadata, new URL('../go/academy/ko-bank.mjs', import.meta.url), value => value);
+const lifeBank = await loadStoredLibertiesBank(lifeMetadata, new URL('../go/academy/life-bank.mjs', import.meta.url));
 let koWorkspace = structuredClone(koBank);
 koWorkspace.demos[2].steps[0].positions[9].push([0, 8, 'B']);
 const libertiesWorkspace = structuredClone(libertiesMetadata);
 libertiesWorkspace.practices[0].examples[1].turn = 'W';
 const scoreWorkspace = structuredClone(scoreMetadata);
+const lifeWorkspace = structuredClone(lifeBank);
+lifeWorkspace.demos[9].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '保存的讲解', moves: [
+  { color: 'B', row: 0, col: 0, pass: false }, { color: 'W', pass: true }
+] } };
 scoreWorkspace.demos[0].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '', moves: [
   { color: 'B', row: 0, col: 1, pass: false },
   { color: 'W', row: 0, col: 0, pass: false },
@@ -85,7 +105,8 @@ scoreWorkspace.demos[0].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanat
   { color: 'W', pass: true }, { color: 'B', pass: true }
 ] } };
 globalThis.fetch = async url => {
-  const bank = String(url).includes('editor-ko-bank') ? koWorkspace
+  const bank = String(url).includes('editor-life-bank') ? lifeWorkspace
+    : String(url).includes('editor-ko-bank') ? koWorkspace
     : String(url).includes('editor-score-bank') ? scoreWorkspace : libertiesWorkspace;
   return { status: 200, ok: true, text: async () => `export default ${JSON.stringify(bank)};` };
 };
@@ -137,16 +158,37 @@ function setup(course, type, groupIndex, existingSelect = false, released = []) 
   button.addEventListener('click', () => { originalSelections++; });
   let board;
   let feedback;
+  let record;
+  const recordContainer = course === 'life' ? new Element() : null;
   const preview = createPendingPreview({
     course, file: `${course}-bank.mjs`, content, controls, containers: { [type]: container },
     selectors: existingSelect ? { [type]: select } : {},
-    lesson: { leave() {} }, released, setBoard: value => { board = value; },
+    lesson: { leave() {}, clearRecord() { record = null; }, loadRecord(value) { record = value; value.onStep(0); } },
+    recordContainer, released, setBoard: value => { board = value; },
     setFeedback: value => { feedback = value; }
   });
-  return { content, section, button, preview, sizeSelect, komiSelect,
+  return { content, section, button, preview, sizeSelect, komiSelect, recordContainer,
     get select() { return select || section.children.find(child => child.tag === 'label')?.children[1]; },
-    get board() { return board; }, get feedback() { return feedback; }, get originalSelections() { return originalSelections; } };
+    get board() { return board; }, get feedback() { return feedback; }, get record() { return record; },
+    get originalSelections() { return originalSelections; } };
 }
+
+assert.deepEqual((await loadEditorDirectoryBank('life', 'life-bank.mjs')).demos[9].steps[0].records[9].moves,
+  lifeWorkspace.demos[9].steps[0].records[9].moves);
+assert.throws(() => createPendingPreview({ course: 'life' }), /缺少课程侧栏/);
+assert.equal(pendingDirectoryEntries(lifeBank, lifeWorkspace, 'life').demos.some(item => item.group === 'demos:9'), true);
+const life = setup('life', 'demos', 9);
+life.button.click();
+await waitFor(() => Boolean(life.record));
+assert.equal(life.record.explanation, '保存的讲解');
+assert.equal(life.record.record.moves.length, 2);
+assert.equal(life.recordContainer.children[0].className, 'lesson-record-panel');
+assert.equal(life.recordContainer.children[0].hidden, false);
+assert.equal(life.section.children.includes(life.recordContainer.children[0]), false);
+assert.match(life.select.options[1].textContent, /已保存棋谱/);
+life.preview.leave();
+assert.equal(life.record, null);
+assert.equal(life.recordContainer.children[0].hidden, true);
 
 const demo = setup('ko', 'demos', 2);
 demo.button.click();

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#18283a" />
   <title>棋形基础 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./shape-basics.css?v=shared-liberties-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
+  <link rel="stylesheet" href="./shape-basics.css?v=lesson-sidebar-1" />
 </head>
 <body>
   <header class="topbar">
@@ -29,15 +29,17 @@
     </header>
 
     <div class="rules-layout shape-layout">
-      <nav class="lesson-nav" aria-label="棋形基础小节">
-        <p class="lesson-nav-title">课程目录</p>
-        <button type="button" class="lesson-nav-item is-current" data-shape-lesson="strings"><span>01</span>棋串结构</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="connect"><span>02</span>连接点</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="cut"><span>03</span>分断与断点</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="eye"><span>04</span>眼点与眼形</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="life"><span>05</span>双眼与经典眼形</button>
-        <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>06</span>综合观察</button>
-      </nav>
+      <div class="lesson-sidebar" id="shapeSidebar">
+        <nav class="lesson-nav" aria-label="棋形基础小节">
+          <p class="lesson-nav-title">课程目录</p>
+          <button type="button" class="lesson-nav-item is-current" data-shape-lesson="strings"><span>01</span>棋串结构</button>
+          <button type="button" class="lesson-nav-item" data-shape-lesson="connect"><span>02</span>连接点</button>
+          <button type="button" class="lesson-nav-item" data-shape-lesson="cut"><span>03</span>分断与断点</button>
+          <button type="button" class="lesson-nav-item" data-shape-lesson="eye"><span>04</span>眼点与眼形</button>
+          <button type="button" class="lesson-nav-item" data-shape-lesson="life"><span>05</span>双眼与经典眼形</button>
+          <button type="button" class="lesson-nav-item" data-shape-lesson="observe"><span>06</span>综合观察</button>
+        </nav>
+      </div>
 
       <section class="board-panel lesson-board-panel" aria-label="棋形练习棋盘">
         <div class="lesson-board-head">
@@ -272,7 +274,7 @@
         <div id="lifeContent" hidden>
           <div class="content-kicker">棋形基础 · 互动课程</div>
           <h2>双眼与经典眼形</h2>
-          <p class="lesson-intro">比较角、边、中的双眼活形，再认识直三、曲三、拐四、丁四和刀把五等眼内空间。</p>
+          <p class="lesson-intro">比较角、边、中的双眼活形，再认识直三、曲三、拐四、丁四、刀把五和板六等眼内空间。</p>
           <p class="board-lesson-note">眼形描述的是眼内空点，不是棋子的排列。示例不代表各种情况下的最少用子；还要检查先后手、连接、真假眼和周围棋子。</p>
           <section class="liberty-section">
             <h3>动态观察</h3><div class="liberty-buttons" id="lifeDemos"></div>
@@ -291,7 +293,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shape-basics.mjs?v=shared-liberties-1"></script>
-  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
+  <script type="module" src="./shape-basics.mjs?v=lesson-sidebar-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

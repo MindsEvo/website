@@ -103,7 +103,90 @@ lessons.pattern.leave();
 assert.equal(timers.size, 0);
 control('pattern', 'voice');
 lessons.life.enter();
+assert.equal(ids.lifeDemos.children[9].textContent, '板六：边与角');
+choose('life', 'Demos', 9);
+assert.match(feedback.text, /请选择已保存的棋谱/);
+assert.equal(panels.life.actions.play.disabled, true);
+const savedMoves = [
+  { color: 'B', row: 0, col: 1, pass: false },
+  { color: 'W', row: 0, col: 0, pass: false },
+  { color: 'B', row: 1, col: 0, pass: false },
+  { color: 'W', pass: true }
+];
+let recordStep = -1;
+lessons.life.loadRecord({ board: createEmptyBoard(9), record: { turn: 'B', moves: savedMoves },
+  explanation: '这是保存的解说。', onStep: value => { recordStep = value; } });
+assert.match(spoken.at(-1).text, /这是保存的解说/);
+assert.equal(recordStep, 0);
+assert.equal(panels.life.actions.play.disabled, false);
 control('life', 'voice');
+for (let step = 1; step <= savedMoves.length; step += 1) {
+  control('life', 'next');
+  assert.equal(recordStep, step);
+  if (step === 3) assert.equal(board.game.captures[BLACK], 1);
+  if (step === 4) assert.match(feedback.text, /白棋停着/);
+}
+control('life', 'previous');
+assert.equal(recordStep, 3);
+control('life', 'reset');
+assert.equal(recordStep, 0);
+const boardSixBoard = '.BW...WB./.BW...WB./.BWWWWWB./..BBBBB../........./BBBB...../WWWWB..../...WB..../...WB....'
+  .split('/').map(row => [...row].map(stone => stone === '.' ? null : stone));
+const boardSixMoves = [[0, 4], [1, 4], [0, 3], [0, 5], [7, 1], [8, 1], [7, 0]]
+  .map(([row, col], moveIndex) => ({ color: moveIndex % 2 ? WHITE : BLACK, row, col, pass: false }));
+lessons.life.loadRecord({ board: boardSixBoard, record: { turn: BLACK, moves: boardSixMoves }, explanation: '板六',
+  onStep: value => { recordStep = value; } });
+for (let n = 0; n < 7; n += 1) {
+  control('life', 'next');
+  if (n === 3) {
+    assert.match(feedback.text, /两只真眼/);
+    assert.match(feedback.text, /不必再补D8提子/);
+    assert.deepEqual(getGroupInfo(board.board, 2, 2).liberties.map(({ row, col }) => `${row},${col}`).sort(), ['1,3', '1,5']);
+    assert.equal(playStone(createGame(9, { board: board.board, turn: BLACK }), 1, 3), false);
+    assert.equal(board.focus.has('1,3') && board.focus.has('1,5'), true);
+    assert.equal(board.selected.has('2,2'), true);
+  }
+}
+assert.match(feedback.text, /C1和C2两口气/);
+assert.deepEqual(getGroupInfo(board.board, 6, 0).liberties.map(({ row, col }) => `${row},${col}`).sort(), ['7,2', '8,2']);
+assert.equal(board.focus.has('7,2') && board.focus.has('8,2'), true);
+assert.equal(board.selected.has('6,0'), true);
+control('life', 'next');
+assert.match(feedback.text, /白棋下C2，叫吃/);
+assert.equal(recordStep, 7);
+assert.equal(board.board[7][2], WHITE);
+assert.deepEqual(getGroupInfo(board.board, 7, 0).liberties, [{ row: 8, col: 0 }]);
+control('life', 'next');
+assert.match(feedback.text, /七颗白棋/);
+assert.equal(board.game.captures[BLACK], 7);
+assert.equal(board.board[8][1], WHITE);
+assert.equal(board.board[6][0], null);
+control('life', 'next');
+assert.match(feedback.text, /改下A1/);
+assert.equal(board.game.captures[BLACK], 0);
+assert.equal(board.board[8][0], WHITE);
+assert.deepEqual(getGroupInfo(board.board, 8, 0).liberties, [{ row: 8, col: 2 }]);
+control('life', 'next');
+assert.match(feedback.text, /只剩C2一口气/);
+assert.equal(board.game.captures[BLACK], 2);
+assert.equal(board.board[8][0], null);
+assert.equal(board.board[8][1], null);
+assert.deepEqual(getGroupInfo(board.board, 6, 0).liberties, [{ row: 7, col: 2 }]);
+assert.equal(board.focus.has('7,2'), true);
+assert.equal(recordStep, 7);
+control('life', 'previous');
+assert.equal(board.board[8][0], WHITE);
+control('life', 'reset');
+assert.equal(recordStep, 0);
+const editedBoard = boardSixBoard.map(row => [...row]);
+editedBoard[4][8] = BLACK;
+lessons.life.loadRecord({ board: editedBoard, record: { turn: BLACK, moves: boardSixMoves }, explanation: '更新后的棋局' });
+control('life', 'next');
+assert.match(feedback.text, /第1手，黑棋下E9/);
+lessons.life.clearRecord();
+choose('life', 'Demos', 1);
+assert.equal(panels.life.sizeSelect.disabled, false);
+lessons.life.leave();
 lessons.twoEyes.enter();
 control('twoEyes', 'voice');
 lessons.falseEye.enter();

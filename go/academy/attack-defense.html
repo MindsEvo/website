@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>攻防 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
   <link rel="stylesheet" href="./attack-defense.css?v=stone-focus-1" />
 </head>
 <body>
@@ -29,15 +29,17 @@
     </header>
 
     <div class="rules-layout attack-layout">
-      <nav class="lesson-nav" aria-label="攻防小节">
-        <p class="lesson-nav-title">课程目录</p>
-        <button type="button" class="lesson-nav-item is-current" data-ad-lesson="attack"><span>01</span>攻击弱棋</button>
-        <button type="button" class="lesson-nav-item" data-ad-lesson="escape"><span>02</span>逃跑延气</button>
-        <button type="button" class="lesson-nav-item" data-ad-lesson="connect"><span>03</span>连接防守</button>
-        <button type="button" class="lesson-nav-item" data-ad-lesson="seal"><span>04</span>封锁出口</button>
-        <button type="button" class="lesson-nav-item" data-ad-lesson="sacrifice"><span>05</span>弃子取舍</button>
-        <button type="button" class="lesson-nav-item" data-ad-lesson="review"><span>06</span>综合攻防</button>
-      </nav>
+      <div class="lesson-sidebar">
+        <nav class="lesson-nav" aria-label="攻防小节">
+          <p class="lesson-nav-title">课程目录</p>
+          <button type="button" class="lesson-nav-item is-current" data-ad-lesson="attack"><span>01</span>攻击弱棋</button>
+          <button type="button" class="lesson-nav-item" data-ad-lesson="escape"><span>02</span>逃跑延气</button>
+          <button type="button" class="lesson-nav-item" data-ad-lesson="connect"><span>03</span>连接防守</button>
+          <button type="button" class="lesson-nav-item" data-ad-lesson="seal"><span>04</span>封锁出口</button>
+          <button type="button" class="lesson-nav-item" data-ad-lesson="sacrifice"><span>05</span>弃子取舍</button>
+          <button type="button" class="lesson-nav-item" data-ad-lesson="review"><span>06</span>综合攻防</button>
+        </nav>
+      </div>
 
       <section class="board-panel lesson-board-panel" aria-label="攻防练习棋盘">
         <div class="lesson-board-head">
@@ -265,6 +267,6 @@
     </div>
   </main>
   <script type="module" src="./attack-defense.mjs"></script>
-  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

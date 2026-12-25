@@ -3,11 +3,11 @@ import { createStringsLesson } from './strings-lesson.mjs?v=shared-liberties-1';
 import { createConnectionLesson } from './connection-lesson.mjs?v=stone-focus-1';
 import { createCutLesson } from './cut-lesson.mjs?v=stone-focus-1';
 import { createEyeLesson } from './eye-lesson.mjs?v=stone-focus-1';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=knife-five-vital-1';
-import lifeMetadata from './life-bank.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=saved-record-6';
+import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs?v=edited-preview-1';
+import { createPendingPreview } from './pending-directory.mjs?v=lesson-sidebar-1';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -122,7 +122,8 @@ const lifePendingPreview = createPendingPreview({
     practices: document.getElementById('lifePractices'),
     quizzes: document.getElementById('lifeQuizzes')
   },
-  lesson: lifeLesson, setBoard: setInteractiveBoard, setFeedback: showFeedback
+  lesson: lifeLesson, recordContainer: document.getElementById('shapeSidebar'),
+  setBoard: setInteractiveBoard, setFeedback: showFeedback
 });
 const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life'];
 const connectionParts = {

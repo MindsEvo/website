@@ -5,6 +5,13 @@
 .rules-heading p:last-child { margin: 6px 0 0; color: #687b86; font-size: 11px; line-height: 1.55; }
 .rules-heading .back-link { flex: 0 0 auto; }
 .rules-layout { display: grid; grid-template-columns: minmax(158px, 185px) minmax(360px, 1fr) minmax(260px, 315px); gap: 10px; align-items: start; }
+.lesson-sidebar { min-width: 0; }
+.lesson-sidebar .lesson-record-panel { margin-top: 10px; padding: 10px; border: 1px solid #d5e1df; border-radius: 4px; background: #fff; color: #355750; font-size: 13px; overflow-wrap: anywhere; }
+.lesson-sidebar .lesson-record-panel h3, .lesson-sidebar .lesson-record-panel h4 { margin: 0 0 6px; font-size: 13px; }
+.lesson-record-panel p { margin: 0 0 8px; line-height: 1.5; white-space: pre-wrap; }
+.lesson-record-panel ol { max-height: 180px; margin: 0; padding-left: 24px; overflow-y: auto; }
+.lesson-record-panel li { padding: 2px 4px; }
+.lesson-record-panel li[aria-current="true"] { background: #e2f1ed; font-weight: 700; }
 .lesson-nav, .lesson-content { min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .lesson-nav { padding: 10px 8px; }
 .lesson-nav-title { margin: 2px 6px 9px; color: #7e8d95; font-size: 10px; font-weight: 900; }
@@ -165,6 +172,7 @@
 #lessonBoard .dead-mark { font-size: 21px; }
 @media (max-width: 980px) {
   .rules-layout { grid-template-columns: minmax(145px, 170px) minmax(0, 1fr); }
+  .lesson-sidebar { grid-column: 1; grid-row: 1 / span 2; }
   .lesson-content { grid-column: 2; }
   .lesson-board-panel { grid-column: 2; grid-row: 1; }
   .lesson-nav { grid-column: 1; grid-row: 1 / span 2; }
@@ -177,6 +185,9 @@
   .rules-heading .back-link { padding: 6px 7px; font-size: 9px; }
   .rules-layout { grid-template-columns: 1fr; gap: 8px; }
   .lesson-nav, .lesson-board-panel, .lesson-content { grid-column: 1; grid-row: auto; }
+  .lesson-sidebar { grid-column: 1; grid-row: auto; }
+  .rules-layout.is-mobile-lesson .lesson-board-panel { grid-row: 1; }
+  .rules-layout.is-mobile-lesson .lesson-sidebar { grid-row: 2; }
   .rules-layout.is-mobile-catalog .lesson-board-panel,
   .rules-layout.is-mobile-catalog .lesson-content { display: none; }
   .rules-layout.is-mobile-lesson .lesson-nav { display: none; }

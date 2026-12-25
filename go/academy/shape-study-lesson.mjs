@@ -44,6 +44,40 @@ const lives = {
   eyeKnife: eyeSpace([[0, -1], [0, 0], [0, 1], [1, -1], [1, 0]])
 };
 
+const boardSixRecordKey = '.BW...WB./.BW...WB./.BWWWWWB./..BBBBB../........./BBBB...../WWWWB..../...WB..../...WB....';
+const boardSixRecordMoves = ['B:0,4', 'W:1,4', 'B:0,3', 'W:0,5', 'B:7,1', 'W:8,1', 'B:7,0'];
+const boardSixRecordNarration = [
+  '黑棋在E9点入上边白棋的板六，试着破坏白棋的眼形。',
+  '白棋下E8，接住下面的白棋；E9黑棋还剩D9和F9两口气。',
+  '黑棋下D9，与E9黑棋连成一串，继续尝试破眼。',
+  '白棋下F9后，白棋已经有D8和F8两只真眼，是活棋。D9和E9黑棋只剩D8一口气，黑棋不能下入D8；白棋不必再补D8提子，也已经活了。',
+  '接着看角上：黑棋在B2点入。棋谱在比较两处局部，并不是完整对局。',
+  '白棋下B1，占住黑棋的一口气；B1白棋暂时还没有直接连上角上的白棋。',
+  '黑棋下A2，A3白棋所在棋串只剩C1和C2两口气，它们相邻，还不是两只独立的眼。接下来分别看看白棋的两种应对。'
+];
+const boardSixVariations = [
+  {
+    text: '如果白棋下C2，叫吃A2和B2的黑棋，看起来可以下一手在A1提子。',
+    moves: [{ color: WHITE, row: 7, col: 2 }],
+    seeds: [[6, 0], [7, 0]], focus: [[8, 0]]
+  },
+  {
+    text: '但是黑棋先下C1，提掉相连的七颗白棋。B1的白棋没有连在这串里，所以还留在棋盘上。',
+    moves: [{ color: WHITE, row: 7, col: 2 }, { color: BLACK, row: 8, col: 2 }],
+    focus: [[6, 0], [7, 2]]
+  },
+  {
+    text: '回到黑A2之后，如果白棋改下A1，A1和B1两颗白棋只剩C1一口气。',
+    moves: [{ color: WHITE, row: 8, col: 0 }],
+    seeds: [[8, 0]], focus: [[8, 2]]
+  },
+  {
+    text: '黑棋下C1提掉A1和B1两颗白棋，同时叫吃角上的白棋：这一串只剩C2一口气。这就是角上空间有限的特殊之处。',
+    moves: [{ color: WHITE, row: 8, col: 0 }, { color: BLACK, row: 8, col: 2 }],
+    seeds: [[6, 0]], focus: [[7, 2]]
+  }
+];
+
 const patternCourse = {
   shapes: patterns,
   demos: [
@@ -139,6 +173,9 @@ const lifeCourse = {
       { shape: 'eyeKnife', eyes: true, surround: true, moves: [[0, 0]], text: '黑棋先占刀刃与刀柄相接的关键点，保留一只单点眼，另一片空间可以做出第二只眼，黑棋活了。' },
       { shape: 'eyeKnife', eyes: true, surround: true, turn: WHITE, text: '回到原来的刀把五，换白方先走。看看同一个关键点。' },
       { shape: 'eyeKnife', focusMove: true, surround: true, turn: WHITE, moves: [[0, 0]], text: '白棋先点入这个关键点。白棋外围坚固时，黑棋不能做出两只眼，是死棋；黑棋暂时还有四口气，不会立即被提走。' }
+    ] },
+    { label: '板六：边与角', steps: [
+      { pending: true, text: '请选择已保存的棋谱。' }
     ] }
   ],
   practices: [
@@ -2066,6 +2103,7 @@ function makeShapeGame(shape, size, surround = false, moves = [], turn = BLACK) 
 
 export function createLifeDirectoryBank() {
   function position(item) {
+    if (item.pending) return { anchor: 'top-left', stones: [], positions: { 9: [], 13: [], 19: [] } };
     const shape = lifeCourse.shapes[item.shape];
     const anchor = shape.origin === 'corner' ? 'top-left' : shape.origin === 'edge' ? 'top' : '';
     const positions = Object.fromEntries(BOARD_SIZES.map(size => {
@@ -2135,6 +2173,8 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
   let sequence = 0;
   let activeSpeech = null;
   let storageWarning = false;
+  let savedRecord = null;
+  const activeDemo = () => savedRecord || course.demos[index];
 
   function setFeedback(text, state = '') {
     reportFeedback(`${text}${storageWarning ? '（棋盘设置未能保存到其他页面。）' : ''}`, state);
@@ -2185,14 +2225,50 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     for (const button of content.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
     }
-    if (sizeSelect) sizeSelect.value = String(size);
-    playButton.disabled = mode !== 'demo';
+    if (sizeSelect) {
+      sizeSelect.value = String(size);
+      sizeSelect.disabled = mode === 'demo' && Boolean(activeDemo().boardSize);
+    }
+    playButton.disabled = mode !== 'demo' || Boolean(activeDemo().steps[step].pending);
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
-    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === course.demos[index].steps.length - 1;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === activeDemo().steps.length - 1;
   }
 
   function showDemo() {
-    const item = course.demos[index].steps[step];
+    const item = activeDemo().steps[step];
+    if (savedRecord) {
+      const state = createGame(size, { board: savedRecord.board, turn: savedRecord.record.turn });
+      const recordStep = item.recordStep ?? step;
+      const moves = [...savedRecord.record.moves.slice(0, recordStep), ...(item.moves || [])];
+      for (const move of moves) {
+        if (state.turn !== move.color || !(move.pass ? passTurn(state) : playStone(state, move.row, move.col))) {
+          throw new Error('棋谱包含非法着法。');
+        }
+      }
+      const focus = state.lastMove ? new Set([key(state.lastMove.row, state.lastMove.col)]) : new Set();
+      const selected = new Set();
+      if (savedRecord.boardSix && !item.moves && (step === 4 || step === 7)) {
+        const [seed, points] = step === 4 ? [[2, 2], [[1, 3], [1, 5]]] : [[6, 0], [[8, 2], [7, 2]]];
+        for (const [row, col] of points) focus.add(key(row, col));
+        for (const { row, col } of getGroupInfo(state.board, ...seed).stones) selected.add(key(row, col));
+      }
+      for (const [row, col] of item.focus || []) focus.add(key(row, col));
+      for (const seed of item.seeds || []) {
+        for (const { row, col } of getGroupInfo(state.board, ...seed).stones) selected.add(key(row, col));
+      }
+      setBoard({ size, board: state.board, turn: state.turn, game: state, focus, selected });
+      setFeedback(`${step + 1} / ${savedRecord.steps.length}：${item.text}`);
+      savedRecord.onStep?.(recordStep);
+      updateButtons();
+      return;
+    }
+    if (item.pending) {
+      stop();
+      setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), focus: new Set() });
+      setFeedback(item.text);
+      updateButtons();
+      return;
+    }
     if (item.shape === 'savedCorner' && cornerError) {
       stop();
       setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), focus: new Set() });
@@ -2229,7 +2305,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       : item.eyes ? absolutePoints(shape, shape.eyes).filter(({ row, col }) => !state.board[row][col]) : [];
     if (item.eyes && !focus.length && state.lastMove) focus.push(state.lastMove);
     draw(shape, state, { focus, liberties: item.liberties, wrong, allGroups: item.allGroups });
-    setFeedback(`${step + 1} / ${course.demos[index].steps.length}：${item.text}`);
+    setFeedback(`${step + 1} / ${activeDemo().steps.length}：${item.text}`);
     updateButtons();
   }
 
@@ -2276,7 +2352,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
 
   function scheduleNext(token) {
     if (!playing || token !== sequence) return;
-    if (step === course.demos[index].steps.length - 1) {
+    if (step === activeDemo().steps.length - 1) {
       stop();
       return;
     }
@@ -2290,9 +2366,9 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
   }
 
   function narrate() {
-    if (course.demos[index].steps[step].shape === 'savedCorner' && cornerError) return;
+    if (activeDemo().steps[step].pending || (activeDemo().steps[step].shape === 'savedCorner' && cornerError)) return;
     const token = sequence;
-    const text = course.demos[index].steps[step].text;
+    const text = activeDemo().steps[step].text;
     if (!voice) {
       scheduleNext(token);
       return;
@@ -2311,7 +2387,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
   function start() {
     if (mode !== 'demo') return;
     stop();
-    if (step === course.demos[index].steps.length - 1) step = 0;
+    if (step === activeDemo().steps.length - 1) step = 0;
     playing = true;
     playButton.textContent = 'Ⅱ 暂停';
     showDemo();
@@ -2391,6 +2467,10 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     found = new Set();
     complete = false;
     practiceStep = 0;
+    if (mode === 'demo' && course.demos[index].boardSize && size !== course.demos[index].boardSize) {
+      size = course.demos[index].boardSize;
+      storageWarning = !saveGoSettings(size, defaultKomi(size));
+    }
     questionElement.replaceChildren();
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -2428,7 +2508,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       else start();
     } else if ((action === 'previous' || action === 'next') && mode === 'demo') {
       const next = step + (action === 'next' ? 1 : -1);
-      if (next < 0 || next >= course.demos[index].steps.length) return;
+      if (next < 0 || next >= activeDemo().steps.length) return;
       stop();
       step = next;
       showDemo();
@@ -2503,6 +2583,35 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    loadRecord({ board, record, explanation, onStep }) {
+      stop();
+      size = board.length;
+      mode = 'demo';
+      step = 0;
+      const steps = [{ text: explanation || '观察已保存棋谱的初始局面。' }];
+      const boardSix = kind === 'life' && index === 9 && size === 9 && record.turn === BLACK
+        && getPositionKey(board) === boardSixRecordKey
+        && JSON.stringify(record.moves.map(move => move.pass ? `${move.color}:pass` : `${move.color}:${move.row},${move.col}`))
+          === JSON.stringify(boardSixRecordMoves);
+      for (const [moveIndex, move] of record.moves.entries()) {
+        const color = move.color === BLACK ? '黑棋' : '白棋';
+        steps.push({ text: boardSix ? boardSixRecordNarration[moveIndex]
+          : `第${moveIndex + 1}手，${color}${move.pass ? '停着' : `下${coordinate(move.row, move.col)}`}。` });
+      }
+      if (boardSix) {
+        steps.push(...boardSixVariations.map(variation => ({ ...variation, recordStep: record.moves.length })));
+      }
+      savedRecord = { board: structuredClone(board), record: structuredClone(record), steps, onStep, boardSix };
+      start();
+    },
+    clearRecord(nextSize) {
+      stop();
+      savedRecord = null;
+      if (nextSize !== undefined) {
+        if (!BOARD_SIZES.includes(nextSize)) throw new Error('不支持的棋盘尺寸。');
+        size = nextSize;
+      }
+    },
     enter() {
       size = fixedSize === null ? loadGoSettings().size : fixedSize;
       storageWarning = false;

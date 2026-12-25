@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>定式 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=stone-focus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
   <link rel="stylesheet" href="./joseki.css?v=stone-focus-1" />
 </head>
 <body>
@@ -29,15 +29,17 @@
     </header>
 
     <div class="rules-layout joseki-layout">
-      <nav class="lesson-nav" aria-label="定式小节">
-        <p class="lesson-nav-title">课程目录</p>
-        <button type="button" class="lesson-nav-item is-current" data-joseki-lesson="invasion"><span>01</span>三三侵入</button>
-        <button type="button" class="lesson-nav-item" data-joseki-lesson="block"><span>02</span>挡向选择</button>
-        <button type="button" class="lesson-nav-item" data-joseki-lesson="main"><span>03</span>标准主线</button>
-        <button type="button" class="lesson-nav-item" data-joseki-lesson="double-hane"><span>04</span>双扳分支</button>
-        <button type="button" class="lesson-nav-item" data-joseki-lesson="compare"><span>05</span>结果比较</button>
-        <button type="button" class="lesson-nav-item" data-joseki-lesson="review"><span>06</span>综合复盘</button>
-      </nav>
+      <div class="lesson-sidebar">
+        <nav class="lesson-nav" aria-label="定式小节">
+          <p class="lesson-nav-title">课程目录</p>
+          <button type="button" class="lesson-nav-item is-current" data-joseki-lesson="invasion"><span>01</span>三三侵入</button>
+          <button type="button" class="lesson-nav-item" data-joseki-lesson="block"><span>02</span>挡向选择</button>
+          <button type="button" class="lesson-nav-item" data-joseki-lesson="main"><span>03</span>标准主线</button>
+          <button type="button" class="lesson-nav-item" data-joseki-lesson="double-hane"><span>04</span>双扳分支</button>
+          <button type="button" class="lesson-nav-item" data-joseki-lesson="compare"><span>05</span>结果比较</button>
+          <button type="button" class="lesson-nav-item" data-joseki-lesson="review"><span>06</span>综合复盘</button>
+        </nav>
+      </div>
 
       <section class="board-panel lesson-board-panel" aria-label="定式变化棋盘">
         <div class="lesson-board-head">
@@ -256,6 +258,6 @@
     </div>
   </main>
   <script type="module" src="./joseki.mjs"></script>
-  <script type="module" src="./study-play.mjs?v=numbered-topics-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>
