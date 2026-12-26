@@ -32,7 +32,7 @@ const ids = Object.fromEntries([
   'scoreContent', 'scoreControls', 'scoreQuestion', 'scorePracticePrompt',
   'scoreSummary', 'scoreDemos', 'scorePractices', 'scoreQuizzes',
   'scoreExamplePicker', 'scorePracticeExample', 'scorePracticeNavigation', 'scorePreviousExercise', 'scoreNextExercise',
-  'scoreQuizPicker', 'scoreQuizExample'
+  'scoreQuizPicker', 'scoreQuizExample', 'scoreManualAnswer', 'scoreManualAnswerLabel', 'scoreManualNumber', 'scoreManualWinner'
 ].map(id => [id, new Element()]));
 const controls = ids.scoreControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
@@ -1078,7 +1078,64 @@ const otherPracticeBoard = structuredClone(board.board);
 resolveBoard(customBoard);
 await new Promise(resolve => setTimeout(resolve, 0));
 assert.deepEqual(board.board, otherPracticeBoard);
+const interactiveRows = [
+  'BWW......', 'BBWWW.W..', '.BBW.WBW.', 'B.BWWBBW.', '.BWWBBWW.',
+  '.BWB.BBBW', '..BBB.BWW', '.....BBW.', '....BWWW.'
+];
+const interactiveBoard = interactiveRows.map(row => [...row].map(value => value === '.' ? null : value));
+nextBoard = Promise.resolve(interactiveBoard);
+ids.scorePractices.children[4].click();
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.match(ids.scorePracticePrompt.textContent, /交换/);
+mappedLesson.handlePoint(0, 0);
+assert.equal(feedback.state, 'error');
+mappedLesson.handlePoint(4, 6);
+assert.equal(board.selected.has('4,6'), true);
+await mappedLesson.refreshManualCount();
+assert.equal(board.selected.has('4,6'), true);
+help('answer');
+assert.equal(board.board[4][6], BLACK);
+assert.equal(board.board[5][7], WHITE);
+help('hint');
+assert.equal(board.highlights.intersections.has('2,4'), true);
+mappedLesson.handlePoint(2, 4);
+assert.match(ids.scorePracticePrompt.textContent, /拿掉 H、J 两列/);
+assert.equal(board.highlights.countedIntersections.size, 9);
+mappedLesson.handlePoint(0, 7);
+assert.match(feedback.text, /空点已计入/);
+assert.equal(board.highlights.countedIntersections.size, 9);
+mappedLesson.handlePoint(0, 0);
+assert.equal(feedback.state, 'error');
+help('hint');
+assert.equal(board.highlights.intersections.has('2,7'), true);
+mappedLesson.handlePoint(2, 7);
+assert.equal(board.highlights.countedIntersections.size, 10);
+assert.equal(board.board[2][7], null);
+help('answer');
+assert.match(ids.scorePracticePrompt.textContent, /第 8、9 行/);
+assert.equal(board.highlights.countedIntersections.size, 5);
+help('answer');
+assert.match(ids.scorePracticePrompt.textContent, /还剩多少颗/);
+assert.equal(ids.scoreManualAnswer.hidden, false);
+const submitManual = value => {
+  ids.scoreManualNumber.value = value;
+  ids.scoreManualAnswer.listeners.submit({ preventDefault() {} });
+};
+submitManual('8');
+assert.equal(feedback.state, 'error');
+assert.match(ids.scorePracticePrompt.textContent, /还剩多少颗/);
+for (const value of ['9', '39', '42', '42.5']) submitManual(value);
+assert.equal(ids.scoreManualNumber.hidden, true);
+assert.equal(ids.scoreManualWinner.hidden, false);
+ids.scoreManualWinner.value = 'W';
+ids.scoreManualAnswer.listeners.submit({ preventDefault() {} });
+assert.match(feedback.text, /白方胜 0\.5 目/);
+assert.equal(ids.scoreManualAnswer.hidden, true);
+assert.deepEqual(board.board, interactiveBoard);
+control(actions.reset);
+await new Promise(resolve => setTimeout(resolve, 0));
+assert.match(ids.scorePracticePrompt.textContent, /交换/);
 mappedLesson.leave();
 await mappedLesson.refreshManualCount();
-assert.deepEqual(board.board, otherPracticeBoard);
+assert.deepEqual(board.board, interactiveBoard);
 console.log('Go score lesson passed: area ownership, dead stones, scoring, all board sizes, demonstrations, practice and quizzes.');

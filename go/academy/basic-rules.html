@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=score-exercise-groups-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=manual-count-interactive-1" />
 </head>
 <body>
   <header class="topbar">
@@ -400,7 +400,7 @@
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>数子与胜负</h2>
           <p class="lesson-intro">先确认并移除死棋，再数各方棋子和单方包围的空点。中立点不计双方；白方按所选贴目加分，提子数不另加。</p>
-          <p class="board-lesson-note">人工手动数子练习使用九路棋局，假设棋子均存活；点击黑棋和黑空逐点计数，再数白方和中立点。</p>
+          <p class="board-lesson-note">人工手动数子练习使用九路棋局，假设棋子均存活；整理仅用于计数，不改变原对局。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="scoreDemos"></div>
@@ -417,6 +417,17 @@
               <button type="button" id="scorePreviousExercise">← 上一题</button>
               <button type="button" id="scoreNextExercise">下一题 →</button>
             </div>
+            <form class="liberty-example-picker" id="scoreManualAnswer" hidden>
+              <label for="scoreManualNumber" id="scoreManualAnswerLabel">输入答案</label>
+              <input id="scoreManualNumber" type="number" inputmode="decimal" step="any">
+              <select id="scoreManualWinner" aria-label="选择胜负" hidden>
+                <option value="">请选择</option>
+                <option value="B">黑方胜</option>
+                <option value="W">白方胜</option>
+                <option value="draw">和棋</option>
+              </select>
+              <button type="submit">确认</button>
+            </form>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -465,7 +476,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=score-manual-practice-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=manual-count-empty-points-1"></script>
   <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { quizNarration } from './quiz-narration.mjs';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
 import { libertyPosition } from './liberties-schema.mjs';
+import { createManualCountExercise, isManualCountExerciseBoard } from './manual-count-exercise.mjs?v=manual-count-empty-points-1';
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame, finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 
@@ -275,6 +276,10 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   const nextExercise = profile === 'score' ? document.getElementById('scoreNextExercise') : null;
   const quizPicker = profile === 'score' ? document.getElementById('scoreQuizPicker') : null;
   const quizSelect = profile === 'score' ? document.getElementById('scoreQuizExample') : null;
+  const manualAnswer = profile === 'score' ? document.getElementById('scoreManualAnswer') : null;
+  const manualAnswerLabel = profile === 'score' ? document.getElementById('scoreManualAnswerLabel') : null;
+  const manualNumber = profile === 'score' ? document.getElementById('scoreManualNumber') : null;
+  const manualWinner = profile === 'score' ? document.getElementById('scoreManualWinner') : null;
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -296,6 +301,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   let manualCountBoard = libertyPosition(scoreBank.practices[0].steps[0], 9).board;
   let manualCountStatus = 'ready';
   let manualCountRequest = 0;
+  let manualExercise = null;
   let step = 0;
   let complete = false;
   let playing = false;
@@ -474,7 +480,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     return { board, markedDead, game: positionGame };
   }
 
-  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [], marks = null } = {}) {
+  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [], marks = null, highlightPoints = [] } = {}) {
     const ownership = getAreaOwnership(state.board, size, state.markedDead);
     const territory = new Map();
     const selected = new Set();
@@ -491,8 +497,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       if (!state.board[row][col]) territory.set(key(row, col), BLACK);
     }
     setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong,
-      ...(marks ? { highlights: { horizontal: null, vertical: null, border: false,
-        intersections: new Set(marks), countedIntersections: new Set(marks), coordinates: new Set() } } : {}) });
+      ...(marks || highlightPoints.length ? { highlights: { horizontal: null, vertical: null, border: false,
+        intersections: new Set([...(marks || []), ...highlightPoints.map(value => key(...value))]),
+        countedIntersections: new Set(marks || []), coordinates: new Set() } } : {}) });
     summary.hidden = !showScore;
     if (showScore) {
       const score = calculateAreaScore(state.board, size, state.markedDead, komi);
@@ -877,8 +884,15 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function showPractice() {
     complete = false;
+    if (manualAnswer) manualAnswer.hidden = true;
     const practice = coursePractices[index];
     prompt.textContent = practice.prompt || '';
+    if (profile === 'score' && practice.action === 'manual-count' && isManualCountExerciseBoard(manualCountBoard)) {
+      if (!manualExercise) manualExercise = createManualCountExercise(manualCountBoard, komi);
+      showManualExercise();
+      updateButtons();
+      return;
+    }
     if (profile === 'score' && ['count-row', 'manual-count'].includes(practice.action)) {
       const state = countingState(practice.action);
       publish(state, { marks: countMarks });
@@ -909,6 +923,30 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     publish(practiceState(), { focus, focuses });
     say(prompt.textContent);
     updateButtons();
+  }
+
+  function showManualExercise(result = null, hintPoint = null, wrong = null) {
+    const stage = manualExercise.stage;
+    const answerStage = stage.kind === 'number' || stage.kind === 'winner';
+    prompt.textContent = stage.prompt;
+    manualAnswer.hidden = !answerStage;
+    manualNumber.hidden = stage.kind !== 'number';
+    manualWinner.hidden = stage.kind !== 'winner';
+    manualAnswerLabel.textContent = stage.kind === 'winner' ? '选择胜负' : '输入答案';
+    manualAnswerLabel.htmlFor = stage.kind === 'winner' ? 'scoreManualWinner' : 'scoreManualNumber';
+    if (result?.advanced) {
+      manualNumber.value = '';
+      manualWinner.value = '';
+    }
+    const focuses = [...manualExercise.selected].map(value => value.split(',').map(Number));
+    const done = stage.kind === 'done';
+    publish({ board: done ? manualCountBoard : manualExercise.board, markedDead: new Set(), game: null },
+      { focuses, wrong, marks: manualExercise.counted, highlightPoints: hintPoint ? [hintPoint] : [],
+        ...(done ? { owners: [BLACK, WHITE, 'neutral'], showScore: true } : {}) });
+    complete = done;
+    if (result) say(`${result.message}${result.advanced ? ` ${stage.prompt}` : ''}`,
+      result.correct ? result.advanced ? 'success' : '' : 'error');
+    else say(stage.prompt);
   }
 
   function countingState(action) {
@@ -1047,6 +1085,12 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     stop();
     if (nextMode !== 'none') active = true;
     manualCountRequest += 1;
+    manualExercise = null;
+    if (manualAnswer) {
+      manualAnswer.hidden = true;
+      manualNumber.value = '';
+      manualWinner.value = '';
+    }
     mode = nextMode;
     index = nextIndex;
     step = 0;
@@ -1133,7 +1177,10 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       createGame(9, { board });
       if (request !== manualCountRequest || mode !== 'practice' || coursePractices[index].action !== 'manual-count') return;
       const changed = JSON.stringify(board) !== JSON.stringify(manualCountBoard);
-      if (changed) countMarks.clear();
+      if (changed) {
+        countMarks.clear();
+        manualExercise = null;
+      }
       manualCountBoard = board.map(row => [...row]);
       manualCountStatus = 'ready';
       if (changed || needsDisplay) showPractice();
@@ -1143,6 +1190,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     } catch (error) {
       if (request !== manualCountRequest || mode !== 'practice' || coursePractices[index].action !== 'manual-count') return;
       manualCountStatus = 'error';
+      manualAnswer.hidden = true;
       setBoard({ size: 9, board: createEmptyBoard(9) });
       summary.hidden = true;
       prompt.textContent = '人工数子练习棋局载入失败，请点击重置重试。';
@@ -1177,6 +1225,12 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   }
 
   if (profile === 'score') {
+    manualAnswer.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!active || mode !== 'practice' || !manualExercise || manualCountStatus !== 'ready') return;
+      const value = manualExercise.stage.kind === 'winner' ? manualWinner.value : manualNumber.value;
+      showManualExercise(manualExercise.submit(value));
+    });
     exampleSelect.addEventListener('change', () => {
       if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
     });
@@ -1292,6 +1346,16 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       setFeedback(manualCountStatus === 'loading' ? '棋局正在载入，请稍候。' : '棋局载入失败，请点击重置重试。', 'error');
       return;
     }
+    if (profile === 'score' && manualExercise && coursePractices[index].action === 'manual-count') {
+      if (action === 'hint') {
+        const hint = manualExercise.hint();
+        showManualExercise({ correct: true, message: `提示：${hint.message}` }, hint.point);
+      } else if (action === 'answer') {
+        const result = manualExercise.answer();
+        showManualExercise({ ...result, message: `参考答案：${result.message}` });
+      }
+      return;
+    }
     if (isClosing && coursePractices[index].action === 'flow') {
       const next = !closingGame.scoring && !closingGame.finished
         ? '依次点击“停着”，直到双方连续停着。'
@@ -1353,6 +1417,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       stop();
       active = false;
       manualCountRequest += 1;
+      if (manualAnswer) manualAnswer.hidden = true;
       sizeSelect.disabled = false;
     },
     refreshManualCount,
@@ -1360,6 +1425,11 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       if (mode !== 'practice' || complete) return;
       const practice = coursePractices[index];
       if (practice.action === 'manual-count' && manualCountStatus !== 'ready') return;
+      if (profile === 'score' && practice.action === 'manual-count' && manualExercise) {
+        const result = manualExercise.handlePoint(row, col);
+        showManualExercise(result, null, result.correct ? null : key(row, col));
+        return;
+      }
       if (profile === 'score' && ['count-row', 'manual-count'].includes(practice.action)) {
         const state = countingState(practice.action);
         if (!isCountTarget(practice.action, state, row, col)) {

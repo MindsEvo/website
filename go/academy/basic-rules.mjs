@@ -22,7 +22,7 @@ import { editorDirectoryEntries } from './editor-bank.mjs?v=score-directory-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
-import { createScoreLesson } from './score-lesson.mjs?v=score-manual-practice-1';
+import { createScoreLesson } from './score-lesson.mjs?v=manual-count-empty-points-1';
 import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 

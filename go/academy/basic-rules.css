@@ -156,6 +156,9 @@
 .liberty-example-picker { margin-top: 8px; display: flex; align-items: center; gap: 8px; color: #536974; font-size: 12px; }
 .liberty-example-picker[hidden] { display: none; }
 .liberty-example-picker select { min-height: 32px; min-width: 190px; padding: 4px 8px; border: 1px solid #d5e1df; border-radius: 4px; background: #fff; color: #285d56; font: inherit; }
+.liberty-example-picker input { width: 76px; min-height: 32px; padding: 4px 8px; border: 1px solid #d5e1df; border-radius: 4px; font: inherit; }
+#scoreManualAnswer { flex-wrap: wrap; }
+#scoreManualAnswer select { min-width: 90px; }
 .liberty-help { margin-top: 8px; }
 .liberty-help button { background: #fff8e9; color: #78551c; }
 .liberty-question:not(:empty) { margin-top: 8px; padding: 10px; border-radius: 4px; background: #f2f7f7; }

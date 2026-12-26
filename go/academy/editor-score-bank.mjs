@@ -1,5 +1,5 @@
 export default {
-  "revision": 4,
+  "revision": 5,
   "demos": [
     {
       "label": "人工手动数子",
@@ -27,12 +27,12 @@ export default {
         {
           "label": "九路练习局面",
           "anchor": "top-left",
-          "turn": "B",
+          "turn": "W",
           "positionRef": "p-4c9e833a-ce9b-481d-a73d-d5555477785d",
           "sgfFiles": {
-            "9": "go-position-f767361be5dd347cf373c1f42936e216704c9b721a3a07b3e579acf760dd0a33.sgf",
-            "13": "go-position-dd582b6bb22367bc1c86275a69bf1799a6ca8e1a006c9ac34b71b2f5c0f594d2.sgf",
-            "19": "go-position-ba9dc6f2983930f768fca7859deac2be6ec0149d6fd5e3c8059d9fff1b256788.sgf"
+            "9": "go-position-05f3583ef69bc1912b9c38fda2cdf2a0c3c3e89c3c3c63d89a3ed8cc24d416ae.sgf",
+            "13": "go-position-a990125c7cd2cc733f124bdddb8c3ab4092c0eccfbc51ca732256a516c328e8d.sgf",
+            "19": "go-position-c6a3a094091eaee298f44c2ff546dd8a7c509142ded5a31a206b064347d85896.sgf"
           }
         }
       ]
