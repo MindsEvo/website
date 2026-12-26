@@ -1,9 +1,11 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createStringsLesson } from './strings-lesson.mjs?v=shared-liberties-1';
-import { createConnectionLesson } from './connection-lesson.mjs?v=stone-focus-1';
-import { createCutLesson } from './cut-lesson.mjs?v=stone-focus-1';
-import { createEyeLesson } from './eye-lesson.mjs?v=stone-focus-1';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=saved-record-6';
+import { createStringsLesson } from './strings-lesson.mjs?v=strings-exercise-groups-1';
+import { createConnectionLesson } from './connection-lesson.mjs?v=connection-exercise-groups-1';
+import { createCutLesson } from './cut-lesson.mjs?v=cut-exercise-groups-1';
+import { createEyeLesson } from './eye-lesson.mjs?v=eye-exercises-1';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=life-exercise-groups-2';
+import { createKoLesson } from './ko-lesson.mjs?v=ko-exercise-groups-1';
+import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
 import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
@@ -79,6 +81,13 @@ const LESSONS = [
     setup: () => createGame(9)
   },
   {
+    id: 'ko', title: '打劫', focus: '理解重复局面的限制',
+    intro: '观察提劫、禁止立即回提和隔手后回提。',
+    task: '观察单劫，练习判断回提时机。',
+    explanation: '单劫不能立即回提，但之后仍需根据局面判断是否合法。',
+    setup: () => createGame(9)
+  },
+  {
     id: 'observe', title: '综合观察', focus: '由形状推断连接与变化',
     intro: '观察棋子分布后，先区分已连接的棋串、尚未连接的棋块和可能被占据的连接点。',
     task: '分别点击两颗黑棋，确认它们属于不同棋串；然后尝试在 E5 连接，并观察棋串变化。',
@@ -95,14 +104,18 @@ let selectedGroup = new Set();
 let highlightedLiberties = new Set();
 let emphasizedLiberties = new Set();
 let focusedPoints = new Set();
+let tigerPoints = new Set();
 let incorrectPoint = null;
-function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, emphasizedLiberties: emphasized, focus: highlighted, incorrect }) {
+let incorrectDescription = '选择错误';
+function setInteractiveBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, emphasizedLiberties: emphasized, focus: highlighted, highlights, incorrect, incorrectDescription: description = '选择错误' }) {
   game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
   emphasizedLiberties = emphasized || new Set();
-  focusedPoints = highlighted || new Set();
+  focusedPoints = highlighted || highlights?.intersections || new Set();
+  tigerPoints = highlights?.tigerIntersections || new Set();
   incorrectPoint = incorrect || null;
+  incorrectDescription = description;
   render();
 }
 const stringsLesson = createStringsLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
@@ -114,6 +127,21 @@ const lifeLesson = createShapeStudyLesson({
   kind: 'life', cornerPosition: lifeCornerPosition, cornerError: lifeCornerError,
   setBoard: setInteractiveBoard, setFeedback: showFeedback
 });
+const koLesson = createKoLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const koReviewLesson = createPracticeLesson({ course: 'ko', setBoard: setInteractiveBoard, setFeedback: showFeedback });
+const koPendingPreview = createPendingPreview({
+  course: 'ko', file: 'ko-bank.mjs', content: document.getElementById('koContent'),
+  controls: document.getElementById('koControls'),
+  containers: {
+    demos: document.getElementById('koDemos'),
+    practices: document.getElementById('koPractices'),
+    quizzes: document.getElementById('koQuizzes')
+  },
+  practiceGroupSelector: document.getElementById('koPracticeExample'),
+  quizGroupSelector: document.getElementById('koQuizExample'),
+  lesson: koLesson, setBoard: setInteractiveBoard, setFeedback: showFeedback,
+  released: koLesson.publishedPositions || []
+});
 const lifePendingPreview = createPendingPreview({
   course: 'life', file: 'life-bank.mjs', content: document.getElementById('lifeContent'),
   controls: document.getElementById('lifeControls'),
@@ -122,10 +150,57 @@ const lifePendingPreview = createPendingPreview({
     practices: document.getElementById('lifePractices'),
     quizzes: document.getElementById('lifeQuizzes')
   },
+  practiceGroupSelector: document.getElementById('lifePracticeExample'),
+  quizGroupSelector: document.getElementById('lifeQuizExample'),
   lesson: lifeLesson, recordContainer: document.getElementById('shapeSidebar'),
   setBoard: setInteractiveBoard, setFeedback: showFeedback
 });
-const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life'];
+const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life', 'ko'];
+let activeKoPart = 'lesson';
+function switchKoPart(next) {
+  if (activeKoPart === next) return;
+  const size = game.size;
+  const previousControls = document.getElementById(next === 'review' ? 'koControls' : 'koReviewControls');
+  const currentControls = document.getElementById(next === 'review' ? 'koReviewControls' : 'koControls');
+  if (next === 'review') {
+    koPendingPreview.leave();
+    koLesson.leave();
+    document.querySelectorAll('#koContent [data-mode][aria-pressed="true"]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('#koContent .liberty-example-picker').forEach(picker => { picker.hidden = true; });
+    document.getElementById('koPracticeNavigation').hidden = true;
+    document.getElementById('koQuestion').replaceChildren();
+    document.getElementById('koPracticePrompt').textContent = '选择一道练习，观察提劫和回提。';
+    koReviewLesson.enter({ boardSize: size });
+  } else {
+    koReviewLesson.leave();
+    document.querySelectorAll('#koReviewContent [data-mode][aria-pressed="true"]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    document.getElementById('koReviewQuestion').replaceChildren();
+    document.getElementById('koReviewPrompt').textContent = '选择一道综合练习，按步骤操作。';
+    koLesson.enter();
+    document.querySelector(`#koControls [data-board-size="${size}"]`).click();
+  }
+  for (const setting of ['volume', 'speed']) {
+    const source = previousControls.querySelector(`[data-setting="${setting}"]`);
+    const target = currentControls.querySelector(`[data-setting="${setting}"]`);
+    target.value = source.value;
+    if (setting === 'speed') target.dispatchEvent(new Event('input'));
+  }
+  const previousVoice = previousControls.querySelector('[data-action="voice"]');
+  const currentVoice = currentControls.querySelector('[data-action="voice"]');
+  if (previousVoice.getAttribute('aria-pressed') !== currentVoice.getAttribute('aria-pressed')) currentVoice.click();
+  activeKoPart = next;
+  document.getElementById('koControls').hidden = next !== 'lesson';
+  document.getElementById('koReviewControls').hidden = next !== 'review';
+}
+document.getElementById('koReviewContent').addEventListener('click', event => {
+  if (event.target.closest('button[data-mode], button[data-action]')) switchKoPart('review');
+}, true);
+document.getElementById('koContent').addEventListener('click', event => {
+  if (event.target.closest('button[data-mode], button[data-action]')) switchKoPart('lesson');
+}, true);
+document.getElementById('koContent').addEventListener('change', event => {
+  if (event.target.closest('select')) switchKoPart('lesson');
+}, true);
 const connectionParts = {
   connection: { lesson: connectionLesson, content: document.getElementById('connectionContent'), controls: document.getElementById('connectionControls') },
   pattern: { lesson: patternLesson, content: document.getElementById('patternContent'), controls: document.getElementById('patternControls') }
@@ -144,6 +219,7 @@ document.getElementById('connectionCourse').addEventListener('click', event => {
   for (const selected of previous.content.querySelectorAll('[data-mode][aria-pressed="true"]')) {
     selected.setAttribute('aria-pressed', 'false');
   }
+  for (const picker of previous.content.querySelectorAll('.liberty-example-picker')) picker.hidden = true;
   previous.content.querySelector('.liberty-question').replaceChildren();
   previous.content.querySelector('.board-lesson-prompt').textContent = next === 'pattern'
     ? '选择一道练习，寻找合法的连接点。' : '选择一道练习。';
@@ -175,6 +251,8 @@ window.addEventListener('pagehide', () => {
   eyeLesson.leave();
   patternLesson.leave();
   lifeLesson.leave();
+  koLesson.leave();
+  koReviewLesson.leave();
 });
 
 for (const button of document.querySelectorAll('[data-shape-lesson]')) {
@@ -198,12 +276,15 @@ function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
   lifePendingPreview.leave();
+  koPendingPreview.leave();
   stringsLesson.leave();
   connectionLesson.leave();
   cutLesson.leave();
   eyeLesson.leave();
   patternLesson.leave();
   lifeLesson.leave();
+  koLesson.leave();
+  koReviewLesson.leave();
   lesson = next;
   variant = next.options?.[0]?.id || '';
   resetLesson();
@@ -215,6 +296,7 @@ function resetLesson() {
   const isCut = lesson.id === 'cut';
   const isEye = lesson.id === 'eye';
   const isLife = lesson.id === 'life';
+  const isKo = lesson.id === 'ko';
   const isInteractive = interactiveIds.includes(lesson.id);
   document.getElementById('shapeLegacyContent').hidden = isInteractive;
   document.getElementById('stringsContent').hidden = !isStrings;
@@ -222,6 +304,8 @@ function resetLesson() {
   document.getElementById('cutContent').hidden = !isCut;
   document.getElementById('eyeContent').hidden = !isEye;
   document.getElementById('lifeContent').hidden = !isLife;
+  document.getElementById('koContent').hidden = !isKo;
+  document.getElementById('koReviewContent').hidden = !isKo;
   document.getElementById('shapeGameControls').hidden = isInteractive;
   document.getElementById('stringsControls').hidden = !isStrings;
   document.getElementById('connectionControls').hidden = !isConnect || activeConnectionPart !== 'connection';
@@ -229,6 +313,9 @@ function resetLesson() {
   document.getElementById('eyeControls').hidden = !isEye;
   document.getElementById('patternControls').hidden = !isConnect || activeConnectionPart !== 'pattern';
   document.getElementById('lifeControls').hidden = !isLife;
+  activeKoPart = 'lesson';
+  document.getElementById('koControls').hidden = !isKo;
+  document.getElementById('koReviewControls').hidden = true;
   boardElement.parentElement.classList.toggle('has-liberty-coordinates', isInteractive);
   game = lesson.setup(variant);
   clearHighlights();
@@ -239,6 +326,7 @@ function resetLesson() {
   else if (isCut) cutLesson.enter();
   else if (isEye) eyeLesson.enter();
   else if (isLife) lifeLesson.enter();
+  else if (isKo) koLesson.enter();
   else showFeedback(initialFeedback());
 }
 
@@ -247,7 +335,9 @@ function clearHighlights() {
   highlightedLiberties = new Set();
   emphasizedLiberties = new Set();
   focusedPoints = new Set();
+  tigerPoints = new Set();
   incorrectPoint = null;
+  incorrectDescription = '选择错误';
 }
 
 function renderContent() {
@@ -282,6 +372,7 @@ function initialFeedback() {
 
 function handlePoint(row, col) {
   if (lesson.id === 'life' && lifePendingPreview.active) return;
+  if (lesson.id === 'ko' && koPendingPreview.active) return;
   if (game.finished) return;
 
   if (lesson.id === 'strings') {
@@ -302,6 +393,10 @@ function handlePoint(row, col) {
   }
   if (lesson.id === 'life') {
     lifeLesson.handlePoint(row, col);
+    return;
+  }
+  if (lesson.id === 'ko') {
+    (activeKoPart === 'lesson' ? koLesson : koReviewLesson).handlePoint(row, col);
     return;
   }
   if (lesson.id === 'observe' && game.board[row][col]) {
@@ -391,6 +486,7 @@ function renderBoard() {
     }
   }
 
+  const numberedLiberties = new Map([...highlightedLiberties].map((point, index) => [point, index + 1]));
   for (let row = 0; row < game.size; row += 1) {
     for (let col = 0; col < game.size; col += 1) {
       const key = `${row},${col}`;
@@ -400,9 +496,10 @@ function renderBoard() {
       button.className = 'intersection lesson-intersection';
       button.style.left = `${4 + (92 * col / (game.size - 1))}%`;
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? '，重点位置' : ''}${selectedGroup.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? emphasizedLiberties.has(key) ? '，重点气' : '，气' : ''}${incorrectPoint === key ? '，选择错误' : ''}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋` : '，空位'}${focusedPoints.has(key) ? tigerPoints.has(key) ? '，虎口' : '，重点位置' : ''}${selectedGroup.has(key) ? '，已圈出' : ''}${highlightedLiberties.has(key) ? lesson.id === 'ko' ? `，第 ${numberedLiberties.get(key)} 口气` : emphasizedLiberties.has(key) ? '，重点气' : '，气' : ''}${incorrectPoint === key ? `，${incorrectDescription}` : ''}`);
       if (selectedGroup.has(key)) button.classList.add('group-selected');
       if (focusedPoints.has(key)) button.classList.add('shape-focus-point');
+      if (tigerPoints.has(key)) button.classList.add('shape-tiger-point');
       button.disabled = false;
       button.addEventListener('click', () => handlePoint(row, col));
       if (stone) {
@@ -410,10 +507,17 @@ function renderBoard() {
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
       }
+      if (lesson.id === 'ko' && game.lastMove?.row === row && game.lastMove?.col === col) {
+        const marker = document.createElement('span');
+        marker.className = `last-mark${stone === BLACK ? ' on-black' : ''}`;
+        button.append(marker);
+      }
       if (highlightedLiberties.has(key) && !stone) {
         const marker = document.createElement('span');
         marker.className = 'liberty-mark';
         if (emphasizedLiberties.has(key)) marker.classList.add('liberty-mark-emphasized');
+        if (lesson.id === 'ko') marker.textContent = numberedLiberties.get(key);
+        marker.setAttribute('aria-hidden', 'true');
         button.append(marker);
       }
       if (incorrectPoint === key) {

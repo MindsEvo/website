@@ -37,6 +37,7 @@ export function pendingDirectoryEntries(published, workspace, course, released =
       originals.set(key(item), { position: item.position, label: item.label });
     }
     pending[type] = editorDirectoryEntries(workspace, type, course).flatMap(item => {
+      if (course === 'score' && type === 'practices' && item.group === 'practices:4' && item.number === 1) return [];
       const original = originals.get(key(item));
       const position = positionFor(workspace, item);
       const displayLabel = workspace[type][item.entryIndex].label;
@@ -93,7 +94,7 @@ export async function loadPendingDirectory(course, file, released = []) {
   return pendingDirectoryEntries(published, workspace, course, released);
 }
 
-export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, lesson, recordContainer, setBoard, setFeedback, released = [] }) {
+export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, practiceGroupSelector, quizGroupSelector, lesson, recordContainer, setBoard, setFeedback, released = [] }) {
   if (course === 'life' && !recordContainer) throw new Error('棋谱预览缺少课程侧栏。');
   let entries = { demos: [], practices: [], quizzes: [] };
   let current = null;
@@ -258,7 +259,7 @@ export function createPendingPreview({ course, file, content, controls, containe
       original.value = 'published';
       original.textContent = course === 'life' && group === 'demos:9' ? '待配置入口'
         : course === 'score' && group === 'demos:4'
-        ? released.some(item => item.type === type && item.group === group && item.number === 2) ? '已配置示例 02' : '待配置入口'
+        ? released.some(item => item.type === type && item.group === group && item.number === 1) ? '已配置棋局' : '待配置入口'
         : '原有教学内容';
       select.append(original);
     } else {
@@ -309,7 +310,7 @@ export function createPendingPreview({ course, file, content, controls, containe
 
   function changedForOption(select, option) {
     const number = generated.get(current.type)?.select === select
-      ? 1 : Number(option?.dataset.positionNumber);
+      ? current.positionNumber ?? 1 : Number(option?.dataset.positionNumber);
     return entries[current.type].find(item => item.group === current.group && item.number === number && item.changed);
   }
 
@@ -347,8 +348,36 @@ export function createPendingPreview({ course, file, content, controls, containe
     }
   }
 
+  const groupSelectors = { practices: practiceGroupSelector, quizzes: quizGroupSelector };
+
+  function selectGrouped(button, type) {
+    const selector = groupSelectors[type];
+    const option = selector.options[selector.selectedIndex];
+    const bankIndex = option?.dataset.bankIndex;
+    if (bankIndex === undefined) return;
+    current = { type, group: `${type}:${bankIndex}`, container: containers[type], button,
+      positionNumber: Number(option.dataset.positionNumber || 1) };
+    const showChanged = !keepPublished;
+    keepPublished = false;
+    queueMicrotask(renderChoices);
+    refresh(showChanged);
+  }
+
   content.addEventListener('click', event => {
     const navigation = event.target.closest('button[id$="PreviousExercise"], button[id$="NextExercise"]');
+    if (navigation && practiceGroupSelector && current?.type === 'practices') {
+      restore();
+      current = null;
+      generation += 1;
+      for (const { label } of generated.values()) label.hidden = true;
+      const selection = ++selectionVersion;
+      queueMicrotask(() => {
+        if (selection !== selectionVersion) return;
+        const button = containers.practices.querySelector('[data-mode="practice"][aria-pressed="true"]');
+        if (button) selectGrouped(button, 'practices');
+      });
+      return;
+    }
     if (navigation && current) {
       const select = selectorFor(current.type, current.container);
       const delta = navigation.id.endsWith('NextExercise') ? 1 : -1;
@@ -368,6 +397,16 @@ export function createPendingPreview({ course, file, content, controls, containe
     if (!type) return;
     restore();
     for (const { label } of generated.values()) label.hidden = true;
+    if (groupSelectors[type]) {
+      current = null;
+      generation += 1;
+      const selection = ++selectionVersion;
+      queueMicrotask(() => {
+        if (selection === selectionVersion) selectGrouped(button, type);
+      });
+      return;
+    }
+    selectionVersion += 1;
     current = { type, group: `${type}:${button.dataset.index}`, container: containers[type], button };
     const showChanged = !keepPublished;
     keepPublished = false;
@@ -376,6 +415,21 @@ export function createPendingPreview({ course, file, content, controls, containe
   }, true);
 
   content.addEventListener('change', event => {
+    const groupedType = ['practices', 'quizzes'].find(type => groupSelectors[type] && event.target === groupSelectors[type]);
+    if (groupedType) {
+      restore();
+      current = null;
+      generation += 1;
+      for (const { label } of generated.values()) label.hidden = true;
+      const selection = ++selectionVersion;
+      queueMicrotask(() => {
+        if (selection !== selectionVersion) return;
+        const mode = groupedType === 'practices' ? 'practice' : 'quiz';
+        const button = containers[groupedType].querySelector(`[data-mode="${mode}"][aria-pressed="true"]`);
+        if (button) selectGrouped(button, groupedType);
+      });
+      return;
+    }
     if (!current) return;
     const select = selectorFor(current.type, current.container);
     if (event.target !== select) return;
@@ -398,7 +452,9 @@ export function createPendingPreview({ course, file, content, controls, containe
       restore();
       if (wasPreview && generated.get(current.type)?.select === select) {
         keepPublished = true;
-        current.button.click();
+        if (groupSelectors[current.type]) {
+          groupSelectors[current.type].dispatchEvent(new Event('change', { bubbles: true }));
+        } else current.button.click();
       }
       else queueMicrotask(renderChoices);
     }
@@ -428,6 +484,7 @@ export function createPendingPreview({ course, file, content, controls, containe
     get active() { return Boolean(preview); },
     leave() {
       generation += 1;
+      selectionVersion += 1;
       restore();
       current = null;
       for (const { label } of generated.values()) label.hidden = true;

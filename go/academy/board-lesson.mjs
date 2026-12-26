@@ -49,8 +49,42 @@ const quizzes = [
     explanation: '19路是正式比赛的标准棋盘。本系统还提供9路和13路，方便从易到难循序练习。示例黑棋落在 {center}。',
     afterSize: 19,
     after: { stones: [['center', BLACK]], selected: 'center', turn: WHITE }
+  },
+  {
+    label: '坐标怎么读',
+    question: '围棋坐标通常先读什么，再读什么？',
+    answers: ['先读横向字母，再读纵向数字', '先读纵向数字，再读横向字母'],
+    correct: 0,
+    explanation: '先读横向字母，再读纵向数字。例如当前棋盘的中央是 {center}。',
+    after: { stones: [['center', BLACK]], selected: 'center', turn: WHITE }
+  },
+  {
+    label: '跳过字母 I',
+    question: '围棋横向坐标为什么跳过字母 I？',
+    answers: ['为了避免与数字 1 混淆', '因为棋盘没有竖线'],
+    correct: 0,
+    explanation: '字母 I 容易和数字 1 混淆，所以坐标字母从 H 跳到 J。'
   }
 ];
+
+const exercisePractices = [
+  { label: '盘中与边上', prompt: '先在中央 {center} 落子，再在上边 {top} 落子。',
+    stones: [], moves: [{ point: 'center' }, { point: 'top' }] },
+  ...practices,
+  { label: '根据坐标落子', prompt: '依次在左上角 {corner}、右下角 {bottomRight} 和中央 {center} 落子。',
+    stones: [], moves: [{ point: 'corner' }, { point: 'bottomRight' }, { point: 'center' }] },
+  { label: '切换棋盘', kind: 'sizes' },
+  { label: '黑白轮流落子', prompt: '黑棋先在 {center} 落子，白棋在 {centerUp} 落子，黑棋再在 {centerRight} 落子。',
+    stones: [], moves: [{ point: 'center' }, { point: 'centerUp' }, { point: 'centerRight' }] }
+];
+const practiceGroups = [
+  [0],
+  [...practices.map((_, i) => i + 1), practices.length + 1],
+  [practices.length + 2],
+  [practices.length + 3]
+];
+const quizGroups = [[0], [4, 5], [3], [1, 2]];
+const boardSizes = [9, 13, 19];
 
 const key = (row, col) => `${row},${col}`;
 const numberedLabel = (index, label) => `${String(index + 1).padStart(2, '0')} ${label}`;
@@ -63,6 +97,10 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   const quizContainer = document.getElementById('boardQuizzes');
   const promptElement = document.getElementById('boardPracticePrompt');
   const questionElement = document.getElementById('boardQuestion');
+  const practicePicker = document.getElementById('boardPracticePicker');
+  const practiceExample = document.getElementById('boardPracticeExample');
+  const quizPicker = document.getElementById('boardQuizPicker');
+  const quizExample = document.getElementById('boardQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -75,6 +113,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   let step = 0;
   let practiceMove = 0;
   let practiceCount = 0;
+  let sizeChoice = 0;
   let practiceSlots = new Set();
   let game = createGame(size);
   let playing = false;
@@ -245,11 +284,17 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function updateButtons() {
-    practiceContainer.querySelectorAll('button').forEach((button, practiceIndex) => {
-      button.textContent = numberedLabel(practiceIndex, resolveText(practices[practiceIndex].label));
-    });
+    const groups = mode === 'practice' ? practiceGroups : quizGroups;
+    const groupIndex = mode === 'practice' || mode === 'quiz'
+      ? groups.findIndex(group => group.includes(index)) : index;
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === groupIndex));
+    }
+    if (mode === 'practice') {
+      for (const option of practiceExample.children) {
+        const choice = practiceGroups[groupIndex].indexOf(Number(option.value));
+        option.textContent = numberedLabel(choice, resolveText(exercisePractices[Number(option.value)].label));
+      }
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
@@ -411,7 +456,18 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function showPractice(narrate = true) {
-    const practice = practices[index];
+    const practice = exercisePractices[index];
+    if (practice.kind === 'sizes') {
+      size = 9;
+      sizeChoice = 1;
+      const prompt = '现在是 9 路棋盘，请用控制栏依次选择 13 路和 19 路。';
+      promptElement.textContent = prompt;
+      publish(createEmptyBoard(size));
+      if (narrate) sayFeedback(prompt);
+      else setFeedback(prompt);
+      updateButtons();
+      return;
+    }
     game = createGame(size, { board: libertyPosition(practice, size).board });
     practiceMove = 0;
     practiceCount = 0;
@@ -473,6 +529,26 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     practiceMove = 0;
     incorrect = null;
     questionElement.replaceChildren();
+    for (const [itemMode, picker, example, groups, items] of [
+      ['practice', practicePicker, practiceExample, practiceGroups, exercisePractices],
+      ['quiz', quizPicker, quizExample, quizGroups, quizzes]
+    ]) {
+      picker.hidden = true;
+      example.replaceChildren();
+      if (mode !== itemMode) continue;
+      const group = groups.find(entry => entry.includes(index));
+      picker.hidden = group.length < 2;
+      group.forEach((itemIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(itemIndex);
+        option.textContent = numberedLabel(choiceIndex, resolveText(items[itemIndex].label));
+        if (itemMode === 'practice' && itemIndex > 0 && itemIndex <= practices.length) {
+          option.dataset.bankIndex = String(itemIndex - 1);
+        }
+        example.append(option);
+      });
+      example.value = String(index);
+    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -484,28 +560,58 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     }
   }
 
-  for (const [container, items, itemMode] of [
-    [demoContainer, demos, 'demo'],
-    [practiceContainer, practices, 'practice'],
-    [quizContainer, quizzes, 'quiz']
+  for (const [container, itemMode] of [
+    [demoContainer, 'demo'], [practiceContainer, 'practice'], [quizContainer, 'quiz']
   ]) {
-    items.forEach((item, itemIndex) => {
+    demos.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      const label = itemMode === 'practice' ? resolveText(item.label) : item.label;
-      button.textContent = numberedLabel(itemIndex, label);
+      button.textContent = numberedLabel(itemIndex, item.label);
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      const group = itemMode === 'practice' ? practiceGroups[itemIndex] : quizGroups[itemIndex];
+      if (itemMode !== 'demo' && !group?.length) button.disabled = true;
+      button.addEventListener('click', () => select(itemMode, itemMode === 'demo' ? itemIndex : group[0]));
       container.append(button);
     });
   }
+
+  practiceExample.addEventListener('change', () => {
+    if (mode === 'practice') select('practice', Number(practiceExample.value));
+  });
+  quizExample.addEventListener('change', () => {
+    if (mode === 'quiz') select('quiz', Number(quizExample.value));
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.boardSize) {
       const nextSize = Number(button.dataset.boardSize);
+      if (mode === 'practice' && exercisePractices[index].kind === 'sizes') {
+        if (sizeChoice >= boardSizes.length) {
+          size = nextSize;
+          publish(createEmptyBoard(size));
+          sayFeedback('练习已完成，点击重置可以再试一次。');
+          updateButtons();
+          return;
+        }
+        if (nextSize !== boardSizes[sizeChoice]) {
+          sayFeedback(`请先选择 ${boardSizes[sizeChoice]} 路棋盘。`, 'error');
+          updateButtons();
+          return;
+        }
+        size = nextSize;
+        sizeChoice += 1;
+        publish(createEmptyBoard(size));
+        const message = sizeChoice === boardSizes.length
+          ? '练习完成！你已认识 9、13、19 路棋盘。'
+          : `正确！接下来请选择 ${boardSizes[sizeChoice]} 路棋盘。`;
+        promptElement.textContent = message;
+        sayFeedback(message, 'success');
+        updateButtons();
+        return;
+      }
       if (nextSize === size) return;
       stop();
       size = nextSize;
@@ -568,7 +674,11 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   });
 
   function handlePracticePoint(row, col) {
-    const practice = practices[index];
+    const practice = exercisePractices[index];
+    if (practice.kind === 'sizes') {
+      sayFeedback('请使用控制栏中的棋盘尺寸选择完成练习。');
+      return;
+    }
     const move = practice.moves[practiceMove];
     if (!move) {
       setFeedback('练习已完成，点击重置可以再试一次。');

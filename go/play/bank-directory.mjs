@@ -1,7 +1,6 @@
 export const courses = [
   ['基础规则', 'basic-rules.html'],
   ['棋形基础', 'shape-basics.html'],
-  ['死活', 'life-and-death.html'],
   ['手筋', 'tesuji.html'],
   ['攻防', 'attack-defense.html'],
   ['定式', 'joseki.html'],

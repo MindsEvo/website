@@ -1,4 +1,6 @@
 import { quizNarration } from './quiz-narration.mjs';
+import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
+import { libertyPosition } from './liberties-schema.mjs';
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame, finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 
@@ -104,6 +106,20 @@ const quizzes = [
     stage: 'deadStart', explanation: '真实对局要先确认死活；有争议时可以恢复对弈，继续处理。'
   }
 ];
+const scorePractices = [
+  ...practices,
+  { label: '数一行交叉点', action: 'count-row', prompt: '请逐个点击最上面一行的交叉点，数一数一共有多少点。', hint: '沿最上面一行从左到右逐点点击；再想一想棋盘有多少行。' },
+  { label: '比较贴目后的胜负', action: 'winner', hint: '先给白方面积加上贴目，再比较双方得分；点击获胜方的棋子。' },
+  { label: '逐点手动数子（仅 9 路）', action: 'manual-count', prompt: '假设棋子均存活。请逐个点击黑棋和黑方空点作标记，再自己数白方和中立点。', hint: '逐个标记黑棋和只由黑方围住的空点；再次点击可取消标记。' }
+];
+const scoreQuizzes = [
+  ...quizzes,
+  { label: '九路交叉点', stage: 'overview', question: '九路棋盘一共有多少个交叉点？', answers: ['81 个', '36 个', '169 个'], correct: 0, explanation: '九路棋盘有九行九列，共 9 × 9 = 81 个交叉点。' },
+  { label: '数子时整理棋子', stage: 'overview', question: '手动数子时，拿开已经数过的棋子表示什么？', answers: ['只是为了记数，不是对局提子', '这些棋子在对局中被提掉了'], correct: 0, explanation: '整理、交换或拿开棋子只是数子方法，不改变原对局的提子结果。' },
+  { label: '中立点与总数', stage: 'overview', question: '九路棋盘有中立空点时，能直接用 81 减黑方面积作为白方面积吗？', answers: ['不能，还要扣除中立空点', '可以，中立空点都算白方'], correct: 0, explanation: '中立空点不属于双方；从总点数减去黑方面积后，还要扣除中立点才是白方面积。' }
+];
+const scorePracticeGroups = [[4], [0, 1, 2], [5], [3], [6]];
+const scoreQuizGroups = [[5], [0, 1, 2], [3], [4], [6, 7]];
 
 const neutralDemos = [
   { label: '认识边界和中立点', stages: ['overview', 'black', 'white', 'neutral'] },
@@ -237,7 +253,7 @@ export function createScoreExampleBoard(size, shift = 0) {
   return board;
 }
 
-export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profile = 'score' }) {
+export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profile = 'score', loadManualCountBoard = null }) {
   if (!['score', 'neutralStudy', 'valueStudy', 'initiativeStudy', 'comparisonStudy', 'closingStudy'].includes(profile)) throw new Error('未知的数子课程。');
   const isNeutral = profile === 'neutralStudy';
   const isValue = profile === 'valueStudy';
@@ -245,13 +261,20 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   const isComparison = profile === 'comparisonStudy';
   const isClosing = profile === 'closingStudy';
   const courseDemos = isClosing ? closingDemos : isComparison ? comparisonDemos : isInitiative ? initiativeDemos : isValue ? valueDemos : isNeutral ? neutralDemos : demos;
-  const coursePractices = isClosing ? closingPractices : isComparison ? comparisonPractices : isInitiative ? initiativePractices : isValue ? valuePractices : isNeutral ? neutralPractices : practices;
-  const courseQuizzes = isClosing ? closingQuizzes : isComparison ? comparisonQuizzes : isInitiative ? initiativeQuizzes : isValue ? valueQuizzes : isNeutral ? neutralQuizzes : quizzes;
+  const coursePractices = isClosing ? closingPractices : isComparison ? comparisonPractices : isInitiative ? initiativePractices : isValue ? valuePractices : isNeutral ? neutralPractices : scorePractices;
+  const courseQuizzes = isClosing ? closingQuizzes : isComparison ? comparisonQuizzes : isInitiative ? initiativeQuizzes : isValue ? valueQuizzes : isNeutral ? neutralQuizzes : scoreQuizzes;
   const content = document.getElementById(`${profile}Content`);
   const controls = document.getElementById(`${profile}Controls`);
   const prompt = document.getElementById(`${profile}PracticePrompt`);
   const questionElement = document.getElementById(`${profile}Question`);
   const summary = document.getElementById(`${profile}Summary`);
+  const examplePicker = profile === 'score' ? document.getElementById('scoreExamplePicker') : null;
+  const exampleSelect = profile === 'score' ? document.getElementById('scorePracticeExample') : null;
+  const practiceNavigation = profile === 'score' ? document.getElementById('scorePracticeNavigation') : null;
+  const previousExercise = profile === 'score' ? document.getElementById('scorePreviousExercise') : null;
+  const nextExercise = profile === 'score' ? document.getElementById('scoreNextExercise') : null;
+  const quizPicker = profile === 'score' ? document.getElementById('scoreQuizPicker') : null;
+  const quizSelect = profile === 'score' ? document.getElementById('scoreQuizExample') : null;
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -261,9 +284,18 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   const sizeSelect = controls.querySelector('[data-setting="board-size"]');
   const komiSelect = controls.querySelector('[data-setting="komi"]');
   let size = 9;
+  let active = false;
   let komi = defaultKomi(size);
   let mode = 'none';
   let index = 0;
+  let practiceGroup = 0;
+  let practiceChoice = 0;
+  let quizGroup = 0;
+  let quizChoice = 0;
+  const countMarks = new Set();
+  let manualCountBoard = libertyPosition(scoreBank.practices[0].steps[0], 9).board;
+  let manualCountStatus = 'ready';
+  let manualCountRequest = 0;
   let step = 0;
   let complete = false;
   let playing = false;
@@ -442,7 +474,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     return { board, markedDead, game: positionGame };
   }
 
-  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [] } = {}) {
+  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [], marks = null } = {}) {
     const ownership = getAreaOwnership(state.board, size, state.markedDead);
     const territory = new Map();
     const selected = new Set();
@@ -458,7 +490,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     for (const [row, col] of blackEmpty) {
       if (!state.board[row][col]) territory.set(key(row, col), BLACK);
     }
-    setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong });
+    setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong,
+      ...(marks ? { highlights: { horizontal: null, vertical: null, border: false,
+        intersections: new Set(marks), countedIntersections: new Set(marks), coordinates: new Set() } } : {}) });
     summary.hidden = !showScore;
     if (showScore) {
       const score = calculateAreaScore(state.board, size, state.markedDead, komi);
@@ -733,10 +767,13 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode
+        && Number(button.dataset.index) === (profile === 'score' && mode === 'practice' ? practiceGroup
+          : profile === 'score' && mode === 'quiz' ? quizGroup : index)));
     }
     sizeSelect.value = String(size);
-    sizeSelect.disabled = mode === 'demo' && courseDemos[index].stages[0] === 'manualStart';
+    sizeSelect.disabled = (mode === 'demo' && courseDemos[index].stages[0] === 'manualStart')
+      || (profile === 'score' && mode === 'practice' && coursePractices[index].action === 'manual-count');
     if (komiSelect) komiSelect.value = String(komi);
     const pending = mode === 'demo' && courseDemos[index].pending;
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || pending || step === 0;
@@ -840,7 +877,24 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function showPractice() {
     complete = false;
-    prompt.textContent = coursePractices[index].prompt;
+    const practice = coursePractices[index];
+    prompt.textContent = practice.prompt || '';
+    if (profile === 'score' && ['count-row', 'manual-count'].includes(practice.action)) {
+      const state = countingState(practice.action);
+      publish(state, { marks: countMarks });
+      say(prompt.textContent);
+      updateButtons();
+      return;
+    }
+    if (profile === 'score' && practice.action === 'winner') {
+      const state = position('blackWins');
+      const score = calculateAreaScore(state.board, size, state.markedDead, komi);
+      prompt.textContent = `假设棋子均存活。黑方面积 ${score.blackArea} 点，白方面积 ${score.whiteArea} 点，白方加贴目 ${komi} 目。请点击获胜方的一颗棋子。`;
+      publish(state);
+      say(prompt.textContent);
+      updateButtons();
+      return;
+    }
     if (isClosing && coursePractices[index].action === 'flow') {
       closingGame = createGame(size, { board: position('closingBase').board });
       closingDead = new Set();
@@ -854,6 +908,50 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     const focuses = isComparison && coursePractices[index].stage === 'compareBase' ? [studyTarget('upper'), studyTarget('lower')] : [];
     publish(practiceState(), { focus, focuses });
     say(prompt.textContent);
+    updateButtons();
+  }
+
+  function countingState(action) {
+    return { board: action === 'manual-count' ? manualCountBoard : createEmptyBoard(size), markedDead: new Set(), game: null };
+  }
+
+  function isCountTarget(action, state, row, col) {
+    if (action === 'count-row') return row === 0;
+    return state.board[row][col] === BLACK
+      || (!state.board[row][col] && getAreaOwnership(state.board, size)[row][col] === BLACK);
+  }
+
+  function finishCount(reference = false) {
+    const practice = coursePractices[index];
+    const state = countingState(practice.action);
+    if (reference) {
+      for (let row = 0; row < size; row += 1) {
+        for (let col = 0; col < size; col += 1) {
+          if (isCountTarget(practice.action, state, row, col)) countMarks.add(key(row, col));
+        }
+      }
+    }
+    const score = practice.action === 'manual-count' ? calculateAreaScore(state.board, size) : null;
+    const total = score ? score.blackArea : size;
+    publish(state, { marks: countMarks,
+      ...(reference && practice.action === 'manual-count' ? { owners: [BLACK, WHITE, 'neutral'], showScore: true } : {}) });
+    const text = countMarks.size === total
+      ? practice.action === 'count-row'
+        ? `这一行有 ${size} 个交叉点，${size} 行共 ${size} × ${size} = ${size * size} 个交叉点。`
+        : reference
+          ? `黑方 ${score.blackArea} 点，白方 ${score.whiteArea} 点，中立 ${score.neutralPoints} 点。白方加当前贴目后，再比较双方得分。`
+          : `黑方 ${score.blackArea} 点已数完。请继续自己数白方和中立点，再用参考答案核对。`
+      : `已标记 ${countMarks.size} 个点；可继续点击，再次点击可取消。`;
+    say(`${reference ? '参考答案：' : ''}${text}`, !reference && countMarks.size === total ? 'success' : '');
+  }
+
+  function finishWinner(reference = false) {
+    const state = position('blackWins');
+    const score = calculateAreaScore(state.board, size, state.markedDead, komi);
+    publish(state, { owners: [BLACK, WHITE, 'neutral'], selectedColors: [score.winner], showScore: true });
+    complete = true;
+    prompt.textContent = '练习完成。点击重置可以再试一次。';
+    say(`${reference ? '参考答案：' : '答对了！'}黑方 ${score.blackScore} 点，白方加贴目后 ${score.whiteScore} 点，${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目。`, reference ? '' : 'success');
     updateButtons();
   }
 
@@ -947,16 +1045,45 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function select(nextMode, nextIndex = 0) {
     stop();
+    if (nextMode !== 'none') active = true;
+    manualCountRequest += 1;
     mode = nextMode;
     index = nextIndex;
     step = 0;
     complete = false;
-    if (mode === 'demo' && courseDemos[index].stages[0] === 'manualStart' && size !== 9) {
+    if (((mode === 'demo' && courseDemos[index].stages[0] === 'manualStart')
+      || (profile === 'score' && mode === 'practice' && coursePractices[index].action === 'manual-count')) && size !== 9) {
       size = 9;
       komi = defaultKomi(size);
       saveSettings();
     }
+    countMarks.clear();
     questionElement.replaceChildren();
+    if (profile === 'score') {
+      const choices = mode === 'practice' ? scorePracticeGroups[practiceGroup] : [];
+      examplePicker.hidden = choices.length < 2;
+      practiceNavigation.hidden = choices.length < 2;
+      exampleSelect.replaceChildren();
+      choices.forEach((practiceIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(choiceIndex);
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${coursePractices[practiceIndex].label}`;
+        exampleSelect.append(option);
+      });
+      if (choices.length) exampleSelect.value = String(practiceChoice);
+      previousExercise.disabled = practiceChoice === 0;
+      nextExercise.disabled = practiceChoice >= choices.length - 1;
+      const quizChoices = mode === 'quiz' ? scoreQuizGroups[quizGroup] : [];
+      quizPicker.hidden = quizChoices.length < 2;
+      quizSelect.replaceChildren();
+      quizChoices.forEach((quizIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(choiceIndex);
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${courseQuizzes[quizIndex].label}`;
+        quizSelect.append(option);
+      });
+      if (quizChoices.length) quizSelect.value = String(quizChoice);
+    }
     if (mode === 'demo' && courseDemos[index].pending) {
       setBoard({ size, board: createEmptyBoard(size) });
       summary.hidden = true;
@@ -965,7 +1092,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       updateButtons();
     }
     else if (mode === 'demo') start();
-    else if (mode === 'practice') showPractice();
+    else if (mode === 'practice') {
+      if (profile === 'score' && coursePractices[index].action === 'manual-count' && loadManualCountBoard) {
+        void refreshManualCount(true);
+      } else {
+        manualCountStatus = 'ready';
+        showPractice();
+      }
+    }
     else if (mode === 'quiz') showQuiz();
     else {
       setBoard({ size, board: createEmptyBoard(size) });
@@ -976,8 +1110,56 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     }
   }
 
+  function selectPractice(group, choice = 0) {
+    practiceGroup = group;
+    practiceChoice = choice;
+    select('practice', scorePracticeGroups[group][choice]);
+  }
+
+  async function refreshManualCount(show = false) {
+    if (!active || !loadManualCountBoard || mode !== 'practice' || coursePractices[index].action !== 'manual-count') return;
+    const request = ++manualCountRequest;
+    const needsDisplay = show || manualCountStatus !== 'ready';
+    manualCountStatus = 'loading';
+    if (needsDisplay) {
+      prompt.textContent = '正在载入人工数子练习棋局。';
+      setFeedback('正在载入人工数子练习棋局。');
+      setBoard({ size: 9, board: createEmptyBoard(9) });
+      summary.hidden = true;
+    }
+    updateButtons();
+    try {
+      const board = await loadManualCountBoard();
+      createGame(9, { board });
+      if (request !== manualCountRequest || mode !== 'practice' || coursePractices[index].action !== 'manual-count') return;
+      const changed = JSON.stringify(board) !== JSON.stringify(manualCountBoard);
+      if (changed) countMarks.clear();
+      manualCountBoard = board.map(row => [...row]);
+      manualCountStatus = 'ready';
+      if (changed || needsDisplay) showPractice();
+      if ((changed || needsDisplay) && calculateAreaScore(manualCountBoard, 9).blackArea === 0) {
+        setFeedback('本局黑方没有计数点；可点击参考答案查看白方和中立点。');
+      }
+    } catch (error) {
+      if (request !== manualCountRequest || mode !== 'practice' || coursePractices[index].action !== 'manual-count') return;
+      manualCountStatus = 'error';
+      setBoard({ size: 9, board: createEmptyBoard(9) });
+      summary.hidden = true;
+      prompt.textContent = '人工数子练习棋局载入失败，请点击重置重试。';
+      setFeedback(`${prompt.textContent}${error.message}`, 'error');
+    }
+  }
+
+  function selectQuiz(group, choice = 0) {
+    quizGroup = group;
+    quizChoice = choice;
+    select('quiz', scoreQuizGroups[group][choice]);
+  }
+
   for (const [id, items, itemMode] of [
-    [`${profile}Demos`, courseDemos, 'demo'], [`${profile}Practices`, coursePractices, 'practice'], [`${profile}Quizzes`, courseQuizzes, 'quiz']
+    [`${profile}Demos`, courseDemos, 'demo'],
+    [`${profile}Practices`, profile === 'score' ? courseDemos : coursePractices, 'practice'],
+    [`${profile}Quizzes`, profile === 'score' ? courseDemos : courseQuizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -985,8 +1167,27 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      button.addEventListener('click', () => {
+        if (profile === 'score' && itemMode === 'practice') selectPractice(itemIndex);
+        else if (profile === 'score' && itemMode === 'quiz') selectQuiz(itemIndex);
+        else select(itemMode, itemIndex);
+      });
       document.getElementById(id).append(button);
+    });
+  }
+
+  if (profile === 'score') {
+    exampleSelect.addEventListener('change', () => {
+      if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
+    });
+    previousExercise.addEventListener('click', () => {
+      if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
+    });
+    nextExercise.addEventListener('click', () => {
+      if (mode === 'practice' && practiceChoice < scorePracticeGroups[practiceGroup].length - 1) selectPractice(practiceGroup, practiceChoice + 1);
+    });
+    quizSelect.addEventListener('change', () => {
+      if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
     });
   }
 
@@ -1087,6 +1288,10 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       say('请先选择一道操作练习。');
       return;
     }
+    if (profile === 'score' && coursePractices[index].action === 'manual-count' && manualCountStatus !== 'ready') {
+      setFeedback(manualCountStatus === 'loading' ? '棋局正在载入，请稍候。' : '棋局载入失败，请点击重置重试。', 'error');
+      return;
+    }
     if (isClosing && coursePractices[index].action === 'flow') {
       const next = !closingGame.scoring && !closingGame.finished
         ? '依次点击“停着”，直到双方连续停着。'
@@ -1094,6 +1299,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
           : closingDead.has(key(...deadPoint())) ? '确认双方对死活和空区无异议后，点击“确认数子”。'
             : `假设双方已确认死棋，点击 ${coordinate(...deadPoint())} 的白子标记。`;
       say(`${action === 'answer' ? '参考答案：' : '提示：'}${next}`);
+      return;
+    }
+    if (profile === 'score' && ['count-row', 'manual-count', 'winner'].includes(coursePractices[index].action)) {
+      if (action === 'hint') say(coursePractices[index].hint);
+      else if (action === 'answer') {
+        if (coursePractices[index].action === 'winner') finishWinner(true);
+        else finishCount(true);
+      }
       return;
     }
     if (action === 'hint') say(coursePractices[index].hint);
@@ -1128,20 +1341,47 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
     publishedPositions: profile === 'score' ? [{
-      type: 'demos', group: 'demos:4', number: 2, label: '人工手动数子-02', position: manualPosition
+      type: 'demos', group: 'demos:4', number: 1, label: '人工手动数子', position: manualPosition
     }] : [],
     enter() {
+      active = true;
       ({ size, komi } = loadGoSettings());
       storageWarning = false;
       select('none');
     },
     leave() {
       stop();
+      active = false;
+      manualCountRequest += 1;
       sizeSelect.disabled = false;
     },
+    refreshManualCount,
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
       const practice = coursePractices[index];
+      if (practice.action === 'manual-count' && manualCountStatus !== 'ready') return;
+      if (profile === 'score' && ['count-row', 'manual-count'].includes(practice.action)) {
+        const state = countingState(practice.action);
+        if (!isCountTarget(practice.action, state, row, col)) {
+          publish(state, { marks: countMarks, wrong: key(row, col) });
+          say(`再想一想。${practice.hint}`, 'error');
+          return;
+        }
+        const point = key(row, col);
+        if (countMarks.has(point)) countMarks.delete(point);
+        else countMarks.add(point);
+        finishCount();
+        return;
+      }
+      if (profile === 'score' && practice.action === 'winner') {
+        const state = position('blackWins');
+        const score = calculateAreaScore(state.board, size, state.markedDead, komi);
+        if (state.board[row][col] !== score.winner) {
+          publish(state, { wrong: key(row, col) });
+          say(`再想一想。${practice.hint}`, 'error');
+        } else finishWinner();
+        return;
+      }
       if (isClosing && practice.action === 'flow') {
         if (!closingGame.scoring) {
           say('请先让双方连续停着，再确认死棋。', 'error');

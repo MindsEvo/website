@@ -17,18 +17,43 @@ const quizzes = [
   { label: '气是什么', question: '哪一种点是棋子的气？', answers: ['上下左右紧挨着的空交叉点', '斜着相邻的所有点', '任何空交叉点'], correct: 0, explanation: '气必须是上下左右紧挨着棋子或棋串的空交叉点。', revealLiberties: true },
   { label: '棋串连接', question: '同色棋子只在斜方向相邻，算连成一串吗？', answers: ['算', '不算'], correct: 1, explanation: '不算。只有上下左右相邻的同色棋子才直接连接。', stones: [[0, 0, BLACK], [1, 1, BLACK]], revealDiagonals: true },
   { label: '角上的气', question: '空棋盘角上的一颗棋子有几口气？', answers: ['2口', '3口', '4口'], correct: 0, explanation: '角上只有两个相邻的棋盘内交叉点，所以有两口气。', corner: true, revealLiberties: true },
-  { label: '边上的气', question: '棋盘边上（不在角上）的一颗黑棋有几口气？', answers: ['2口', '3口', '4口'], correct: 1, explanation: '边上的棋子没有棋盘外侧的交叉点，左右和棋盘内侧共有三个相邻点，所以有三口气。', edge: true, revealLiberties: true }
+  { label: '边上的气', question: '棋盘边上（不在角上）的一颗黑棋有几口气？', answers: ['2口', '3口', '4口'], correct: 1, explanation: '边上的棋子没有棋盘外侧的交叉点，左右和棋盘内侧共有三个相邻点，所以有三口气。', edge: true, revealLiberties: true },
+  { label: '盘中一颗棋', question: '空棋盘中央的一颗黑棋有几口气？', answers: ['2口', '3口', '4口'], correct: 2, explanation: '盘中这颗棋上下左右各有一个相邻空点，共四口气。', revealLiberties: true },
+  { label: '共同的气', question: '同一个空点同时挨着一串棋里的两颗棋子，数几口气？', answers: ['一口', '两口'], correct: 0, explanation: '同一个空交叉点只算一口气，即使它挨着棋串里的多颗棋子。', stones: [[0, 0, BLACK], [0, 1, BLACK], [1, 0, BLACK]], revealLiberties: true },
+  { label: '被占住的点', question: '白棋占住黑棋旁边的一个交叉点后，那个点还是黑棋的气吗？', answers: ['不是，因为它不再是空点', '是，只要紧挨黑棋就算气'], correct: 0, explanation: '气必须是空交叉点，被白棋占住的点不再是黑棋的气。', stones: [[0, 0, BLACK], [-1, 0, WHITE]], revealLiberties: true }
 ];
+const quizGroups = [[0, 4], [3, 2], [5], [1], [6]];
 
 const key = (row, col) => `${row},${col}`;
 
 export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const { demos = [], practices = [] } = lessonBank || {};
+  const bankExamples = practiceIndex => {
+    const practice = practices[practiceIndex];
+    if (!practice) return [];
+    return (practice.examples || [practice]).map((item, exampleIndex) => ({
+      item, hint: practice.hint, bankIndex: practiceIndex,
+      number: item.number ?? exampleIndex + 1,
+      label: libertyExerciseName(practice.label, exampleIndex, 'L2', item.number)
+    }));
+  };
+  const demoExamples = (demoIndex, labels, hint) => (demos[demoIndex]?.steps || []).map((item, stepIndex) => ({
+    item, hint, label: `${String(stepIndex + 1).padStart(2, '0')} ${labels[stepIndex] || `演示局面 ${stepIndex + 1}`}`
+  }));
+  const practiceGroups = [
+    bankExamples(0),
+    [...bankExamples(1), ...bankExamples(2)],
+    [...bankExamples(3), ...practices.slice(4).flatMap((_, i) => bankExamples(i + 4))],
+    demoExamples(3, ['斜着分开', '补子连接'], '先看圈出的黑棋与其他黑棋是否上下左右相连，再找整串的气。'),
+    demoExamples(4, ['白棋占气前', '白棋占气后'], '只找棋串上下左右相邻的空点，白棋占住的点不算气。')
+  ];
   const content = document.getElementById('libertyContent');
   const controls = document.getElementById('libertyControls');
   const questionElement = document.getElementById('libertyQuestion');
   const examplePicker = document.getElementById('libertyExamplePicker');
   const exampleSelect = document.getElementById('libertyPracticeExample');
+  const quizPicker = document.getElementById('libertyQuizPicker');
+  const quizSelect = document.getElementById('libertyQuizExample');
   const practiceNavigation = document.getElementById('libertyPracticeNavigation');
   const previousExercise = document.getElementById('libertyPreviousExercise');
   const nextExercise = document.getElementById('libertyNextExercise');
@@ -307,20 +332,22 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   }
 
   function selectedPractice() {
-    const practice = practices[index];
-    return practice.examples ? practice.examples[exampleIndex] : practice;
+    return practiceGroups[index][exampleIndex].item;
   }
 
   function renderPracticeExamples() {
-    const examples = mode === 'practice' ? practices[index].examples || [practices[index]] : [];
-    examplePicker.hidden = mode !== 'practice';
-    practiceNavigation.hidden = mode !== 'practice';
+    const examples = mode === 'practice' ? practiceGroups[index] : [];
+    examplePicker.hidden = examples.length < 2;
+    practiceNavigation.hidden = examples.length < 2;
     exampleSelect.replaceChildren();
     examples.forEach((example, exampleNumber) => {
       const option = document.createElement('option');
       option.value = String(exampleNumber);
-      option.dataset.positionNumber = String(example.number ?? exampleNumber + 1);
-      option.textContent = libertyExerciseName(practices[index].label, exampleNumber, 'L2', example.number);
+      if (example.bankIndex !== undefined) {
+        option.dataset.bankIndex = String(example.bankIndex);
+        option.dataset.positionNumber = String(example.number);
+      }
+      option.textContent = example.label;
       exampleSelect.append(option);
     });
     if (examples.length) exampleSelect.value = String(exampleIndex);
@@ -328,8 +355,21 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     nextExercise.disabled = exampleIndex >= examples.length - 1;
   }
 
+  function renderQuizExamples() {
+    const examples = mode === 'quiz' ? quizGroups[index] : [];
+    quizPicker.hidden = examples.length < 2;
+    quizSelect.replaceChildren();
+    examples.forEach((quizIndex, choiceIndex) => {
+      const option = document.createElement('option');
+      option.value = String(choiceIndex);
+      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')} ${quizzes[quizIndex].label}`;
+      quizSelect.append(option);
+    });
+    if (examples.length) quizSelect.value = String(exampleIndex);
+  }
+
   function showQuiz() {
-    const quiz = quizzes[index];
+    const quiz = quizzes[quizGroups[index][exampleIndex]];
     const example = {
       stones: quiz.stones || [[0, 0, BLACK]],
       corner: quiz.corner,
@@ -379,6 +419,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     incorrect = null;
     showMaterials.hidden = mode !== 'demo';
     questionElement.replaceChildren();
+    renderQuizExamples();
     if (mode === 'none') {
       renderPracticeExamples();
       setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), notLiberties: new Set(), incorrect: null });
@@ -396,16 +437,18 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     }
   }
 
-  for (const [containerId, items, itemMode] of [
-    ['libertyDemos', demos, 'demo'], ['libertyPractices', practices, 'practice'], ['libertyQuizzes', quizzes, 'quiz']
+  for (const [containerId, itemMode] of [
+    ['libertyDemos', 'demo'], ['libertyPractices', 'practice'], ['libertyQuizzes', 'quiz']
   ]) {
     const container = document.getElementById(containerId);
-    items.forEach((item, itemIndex) => {
+    demos.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = `${String(itemIndex + 1).padStart(2, '0')} ${item.label}`;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
+      if (itemMode === 'practice' && !practiceGroups[itemIndex]?.length) button.disabled = true;
+      if (itemMode === 'quiz' && !quizGroups[itemIndex]?.length) button.disabled = true;
       button.addEventListener('click', () => select(itemMode, itemIndex));
       container.append(button);
     });
@@ -447,11 +490,14 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     if (mode !== 'practice') return;
     select('practice', index, Number(exampleSelect.value));
   });
+  quizSelect.addEventListener('change', () => {
+    if (mode === 'quiz') select('quiz', index, Number(quizSelect.value));
+  });
   previousExercise.addEventListener('click', () => {
     if (mode === 'practice' && exampleIndex > 0) select('practice', index, exampleIndex - 1);
   });
   nextExercise.addEventListener('click', () => {
-    if (mode === 'practice' && exampleIndex < (practices[index].examples?.length || 1) - 1) select('practice', index, exampleIndex + 1);
+    if (mode === 'practice' && exampleIndex < practiceGroups[index].length - 1) select('practice', index, exampleIndex + 1);
   });
   showMaterials.addEventListener('click', showRecord);
   recordPrevious.addEventListener('click', () => {
@@ -485,7 +531,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     }
     const liberties = group.liberties;
     if (action === 'hint') {
-      practiceFeedback(practices[index].hint);
+      practiceFeedback(practiceGroups[index][exampleIndex].hint);
     } else if (action === 'answer') {
       answered = true;
       incorrect = null;

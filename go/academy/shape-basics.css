@@ -1,11 +1,12 @@
 .shape-shell .shape-layout { grid-template-columns: minmax(158px, 185px) minmax(360px, 1fr) minmax(260px, 315px); }
 .shape-turn-label { margin-left: 4px; color: #4b6c66; font-size: 12px; font-weight: 800; }
 #shapeBoard .shape-focus-point::after { position: absolute; z-index: 4; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; content: ""; pointer-events: none; }
+#shapeBoard .shape-focus-point.shape-tiger-point::after { border-color: #087c62; background: rgba(222, 247, 232, .35); }
 #shapeBoard .liberty-mark-emphasized { background: #e62929; animation: liberty-arrow-blink .7s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { #shapeBoard .liberty-mark-emphasized { animation: none; } }
 #shapeBoard .intersection.dead-selected .stone { opacity: .38; }
 #patternContent { margin-top: 24px; padding-top: 18px; border-top: 1px solid #d5e1df; }
-.shape-shell .lesson-content .liberty-buttons:not(.liberty-help) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shape-shell .lesson-content .liberty-buttons:not(.liberty-help):not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shape-shell .lesson-content .liberty-buttons button[data-mode] { text-align: left; overflow-wrap: anywhere; }
 @media (max-width: 980px) {
   .shape-shell .shape-layout { grid-template-columns: minmax(145px, 170px) minmax(0, 1fr); }

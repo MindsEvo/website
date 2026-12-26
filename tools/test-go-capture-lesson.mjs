@@ -29,6 +29,7 @@ const ids = Object.fromEntries([
   'captureContent', 'captureControls', 'captureQuestion', 'capturePracticePrompt',
   'captureDemos', 'capturePractices', 'captureQuizzes',
   'captureExamplePicker', 'capturePracticeExample', 'capturePracticeNavigation',
+  'captureQuizPicker', 'captureQuizExample',
   'capturePreviousExercise', 'captureNextExercise', 'captureMaterials', 'captureExplanation',
   'captureShowMaterials', 'captureRecordPrevious', 'captureRecordNext', 'captureRecordPlay', 'captureRecordStatus'
 ].map(id => [id, new Element()]));
@@ -71,6 +72,16 @@ const lesson = createCaptureLesson({
   lessonBank
 });
 function control(button) { controls.listeners.click({ target: { closest: () => button } }); }
+function choosePractice(group, choice = 0) {
+  ids.capturePractices.children[group].click();
+  ids.capturePracticeExample.value = String(choice);
+  ids.capturePracticeExample.listeners.change();
+}
+function chooseQuiz(group, choice = 0) {
+  ids.captureQuizzes.children[group].click();
+  ids.captureQuizExample.value = String(choice);
+  ids.captureQuizExample.listeners.change();
+}
 function help(action) {
   ids.captureContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 }
@@ -78,6 +89,10 @@ function help(action) {
 lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
+assert.deepEqual(ids.capturePractices.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.captureQuizzes.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
+assert.equal(ids.captureExamplePicker.hidden, true);
+assert.equal(ids.captureQuizPicker.hidden, true);
 ids.captureDemos.children[0].click();
 assert.equal(board.board[4][4], 'W');
 assert.deepEqual([...board.liberties], ['5,4']);
@@ -91,7 +106,7 @@ assert.equal(board.board[5][4], 'B');
 assert.equal(board.turn, 'W');
 assert.match(spoken.at(-1).text, /提走了 1 颗/);
 
-ids.capturePractices.children[3].click();
+ids.capturePractices.children[2].click();
 assert.equal(board.selected.size, 2);
 lesson.handlePoint(8, 8);
 assert.equal(board.incorrect, '8,8');
@@ -110,7 +125,7 @@ assert.equal(board.board[4][4], 'W');
 help('hint');
 assert.match(spoken.at(-1).text, /空点/);
 
-ids.captureQuizzes.children[1].click();
+ids.captureQuizzes.children[2].click();
 assert.match(spoken.at(-1).text, /黑棋占住白棋串的最后一口气后.*选项1：只提走一颗.*选项2：整串两颗都提走.*选项3：一颗也不提/);
 assert.equal(feedback.text, '请选择一个答案。');
 const quizSpeech = spoken.at(-1);
@@ -130,10 +145,28 @@ ids.captureQuestion.children[2].click();
 assert.equal(feedback.state, 'success');
 assert.equal(ids.captureQuestion.children[2].disabled, true);
 
+choosePractice(1);
+assert.deepEqual(ids.capturePracticeExample.children.map(option => [option.dataset.bankIndex, option.dataset.positionNumber]),
+  [['1', '1'], ['2', '1']]);
+assert.equal(board.board[0][4], 'W');
+ids.captureNextExercise.click();
+assert.equal(ids.capturePracticeExample.value, '1');
+assert.equal(board.board[0][0], 'W');
+ids.capturePreviousExercise.click();
+assert.equal(ids.capturePracticeExample.value, '0');
+assert.equal(board.board[0][4], 'W');
+chooseQuiz(1, 0);
+assert.match(ids.captureQuestion.children[0].textContent, /边上/);
+chooseQuiz(1, 1);
+assert.match(ids.captureQuestion.children[0].textContent, /角上/);
+
 for (const sizeButton of sizeButtons) {
   control(sizeButton);
   for (const [i, expectedCount] of [1, 1, 1, 2].entries()) {
-    ids.capturePractices.children[i].click();
+    const [group, choice] = [[0, 0], [1, 0], [1, 1], [2, 0]][i];
+    choosePractice(group, choice);
+    assert.equal(ids.capturePractices.children[group].attributes['aria-pressed'], 'true');
+    assert.equal(ids.captureExamplePicker.hidden, group !== 1);
     const size = Number(sizeButton.dataset.boardSize);
     const middle = Math.floor(size / 2);
     const moves = [[middle + 1, middle], [0, middle - 1], [1, 0], [middle, middle + 2]];
@@ -141,6 +174,16 @@ for (const sizeButton of sizeButtons) {
     assert.equal(feedback.state, 'success');
     assert.match(feedback.text, new RegExp(`${expectedCount} 颗`));
     assert.equal(board.board.flat().filter(stone => stone === 'W').length, 0);
+  }
+  for (const [group, choice, correct] of [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [2, 0, 1]]) {
+    chooseQuiz(group, choice);
+    assert.equal(ids.captureQuizzes.children[group].attributes['aria-pressed'], 'true');
+    assert.equal(ids.captureQuizPicker.hidden, group === 2);
+    const wrong = correct === 0 ? 1 : 0;
+    ids.captureQuestion.children[wrong + 1].click();
+    assert.equal(feedback.state, 'error');
+    ids.captureQuestion.children[correct + 1].click();
+    assert.equal(feedback.state, 'success');
   }
 }
 control(sizeButtons[0]);

@@ -61,6 +61,18 @@ const practices = [
   {
     label: '落子连接两串', kind: 'connect', stones: diagonal, seed: [0, 0], other: [1, 1],
     hint: '找一个与两颗黑棋都上下左右相邻的空点；两个方向都可以试一试。'
+  },
+  {
+    label: '找单颗棋串', stones: single, seed: [0, 0],
+    hint: '即使只有一颗黑棋，它自己也是一串。'
+  },
+  {
+    label: '分清不同颜色', stones: mixed, seed: [0, 0],
+    hint: '只找与绿圈黑棋上下左右相连的黑棋，相邻白棋不属于黑棋串。'
+  },
+  {
+    label: '找共同的气', kind: 'liberties', stones: bend, seed: [0, 0],
+    hint: '先看圈出的整串黑棋，点击它上下左右相邻的空点；同一个空点只数一次。'
   }
 ];
 
@@ -88,7 +100,21 @@ const quizzes = [
     question: '同一个空点同时挨着同一串里的两颗棋子，应该算几口气？',
     answers: ['两口', '一口'], correct: 1,
     explanation: '气是棋串相邻的空交叉点，同一个空点只计算一次。', liberties: true
+  },
+  {
+    label: '拐弯的棋串', stones: bend, seed: [0, 0],
+    question: '同色棋子上下左右相连，即使拐弯，还是同一串吗？',
+    answers: ['是，只要沿同色棋子连通', '不是，棋串必须排成直线'], correct: 0,
+    explanation: '沿上下左右相连的同色棋子，即使拐弯也属于同一串。'
   }
+];
+
+const exerciseGroups = [
+  { practices: [4], quizzes: [0] },
+  { practices: [0, 1], quizzes: [4] },
+  { practices: [2, 3], quizzes: [1] },
+  { practices: [5], quizzes: [2] },
+  { practices: [6], quizzes: [3] }
 ];
 
 const key = (row, col) => `${row},${col}`;
@@ -98,6 +124,10 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
   const controls = document.getElementById('stringsControls');
   const prompt = document.getElementById('stringsPrompt');
   const questionElement = document.getElementById('stringsQuestion');
+  const practicePicker = document.getElementById('stringsPracticePicker');
+  const practiceExample = document.getElementById('stringsPracticeExample');
+  const quizPicker = document.getElementById('stringsQuizPicker');
+  const quizExample = document.getElementById('stringsQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -156,9 +186,9 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     return new Set(info.stones.map(({ row, col }) => key(row, col)));
   }
 
-  function draw(item, { selected = new Set(), liberties = false, emphasizedLiberties = [], wrong = null, focus = null, state = makeGame(item) } = {}) {
+  function draw(item, { selected = new Set(), liberties = false, markedLiberties = new Set(), emphasizedLiberties = [], wrong = null, focus = null, state = makeGame(item) } = {}) {
     const info = groupOf(state, item.seed);
-    const marked = liberties ? new Set(info.liberties.map(({ row, col }) => key(row, col))) : new Set();
+    const marked = liberties ? new Set(info.liberties.map(({ row, col }) => key(row, col))) : markedLiberties;
     const focused = focus || [item.seed];
     setBoard({
       size, board: state.board, turn: state.turn, game: state,
@@ -263,7 +293,10 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
 
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      const activeIndex = mode === 'practice' || mode === 'quiz'
+        ? exerciseGroups.findIndex(group => group[mode === 'practice' ? 'practices' : 'quizzes'].includes(index))
+        : index;
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === activeIndex));
     }
     sizeSelect.value = String(size);
     playButton.disabled = mode !== 'demo';
@@ -273,6 +306,7 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
 
   function practiceInstruction() {
     const item = practices[index];
+    if (item.kind === 'liberties') return '请点击圈出的棋串周围所有共同的气，每个空点只数一次。';
     return item.kind === 'connect'
       ? '轮到黑方，请落一子，把绿圈里的黑棋和另一颗黑棋连成一串。'
       : `请点击所有与绿圈 ${coordinate(item.seed)} 属于同一串的黑棋，包括绿圈里的棋子。`;
@@ -281,7 +315,10 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
   function showPractice() {
     const item = practices[index];
     prompt.textContent = practiceInstruction();
-    draw(item);
+    if (item.kind === 'liberties') {
+      const state = makeGame(item);
+      draw(item, { state, selected: groupKeys(groupOf(state, item.seed)) });
+    } else draw(item);
     say(prompt.textContent);
     updateButtons();
   }
@@ -320,6 +357,23 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     found = new Set();
     complete = false;
     questionElement.replaceChildren();
+    for (const [itemMode, picker, example, items, groupKey] of [
+      ['practice', practicePicker, practiceExample, practices, 'practices'],
+      ['quiz', quizPicker, quizExample, quizzes, 'quizzes']
+    ]) {
+      picker.hidden = true;
+      example.replaceChildren();
+      if (mode !== itemMode) continue;
+      const group = exerciseGroups.find(entry => entry[groupKey].includes(index));
+      picker.hidden = group[groupKey].length < 2;
+      group[groupKey].forEach((itemIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(itemIndex);
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${items[itemIndex].label}`;
+        example.append(option);
+      });
+      example.value = String(index);
+    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -337,26 +391,27 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
     }
   }
 
-  for (const [id, items, itemMode] of [
-    ['stringsDemos', demos, 'demo'], ['stringsPractices', practices, 'practice'], ['stringsQuizzes', quizzes, 'quiz']
+  for (const [id, itemMode] of [
+    ['stringsDemos', 'demo'], ['stringsPractices', 'practice'], ['stringsQuizzes', 'quiz']
   ]) {
-    items.forEach((item, itemIndex) => {
+    demos.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      button.addEventListener('click', () => select(itemMode, itemMode === 'demo'
+        ? itemIndex : exerciseGroups[itemIndex][itemMode === 'practice' ? 'practices' : 'quizzes'][0]));
       document.getElementById(id).append(button);
     });
   }
-  const observe = document.createElement('button');
-  observe.type = 'button';
-  observe.textContent = '自由观察棋串';
-  observe.dataset.mode = 'observe';
-  observe.dataset.index = '0';
-  observe.addEventListener('click', () => select('observe'));
-  document.getElementById('stringsPractices').append(observe);
+  document.getElementById('stringsObserve').addEventListener('click', () => select('observe'));
+  practiceExample.addEventListener('change', () => {
+    if (mode === 'practice') select('practice', Number(practiceExample.value));
+  });
+  quizExample.addEventListener('change', () => {
+    if (mode === 'quiz') select('quiz', Number(quizExample.value));
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -431,6 +486,10 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
         const candidates = connectionPoints(item);
         draw(item, { state, focus: candidates });
         say(`参考答案：可以落在 ${candidates.map(coordinate).join(' 或 ')}，任选一处即可把两颗棋连成一串。`);
+      } else if (item.kind === 'liberties') {
+        const info = groupOf(state, item.seed);
+        draw(item, { state, selected: groupKeys(info), liberties: true });
+        say(`参考答案：绿色点是整串黑棋共同的气，共 ${info.liberties.length} 口，每个空点只数一次。`);
       } else {
         const info = groupOf(state, item.seed);
         found = groupKeys(info);
@@ -478,6 +537,27 @@ export function createStringsLesson({ setBoard, setFeedback: reportFeedback }) {
       if (mode !== 'practice' || complete) return;
       const item = practices[index];
       const state = makeGame(item);
+      if (item.kind === 'liberties') {
+        const info = groupOf(state, item.seed);
+        const liberties = new Set(info.liberties.map(point => key(point.row, point.col)));
+        const point = key(row, col);
+        if (!liberties.has(point)) {
+          draw(item, { state, selected: groupKeys(info), markedLiberties: found, wrong: point });
+          say('这不是这串黑棋的气，请找与棋串上下左右相邻的空点。', 'error');
+          return;
+        }
+        if (found.has(point)) {
+          say('这个空点已经数过了，每个空点只算一次。');
+          return;
+        }
+        found.add(point);
+        complete = found.size === liberties.size;
+        draw(item, { state, selected: groupKeys(info), markedLiberties: found });
+        if (complete) prompt.textContent = '练习完成。点击重置可以再试一次。';
+        say(complete ? `太棒了！整串黑棋共有 ${info.liberties.length} 口气。`
+          : `找到了 ${found.size} 口气，继续寻找。`, 'success');
+        return;
+      }
       if (item.kind === 'connect') {
         const legal = playStone(state, row, col);
         const joined = legal && groupKeys(groupOf(state, item.seed)).has(key(...absolute(item.other)));

@@ -35,7 +35,7 @@ class Element {
 
 const ids = {};
 const panels = {};
-for (const prefix of ['pattern', 'life', 'twoEyes', 'falseEye', 'oneEye', 'makeEyes', 'eyeVital', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy']) {
+for (const prefix of ['pattern', 'life', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy']) {
   for (const suffix of ['Content', 'Controls', 'Prompt', 'Question', 'Demos', 'Practices', 'Quizzes']) {
     ids[`${prefix}${suffix}`] = new Element();
   }
@@ -59,6 +59,7 @@ for (const prefix of ['pattern', 'life', 'twoEyes', 'falseEye', 'oneEye', 'makeE
   ];
   panels[prefix] = { controls, actions, speed, sizeSelect };
 }
+for (const suffix of ['PracticePicker', 'PracticeExample', 'QuizPicker', 'QuizExample']) ids[`life${suffix}`] = new Element();
 globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
 const storage = new Map();
 globalThis.localStorage = {
@@ -77,7 +78,7 @@ globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = te
 window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
 let board;
 let feedback;
-const lessons = Object.fromEntries(['pattern', 'life', 'twoEyes', 'falseEye', 'oneEye', 'makeEyes', 'eyeVital', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy'].map(kind => [kind, createShapeStudyLesson({
+const lessons = Object.fromEntries(['pattern', 'life', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy'].map(kind => [kind, createShapeStudyLesson({
   kind, fixedSize: ['invasion', 'block', 'main', 'double-hane', 'compare', 'opening', 'fourCorners', 'cornerSide', 'lineStudy', 'influenceTerritory', 'weakStudy', 'attackStudy', 'connectStudy', 'moyoStudy', 'runStudy'].includes(kind) ? 19 : null,
   cornerPosition,
   setBoard: state => { board = state; }, setFeedback: (text, state) => { feedback = { text, state }; }
@@ -85,7 +86,19 @@ const lessons = Object.fromEntries(['pattern', 'life', 'twoEyes', 'falseEye', 'o
 const control = (kind, action) => panels[kind].controls.listeners.click({ target: { closest: () => panels[kind].actions[action] } });
 const changeSize = (kind, size) => { panels[kind].sizeSelect.value = String(size); panels[kind].sizeSelect.listeners.change(); };
 const help = (kind, action) => ids[`${kind}Content`].listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
-const choose = (kind, type, index) => ids[`${kind}${type}`].children[index].click();
+const choose = (kind, type, index) => {
+  if (kind === 'life' && (type === 'Practices' || type === 'Quizzes')) {
+    const groups = type === 'Practices' ? [0, 1, 2, 3, 5, 6, 7, 8, 4, 9, 9, 0] : [0, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9];
+    ids[`life${type}`].children[groups[index]].click();
+    const example = ids[type === 'Practices' ? 'lifePracticeExample' : 'lifeQuizExample'];
+    if (Number(example.value) !== index) {
+      example.value = String(index);
+      example.listeners.change();
+    }
+    return;
+  }
+  ids[`${kind}${type}`].children[index].click();
+};
 const click = (kind, row, col) => lessons[kind].handlePoint(row, col);
 
 lessons.pattern.enter();
@@ -103,6 +116,13 @@ lessons.pattern.leave();
 assert.equal(timers.size, 0);
 control('pattern', 'voice');
 lessons.life.enter();
+assert.deepEqual(ids.lifePractices.children.map(button => button.textContent), ids.lifeDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.lifeQuizzes.children.map(button => button.textContent), ids.lifeDemos.children.map(button => button.textContent));
+choose('life', 'Quizzes', 3);
+assert.equal(ids.lifeQuizPicker.hidden, false);
+assert.deepEqual(ids.lifeQuizExample.children.map(option => option.value), ['1', '3']);
+assert.equal(ids.lifeQuizExample.children[1].dataset.bankIndex, '3');
+assert.equal(ids.lifeQuizzes.children[2].attributes['aria-pressed'], 'true');
 assert.equal(ids.lifeDemos.children[9].textContent, '板六：边与角');
 choose('life', 'Demos', 9);
 assert.match(feedback.text, /请选择已保存的棋谱/);
@@ -187,40 +207,6 @@ lessons.life.clearRecord();
 choose('life', 'Demos', 1);
 assert.equal(panels.life.sizeSelect.disabled, false);
 lessons.life.leave();
-lessons.twoEyes.enter();
-control('twoEyes', 'voice');
-lessons.falseEye.enter();
-choose('falseEye', 'Demos', 0);
-assert.match(spoken.at(-1).text, /只剩中间这一口气/);
-spoken.at(-1).onend();
-assert.equal(timers.size, 1);
-lessons.falseEye.leave();
-assert.equal(timers.size, 0);
-control('falseEye', 'voice');
-lessons.oneEye.enter();
-choose('oneEye', 'Demos', 0);
-assert.match(spoken.at(-1).text, /一只眼/);
-spoken.at(-1).onend();
-assert.equal(timers.size, 1);
-lessons.oneEye.leave();
-assert.equal(timers.size, 0);
-control('oneEye', 'voice');
-lessons.makeEyes.enter();
-choose('makeEyes', 'Demos', 0);
-assert.match(spoken.at(-1).text, /一只眼/);
-spoken.at(-1).onend();
-assert.equal(timers.size, 1);
-lessons.makeEyes.leave();
-assert.equal(timers.size, 0);
-control('makeEyes', 'voice');
-lessons.eyeVital.enter();
-choose('eyeVital', 'Demos', 0);
-assert.match(spoken.at(-1).text, /三个空点/);
-spoken.at(-1).onend();
-assert.equal(timers.size, 1);
-lessons.eyeVital.leave();
-assert.equal(timers.size, 0);
-control('eyeVital', 'voice');
 lessons.atari.enter();
 choose('atari', 'Demos', 0);
 assert.match(spoken.at(-1).text, /两口气/);
@@ -504,6 +490,66 @@ for (const size of [9, 13, 19]) {
     assert.equal(board.focus.size, moves.length);
   }
 
+  choose('life', 'Practices', 8);
+  assert.equal(board.turn, WHITE);
+  click('life', m + 3, m + 3);
+  assert.equal(feedback.state, 'error');
+  click('life', m, m);
+  assert.equal(board.board[m][m], WHITE);
+  assert.match(feedback.text, /暂时还有气/);
+  control('life', 'reset');
+  help('life', 'answer');
+  assert.deepEqual([...board.focus], [`${m},${m}`]);
+
+  for (const quiz of [6, 7, 8, 9]) {
+    choose('life', 'Quizzes', quiz);
+    ids.lifeQuestion.children[2].click();
+    assert.equal(feedback.state, 'error');
+    ids.lifeQuestion.children[1].click();
+    assert.equal(feedback.state, 'success');
+  }
+
+  choose('life', 'Practices', 9);
+  assert.equal(board.size, 9);
+  assert.equal(panels.life.sizeSelect.disabled, true);
+  assert.equal(board.board[2][2], WHITE);
+  click('life', 1, 3);
+  click('life', 1, 5);
+  assert.match(feedback.text, /白棋的两只真眼/);
+  assert.match(ids.lifePrompt.textContent, /练习完成/);
+  control('life', 'reset');
+  help('life', 'answer');
+  assert.deepEqual([...board.focus].sort(), ['1,3', '1,5']);
+  choose('life', 'Quizzes', 10);
+  assert.equal(board.size, 9);
+  assert.equal(panels.life.sizeSelect.disabled, true);
+  ids.lifeQuestion.children[1].click();
+  assert.equal(feedback.state, 'success');
+  choose('life', 'Practices', 10);
+  assert.equal(ids.lifePracticePicker.hidden, false);
+  assert.equal(board.turn, BLACK);
+  click('life', 8, 2);
+  assert.equal(board.game.captures[BLACK], 7);
+  assert.equal(board.board[8][1], WHITE);
+  assert.match(feedback.text, /七颗白棋/);
+  control('life', 'reset');
+  help('life', 'answer');
+  assert.deepEqual([...board.focus], ['8,2']);
+  choose('life', 'Quizzes', 11);
+  assert.equal(ids.lifeQuizPicker.hidden, false);
+  assert.match(ids.lifeQuestion.children[0].textContent, /C2/);
+  ids.lifeQuestion.children[1].click();
+  assert.equal(feedback.state, 'success');
+  choose('life', 'Practices', 11);
+  assert.equal(board.size, 9);
+  assert.equal(board.selected.size, 6);
+  click('life', 0, 0);
+  click('life', 1, 1);
+  assert.equal(board.selected.size, 6);
+  assert.match(feedback.text, /两串黑棋共同拥有/);
+  choose('life', 'Practices', 5);
+  changeSize('life', size);
+
   for (const [first, invasion, reply] of [
     [[0, -1], [0, 0], [0, 1]],
     [[0, 0], [0, -1], [1, -1]]
@@ -519,438 +565,9 @@ for (const size of [9, 13, 19]) {
     }
   }
 
-  changeSize('twoEyes', size);
-  for (const [item, expected] of [[1, positions[0]], [2, positions[1]], [0, positions[2]]]) {
-    choose('twoEyes', 'Demos', item);
-    control('twoEyes', 'next');
-    const info = getGroupInfo(board.board, ...expected.seed);
-    assert.equal(info.stones.length, expected.stones);
-    assert.deepEqual(info.liberties.map(({ row, col }) => `${row},${col}`).sort(), expected.eyes.map(point => point.join(',')).sort());
-    for (const eye of expected.eyes) {
-      assert.equal(playStone(createGame(size, { board: board.board, turn: WHITE }), ...eye), false);
-    }
-    control('twoEyes', 'next');
-    assert.equal(board.focus.size, 2);
-  }
-  choose('twoEyes', 'Demos', 3);
-  const single = createGame(size, { board: board.board, turn: WHITE });
-  assert.equal(getGroupInfo(single.board, m - 1, m).stones.length, 8);
-  assert.equal(playStone(single, m, m), true);
-  assert.equal(single.captures[WHITE], 8);
-  control('twoEyes', 'next');
-  assert.deepEqual(board.board, single.board);
-  control('twoEyes', 'next');
-  assert.equal(getGroupInfo(board.board, m - 1, m).liberties.length, 2);
-  choose('twoEyes', 'Demos', 4);
-  const left = getGroupInfo(board.board, m - 1, m - 2);
-  const right = getGroupInfo(board.board, m - 1, m + 2);
-  assert.equal(left.stones.length, 8);
-  assert.equal(right.stones.length, 8);
-  assert.equal(left.stones.some(({ row, col }) => row === m - 1 && col === m + 2), false);
-  assert.equal(board.selected.size, 8);
-  control('twoEyes', 'next');
-  assert.equal(board.selected.has(`${m - 1},${m + 2}`), true);
-  assert.match(feedback.text, /各有一眼/);
-  const setup = createGame(size, { board: board.board, turn: WHITE });
-  control('twoEyes', 'next');
-  for (let row = 0; row < size; row += 1) {
-    for (let col = 0; col < size; col += 1) {
-      if (board.board[row][col] === WHITE) {
-        assert.equal(playStone(setup, row, col), true);
-        assert.equal(setup.captures[WHITE], 0);
-        assert.equal(passTurn(setup), true);
-      }
-    }
-  }
-  assert.deepEqual(board.board, setup.board);
-  for (const [seed, eye] of [[[m - 1, m - 2], [m, m - 2]], [[m - 1, m + 2], [m, m + 2]]]) {
-    const info = getGroupInfo(board.board, ...seed);
-    assert.equal(info.stones.length, 8);
-    assert.deepEqual(info.liberties, [{ row: eye[0], col: eye[1] }]);
-  }
-  for (let row = 0; row < size; row += 1) {
-    for (let col = 0; col < size; col += 1) {
-      if (board.board[row][col]) assert.ok(getGroupInfo(board.board, row, col).liberties.length > 0);
-    }
-  }
-  const capture = createGame(size, { board: board.board, turn: WHITE });
-  assert.equal(playStone(capture, m, m - 2), true);
-  assert.equal(capture.captures[WHITE], 8);
-  control('twoEyes', 'next');
-  assert.deepEqual(board.board, capture.board);
-  assert.equal(getGroupInfo(board.board, m - 1, m + 2).stones.length, 8);
-  assert.equal(passTurn(capture), true);
-  control('twoEyes', 'next');
-  assert.deepEqual(board.board, capture.board);
-  assert.match(feedback.text, /黑方停一手/);
-  assert.equal(playStone(capture, m, m + 2), true);
-  assert.equal(capture.captures[WHITE], 16);
-  control('twoEyes', 'next');
-  assert.deepEqual(board.board, capture.board);
-  assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 0);
-  assert.match(feedback.text, /实际对局/);
-  control('twoEyes', 'previous');
-  assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 8);
-
-  for (let item = 0; item < 3; item += 1) {
-    choose('twoEyes', 'Practices', item);
-    const expected = positions[item];
-    const before = board.board.map(line => [...line]);
-    click('twoEyes', ...expected.eyes[1]);
-    click('twoEyes', ...expected.eyes[0]);
-    assert.deepEqual(board.board, before);
-    assert.equal(board.focus.size, 2);
-    assert.match(ids.twoEyesPrompt.textContent, /练习完成/);
-    control('twoEyes', 'reset');
-    help('twoEyes', 'answer');
-    assert.deepEqual([...board.focus].sort(), expected.eyes.map(point => point.join(',')).sort());
-  }
-
-  choose('twoEyes', 'Practices', 3);
-  const before = board.board.map(line => [...line]);
-  click('twoEyes', size - 1, size - 1);
-  assert.equal(feedback.state, 'error');
-  help('twoEyes', 'hint');
-  assert.match(feedback.text, /提示/);
-  click('twoEyes', m, m - 1);
-  assert.match(feedback.text, /不能落入/);
-  assert.deepEqual(board.board, before);
-  click('twoEyes', m, m - 1);
-  assert.match(feedback.text, /已经找到/);
-  click('twoEyes', m, m + 1);
-  assert.deepEqual(board.board, before);
-  assert.match(ids.twoEyesPrompt.textContent, /练习完成/);
-  assert.equal(board.focus.size, 2);
-  control('twoEyes', 'reset');
-  help('twoEyes', 'answer');
-  assert.equal(board.focus.size, 2);
-  assert.match(feedback.text, /不能下入/);
-
-  changeSize('falseEye', size);
-  for (const [item, point, captured] of [
-    [0, [m, m], [[m - 1, m]]],
-    [1, [0, m], [[1, m]]],
-    [2, [0, 0], [[0, 1], [1, 0]]]
-  ]) {
-    choose('falseEye', 'Demos', item === 0 ? 0 : item + 1);
-    for (let row = 0; row < size; row += 1) {
-      for (let col = 0; col < size; col += 1) {
-        if (board.board[row][col]) assert.ok(getGroupInfo(board.board, row, col).liberties.length > 0);
-      }
-    }
-    const trial = createGame(size, { board: board.board, turn: WHITE });
-    assert.equal(playStone(trial, ...point), true);
-    assert.equal(trial.captures[WHITE], captured.length);
-    for (const [row, col] of captured) assert.equal(trial.board[row][col], null);
-    control('falseEye', 'next');
-    assert.deepEqual(board.board, trial.board);
-    assert.equal(board.focus.has(point.join(',')), true);
-
-    choose('falseEye', 'Practices', item);
-    const before = board.board.map(line => [...line]);
-    click('falseEye', size - 1, size - 1);
-    assert.equal(feedback.state, 'error');
-    assert.deepEqual(board.board, before);
-    help('falseEye', 'hint');
-    assert.match(feedback.text, /提示/);
-    click('falseEye', ...point);
-    assert.deepEqual(board.board, trial.board);
-    assert.match(feedback.text, new RegExp(`提掉 ${captured.length} 颗黑棋`));
-    assert.match(ids.falseEyePrompt.textContent, /练习完成/);
-    control('falseEye', 'reset');
-    assert.deepEqual(board.board, before);
-    help('falseEye', 'answer');
-    assert.equal(board.focus.has(point.join(',')), true);
-    assert.match(feedback.text, /白方下入并提子的位置/);
-  }
-
-  choose('falseEye', 'Demos', 2);
-  const edgeStart = board.board.map(line => [...line]);
-  const rightAtari = createGame(size, { board: edgeStart, turn: WHITE });
-  control('falseEye', 'next');
-  control('falseEye', 'next');
-  assert.equal(playStone(rightAtari, 0, m + 2), true);
-  assert.deepEqual(board.board, rightAtari.board);
-  assert.equal(board.focus.has(`0,${m + 2}`), true);
-  control('falseEye', 'next');
-  assert.equal(playStone(rightAtari, 0, m), true);
-  assert.deepEqual(board.board, rightAtari.board);
-  const connected = getGroupInfo(rightAtari.board, 0, m);
-  assert.equal(connected.stones.length, 4);
-  assert.deepEqual(connected.liberties, [{ row: 0, col: m - 2 }]);
-  control('falseEye', 'next');
-  assert.equal(playStone(rightAtari, 0, m - 2), true);
-  assert.equal(rightAtari.captures[WHITE], 4);
-  assert.deepEqual(board.board, rightAtari.board);
-  assert.equal(board.focus.has(`0,${m - 2}`), true);
-
-  const leftAtari = createGame(size, { board: edgeStart, turn: WHITE });
-  control('falseEye', 'next');
-  assert.equal(playStone(leftAtari, 0, m - 2), true);
-  assert.deepEqual(board.board, leftAtari.board);
-  assert.equal(board.focus.has(`0,${m - 2}`), true);
-  control('falseEye', 'next');
-  assert.equal(passTurn(leftAtari), true);
-  assert.deepEqual(board.board, leftAtari.board);
-  assert.match(feedback.text, /黑方停一手/);
-  control('falseEye', 'next');
-  assert.equal(playStone(leftAtari, 0, m), true);
-  assert.equal(leftAtari.captures[WHITE], 2);
-  assert.equal(leftAtari.board[0][m + 1], BLACK);
-  assert.deepEqual(board.board, leftAtari.board);
-  assert.equal(board.focus.has(`0,${m}`), true);
-  control('falseEye', 'previous');
-  assert.equal(board.board[0][m], null);
-
-  for (const item of [3, 4]) {
-    choose('falseEye', 'Practices', item);
-    const before = board.board.map(line => [...line]);
-    for (let row = 0; row < size; row += 1) {
-      for (let col = 0; col < size; col += 1) {
-        if (before[row][col]) assert.ok(getGroupInfo(before, row, col).liberties.length > 0);
-      }
-    }
-    assert.equal(playStone(createGame(size, { board: before, turn: WHITE }), m, m), false);
-    click('falseEye', m, m);
-    assert.deepEqual(board.board, before);
-    assert.match(feedback.text, /不能落入/);
-    control('falseEye', 'reset');
-    help('falseEye', 'answer');
-    assert.match(feedback.text, /本例的眼点/);
-    assert.equal(board.focus.has(`${m},${m}`), true);
-  }
-  choose('falseEye', 'Demos', 5);
-  const sequence = createGame(size, { board: board.board, turn: WHITE });
-  for (let row = 0; row < size; row += 1) {
-    for (let col = 0; col < size; col += 1) {
-      if (sequence.board[row][col]) assert.ok(getGroupInfo(sequence.board, row, col).liberties.length > 0);
-    }
-  }
-  assert.equal(playStone(createGame(size, { board: sequence.board, turn: WHITE }), m, m), false);
-  assert.equal(playStone(sequence, m - 2, m), true);
-  control('falseEye', 'next');
-  assert.deepEqual(board.board, sequence.board);
-  assert.equal(passTurn(sequence), true);
-  control('falseEye', 'next');
-  assert.match(feedback.text, /黑方停一手/);
-  assert.equal(playStone(sequence, m, m), true);
-  assert.equal(sequence.captures[WHITE], 1);
-  control('falseEye', 'next');
-  assert.deepEqual(board.board, sequence.board);
-  control('falseEye', 'previous');
-  assert.equal(board.board[m][m], null);
-
-  changeSize('oneEye', size);
-  choose('oneEye', 'Demos', 0);
-  let oneEyeState = createGame(size, { board: board.board, turn: WHITE });
-  let oneEyeInfo = getGroupInfo(oneEyeState.board, m - 1, m);
-  assert.equal(oneEyeInfo.stones.length, 8);
-  assert.ok(oneEyeInfo.liberties.length > 1);
-  assert.equal(playStone(oneEyeState, m, m), false);
-  control('oneEye', 'next');
-  assert.equal(board.liberties.size, oneEyeInfo.liberties.length);
-
-  choose('oneEye', 'Demos', 1);
-  control('oneEye', 'next');
-  oneEyeState = createGame(size, { board: board.board, turn: WHITE });
-  oneEyeInfo = getGroupInfo(oneEyeState.board, m - 1, m);
-  assert.deepEqual(oneEyeInfo.liberties, [{ row: m, col: m }]);
-  assert.equal(playStone(oneEyeState, m, m), true);
-  assert.equal(oneEyeState.captures[WHITE], 8);
-  control('oneEye', 'next');
-  assert.deepEqual(board.board, oneEyeState.board);
-  control('oneEye', 'previous');
-  assert.equal(board.board[m - 1][m], BLACK);
-
-  choose('oneEye', 'Demos', 2);
-  oneEyeState = createGame(size, { board: board.board, turn: BLACK });
-  for (let row = 0; row < size; row += 1) {
-    for (let col = 0; col < size; col += 1) {
-      if (oneEyeState.board[row][col]) assert.ok(getGroupInfo(oneEyeState.board, row, col).liberties.length > 0);
-    }
-  }
-  assert.equal(oneEyeState.board[m][m + 2], null);
-  assert.equal(playStone(oneEyeState, m, m + 2), true);
-  control('oneEye', 'next');
-  assert.deepEqual(board.board, oneEyeState.board);
-  for (const col of [m - 1, m + 1]) {
-    assert.equal(playStone(createGame(size, { board: oneEyeState.board, turn: WHITE }), m, col), false);
-  }
-  control('oneEye', 'next');
-  oneEyeInfo = getGroupInfo(board.board, m - 1, m);
-  assert.equal(oneEyeInfo.stones.length, 13);
-  assert.deepEqual(oneEyeInfo.liberties.map(({ row, col }) => `${row},${col}`).sort(), [`${m},${m - 1}`, `${m},${m + 1}`].sort());
-
-  choose('oneEye', 'Demos', 3);
-  oneEyeState = createGame(size, { board: board.board, turn: BLACK });
-  assert.deepEqual(getGroupInfo(oneEyeState.board, m - 2, m).liberties, [{ row: m - 3, col: m }]);
-  assert.equal(playStone(oneEyeState, m - 3, m), true);
-  assert.equal(oneEyeState.captures[BLACK], 1);
-  control('oneEye', 'next');
-  assert.deepEqual(board.board, oneEyeState.board);
-  assert.equal(board.liberties.has(`${m - 2},${m}`), true);
-
-  for (const [item, point] of [[0, [m, m]], [1, [m, m]], [2, [m, m]], [3, [m, m + 2]], [4, [m - 3, m]]]) {
-    choose('oneEye', 'Practices', item);
-    const before = board.board.map(line => [...line]);
-    click('oneEye', size - 1, size - 1);
-    assert.equal(feedback.state, 'error');
-    assert.deepEqual(board.board, before);
-    help('oneEye', 'hint');
-    assert.match(feedback.text, /提示/);
-    click('oneEye', ...point);
-    assert.match(ids.oneEyePrompt.textContent, /练习完成/);
-    if (item === 0 || item === 1) assert.deepEqual(board.board, before);
-    if (item === 2) {
-      assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 0);
-      assert.doesNotMatch(feedback.text, /假眼/);
-    }
-    if (item === 3) {
-      assert.equal(board.board[m][m + 2], BLACK);
-      assert.deepEqual([...board.focus].sort(), [`${m},${m - 1}`, `${m},${m + 1}`].sort());
-    }
-    if (item === 4) assert.equal(board.board[m - 2][m], null);
-    control('oneEye', 'reset');
-    assert.deepEqual(board.board, before);
-    help('oneEye', 'answer');
-    assert.equal(board.focus.has(point.join(',')), true);
-    assert.match(feedback.text, /参考答案/);
-  }
-
-  changeSize('makeEyes', size);
-  const makeEyeCases = [
-    { demo: 0, practice: 0, target: [m, m + 2], seed: [m - 1, m], eyes: [[m, m - 1], [m, m + 1]], stones: 13 },
-    { demo: 1, practice: 1, target: [m, m], seed: [m - 1, m], eyes: [[m, m - 1], [m, m + 1]], stones: 13 },
-    { demo: 4, practice: 2, target: [0, m + 2], seed: [1, m], eyes: [[0, m - 1], [0, m + 1]], stones: 8 },
-    { demo: 5, practice: 3, target: [0, 3], seed: [1, 1], eyes: [[0, 0], [0, 2]], stones: 6 }
-  ];
-  for (const example of makeEyeCases) {
-    choose('makeEyes', 'Demos', example.demo);
-    const state = createGame(size, { board: board.board, turn: BLACK });
-    for (let row = 0; row < size; row += 1) {
-      for (let col = 0; col < size; col += 1) {
-        if (state.board[row][col]) assert.ok(getGroupInfo(state.board, row, col).liberties.length > 0);
-      }
-    }
-    assert.equal(playStone(state, ...example.target), true);
-    control('makeEyes', 'next');
-    assert.deepEqual(board.board, state.board);
-    assert.equal(getGroupInfo(state.board, ...example.seed).stones.length, example.stones);
-    for (const point of example.eyes) {
-      assert.equal(playStone(createGame(size, { board: state.board, turn: WHITE }), ...point), false);
-    }
-    if (example.demo !== 1) {
-      control('makeEyes', 'next');
-      const info = getGroupInfo(board.board, ...example.seed);
-      assert.deepEqual(info.liberties.map(({ row, col }) => `${row},${col}`).sort(), example.eyes.map(point => point.join(',')).sort());
-      for (const point of example.eyes) {
-        assert.equal(playStone(createGame(size, { board: board.board, turn: WHITE }), ...point), false);
-      }
-    }
-    choose('makeEyes', 'Practices', example.practice);
-    const before = board.board.map(line => [...line]);
-    click('makeEyes', size - 1, size - 1);
-    assert.equal(feedback.state, 'error');
-    assert.deepEqual(board.board, before);
-    help('makeEyes', 'hint');
-    assert.match(feedback.text, /提示/);
-    click('makeEyes', ...example.target);
-    assert.deepEqual(board.board, state.board);
-    assert.deepEqual([...board.focus].sort(), example.eyes.map(point => point.join(',')).sort());
-    assert.match(ids.makeEyesPrompt.textContent, /练习完成/);
-    control('makeEyes', 'reset');
-    assert.deepEqual(board.board, before);
-    help('makeEyes', 'answer');
-    assert.equal(board.focus.has(example.target.join(',')), true);
-    assert.match(feedback.text, /参考答案/);
-  }
-
-  choose('makeEyes', 'Demos', 2);
-  let makeEyeState = createGame(size, { board: board.board, turn: WHITE });
-  for (const point of [[m, m], [m, m - 1], [m, m + 1]]) {
-    assert.equal(playStone(makeEyeState, ...point), true);
-    control('makeEyes', 'next');
-    assert.deepEqual(board.board, makeEyeState.board);
-  }
-  assert.ok(makeEyeState.captures[WHITE] > 0);
-  assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 0);
-
-  choose('makeEyes', 'Demos', 3);
-  makeEyeState = createGame(size, { board: board.board, turn: BLACK });
-  assert.equal(playStone(makeEyeState, m, m - 1), true);
-  control('makeEyes', 'next');
-  assert.deepEqual(board.board, makeEyeState.board);
-  assert.deepEqual(getGroupInfo(makeEyeState.board, m - 1, m).liberties, [{ row: m, col: m + 1 }]);
-  assert.equal(playStone(makeEyeState, m, m + 1), true);
-  assert.equal(makeEyeState.captures[WHITE], 14);
-  control('makeEyes', 'next');
-  assert.deepEqual(board.board, makeEyeState.board);
-  control('makeEyes', 'previous');
-  assert.equal(board.board[m][m - 1], BLACK);
-
-  choose('makeEyes', 'Practices', 4);
-  const twoEyeBoard = board.board.map(line => [...line]);
-  click('makeEyes', m, m - 1);
-  click('makeEyes', m, m + 1);
-  assert.deepEqual(board.board, twoEyeBoard);
-  assert.match(ids.makeEyesPrompt.textContent, /练习完成/);
-  control('makeEyes', 'reset');
-  help('makeEyes', 'answer');
-  assert.equal(board.focus.size, 2);
-
-  changeSize('eyeVital', size);
-  for (const [demo, finalPoint] of [[0, [m, m + 1]], [1, [m + 1, m]]]) {
-    choose('eyeVital', 'Demos', demo);
-    const original = board.board.map(line => [...line]);
-    for (let row = 0; row < size; row += 1) {
-      for (let col = 0; col < size; col += 1) {
-        if (original[row][col]) assert.ok(getGroupInfo(original, row, col).liberties.length > 0);
-      }
-    }
-    const blackFirst = createGame(size, { board: original, turn: BLACK });
-    assert.equal(playStone(blackFirst, m, m), true);
-    control('eyeVital', 'next');
-    assert.deepEqual(board.board, blackFirst.board);
-    const eyes = getGroupInfo(blackFirst.board, m - 1, m).liberties;
-    assert.equal(eyes.length, 2);
-    for (const { row, col } of eyes) {
-      assert.equal(playStone(createGame(size, { board: blackFirst.board, turn: WHITE }), row, col), false);
-    }
-    control('eyeVital', 'next');
-    assert.deepEqual(board.board, original);
-    const whiteFirst = createGame(size, { board: original, turn: WHITE });
-    for (const point of [[m, m], [m, m - 1], finalPoint]) {
-      assert.equal(playStone(whiteFirst, ...point), true);
-      control('eyeVital', 'next');
-      assert.deepEqual(board.board, whiteFirst.board);
-      assert.equal(board.focus.has(point.join(',')), true);
-    }
-    assert.equal(whiteFirst.captures[WHITE], original.flat().filter(stone => stone === BLACK).length + 1);
-    assert.equal(board.board.flat().filter(stone => stone === BLACK).length, 0);
-    control('eyeVital', 'previous');
-    assert.equal(board.board[finalPoint[0]][finalPoint[1]], null);
-  }
-
-  for (const [demo, moves, expectedEyes] of [
-    [2, [[m, m], [m, m - 1], [m + 1, m - 1]], 2],
-    [3, [[m, m]], 3]
-  ]) {
-    choose('eyeVital', 'Demos', demo);
-    const state = createGame(size, { board: board.board, turn: BLACK });
-    for (const point of moves) {
-      assert.equal(playStone(state, ...point), true);
-      control('eyeVital', 'next');
-      assert.deepEqual(board.board, state.board);
-    }
-    if (moves.length === 3) assert.equal(state.captures[BLACK], 1);
-    const eyes = getGroupInfo(state.board, m - 1, m).liberties;
-    assert.equal(eyes.length, expectedEyes);
-    for (const { row, col } of eyes) {
-      assert.equal(playStone(createGame(size, { board: state.board, turn: WHITE }), row, col), false);
-    }
-  }
-
-  for (const [kind, demo] of [['life', 8], ['eyeVital', 4]]) {
+  {
+    const kind = 'life';
+    const demo = 8;
     choose(kind, 'Demos', demo);
     const original = board.board.map(line => [...line]);
     const blackFirst = createGame(size, { board: original, turn: BLACK });
@@ -997,7 +614,9 @@ for (const size of [9, 13, 19]) {
     assert.deepEqual(board.board, original);
   }
 
-  for (const [kind, demo] of [['life', 7], ['eyeVital', 3]]) {
+  {
+    const kind = 'life';
+    const demo = 7;
     choose(kind, 'Demos', demo);
     const original = board.board.map(line => [...line]);
     control(kind, 'next');
@@ -1026,30 +645,6 @@ for (const size of [9, 13, 19]) {
     control(kind, 'previous');
     assert.equal(board.board[m][m], null);
     assert.equal(getGroupInfo(board.board, m - 1, m).liberties.length, 1);
-  }
-
-  for (const [item, point, turn] of [
-    [0, [m, m], BLACK], [1, [m, m], BLACK], [2, [m, m], WHITE],
-    [3, [m, m], WHITE], [4, [m, m], BLACK], [5, [m, m], BLACK], [6, [m, m], BLACK]
-  ]) {
-    choose('eyeVital', 'Practices', item);
-    const before = board.board.map(line => [...line]);
-    const trial = createGame(size, { board: before, turn });
-    click('eyeVital', size - 1, size - 1);
-    assert.equal(feedback.state, 'error');
-    assert.deepEqual(board.board, before);
-    help('eyeVital', 'hint');
-    assert.match(feedback.text, /提示/);
-    assert.equal(playStone(trial, ...point), true);
-    click('eyeVital', ...point);
-    assert.equal(board.board[point[0]][point[1]], turn);
-    assert.deepEqual(board.board, trial.board);
-    assert.match(ids.eyeVitalPrompt.textContent, /练习完成/);
-    control('eyeVital', 'reset');
-    assert.deepEqual(board.board, before);
-    help('eyeVital', 'answer');
-    assert.equal(board.focus.has(point.join(',')), true);
-    assert.match(feedback.text, turn === WHITE ? /白方可任选一点落子/ : /黑方可任选一点落子/);
   }
 
   changeSize('atari', size);
@@ -2166,8 +1761,8 @@ for (const size of [9, 13, 19]) {
     assert.deepEqual([...board.focus], [point.join(',')]);
   }
 
-  for (const kind of ['pattern', 'life', 'twoEyes', 'falseEye', 'oneEye', 'makeEyes', 'eyeVital', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare']) {
-    for (let quiz = 0; quiz < (kind === 'compare' ? 7 : kind === 'life' || kind === 'makeEyes' || kind === 'eyeVital' || kind === 'atari' || kind === 'cut' || kind === 'hane' || kind === 'snapback' || kind === 'squeeze' || kind === 'attack' || kind === 'escape' || kind === 'connect' || kind === 'seal' || kind === 'sacrifice' || kind === 'invasion' || kind === 'block' || kind === 'main' || kind === 'double-hane' ? 6 : kind === 'falseEye' || kind === 'oneEye' ? 5 : 4); quiz += 1) {
+  for (const kind of ['pattern', 'life', 'atari', 'cut', 'hane', 'snapback', 'squeeze', 'attack', 'escape', 'connect', 'seal', 'sacrifice', 'invasion', 'block', 'main', 'double-hane', 'compare']) {
+    for (let quiz = 0; quiz < (kind === 'compare' ? 7 : kind === 'life' || kind === 'atari' || kind === 'cut' || kind === 'hane' || kind === 'snapback' || kind === 'squeeze' || kind === 'attack' || kind === 'escape' || kind === 'connect' || kind === 'seal' || kind === 'sacrifice' || kind === 'invasion' || kind === 'block' || kind === 'main' || kind === 'double-hane' ? 6 : 4); quiz += 1) {
       choose(kind, 'Quizzes', quiz);
       const correct = [0, 1, 0, 1, 0, 1, 0][quiz];
       ids[`${kind}Question`].children[2 - correct].click();
@@ -3282,6 +2877,7 @@ assert.match(spoken.at(-1).text, /共同拥有/);
 loadedCornerLesson.leave();
 
 demoOffset = ids.lifeDemos.children.length;
+const missingCornerPracticeOffset = ids.lifePractices.children.length;
 const missingCornerLesson = createShapeStudyLesson({
   kind: 'life', cornerError: '题库加载失败：棋谱不存在。',
   setBoard: state => { board = state; }, setFeedback: (text, state) => { feedback = { text, state }; }
@@ -3292,17 +2888,19 @@ ids.lifeDemos.children[demoOffset].click();
 assert.equal(feedback.state, 'error');
 assert.match(feedback.text, /棋谱不存在/);
 assert.equal(spoken.length, speechCount);
+ids.lifePractices.children[missingCornerPracticeOffset].click();
+ids.lifePracticeExample.value = '11';
+ids.lifePracticeExample.listeners.change();
+assert.equal(feedback.state, 'error');
+assert.match(feedback.text, /棋谱不存在/);
+missingCornerLesson.handlePoint(0, 0);
+assert.match(feedback.text, /棋谱不存在/);
 missingCornerLesson.leave();
 
 lessons.pattern.enter();
-assert.equal(board.size, 19);
+assert.equal(board.size, 9);
 lessons.pattern.leave();
 lessons.life.leave();
-lessons.twoEyes.leave();
-lessons.falseEye.leave();
-lessons.oneEye.leave();
-lessons.makeEyes.leave();
-lessons.eyeVital.leave();
 lessons.atari.leave();
 lessons.cut.leave();
 lessons.hane.leave();

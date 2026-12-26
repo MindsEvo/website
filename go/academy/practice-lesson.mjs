@@ -7,14 +7,14 @@ import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoS
 import { createKoStartingGame } from './ko-lesson.mjs';
 import { createScoreExampleBoard } from './score-lesson.mjs';
 
-const scenarios = [
+const allScenarios = [
   { id: 'capture', label: '观察气、提子与轮流', exercise: '提子后轮流落子', actions: ['capture', 'reply'] },
   { id: 'suicide', label: '禁入点与合法落子', exercise: '辨认禁入点', actions: ['suicide', 'legal'] },
   { id: 'ko', label: '提劫与隔手回提', exercise: '判断回提时机', actions: ['koBlocked', 'elsewhere', 'response', 'recapture'] },
   { id: 'finish', label: '停着、数子与胜负', exercise: '从停着到数子', actions: ['pass', 'pass', 'confirm'] }
 ];
 
-const quizzes = [
+const allQuizzes = [
   {
     label: '先看气', scenario: 'capture', step: 0, focus: 'capture',
     question: '白棋只剩一口气，黑方占住这口气会怎样？',
@@ -49,12 +49,16 @@ const quizzes = [
 
 const key = (row, col) => `${row},${col}`;
 
-export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) {
-  const content = document.getElementById('practiceContent');
-  const controls = document.getElementById('practiceControls');
-  const prompt = document.getElementById('practicePrompt');
-  const questionElement = document.getElementById('practiceQuestion');
-  const summary = document.getElementById('practiceSummary');
+export function createPracticeLesson({ setBoard, setFeedback: reportFeedback, course = 'basic' }) {
+  if (!['basic', 'ko'].includes(course)) throw new Error('未知的综合练习课程。');
+  const scenarios = allScenarios.filter(item => (item.id === 'ko') === (course === 'ko'));
+  const quizzes = allQuizzes.filter(item => (item.scenario === 'ko') === (course === 'ko'));
+  const prefix = course === 'ko' ? 'koReview' : 'practice';
+  const content = document.getElementById(`${prefix}Content`);
+  const controls = document.getElementById(`${prefix}Controls`);
+  const prompt = document.getElementById(`${prefix}Prompt`);
+  const questionElement = document.getElementById(`${prefix}Question`);
+  const summary = document.getElementById(`${prefix}Summary`);
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -425,7 +429,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
   }
 
   for (const [id, items, itemMode] of [
-    ['practiceDemos', scenarios, 'demo'], ['practiceExercises', scenarios, 'practice'], ['practiceQuizzes', quizzes, 'quiz']
+    [`${prefix}Demos`, scenarios, 'demo'], [`${prefix}Exercises`, scenarios, 'practice'], [`${prefix}Quizzes`, quizzes, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -534,8 +538,13 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback }) 
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
-    enter() {
+    enter({ boardSize } = {}) {
       ({ size, komi } = loadGoSettings());
+      if (boardSize !== undefined) {
+        if (!BOARD_SIZES.includes(boardSize)) throw new Error('不支持的棋盘尺寸。');
+        size = boardSize;
+        komi = defaultKomi(size);
+      }
       storageWarning = false;
       select('none');
     },

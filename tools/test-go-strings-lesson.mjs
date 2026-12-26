@@ -28,7 +28,8 @@ class Element {
 
 const ids = Object.fromEntries([
   'stringsContent', 'stringsControls', 'stringsPrompt', 'stringsQuestion',
-  'stringsDemos', 'stringsPractices', 'stringsQuizzes'
+  'stringsDemos', 'stringsPractices', 'stringsQuizzes', 'stringsObserve',
+  'stringsPracticePicker', 'stringsPracticeExample', 'stringsQuizPicker', 'stringsQuizExample'
 ].map(id => [id, new Element()]));
 const controls = ids.stringsControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
@@ -46,7 +47,7 @@ controls.querySelector = selector => {
   if (selector === '[data-setting="board-size"]') return sizeSelect;
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
-ids.stringsContent.querySelectorAll = () => [...ids.stringsDemos.children, ...ids.stringsPractices.children, ...ids.stringsQuizzes.children];
+ids.stringsContent.querySelectorAll = () => [...ids.stringsDemos.children, ...ids.stringsPractices.children, ...ids.stringsQuizzes.children, ids.stringsObserve];
 globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
 const storage = new Map();
 globalThis.localStorage = {
@@ -72,7 +73,14 @@ const lesson = createStringsLesson({
 const control = action => controls.listeners.click({ target: { closest: () => actions[action] } });
 const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listeners.change(); };
 const help = action => ids.stringsContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
-const practice = index => ids.stringsPractices.children[index].click();
+const practice = index => {
+  const [group, choice] = [[1, 0], [1, 1], [2, 2], [2, 3], [0, 4], [3, 5], [4, 6]][index];
+  ids.stringsPractices.children[group].click();
+  if (Number(ids.stringsPracticeExample.value) !== choice) {
+    ids.stringsPracticeExample.value = String(choice);
+    ids.stringsPracticeExample.listeners.change();
+  }
+};
 const demo = index => ids.stringsDemos.children[index].click();
 const point = (size, row, col) => [Math.floor(size / 2) + row, Math.floor(size / 2) + col];
 const pointKey = (size, row, col) => point(size, row, col).join(',');
@@ -81,6 +89,19 @@ lesson.enter();
 assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
+assert.deepEqual(ids.stringsPractices.children.map(button => button.textContent), ids.stringsDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.stringsQuizzes.children.map(button => button.textContent), ids.stringsDemos.children.map(button => button.textContent));
+ids.stringsPractices.children[1].click();
+assert.equal(ids.stringsPracticePicker.hidden, false);
+assert.deepEqual(ids.stringsPracticeExample.children.map(option => option.value), ['0', '1']);
+ids.stringsPracticeExample.value = '1';
+ids.stringsPracticeExample.listeners.change();
+assert.match(ids.stringsPracticeExample.children[1].textContent, /找弯曲棋串/);
+assert.equal(ids.stringsPractices.children[1].attributes['aria-pressed'], 'true');
+ids.stringsQuizzes.children[1].click();
+assert.equal(ids.stringsPracticePicker.hidden, true);
+assert.equal(ids.stringsQuizPicker.hidden, true);
+assert.match(ids.stringsQuestion.children[0].textContent, /拐弯/);
 demo(2);
 assert.equal(board.selected.size, 1);
 speed.value = '10';
@@ -90,10 +111,11 @@ spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 control('next');
 assert.equal(timers.size, 0);
-assert.deepEqual([...board.selected], [pointKey(9, 1, 1)]);
-control('next');
 assert.equal(board.selected.size, 3);
 assert.equal(board.board[4][5], BLACK);
+control('previous');
+assert.equal(board.selected.size, 1);
+control('next');
 control('play');
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
@@ -156,7 +178,7 @@ for (const size of [9, 13, 19]) {
   assert.deepEqual([...board.focus].sort(), [pointKey(size, 0, 1), pointKey(size, 1, 0)].sort());
   assert.match(feedback.text, /或/);
 
-  practice(4);
+  ids.stringsObserve.click();
   lesson.handlePoint(...point(size, 1, 0));
   assert.equal(board.board[middle + 1][middle], WHITE);
   assert.equal(board.selected.size, 1);
@@ -167,7 +189,7 @@ for (const size of [9, 13, 19]) {
   assert.equal(feedback.state, 'error');
 
   for (let quiz = 0; quiz < 4; quiz += 1) {
-    ids.stringsQuizzes.children[quiz].click();
+    ids.stringsQuizzes.children[[0, 2, 3, 4][quiz]].click();
     const correct = [0, 1, 0, 1][quiz];
     ids.stringsQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');
@@ -177,6 +199,35 @@ for (const size of [9, 13, 19]) {
     if (quiz === 1) assert.equal(board.selected.size, 3);
     if (quiz === 3) assert.equal(board.liberties.size, getGroupInfo(board.board, middle, middle).liberties.length);
   }
+
+  practice(4);
+  assert.equal(ids.stringsPracticePicker.hidden, true);
+  lesson.handlePoint(...point(size, 0, 0));
+  assert.match(ids.stringsPrompt.textContent, /练习完成/);
+  practice(5);
+  lesson.handlePoint(...point(size, 0, 1));
+  assert.equal(feedback.state, 'error');
+  lesson.handlePoint(...point(size, 0, 0));
+  lesson.handlePoint(...point(size, 1, 0));
+  assert.match(ids.stringsPrompt.textContent, /练习完成/);
+  practice(6);
+  const liberties = getGroupInfo(board.board, middle, middle).liberties;
+  assert.equal(board.selected.size, 4);
+  lesson.handlePoint(middle, middle);
+  assert.equal(feedback.state, 'error');
+  const [first, ...rest] = liberties;
+  lesson.handlePoint(first.row, first.col);
+  lesson.handlePoint(first.row, first.col);
+  assert.equal(board.liberties.size, 1);
+  assert.match(feedback.text, /只算一次/);
+  for (const liberty of rest) lesson.handlePoint(liberty.row, liberty.col);
+  assert.equal(board.liberties.size, liberties.length);
+  assert.match(ids.stringsPrompt.textContent, /练习完成/);
+  control('reset');
+  assert.equal(board.liberties.size, 0);
+  help('answer');
+  assert.equal(board.liberties.size, liberties.length);
+  assert.match(feedback.text, /参考答案/);
 }
 
 lesson.enter();

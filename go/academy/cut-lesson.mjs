@@ -5,6 +5,7 @@ import { findConnectionPoints } from './connection-points.mjs';
 
 const horizontal = [[0, -1, BLACK], [0, 1, BLACK]];
 const diagonal = [[0, 0, BLACK], [1, 1, BLACK]];
+const reconnectMoves = [[0, 0], [1, -1], [3, 3], [1, 0], [3, 2]];
 const shapes = {
   horizontal: { stones: horizontal, anchors: [[0, -1], [0, 1]], turn: WHITE },
   vertical: { stones: [[-1, 0, BLACK], [1, 0, BLACK]], anchors: [[-1, 0], [1, 0]], turn: WHITE },
@@ -67,7 +68,10 @@ const practices = [
   { label: '棋盘边的断点', shape: 'edge', kind: 'blockAll', hint: '看棋盘边上两颗黑棋之间的空点，也要检查白棋落下后有没有气。' },
   { label: '占住剩余点', shape: 'blockedWhite', kind: 'blockAll', hint: '一个点已有白棋，找黑棋目前还能一手连接的另一个点。' },
   { label: '守住连接', shape: 'blockedBlack', kind: 'connect', hint: '轮到黑方，看看白棋没有占住的另一处共同相邻空点。' },
-  { label: '断与接两步', shape: 'diagonal', kind: 'blockThenConnect', hint: '白方先占一个连接点，随后黑方在另一个点连接。' }
+  { label: '断与接两步', shape: 'diagonal', kind: 'blockThenConnect', hint: '白方先占一个连接点，随后黑方在另一个点连接。' },
+  { label: '从下方绕接', shape: 'horizontal', kind: 'reconnect', moves: reconnectMoves, targets: [[1, 1]], prompt: '轮到黑方，请按照演示从白棋下方接上两串黑棋。', hint: '找右侧黑棋和下方黑棋共同相邻的空点。', success: '在这条变化中，黑棋从白棋下方绕接，两串黑棋连成一串。' },
+  { label: '提掉中央白棋', shape: 'horizontal', kind: 'captureCut', moves: reconnectMoves, targets: [[-1, 0]], prompt: '轮到黑方，请按照演示提掉中间只剩一口气的白棋。', hint: '找中央白棋上方唯一的气。', success: '黑棋提掉了中央白棋。提子后还要重新检查棋串是否相连。' },
+  { label: '试试禁入点', shape: 'suicide', kind: 'illegal', targets: [[0, 0]], prompt: '轮到白方，请点击中间的空点，试试白棋能不能断入。', hint: '看看白棋落下后有没有气，能不能提掉周围黑棋。' }
 ];
 
 const quizzes = [
@@ -100,7 +104,21 @@ const quizzes = [
     question: '判断一手断入能不能下，除了看位置，还要检查什么？',
     answers: ['气、提子以及规则限制', '只看这个点是不是两块棋之间'], correct: 0,
     explanation: '断点附近也要检查落子是否合法，以及落子后棋子和气怎样变化。'
+  },
+  {
+    label: '断后还能连接吗', shape: 'horizontal', moves: [[0, 0]],
+    question: '白棋占住中间点后，能否只凭此断定两串黑棋以后绝不能连接？',
+    answers: ['不能，还要看双方后续着法', '能，只要中间被占就永远无法连接'], correct: 0,
+    explanation: '本例黑棋可以尝试从旁边绕接，但对方也可能阻止，需要继续观察。'
   }
+];
+
+const exerciseGroups = [
+  { practices: [0, 1, 2], quizzes: [0] },
+  { practices: [6, 7], quizzes: [5] },
+  { practices: [4, 5], quizzes: [1] },
+  { practices: [3], quizzes: [2] },
+  { practices: [8], quizzes: [3, 4] }
 ];
 
 const key = (row, col) => `${row},${col}`;
@@ -110,6 +128,10 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
   const controls = document.getElementById('cutControls');
   const prompt = document.getElementById('cutPrompt');
   const questionElement = document.getElementById('cutQuestion');
+  const practicePicker = document.getElementById('cutPracticePicker');
+  const practiceExample = document.getElementById('cutPracticeExample');
+  const quizPicker = document.getElementById('cutQuizPicker');
+  const quizExample = document.getElementById('cutQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -214,7 +236,10 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
 
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      const activeIndex = mode === 'practice' || mode === 'quiz'
+        ? exerciseGroups.findIndex(group => group[mode === 'practice' ? 'practices' : 'quizzes'].includes(index))
+        : index;
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === activeIndex));
     }
     sizeSelect.value = String(size);
     playButton.disabled = mode !== 'demo';
@@ -319,6 +344,7 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
 
   function practiceInstruction() {
     const item = practices[index];
+    if (item.prompt) return item.prompt;
     if (item.kind === 'connect' || phase === 1) return '轮到黑方，请在剩余连接点落子，把绿圈黑棋所在的两串连成一串。';
     if (item.kind === 'blockThenConnect') return '轮到白方，请先占住一个连接点；接下来再让黑方尝试连接。';
     return '轮到白方，请合法占住断点，使绿圈黑棋在当前局面下不能一手直接连接。';
@@ -327,14 +353,23 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
   function candidates() {
     const item = practices[index];
     const shape = shapes[item.shape];
+    if (item.targets) {
+      return item.targets.map(point => {
+        const [row, col] = absolute(shape, point);
+        const legal = playStone(copyGame(game), row, col);
+        if (legal === (item.kind === 'illegal')) throw new Error('分断练习的目标点与落子合法性不符。');
+        return { row, col };
+      });
+    }
     return item.kind === 'connect' || phase === 1
       ? connectionPoints(shape, game)
       : cutPoints(shape, game, item.kind);
   }
 
   function showPractice() {
-    const shape = shapes[practices[index].shape];
-    game = makeGame(shape);
+    const item = practices[index];
+    const shape = shapes[item.shape];
+    game = makeGame(shape, item.moves);
     if (!candidates().length) throw new Error('分断练习没有合法答案。');
     draw(shape, game);
     prompt.textContent = practiceInstruction();
@@ -378,6 +413,23 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
     phase = 0;
     complete = false;
     questionElement.replaceChildren();
+    for (const [itemMode, picker, example, items, groupKey] of [
+      ['practice', practicePicker, practiceExample, practices, 'practices'],
+      ['quiz', quizPicker, quizExample, quizzes, 'quizzes']
+    ]) {
+      picker.hidden = true;
+      example.replaceChildren();
+      if (mode !== itemMode) continue;
+      const group = exerciseGroups.find(entry => entry[groupKey].includes(index));
+      picker.hidden = group[groupKey].length < 2;
+      group[groupKey].forEach((itemIndex, choiceIndex) => {
+        const option = document.createElement('option');
+        option.value = String(itemIndex);
+        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${items[itemIndex].label}`;
+        example.append(option);
+      });
+      example.value = String(index);
+    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -389,19 +441,26 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
     }
   }
 
-  for (const [id, items, itemMode] of [
-    ['cutDemos', demos, 'demo'], ['cutPractices', practices, 'practice'], ['cutQuizzes', quizzes, 'quiz']
+  for (const [id, itemMode] of [
+    ['cutDemos', 'demo'], ['cutPractices', 'practice'], ['cutQuizzes', 'quiz']
   ]) {
-    items.forEach((item, itemIndex) => {
+    demos.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      button.addEventListener('click', () => select(itemMode, itemMode === 'demo'
+        ? itemIndex : exerciseGroups[itemIndex][itemMode === 'practice' ? 'practices' : 'quizzes'][0]));
       document.getElementById(id).append(button);
     });
   }
+  practiceExample.addEventListener('change', () => {
+    if (mode === 'practice') select('practice', Number(practiceExample.value));
+  });
+  quizExample.addEventListener('change', () => {
+    if (mode === 'quiz') select('quiz', Number(quizExample.value));
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -474,8 +533,10 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
       const shape = shapes[item.shape];
       const points = candidates();
       draw(shape, game, { focus: points.map(({ row, col }) => [row, col]) });
-      const color = item.kind === 'connect' || phase === 1 ? '黑方' : '白方';
-      let answer = `${color}可以在 ${points.map(({ row, col }) => coordinate(row, col)).join(' 或 ')} 落子。`;
+      const color = game.turn === BLACK ? '黑方' : '白方';
+      let answer = item.kind === 'illegal'
+        ? `白方不能在 ${points.map(({ row, col }) => coordinate(row, col)).join('、')} 落子：无气且不能提子。`
+        : `${color}可以在 ${points.map(({ row, col }) => coordinate(row, col)).join(' 或 ')} 落子。`;
       if (item.kind === 'blockThenConnect' && phase === 0) {
         const sequences = points.map(({ row, col }) => {
           const trial = copyGame(game);
@@ -511,6 +572,14 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
         say(legal ? '这手没有达到题目要求，请再观察两块黑棋之间的连接点。' : '这里不能落子，请寻找合法的着法。', 'error');
         return;
       }
+      if (item.kind === 'illegal') {
+        if (playStone(copyGame(game), row, col)) throw new Error('分断练习中的禁入点应当不合法。');
+        draw(shape, game, { focus: [[row, col]] });
+        complete = true;
+        prompt.textContent = '练习完成。点击重置可以再试一次。';
+        say('答对了！白棋下在这里无气，也不能提掉黑棋，因此不能落子。', 'success');
+        return;
+      }
       const color = game.turn;
       if (!playStone(game, row, col)) throw new Error('分断练习的正确着法不合法。');
       if (item.kind === 'blockThenConnect' && phase === 0) {
@@ -519,6 +588,22 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
         draw(shape, game);
         prompt.textContent = practiceInstruction();
         say(`白棋占住一处连接点，但还有另一处。${prompt.textContent}`, 'success');
+        return;
+      }
+      if (item.kind === 'reconnect' || item.kind === 'captureCut') {
+        const [first, second] = shape.anchors.map(point => absolute(shape, point));
+        if (item.kind === 'reconnect' && !getGroupInfo(game.board, ...first).stones
+          .some(stone => stone.row === second[0] && stone.col === second[1])) {
+          throw new Error('绕接练习未能连接两串黑棋。');
+        }
+        const [cutRow, cutCol] = absolute(shape, [0, 0]);
+        if (item.kind === 'captureCut' && (game.board[cutRow][cutCol] !== null || !game.captures[BLACK])) {
+          throw new Error('提断子练习未能提掉中央白棋。');
+        }
+        draw(shape, game, { focus: 'last', merged: item.kind === 'reconnect' });
+        complete = true;
+        prompt.textContent = '练习完成。点击重置可以再试一次。';
+        say(`答对了！${item.success}`, 'success');
         return;
       }
       const group = draw(shape, game, { focus: 'last', merged: color === BLACK });

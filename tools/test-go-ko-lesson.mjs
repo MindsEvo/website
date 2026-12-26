@@ -46,7 +46,9 @@ class Element {
 }
 
 const ids = Object.fromEntries([
-  'koContent', 'koControls', 'koQuestion', 'koPracticePrompt', 'koDemos', 'koPractices', 'koQuizzes'
+  'koContent', 'koControls', 'koQuestion', 'koPracticePrompt', 'koDemos', 'koPractices', 'koQuizzes',
+  'koExamplePicker', 'koPracticeExample', 'koPracticeNavigation', 'koPreviousExercise', 'koNextExercise',
+  'koQuizPicker', 'koQuizExample'
 ].map(id => [id, new Element()]));
 const controls = ids.koControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
@@ -88,6 +90,16 @@ const lesson = createKoLesson({
 });
 const control = button => controls.listeners.click({ target: { closest: () => button } });
 const help = action => ids.koContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+const choosePractice = (group, choice = 0) => {
+  ids.koPractices.children[group].click();
+  ids.koPracticeExample.value = String(choice);
+  ids.koPracticeExample.listeners.change();
+};
+const chooseQuiz = (group, choice = 0) => {
+  ids.koQuizzes.children[group].click();
+  ids.koQuizExample.value = String(choice);
+  ids.koQuizExample.listeners.change();
+};
 const advanceTimer = () => {
   assert.equal(timers.size, 1);
   const [id, callback] = [...timers.entries()][0];
@@ -98,6 +110,8 @@ const advanceTimer = () => {
 lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
+assert.deepEqual(ids.koPractices.children.map(button => button.textContent), ids.koDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.koQuizzes.children.map(button => button.textContent), ids.koDemos.children.map(button => button.textContent));
 ids.koDemos.children[0].click();
 assert.equal(board.board[1][1], 'W');
 assert.equal(board.highlights.intersections.has('2,1'), true);
@@ -129,7 +143,7 @@ const withoutHistory = createGame(9, { board: captured, turn: 'W' });
 assert.equal(playStone(withoutHistory, 1, 1), true);
 assert.equal(withoutHistory.captures.W, 1);
 
-ids.koPractices.children[1].click();
+choosePractice(0, 1);
 lesson.handlePoint(8, 8);
 assert.equal(feedback.state, 'error');
 assert.equal(board.incorrect, '8,8');
@@ -156,18 +170,32 @@ assert.equal(feedback.state, 'success');
 assert.equal(ids.koQuestion.children[1].disabled, true);
 
 ids.koQuizzes.children[2].click();
+assert.equal(ids.koQuizPicker.hidden, false);
+assert.deepEqual(ids.koQuizExample.children.map(option => option.dataset.bankIndex), ['2', '3']);
 ids.koQuestion.children[2].click();
 assert.match(feedback.text, /不一定是劫材/);
-ids.koQuizzes.children[3].click();
+chooseQuiz(2, 1);
 ids.koQuestion.children[2].click();
 assert.match(feedback.text, /不一定应劫/);
 
 for (const sizeButton of sizeButtons) {
   control(sizeButton);
   const size = Number(sizeButton.dataset.boardSize);
+  for (const [group, choice, correct] of [[0, 0, 0], [1, 0, 0], [2, 0, 1], [2, 1, 1]]) {
+    chooseQuiz(group, choice);
+    assert.equal(ids.koQuizzes.children[group].attributes['aria-pressed'], 'true');
+    assert.equal(ids.koQuizPicker.hidden, group !== 2);
+    ids.koQuestion.children[(correct === 0 ? 1 : 0) + 1].click();
+    assert.equal(feedback.state, 'error');
+    ids.koQuestion.children[correct + 1].click();
+    assert.equal(feedback.state, 'success');
+  }
   const moves = [[2, 1], [1, 1], [size - 3, size - 3], [1, 1]];
   for (const [i, move] of moves.entries()) {
-    ids.koPractices.children[i].click();
+    const [group, choice] = [[0, 0], [0, 1], [1, 0], [1, 1]][i];
+    choosePractice(group, choice);
+    assert.equal(ids.koPractices.children[group].attributes['aria-pressed'], 'true');
+    assert.equal(ids.koExamplePicker.hidden, false);
     const before = board.board.map(row => [...row]);
     assert.equal(board.board[0][size - 1], 'B');
     if (i === 0) {
@@ -255,7 +283,7 @@ for (const sizeButton of sizeButtons) {
 
 }
 control(sizeButtons[0]);
-ids.koPractices.children[3].click();
+choosePractice(1, 1);
 help('answer');
 assert.match(feedback.text, /参考答案：B8/);
 const originalSpeech = spoken.at(-1);
@@ -283,7 +311,7 @@ assert.equal(timers.size, 0);
 assert.equal(board.board[7][6], 'B');
 control(actions.play);
 assert.equal(timers.size, 1);
-ids.koPractices.children[0].click();
+choosePractice(0);
 assert.equal(timers.size, 0);
 control(actions.voice);
 
@@ -357,6 +385,38 @@ control(sizeButtons[1]);
 assert.equal(board.size, 13);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
+choosePractice(2);
+assert.equal(timers.size, 0);
+assert.equal(board.size, 9);
+assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
+assert.equal(ids.koExamplePicker.hidden, true);
+assert.match(ids.koPracticePrompt.textContent, /打吃右下角两颗白棋/);
+const threatStart = board.board.map(row => [...row]);
+assert.equal(board.turn, 'B');
+lesson.handlePoint(8, 8);
+assert.equal(feedback.state, 'error');
+assert.equal(board.incorrect, '8,8');
+assert.deepEqual(board.board, threatStart);
+help('hint');
+assert.match(feedback.text, /两颗白棋.*一口气/);
+lesson.handlePoint(6, 6);
+assert.equal(feedback.state, 'success');
+assert.equal(board.board[6][6], 'B');
+assert.deepEqual(getGroupInfo(board.board, 6, 7).liberties, [{ row: 5, col: 7 }]);
+assert.match(feedback.text, /G3.*两颗白棋.*H4.*劫材/);
+control(actions.reset);
+assert.deepEqual(board.board, threatStart);
+help('answer');
+assert.match(feedback.text, /参考答案：G3/);
+assert.equal(board.board[6][6], 'B');
+choosePractice(0, 0);
+assert.deepEqual(ids.koPracticeExample.children.map(option => option.dataset.bankIndex), ['0', '1']);
+ids.koNextExercise.click();
+assert.equal(ids.koPracticeExample.value, '1');
+assert.equal(board.turn, 'W');
+ids.koPreviousExercise.click();
+assert.equal(ids.koPracticeExample.value, '0');
+assert.equal(board.turn, 'B');
 lesson.leave();
 assert.equal(timers.size, 0);
 console.log('Go ko lesson passed: ko history, demonstrations, feedback, quizzes and board sizes.');

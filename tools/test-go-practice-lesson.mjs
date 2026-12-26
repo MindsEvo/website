@@ -28,7 +28,9 @@ class Element {
 
 const ids = Object.fromEntries([
   'practiceContent', 'practiceControls', 'practiceQuestion', 'practicePrompt',
-  'practiceSummary', 'practiceDemos', 'practiceExercises', 'practiceQuizzes'
+  'practiceSummary', 'practiceDemos', 'practiceExercises', 'practiceQuizzes',
+  'koReviewContent', 'koReviewControls', 'koReviewQuestion', 'koReviewPrompt',
+  'koReviewSummary', 'koReviewDemos', 'koReviewExercises', 'koReviewQuizzes'
 ].map(id => [id, new Element()]));
 const controls = ids.practiceControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'confirm']
@@ -49,6 +51,23 @@ controls.querySelector = selector => {
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
 ids.practiceContent.querySelectorAll = () => [...ids.practiceDemos.children, ...ids.practiceExercises.children, ...ids.practiceQuizzes.children];
+const reviewControls = ids.koReviewControls;
+const reviewActions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'confirm']
+  .map(action => [action, new Element()]));
+for (const [action, button] of Object.entries(reviewActions)) button.dataset.action = action;
+const reviewSpeed = new Element();
+reviewSpeed.value = '5';
+const reviewSize = new Element();
+const reviewKomi = new Element();
+reviewControls.querySelector = selector => {
+  if (selector === '[data-setting="volume"]') return volume;
+  if (selector === '[data-setting="speed"]') return reviewSpeed;
+  if (selector === '[data-speed-value]') return new Element();
+  if (selector === '[data-setting="board-size"]') return reviewSize;
+  if (selector === '[data-setting="komi"]') return reviewKomi;
+  return reviewActions[selector.match(/data-action="([^"]+)"/)?.[1]];
+};
+ids.koReviewContent.querySelectorAll = () => [...ids.koReviewDemos.children, ...ids.koReviewExercises.children, ...ids.koReviewQuizzes.children];
 globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
 const storage = new Map();
 globalThis.localStorage = {
@@ -71,12 +90,23 @@ const lesson = createPracticeLesson({
   setBoard: state => { board = state; },
   setFeedback: (text, state) => { feedback = { text, state }; }
 });
+const review = createPracticeLesson({
+  course: 'ko', setBoard: state => { board = state; },
+  setFeedback: (text, state) => { feedback = { text, state }; }
+});
 const control = action => controls.listeners.click({ target: { closest: () => actions[action] } });
 const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listeners.change(); };
 const changeKomi = komi => { komiSelect.value = String(komi); komiSelect.listeners.change(); };
 const help = action => ids.practiceContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const exercise = index => ids.practiceExercises.children[index].click();
 const demo = index => ids.practiceDemos.children[index].click();
+const reviewControl = action => reviewControls.listeners.click({ target: { closest: () => reviewActions[action] } });
+const reviewHelp = action => ids.koReviewContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
+
+assert.deepEqual(ids.practiceDemos.children.map(button => button.textContent), ['观察气、提子与轮流', '禁入点与合法落子', '停着、数子与胜负']);
+assert.equal(ids.koReviewDemos.children[0].textContent, '提劫与隔手回提');
+assert.equal(ids.koReviewExercises.children.length, 1);
+assert.equal(ids.koReviewQuizzes.children.length, 1);
 
 lesson.enter();
 assert.equal(board.size, 9);
@@ -120,23 +150,30 @@ for (const size of [9, 13, 19]) {
   assert.equal(board.board[size - 1][size - 1], BLACK);
   assert.equal(board.turn, WHITE);
 
-  exercise(2);
+  review.enter({ boardSize: size });
+  ids.koReviewExercises.children[0].click();
   assert.equal(board.board[1][1], null);
   assert.equal(board.board[2][1], BLACK);
   assert.equal(board.turn, WHITE);
-  lesson.handlePoint(1, 1);
+  review.handlePoint(1, 1);
   assert.equal(board.incorrect, '1,1');
   assert.equal(board.turn, WHITE);
-  lesson.handlePoint(size - 3, size - 3);
+  review.handlePoint(size - 3, size - 3);
   assert.equal(board.board[size - 3][size - 3], WHITE);
-  lesson.handlePoint(size - 3, size - 4);
+  review.handlePoint(size - 3, size - 4);
   assert.equal(board.board[size - 3][size - 4], BLACK);
-  lesson.handlePoint(1, 1);
+  review.handlePoint(1, 1);
   assert.equal(board.board[1][1], WHITE);
   assert.equal(board.board[2][1], null);
   assert.equal(board.turn, BLACK);
 
-  exercise(3);
+  ids.koReviewExercises.children[0].click();
+  reviewHelp('answer');
+  assert.match(feedback.text, /参考答案/);
+  assert.equal(board.board[1][1], WHITE);
+  assert.equal(board.board[2][1], null);
+
+  exercise(2);
   assert.equal(actions.pass.disabled, false);
   assert.equal(actions.confirm.disabled, true);
   control('confirm');
@@ -158,37 +195,37 @@ for (const size of [9, 13, 19]) {
   assert.equal(actions.confirm.disabled, true);
   assert.match(ids.practiceSummary.textContent, /模拟结果已确认/);
 
-  for (let item = 0; item < 4; item += 1) {
+  for (let item = 0; item < 3; item += 1) {
     exercise(item);
     help('answer');
     assert.match(feedback.text, /参考答案/);
     assert.match(ids.practicePrompt.textContent, /练习完成/);
     help('hint');
     assert.match(feedback.text, /练习已完成/);
-    if (item === 2) {
-      assert.equal(board.board[1][1], WHITE);
-      assert.equal(board.board[2][1], null);
-    }
-    if (item === 3) assert.equal(board.finished, true);
+    if (item === 2) assert.equal(board.finished, true);
   }
 
-  for (let quiz = 0; quiz < 5; quiz += 1) {
+  for (let quiz = 0; quiz < 4; quiz += 1) {
     ids.practiceQuizzes.children[quiz].click();
     assert.ok(spoken.at(-1).text.startsWith(ids.practiceQuestion.children[0].textContent));
     assert.ok(spoken.at(-1).text.includes(`选项1：${ids.practiceQuestion.children[1].textContent}`));
     assert.ok(spoken.at(-1).text.includes(`选项2：${ids.practiceQuestion.children[2].textContent}`));
-    const correct = [0, 1, 0, 1, 0][quiz];
+    const correct = [0, 1, 1, 0][quiz];
     ids.practiceQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');
     ids.practiceQuestion.children[1 + correct].click();
     assert.equal(feedback.state, 'success');
     assert.equal(ids.practiceQuestion.children[1 + correct].disabled, true);
   }
+  ids.koReviewQuizzes.children[0].click();
+  assert.match(ids.koReviewQuestion.children[0].textContent, /立即/);
+  ids.koReviewQuestion.children[1].click();
+  assert.equal(feedback.state, 'success');
 }
 
 changeSize(9);
 changeKomi(0);
-exercise(3);
+exercise(2);
 help('answer');
 assert.match(ids.practiceSummary.textContent, /和棋/);
 changeKomi(5.5);
@@ -197,30 +234,31 @@ assert.match(ids.practiceSummary.textContent, /白方胜 5\.5 目/);
 lesson.enter();
 assert.equal(Number(komiSelect.value), 5.5);
 
-demo(2);
+review.enter({ boardSize: 9 });
+ids.koReviewDemos.children[0].click();
 assert.match(spoken.at(-1).text, /轮到黑方/);
 assert.equal(board.board[1][1], WHITE);
-speed.value = '10';
-speed.listeners.input();
+reviewSpeed.value = '10';
+reviewSpeed.listeners.input();
 assert.equal(spoken.at(-1).rate, 1.6);
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
-control('next');
+reviewControl('next');
 assert.equal(timers.size, 0);
 assert.equal(board.board[1][1], null);
 assert.equal(board.board[2][1], BLACK);
-control('next');
+reviewControl('next');
 assert.equal(board.incorrect, '1,1');
-control('next');
-control('next');
-control('next');
+reviewControl('next');
+reviewControl('next');
+reviewControl('next');
 assert.equal(board.board[1][1], WHITE);
 assert.equal(board.board[2][1], null);
-control('previous');
+reviewControl('previous');
 assert.equal(board.board[1][1], null);
-control('play');
+reviewControl('play');
 spoken.at(-1).onend();
 assert.equal(timers.size, 1);
-lesson.leave();
+review.leave();
 assert.equal(timers.size, 0);
 console.log('Go practice lesson passed: rules, demonstrations, scoring, answers, quizzes and all board sizes.');

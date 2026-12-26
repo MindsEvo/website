@@ -18,7 +18,8 @@ class Element {
 
 const ids = Object.fromEntries([
   'stringsContent', 'stringsControls', 'stringsPrompt', 'stringsQuestion',
-  'stringsDemos', 'stringsPractices', 'stringsQuizzes'
+  'stringsDemos', 'stringsPractices', 'stringsQuizzes', 'stringsObserve',
+  'stringsPracticePicker', 'stringsPracticeExample', 'stringsQuizPicker', 'stringsQuizExample'
 ].map(id => [id, new Element()]));
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
   .map(action => [action, Object.assign(new Element(), { dataset: { action } })]));

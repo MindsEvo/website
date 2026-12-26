@@ -50,6 +50,9 @@ const practices = [
   { label: '在别处落子', stage: 1, target: 'elsewhere', result: 3 },
   { label: '隔手后回提', stage: 4, target: 'recapture', result: 5 }
 ];
+const practiceGroups = [[0, 1], [2, 3], [4]];
+const quizGroups = [[0], [1], [2, 3]];
+const threatPractice = { label: '找出劫材' };
 
 const quizzes = [
   {
@@ -99,6 +102,13 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const controls = document.getElementById('koControls');
   const prompt = document.getElementById('koPracticePrompt');
   const questionElement = document.getElementById('koQuestion');
+  const examplePicker = document.getElementById('koExamplePicker');
+  const exampleSelect = document.getElementById('koPracticeExample');
+  const practiceNavigation = document.getElementById('koPracticeNavigation');
+  const previousExercise = document.getElementById('koPreviousExercise');
+  const nextExercise = document.getElementById('koNextExercise');
+  const quizPicker = document.getElementById('koQuizPicker');
+  const quizSelect = document.getElementById('koQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -108,6 +118,10 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
   let size = 9;
   let mode = 'none';
   let index = 0;
+  let practiceGroup = 0;
+  let practiceChoice = 0;
+  let quizGroup = 0;
+  let quizChoice = 0;
   let step = 0;
   let complete = false;
   let playing = false;
@@ -185,7 +199,7 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     return game;
   }
 
-  function publishThreat(stage) {
+  function publishThreat(stage, wrong = null) {
     const game = makeThreatGame(stage);
     const point = stage === 11 || stage === 15 ? [3, 4] : stage === 12 || stage === 18 ? [2, 4] : null;
     const groupPoint = stage === 13 || stage === 14 ? [6, 7]
@@ -193,11 +207,11 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     const group = groupPoint ? getGroupInfo(game.board, ...groupPoint) : null;
     const selected = new Set((group?.stones || []).map(stone => key(stone.row, stone.col)));
     const liberties = new Set((group?.liberties || []).map(point => key(point.row, point.col)));
-    const incorrect = stage === 12 || stage === 18 ? key(3, 4) : stage === 15 ? key(2, 4) : null;
+    const incorrect = wrong || (stage === 12 || stage === 18 ? key(3, 4) : stage === 15 ? key(2, 4) : null);
     if (incorrect) liberties.delete(incorrect);
     setBoard({
       size: 9, board: game.board, turn: game.turn, game, selected, liberties, incorrect,
-      incorrectDescription: incorrect ? '禁止立即回提' : '选择错误',
+      incorrectDescription: incorrect && !wrong ? '禁止立即回提' : '选择错误',
       highlights: { horizontal: null, vertical: null, border: false,
         intersections: stage === 10 ? new Set([key(3, 4)]) : stage === 19 ? new Set([key(1, 5)]) : new Set(),
         tigerIntersections: stage === 19 ? new Set([key(1, 5)]) : new Set(), coordinates: new Set() }
@@ -308,12 +322,14 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
 
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === index));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode
+        && Number(button.dataset.index) === (mode === 'practice' ? practiceGroup : mode === 'quiz' ? quizGroup : index)));
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
-      button.disabled = mode === 'demo' && index === 2 && Number(button.dataset.boardSize) !== 9;
-      button.title = button.disabled ? '此演示目前只支持 9 路' : '';
+      button.disabled = ((mode === 'demo' && index === 2) || (mode === 'practice' && index === 4))
+        && Number(button.dataset.boardSize) !== 9;
+      button.title = button.disabled ? '此棋局目前只支持 9 路' : '';
     }
     const position = continuation ? continuation.step : step;
     const length = continuation ? continuation.games.length : mode === 'demo' ? demos[index].stages.length : 0;
@@ -403,6 +419,13 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
   }
 
   function completePractice(prefix, state = '', suffix = '') {
+    if (index === 4) {
+      complete = true;
+      publishThreat(13);
+      say(`${prefix}${threatDescription(13)}点击重置可以再试一次。`, state);
+      updateButtons();
+      return;
+    }
     const practice = practices[index];
     step = 1;
     const game = publish(practice.result);
@@ -431,6 +454,7 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
 
   function practicePrompt() {
     const p = points();
+    if (index === 4) return '轮到黑方，不能立即回提。请找出能打吃右下角两颗白棋的劫材。';
     if (index === 0) return '轮到黑方，请找出提劫的落点。';
     if (index === 1) return '轮到白方，请找出被单劫规则禁止立即回提的交叉点。';
     if (index === 2) return `轮到白方，不能立即回提。请在 ${coordinate(p.elsewhere)} 落子，示意先到别处下一手。`;
@@ -440,7 +464,8 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
   function showPractice() {
     complete = false;
     prompt.textContent = practicePrompt();
-    publish(practices[index].stage);
+    if (index === 4) publishThreat(12);
+    else publish(practices[index].stage);
     say(prompt.textContent);
     updateButtons();
   }
@@ -482,11 +507,40 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     mode = nextMode;
     index = nextIndex;
     continuation = null;
-    if (mode === 'demo' && index === 2) size = 9;
+    if ((mode === 'demo' && index === 2) || (mode === 'practice' && index === 4)) size = 9;
     step = 0;
     complete = false;
     questionElement.replaceChildren();
-    if (mode === 'demo' && index === 2 && !threatPosition) {
+    const choices = mode === 'practice' ? practiceGroups[practiceGroup] : [];
+    examplePicker.hidden = choices.length < 2;
+    practiceNavigation.hidden = choices.length < 2;
+    exampleSelect.replaceChildren();
+    choices.forEach((practiceIndex, choiceIndex) => {
+      const option = document.createElement('option');
+      option.value = String(choiceIndex);
+      if (practiceIndex < practices.length) {
+        option.dataset.bankIndex = String(practiceIndex);
+        option.dataset.positionNumber = '1';
+      }
+      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${practiceIndex === 4 ? `${threatPractice.label}（仅 9 路）` : bank.practices[practiceIndex].label}`;
+      exampleSelect.append(option);
+    });
+    if (choices.length) exampleSelect.value = String(practiceChoice);
+    previousExercise.disabled = practiceChoice === 0;
+    nextExercise.disabled = practiceChoice >= choices.length - 1;
+    const quizChoices = mode === 'quiz' ? quizGroups[quizGroup] : [];
+    quizPicker.hidden = quizChoices.length < 2;
+    quizSelect.replaceChildren();
+    quizChoices.forEach((quizIndex, choiceIndex) => {
+      const option = document.createElement('option');
+      option.value = String(choiceIndex);
+      option.dataset.bankIndex = String(quizIndex);
+      option.dataset.positionNumber = '1';
+      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${bank.quizzes[quizIndex].label}`;
+      quizSelect.append(option);
+    });
+    if (quizChoices.length) quizSelect.value = String(quizChoice);
+    if (((mode === 'demo' && index === 2) || (mode === 'practice' && index === 4)) && !threatPosition) {
       setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
       setFeedback(threatPositionError, 'error');
       updateButtons();
@@ -503,9 +557,21 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     }
   }
 
+  function selectPractice(group, choice = 0) {
+    practiceGroup = group;
+    practiceChoice = choice;
+    select('practice', practiceGroups[group][choice]);
+  }
+
+  function selectQuiz(group, choice = 0) {
+    quizGroup = group;
+    quizChoice = choice;
+    select('quiz', quizGroups[group][choice]);
+  }
+
   for (const [id, items, itemMode] of [
-    ['koDemos', bank?.demos || demos, 'demo'], ['koPractices', bank?.practices || practices, 'practice'],
-    ['koQuizzes', bank?.quizzes || quizzes, 'quiz']
+    ['koDemos', bank?.demos || demos, 'demo'], ['koPractices', bank?.demos || demos, 'practice'],
+    ['koQuizzes', bank?.demos || demos, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
@@ -513,7 +579,11 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
+      button.addEventListener('click', () => {
+        if (itemMode === 'practice') selectPractice(itemIndex);
+        else if (itemMode === 'quiz') selectQuiz(itemIndex);
+        else select(itemMode, itemIndex);
+      });
       document.getElementById(id).append(button);
     });
   }
@@ -522,7 +592,8 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.boardSize) {
-      if (mode === 'demo' && index === 2 && Number(button.dataset.boardSize) !== 9) return;
+      if (((mode === 'demo' && index === 2) || (mode === 'practice' && index === 4))
+        && Number(button.dataset.boardSize) !== 9) return;
       size = Number(button.dataset.boardSize);
       select(mode, index);
       return;
@@ -557,6 +628,19 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     }
   });
 
+  exampleSelect.addEventListener('change', () => {
+    if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
+  });
+  previousExercise.addEventListener('click', () => {
+    if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
+  });
+  nextExercise.addEventListener('click', () => {
+    if (mode === 'practice' && practiceChoice < practiceGroups[practiceGroup].length - 1) selectPractice(practiceGroup, practiceChoice + 1);
+  });
+  quizSelect.addEventListener('change', () => {
+    if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
+  });
+
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
     if (!activeSpeech) return;
@@ -578,8 +662,16 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
       say('请先选择一道操作练习。');
       return;
     }
+    if (index === 4 && !threatPosition) {
+      setFeedback(threatPositionError, 'error');
+      return;
+    }
     if (action === 'hint') {
       if (continuation) stop();
+      if (index === 4) {
+        say('观察右下角相连的两颗白棋，找一个落点，让它们只剩一口气。');
+        return;
+      }
       const hints = [
         '找出白棋最后一口气，黑棋占住它就能提子。',
         '找到刚被黑棋提走的白棋所在位置，想一想立即回提会不会重复局面。',
@@ -588,6 +680,10 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
       ];
       say(hints[index]);
     } else if (action === 'answer') {
+      if (index === 4) {
+        completePractice('参考答案：G3。');
+        return;
+      }
       const practice = practices[index];
       if (continuation) stop();
       continuation = null;
@@ -608,6 +704,17 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     leave: stop,
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
+      if (index === 4) {
+        if (!threatPosition) {
+          setFeedback(threatPositionError, 'error');
+        } else if (row === 6 && col === 6) {
+          completePractice('答对了！G3。', 'success');
+        } else {
+          publishThreat(12, key(row, col));
+          say('这不是本题的打吃点，再看看右下角的白棋。', 'error');
+        }
+        return;
+      }
       const practice = practices[index];
       const target = points()[practice.target];
       if (row !== target[0] || col !== target[1]) {

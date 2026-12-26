@@ -32,7 +32,8 @@ class Element {
 
 const ids = Object.fromEntries([
   'boardLessonContent', 'boardLessonControls', 'boardDemos', 'boardPractices',
-  'boardQuizzes', 'boardPracticePrompt', 'boardQuestion'
+  'boardQuizzes', 'boardPracticePrompt', 'boardQuestion', 'boardPracticePicker',
+  'boardPracticeExample', 'boardQuizPicker', 'boardQuizExample'
 ].map(id => [id, new Element()]));
 const controls = ids.boardLessonControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset'].map(action => [action, new Element()]));
@@ -101,6 +102,22 @@ const lesson = createBoardLesson({
 function control(button) {
   controls.listeners.click({ target: { closest: () => button } });
 }
+function choosePractice(group, choice = 0) {
+  ids.boardPractices.children[group].click();
+  const example = ids.boardPracticeExample;
+  assert.equal(ids.boardPracticePicker.hidden, example.children.length < 2);
+  example.value = example.children[choice].value;
+  example.listeners.change();
+  assert.equal(ids.boardPractices.children[group].attributes['aria-pressed'], 'true');
+}
+function chooseQuiz(group, choice = 0) {
+  ids.boardQuizzes.children[group].click();
+  const example = ids.boardQuizExample;
+  assert.equal(ids.boardQuizPicker.hidden, example.children.length < 2);
+  example.value = example.children[choice].value;
+  example.listeners.change();
+  assert.equal(ids.boardQuizzes.children[group].attributes['aria-pressed'], 'true');
+}
 
 lesson.enter();
 assert.equal(board.size, 9);
@@ -111,8 +128,10 @@ assert.deepEqual(
   ids.boardDemos.children.map(button => button.textContent),
   ['01 认识棋盘', '02 认识坐标', '03 棋盘种类', '04 走棋规则']
 );
-assert.equal(ids.boardPractices.children[0].textContent, '01 落子练习');
-assert.equal(ids.boardQuizzes.children[0].textContent, '01 棋子落在哪里');
+assert.deepEqual(ids.boardPractices.children.map(button => button.textContent), ids.boardDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.boardQuizzes.children.map(button => button.textContent), ids.boardDemos.children.map(button => button.textContent));
+assert.equal(ids.boardPracticePicker.hidden, true);
+assert.equal(ids.boardQuizPicker.hidden, true);
 ids.boardDemos.children[0].click();
 assert.match(spoken.at(-1).text, /叫横线/);
 assert.equal(board.highlights.horizontal, 0);
@@ -248,7 +267,7 @@ assert.equal(board.board[4][5], 'B');
 assert.match(spoken.at(-1).text, /F5.*不会移动/);
 assert.equal(actions.next.disabled, true);
 
-ids.boardPractices.children[0].click();
+choosePractice(1);
 assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
 assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
 assert.match(spoken.at(-1).text, /请黑方在角部星位落子/);
@@ -302,7 +321,7 @@ for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
 }
 
 control(sizeButtons[0]);
-ids.boardQuizzes.children[0].click();
+chooseQuiz(0);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.match(spoken.at(-1).text, /围棋棋子应该落在哪里.*E5/);
 assert.match(spoken.at(-1).text, /选项1：横线与竖线的交叉点.*选项2：方格的中间.*选项3：棋盘边框外面/);
@@ -322,12 +341,12 @@ control(sizeButtons[1]);
 assert.equal(board.size, 13);
 assert.equal(spoken.length, quizSpeechCount);
 control(actions.voice);
-ids.boardQuizzes.children[1].click();
+chooseQuiz(3);
 assert.equal(spoken.length, quizSpeechCount);
 ids.boardQuestion.children[2].click();
 assert.equal(spoken.length, quizSpeechCount);
 control(actions.voice);
-ids.boardQuizzes.children[3].click();
+chooseQuiz(2);
 assert.match(ids.boardQuestion.children[0].textContent, /标准围棋棋盘/);
 assert.match(spoken.at(-1).text, /正式比赛的标准围棋棋盘是几路.*选项1：9路.*选项3：19路/);
 ids.boardQuestion.children[1].click();
@@ -338,11 +357,63 @@ assert.match(feedback.text, /K10/);
 ids.boardQuestion.children[3].click();
 assert.equal(feedback.state, 'success');
 assert.equal(sizeButtons[2].attributes['aria-pressed'], 'true');
-ids.boardPractices.children[0].click();
+choosePractice(1);
 assert.match(ids.boardPracticePrompt.textContent, /角部星位/);
 lesson.handlePoint(3, 3);
 assert.equal(board.board[3][3], 'B');
 assert.match(feedback.text, /D16/);
+
+for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
+  control(sizeButtons[sizeIndex]);
+  const middle = Math.floor(size / 2);
+  choosePractice(0);
+  assert.equal(ids.boardPracticePicker.hidden, true);
+  lesson.handlePoint(middle, middle);
+  lesson.handlePoint(0, middle);
+  assert.equal(board.board[middle][middle], 'B');
+  assert.equal(board.board[0][middle], 'W');
+  assert.match(feedback.text, /完成啦/);
+
+  choosePractice(1, 1);
+  assert.match(ids.boardPracticePrompt.textContent, new RegExp(`A${size}`));
+  for (const [row, col] of [[0, 0], [size - 1, size - 1], [middle, middle]]) lesson.handlePoint(row, col);
+  assert.equal(board.game.moves.length, 3);
+  assert.match(feedback.text, /完成啦/);
+
+  choosePractice(3);
+  for (const [row, col] of [[middle, middle], [middle - 1, middle], [middle, middle + 1]]) lesson.handlePoint(row, col);
+  assert.deepEqual(board.game.moves.map(move => move.color), ['B', 'W', 'B']);
+  assert.match(feedback.text, /完成啦/);
+}
+
+choosePractice(2);
+assert.match(ids.boardPracticePrompt.textContent, /9 路.*13 路.*19 路/);
+assert.equal(board.size, 9);
+control(sizeButtons[2]);
+assert.equal(feedback.state, 'error');
+assert.equal(board.size, 9);
+for (const [index, size] of [[1, 13], [2, 19]]) {
+  control(sizeButtons[index]);
+  assert.equal(board.size, size);
+  assert.equal(feedback.state, 'success');
+}
+assert.match(feedback.text, /练习完成/);
+control(sizeButtons[0]);
+assert.equal(board.size, 9);
+assert.match(feedback.text, /已完成/);
+control(actions.reset);
+assert.match(ids.boardPracticePrompt.textContent, /9 路.*13 路.*19 路/);
+assert.equal(board.size, 9);
+
+for (const [group, choice, correct] of [[1, 0, 0], [1, 1, 0], [3, 1, 1]]) {
+  chooseQuiz(group, choice);
+  assert.equal(ids.boardPracticePicker.hidden, true);
+  const wrong = correct === 0 ? 1 : 0;
+  ids.boardQuestion.children[wrong + 1].click();
+  assert.equal(feedback.state, 'error');
+  ids.boardQuestion.children[correct + 1].click();
+  assert.equal(feedback.state, 'success');
+}
 lesson.leave();
 
 lesson.enter();
@@ -400,7 +471,7 @@ advance(7880);
 assert.match(feedback.text, /^2 \/ 5/);
 advance(20);
 assert.match(feedback.text, /^3 \/ 5/);
-ids.boardPractices.children[0].click();
+choosePractice(1);
 const mutedSpeechCount = spoken.length;
 lesson.handlePoint(3, 3);
 assert.equal(spoken.length, mutedSpeechCount);
@@ -443,13 +514,13 @@ modified.enter();
 ids.boardDemos.children[0].click();
 assert.equal(board.board[0][0], 'W');
 assert.match(feedback.text, /修改后的示范/);
-ids.boardPractices.children[0].click();
+choosePractice(1);
 assert.equal(board.board[0][0], 'W');
 assert.match(ids.boardPracticePrompt.textContent, /A1/);
 modified.handlePoint(8, 0);
 assert.equal(board.board[8][0], 'B');
 assert.match(feedback.text, /完成啦/);
-ids.boardPractices.children[1].click();
+choosePractice(1, 1);
 assert.match(ids.boardPracticePrompt.textContent, /没有符合要求的合法落点/);
 modified.handlePoint(4, 4);
 assert.equal(board.game.moves.length, 0);

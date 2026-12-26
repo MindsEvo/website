@@ -81,7 +81,7 @@ const frameWindow = { postMessage: message => {
 } };
 element('playFrame').contentWindow = frameWindow;
 const ids = ['kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'part', 'addPart', 'deletePart',
-  'hint', 'exampleLabel', 'narration', 'highlight', 'diagonals', 'editMode', 'playMode', 'clearBoard', 'save', 'reload',
+  'hint', 'exampleLabel', 'narration', 'highlight', 'diagonals', 'editMode', 'playMode', 'clearBoard', 'save', 'saveCurrentPosition', 'reload',
   'captureRecord', 'deleteRecord', 'saveRecord', 'recordStatus', 'explanation', 'saveExplanation', 'explanationStatus',
   'moveCount', 'moveList', 'moveNumbersButton', 'moveNumbersIndicator'];
 globalThis.document = {
@@ -91,6 +91,7 @@ globalThis.document = {
 };
 const listeners = {};
 let confirmResult = true;
+let confirmMessage = '';
 globalThis.DOMParser = class {
   parseFromString(content) {
     const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '提子', '禁入点', '数子与胜负'];
@@ -104,7 +105,7 @@ globalThis.window = {
   addEventListener(type, handler) { listeners[type] = handler; },
   setTimeout,
   clearTimeout,
-  confirm: () => confirmResult
+  confirm: message => { confirmMessage = message; return confirmResult; }
 };
 let online = false;
 let failLoad = false;
@@ -626,6 +627,100 @@ element('editMode').dispatch('click');
 element('entry').value = '2';
 element('entry').dispatch('change');
 assert.equal(frameMessages.at(-1).game.board[1][1], 'B');
+assert.equal(frameMessages.at(-1).game.board[0][0], 'B');
+
+element('entry').value = '0';
+element('entry').dispatch('change');
+element('playMode').dispatch('click');
+assert.equal(playStone(frameGame, 3, 3), true);
+assert.equal(playStone(frameGame, 3, 4), true);
+listeners.message({ origin: window.location.origin, source: frameWindow,
+  data: { type: 'go-editor-moves', size: 9, moves: structuredClone(frameGame.moves) } });
+assert.equal(element('saveCurrentPosition').disabled, false);
+confirmResult = false;
+element('saveCurrentPosition').dispatch('click');
+assert.match(confirmMessage, /保存到“人工手动数子”/);
+assert.equal((await scoreService.load()).demos[0].steps[0].positions[9].length, 0);
+assert.equal(frameMessages.at(-1).game.board[3][3], 'B');
+confirmResult = true;
+failSave = true;
+element('saveCurrentPosition').dispatch('click');
+for (let i = 0; i < 50 && !element('status').textContent.includes('版本冲突'); i += 1) {
+  await new Promise(resolve => setTimeout(resolve, 10));
+}
+assert.match(element('status').textContent, /版本冲突/);
+assert.equal((await scoreService.load()).demos[0].steps[0].positions[9].length, 0);
+assert.equal(frameMessages.at(-1).game.board[3][3], 'B');
+failSave = false;
+element('saveCurrentPosition').dispatch('click');
+for (let i = 0; i < 50 && !element('status').textContent.includes('棋局已保存'); i += 1) {
+  await new Promise(resolve => setTimeout(resolve, 10));
+}
+savedScore = await scoreService.load();
+assert.equal(savedScore.demos.length, 3);
+assert.equal(savedScore.demos[0].label, '人工手动数子');
+assert.equal(savedScore.demos[0].steps[0].positionRef, scoreMetadata.demos[0].steps[0].positionRef);
+assert.equal(libertyPosition(savedScore.demos[0].steps[0], 9).board[3][3], 'B');
+assert.equal(libertyPosition(savedScore.demos[0].steps[0], 9).board[3][4], 'W');
+assert.equal(libertyPosition(savedScore.demos[1].steps[0], 9).board[0][0], 'B');
+prevented = false;
+listeners.beforeunload({ preventDefault() { prevented = true; }, returnValue: undefined });
+assert.equal(prevented, false);
+await element('reload').dispatch('click');
+assert.equal(element('entry').options[0].textContent, '人工手动数子');
+assert.equal(frameMessages.at(-1).game.board[3][3], 'B');
+
+savedScore.demos[0].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '',
+  moves: [{ color: 'B', row: 0, col: 2, pass: false }] } };
+await scoreService.save(savedScore);
+await element('reload').dispatch('click');
+assert.equal(playStone(frameGame, 0, 0), true);
+assert.equal(playStone(frameGame, 0, 1), true);
+listeners.message({ origin: window.location.origin, source: frameWindow,
+  data: { type: 'go-editor-moves', size: 9, moves: structuredClone(frameGame.moves) } });
+confirmResult = false;
+element('saveCurrentPosition').dispatch('click');
+assert.match(confirmMessage, /棋谱.*移除/);
+assert.equal((await scoreService.load()).demos[0].steps[0].records[9].moves.length, 1);
+confirmResult = true;
+failSave = true;
+element('saveCurrentPosition').dispatch('click');
+for (let i = 0; i < 50 && !element('status').textContent.includes('版本冲突'); i += 1) {
+  await new Promise(resolve => setTimeout(resolve, 10));
+}
+assert.match(element('status').textContent, /版本冲突/);
+assert.match(element('recordStatus').textContent, /1 手/);
+assert.equal(element('deleteRecord').disabled, false);
+assert.equal((await scoreService.load()).demos[0].steps[0].records[9].moves.length, 1);
+failSave = false;
+element('saveCurrentPosition').dispatch('click');
+for (let i = 0; i < 50 && !element('status').textContent.includes('棋局已保存'); i += 1) {
+  await new Promise(resolve => setTimeout(resolve, 10));
+}
+assert.equal((await scoreService.load()).demos[0].steps[0].records, undefined);
+savedScore = await scoreService.load();
+savedScore.demos[0].steps[0].positions[13] = [[0, 0, 'B']];
+await scoreService.save(savedScore);
+await element('reload').dispatch('click');
+assert.equal(playStone(frameGame, 1, 0), true);
+listeners.message({ origin: window.location.origin, source: frameWindow,
+  data: { type: 'go-editor-moves', size: 9, moves: structuredClone(frameGame.moves) } });
+element('saveCurrentPosition').dispatch('click');
+assert.match(element('status').textContent, /其他棋盘尺寸已有棋局/);
+assert.equal(libertyPosition((await scoreService.load()).demos[0].steps[0], 9).board[1][0], null);
+await element('reload').dispatch('click');
+element('editMode').dispatch('click');
+element('kind').value = 'practices';
+element('kind').dispatch('change');
+assert.match(element('entry').options[0].textContent, /人工手动数子/);
+assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
+listeners.message({ origin: window.location.origin, source: frameWindow,
+  data: { type: 'go-editor-point', row: 0, col: 0 } });
+await element('save').dispatch('click');
+savedScore = await scoreService.load();
+assert.equal(libertyPosition(savedScore.practices[0].steps[0], 9).board[0][0], 'B');
+assert.equal(libertyPosition(savedScore.demos[0].steps[0], 9).board[0][0], 'B');
+await element('reload').dispatch('click');
 assert.equal(frameMessages.at(-1).game.board[0][0], 'B');
 for (const name of await readdir(directory)) await unlink(path.join(directory, name));
 await rmdir(directory);

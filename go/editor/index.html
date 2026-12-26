@@ -45,6 +45,7 @@
       <aside class="editor-panel editor-save">
         <h2>题库保存</h2>
         <button type="button" id="save">保存到题库</button>
+        <button type="button" id="saveCurrentPosition">保存当前局面到本棋局</button>
         <button type="button" id="reload">重新载入题库</button>
         <p id="status" role="status" aria-live="polite">正在连接本地题库服务…</p>
       </aside></div>
@@ -54,7 +55,7 @@
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
           <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">保存后与对弈页面共用题库和目录；已发布课程的练习及判题仍需单独配置。</p>
+          <p class="bank-help">保存后与对弈页面共用题库和目录；数子课程的人工手动数子练习会直接使用九路棋局，其他已发布课程的练习及判题仍需单独配置。</p>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
@@ -85,7 +86,8 @@
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
     <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
-    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号，确认后直接保存；课程解说和判题不会自动修改。</p>
+    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号，确认后直接保存；数子课程的人工手动数子操作练习直接使用原棋局的九路局面，并重新计算答案，其他课程解说和判题不会自动修改。</p>
+    <p>对弈后可选择“保存当前局面到本棋局”更新所选棋局，或另存为新棋局保留原题。更新局面会移除该尺寸不再适用的棋谱；此操作不保存对局过程。</p>
     <p>原课程题目不能在编辑题库中删除，以保持已有目录分类稳定；另存的新增棋局可以删除。</p>
     <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
     <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。更改起始局面会删除不再匹配的已保存棋谱。</p>
@@ -106,6 +108,6 @@
       <p id="copyError" role="alert"></p>
     </form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=shared-directory-3"></script>
+  <script type="module" src="./editor.mjs?v=score-manual-practice-1"></script>
 </body>
 </html>

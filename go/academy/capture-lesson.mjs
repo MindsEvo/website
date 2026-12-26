@@ -55,8 +55,21 @@ const quizzes = [
     question: '角上的白棋只有一口气，黑棋占住这口气后会怎样？',
     answers: ['白棋被提走', '棋盘外还有气，白棋留在原处'],
     correct: 0, explanation: '棋盘外没有交叉点。黑棋占住最后一口气后，角上的白棋被提走。'
+  },
+  {
+    label: '什么是叫吃', example: 0,
+    question: '图中白棋只剩一口气，它现在已经被提走了吗？',
+    answers: ['还没有，它现在被叫吃', '已经被提走了'],
+    correct: 0, explanation: '只剩一口气叫被叫吃；黑棋占住最后一口气后，白棋才会被提走。'
+  },
+  {
+    label: '边上的提子', example: 1,
+    question: '边上的白棋只剩一口气，黑棋占住这口气后会怎样？',
+    answers: ['白棋被提走', '棋盘外还有气，白棋留在原处'],
+    correct: 0, explanation: '棋盘外没有交叉点，白棋失去最后一口气后被提走。'
   }
 ];
+const quizGroups = [[0, 3], [4, 2], [1]];
 
 const key = (row, col) => `${row},${col}`;
 
@@ -68,6 +81,8 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   const prompt = document.getElementById('capturePracticePrompt');
   const examplePicker = document.getElementById('captureExamplePicker');
   const exampleSelect = document.getElementById('capturePracticeExample');
+  const quizPicker = document.getElementById('captureQuizPicker');
+  const quizSelect = document.getElementById('captureQuizExample');
   const practiceNavigation = document.getElementById('capturePracticeNavigation');
   const previousExercise = document.getElementById('capturePreviousExercise');
   const nextExercise = document.getElementById('captureNextExercise');
@@ -172,8 +187,20 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     recordPlay.textContent = '▶ 播放棋谱';
   }
 
+  function practiceChoices(group) {
+    const groups = [[0], [1, 2], [3, ...practices.slice(4).map((_, i) => i + 4)]];
+    return (groups[group] || []).flatMap(bankIndex => {
+      const practice = practices[bankIndex];
+      if (!practice) return [];
+      return (practice.examples || [practice]).map((item, choiceIndex) => ({
+        item, hint: practice.hint, bankIndex, number: item.number ?? choiceIndex + 1,
+        label: libertyExerciseName(practice.label, choiceIndex, 'L2', item.number)
+      }));
+    });
+  }
+
   function selectedPractice() {
-    return practices[index].examples?.[exampleIndex] || practices[index];
+    return practiceChoices(index)[exampleIndex].item;
   }
 
   function currentMaterial() {
@@ -337,7 +364,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   }
 
   function showQuiz() {
-    const quiz = quizzes[index];
+    const quiz = quizzes[quizGroups[index][exampleIndex]];
     const example = quizExamples[quiz.example];
     publish(example);
     questionElement.replaceChildren();
@@ -371,20 +398,31 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     complete = false;
     materials.hidden = true;
     showMaterials.hidden = mode !== 'demo';
-    const choices = mode === 'practice' ? practices[index].examples || [practices[index]] : [];
-    examplePicker.hidden = mode !== 'practice';
-    practiceNavigation.hidden = mode !== 'practice';
+    const choices = mode === 'practice' ? practiceChoices(index) : [];
+    examplePicker.hidden = choices.length < 2;
+    practiceNavigation.hidden = choices.length < 2;
     exampleSelect.replaceChildren();
     choices.forEach((example, i) => {
       const option = document.createElement('option');
       option.value = String(i);
-      option.dataset.positionNumber = String(example.number ?? i + 1);
-      option.textContent = libertyExerciseName(practices[index].label, i, 'L2', example.number);
+      option.dataset.bankIndex = String(example.bankIndex);
+      option.dataset.positionNumber = String(example.number);
+      option.textContent = example.label;
       exampleSelect.append(option);
     });
     if (choices.length) exampleSelect.value = String(exampleIndex);
     previousExercise.disabled = exampleIndex === 0;
     nextExercise.disabled = exampleIndex >= choices.length - 1;
+    const quizChoices = mode === 'quiz' ? quizGroups[index] : [];
+    quizPicker.hidden = quizChoices.length < 2;
+    quizSelect.replaceChildren();
+    quizChoices.forEach((quizIndex, i) => {
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.textContent = `${String(i + 1).padStart(2, '0')} ${quizzes[quizIndex].label}`;
+      quizSelect.append(option);
+    });
+    if (quizChoices.length) quizSelect.value = String(exampleIndex);
     questionElement.replaceChildren();
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -397,15 +435,17 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     }
   }
 
-  for (const [id, items, itemMode] of [
-    ['captureDemos', demos, 'demo'], ['capturePractices', practices, 'practice'], ['captureQuizzes', quizzes, 'quiz']
+  for (const [id, itemMode] of [
+    ['captureDemos', 'demo'], ['capturePractices', 'practice'], ['captureQuizzes', 'quiz']
   ]) {
-    items.forEach((item, itemIndex) => {
+    demos.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
+      if (itemMode === 'practice' && !practiceChoices(itemIndex).length) button.disabled = true;
+      if (itemMode === 'quiz' && !quizGroups[itemIndex]?.length) button.disabled = true;
       button.addEventListener('click', () => select(itemMode, itemIndex));
       document.getElementById(id).append(button);
     });
@@ -447,11 +487,14 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   exampleSelect.addEventListener('change', () => {
     if (mode === 'practice') select('practice', index, Number(exampleSelect.value));
   });
+  quizSelect.addEventListener('change', () => {
+    if (mode === 'quiz') select('quiz', index, Number(quizSelect.value));
+  });
   previousExercise.addEventListener('click', () => {
     if (mode === 'practice' && exampleIndex > 0) select('practice', index, exampleIndex - 1);
   });
   nextExercise.addEventListener('click', () => {
-    if (mode === 'practice' && exampleIndex < (practices[index].examples?.length || 1) - 1) select('practice', index, exampleIndex + 1);
+    if (mode === 'practice' && exampleIndex < practiceChoices(index).length - 1) select('practice', index, exampleIndex + 1);
   });
   showMaterials.addEventListener('click', showRecord);
   recordPrevious.addEventListener('click', () => {
@@ -498,7 +541,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
       return;
     }
     if (action === 'hint') {
-      say(layout.mode === 'play' ? '请选择人机模式，观察白棋串的气，执黑提走白棋。' : practices[index].hint);
+      say(layout.mode === 'play' ? '请选择人机模式，观察白棋串的气，执黑提走白棋。' : practiceChoices(index)[exampleIndex].hint);
     } else if (action === 'answer') {
       if (layout.mode === 'play') {
         showRecord();

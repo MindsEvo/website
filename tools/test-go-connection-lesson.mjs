@@ -29,7 +29,8 @@ class Element {
 
 const ids = Object.fromEntries([
   'connectionContent', 'connectionControls', 'connectionPrompt', 'connectionQuestion',
-  'connectionDemos', 'connectionPractices', 'connectionQuizzes'
+  'connectionDemos', 'connectionPractices', 'connectionQuizzes',
+  'connectionPracticePicker', 'connectionPracticeExample', 'connectionQuizPicker', 'connectionQuizExample'
 ].map(id => [id, new Element()]));
 const controls = ids.connectionControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset']
@@ -73,7 +74,14 @@ const lesson = createConnectionLesson({
 const control = action => controls.listeners.click({ target: { closest: () => actions[action] } });
 const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listeners.change(); };
 const help = action => ids.connectionContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
-const practice = index => ids.connectionPractices.children[index].click();
+const practice = index => {
+  const [group, choice] = [[0, 0], [0, 1], [1, 2], [2, 3], [3, 4], [4, 5]][index];
+  ids.connectionPractices.children[group].click();
+  if (Number(ids.connectionPracticeExample.value) !== choice) {
+    ids.connectionPracticeExample.value = String(choice);
+    ids.connectionPracticeExample.listeners.change();
+  }
+};
 const demo = index => ids.connectionDemos.children[index].click();
 const point = (size, row, col) => [Math.floor(size / 2) + row, Math.floor(size / 2) + col];
 const pointKey = (size, row, col) => point(size, row, col).join(',');
@@ -99,6 +107,16 @@ lesson.enter();
 assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
+assert.deepEqual(ids.connectionPractices.children.map(button => button.textContent), ids.connectionDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.connectionQuizzes.children.map(button => button.textContent), ids.connectionDemos.children.map(button => button.textContent));
+practice(1);
+assert.equal(ids.connectionPracticePicker.hidden, false);
+assert.deepEqual(ids.connectionPracticeExample.children.map(option => option.value), ['0', '1']);
+assert.equal(ids.connectionPractices.children[0].attributes['aria-pressed'], 'true');
+assert.equal(board.focus.has(pointKey(9, -1, 0)), true);
+ids.connectionQuizzes.children[0].click();
+assert.equal(ids.connectionPracticePicker.hidden, true);
+assert.equal(ids.connectionQuizPicker.hidden, true);
 demo(0);
 assert.match(spoken.at(-1).text, /绿圈黑棋.*两串/);
 speed.value = '10';
@@ -166,9 +184,32 @@ for (const size of [9, 13, 19]) {
   assert.equal(feedback.state, 'error');
   assert.match(feedback.text, /不能落子/);
 
-  for (let quiz = 0; quiz < 4; quiz += 1) {
+  practice(5);
+  assert.equal(board.turn, WHITE);
+  assert.equal(ids.connectionPracticePicker.hidden, true);
+  assert.match(ids.connectionPrompt.textContent, /白方/);
+  const original = board.board.map(row => [...row]);
+  lesson.handlePoint(...point(size, 3, 3));
+  assert.equal(feedback.state, 'error');
+  assert.deepEqual(board.board, original);
+  lesson.handlePoint(...point(size, 0, -1));
+  assert.equal(feedback.state, 'error');
+  assert.match(feedback.text, /不能落子/);
+  lesson.handlePoint(...point(size, 0, 0));
+  assert.equal(feedback.state, 'success');
+  assert.equal(board.board[point(size, 0, 0)[0]][point(size, 0, 0)[1]], WHITE);
+  assert.match(feedback.text, /后续局面/);
+  assert.match(ids.connectionPrompt.textContent, /练习完成/);
+  control('reset');
+  help('answer');
+  assert.deepEqual([...board.focus], [pointKey(size, 0, 0)]);
+  assert.match(feedback.text, /白方/);
+  assert.equal(board.board[point(size, 0, 0)[0]][point(size, 0, 0)[1]], null);
+
+  for (let quiz = 0; quiz < 5; quiz += 1) {
     ids.connectionQuizzes.children[quiz].click();
-    const correct = [0, 1, 0, 1][quiz];
+    if (quiz === 4) assert.equal(board.board[point(size, 0, 0)[0]][point(size, 0, 0)[1]], WHITE);
+    const correct = [0, 1, 0, 1, 0][quiz];
     ids.connectionQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');
     ids.connectionQuestion.children[1 + correct].click();

@@ -1,4 +1,4 @@
-import { loadCourseDirectory } from './bank-directory.mjs';
+import { loadCourseDirectory } from './bank-directory.mjs?v=remove-life-unit-1';
 import { boardPoint } from '../academy/board-schema.mjs';
 import { coordinateName } from '../board-grid.mjs';
 import { libertyExplanation } from '../academy/liberties-directory.mjs?v=tiger-04-1';
@@ -6,7 +6,7 @@ import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=record-preview-3';
 import { editorDirectoryEntries } from '../academy/editor-bank.mjs?v=score-directory-1';
-import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs';
+import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs?v=move-ko-1';
 
 const embedded = ['study', 'editor'].includes(new URLSearchParams(window.location.search).get('embed')) && window.parent !== window;
 

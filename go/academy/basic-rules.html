@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=score-exercise-groups-1" />
 </head>
 <body>
   <header class="topbar">
@@ -35,10 +35,9 @@
           <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与棋串</button>
           <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>提子</button>
           <button type="button" class="lesson-nav-item" data-lesson="suicide"><span>04</span>禁入点</button>
-          <button type="button" class="lesson-nav-item" data-lesson="ko"><span>05</span>打劫</button>
-          <button type="button" class="lesson-nav-item" data-lesson="pass"><span>06</span>停着与终局</button>
-          <button type="button" class="lesson-nav-item" data-lesson="score"><span>07</span>数子与胜负</button>
-          <button type="button" class="lesson-nav-item" data-lesson="practice"><span>08</span>综合练习</button>
+          <button type="button" class="lesson-nav-item" data-lesson="pass"><span>05</span>停着与终局</button>
+          <button type="button" class="lesson-nav-item" data-lesson="score"><span>06</span>数子与胜负</button>
+          <button type="button" class="lesson-nav-item" data-lesson="practice"><span>07</span>综合练习</button>
         </nav>
         <section class="liberty-section lesson-record-panel" id="libertyMaterials" hidden aria-label="棋谱与解说">
           <h3>棋谱与解说</h3>
@@ -70,7 +69,7 @@
             <div><strong id="lessonTurnText">黑方行棋</strong><span id="lessonBoardHint">9 路练习棋盘</span></div>
           </div>
           <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
-          <span class="lesson-counter" id="lessonCounter">01 / 08</span>
+          <span class="lesson-counter" id="lessonCounter">01 / 07</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="lessonBoard" role="group" aria-label="基础规则练习棋盘"></div>
@@ -135,21 +134,6 @@
           <button type="button" data-action="voice" aria-pressed="true">语音开</button>
           <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
           <label>速度 <input type="range" id="suicideSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="suicideSpeed">1.00x</output></label>
-          <fieldset class="liberty-sizes"><legend>棋盘</legend>
-            <button type="button" data-board-size="9" aria-pressed="true">9路</button>
-            <button type="button" data-board-size="13" aria-pressed="false">13路</button>
-            <button type="button" data-board-size="19" aria-pressed="false">19路</button>
-          </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
-        </div>
-        <div id="koControls" class="liberty-controls" role="group" aria-label="打劫课程控制" hidden>
-          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
-          <button type="button" data-action="play">▶ 播放</button>
-          <button type="button" data-action="previous">← 上一步</button>
-          <button type="button" data-action="next">下一步 →</button>
-          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
-          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
-          <label>速度 <input type="range" id="koSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="koSpeed">1.00x</output></label>
           <fieldset class="liberty-sizes"><legend>棋盘</legend>
             <button type="button" data-board-size="9" aria-pressed="true">9路</button>
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
@@ -242,7 +226,7 @@
           </div>
         </section>
         <div class="course-progress">
-          <div class="progress-label"><span>课程进度</span><strong id="progressText">第 1 节 / 共 8 节</strong></div>
+          <div class="progress-label"><span>课程进度</span><strong id="progressText">第 1 节 / 共 7 节</strong></div>
           <div class="progress-track"><span id="progressFill"></span></div>
         </div>
         </div>
@@ -259,10 +243,18 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="boardPracticePrompt">选择一道练习，按提示在棋盘上落子。</p>
             <div class="liberty-buttons" id="boardPractices"></div>
+            <label class="liberty-example-picker" id="boardPracticePicker" hidden>
+              <span>选择题目</span>
+              <select id="boardPracticeExample" aria-label="选择操作练习题目"></select>
+            </label>
           </section>
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="boardQuizzes"></div>
+            <label class="liberty-example-picker" id="boardQuizPicker" hidden>
+              <span>选择题目</span>
+              <select id="boardQuizExample" aria-label="选择问答练习题目"></select>
+            </label>
             <div id="boardQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -294,6 +286,10 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="libertyQuizzes"></div>
+            <label class="liberty-example-picker" id="libertyQuizPicker" hidden>
+              <span>选择题目</span>
+              <select id="libertyQuizExample" aria-label="选择问答练习题目"></select>
+            </label>
             <div id="libertyQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
           <details class="liberty-sources">
@@ -331,6 +327,10 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="captureQuizzes"></div>
+            <label class="liberty-example-picker" id="captureQuizPicker" hidden>
+              <span>选择题目</span>
+              <select id="captureQuizExample" aria-label="选择问答练习题目"></select>
+            </label>
             <div id="captureQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -366,35 +366,12 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="suicideQuizzes"></div>
+            <label class="liberty-example-picker" id="suicideQuizPicker" hidden>
+              <span>选择题目</span>
+              <select id="suicideQuizExample" aria-label="选择问答练习题目"></select>
+            </label>
             <div id="suicideQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
-        </div>
-        <div id="koContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
-          <h2>打劫</h2>
-          <p class="lesson-intro">观察单劫中提子、禁止立即回提和隔手后回提。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示禁止立即回提或选错。</p>
-          <section class="liberty-section">
-            <h3>动态观察</h3>
-            <div class="liberty-buttons" id="koDemos"></div>
-          </section>
-          <section class="liberty-section">
-            <h3>操作练习</h3>
-            <p class="board-lesson-prompt" id="koPracticePrompt">选择一道练习，观察提劫和回提。</p>
-            <div class="liberty-buttons" id="koPractices"></div>
-            <div class="liberty-buttons liberty-help">
-              <button type="button" data-action="hint">提示</button>
-              <button type="button" data-action="answer">参考答案</button>
-            </div>
-          </section>
-          <section class="liberty-section">
-            <h3>问答练习</h3>
-            <div class="liberty-buttons" id="koQuizzes"></div>
-            <div id="koQuestion" class="liberty-question" aria-live="polite"></div>
-          </section>
-          <details class="liberty-sources">
-            <summary>延伸学习资料</summary>
-            <a href="https://senseis.xmp.net/?KoThreat" target="_blank" rel="noopener noreferrer">Sensei's Library：劫材与应劫（英文）</a>
-          </details>
         </div>
         <div id="passContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
@@ -423,10 +400,7 @@
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>数子与胜负</h2>
           <p class="lesson-intro">先确认并移除死棋，再数各方棋子和单方包围的空点。中立点不计双方；白方按所选贴目加分，提子数不另加。</p>
-          <p class="board-lesson-note">这里直接比较双方的面积分。传统数子法常通过数一方的子数判断胜负；所得胜负子数与双方面积分之差不是同一个数字。不同规则的贴目也可能不同。</p>
-          <p class="board-lesson-note">9路、13路、19路分别有 81、169、361 个交叉点。可以先学9路，再切换到13路、19路；选择“9、13、19路比较”可依次观察三个棋盘。前四个动态观察的棋形只是数子示意，并非真实终局。实际对局应先确认死活，有争议时可恢复对弈。</p>
-          <p class="board-lesson-note">人工手动数子使用九路棋局 02：只填方便整理的少数黑空，整块中的棋子和空点一起数。摆子、交换和拿开棋子仅为计数，不是对局落子或提子；只有没有中立点时，才可用总点数减黑方面积求白方面积。</p>
-          <p class="board-lesson-note">棋盘上的深色方块表示黑方空点，浅色圆点表示白方空点，绿色菱形表示中立点；黑棋用绿圈、白棋用红圈标出，叉号标记待移除的死棋。</p>
+          <p class="board-lesson-note">人工手动数子练习使用九路棋局，假设棋子均存活；点击黑棋和黑空逐点计数，再数白方和中立点。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="scoreDemos"></div>
@@ -435,6 +409,14 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="scorePracticePrompt">选择一道练习，辨认区域或标记死棋。</p>
             <div class="liberty-buttons" id="scorePractices"></div>
+            <label class="liberty-example-picker" id="scoreExamplePicker" hidden>
+              <span>选择题目</span>
+              <select id="scorePracticeExample" aria-label="选择练习例子"></select>
+            </label>
+            <div class="liberty-buttons" id="scorePracticeNavigation" hidden>
+              <button type="button" id="scorePreviousExercise">← 上一题</button>
+              <button type="button" id="scoreNextExercise">下一题 →</button>
+            </div>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -443,13 +425,18 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="scoreQuizzes"></div>
+            <label class="liberty-example-picker" id="scoreQuizPicker" hidden>
+              <span>选择题目</span>
+              <select id="scoreQuizExample" aria-label="选择问答练习题目"></select>
+            </label>
             <div id="scoreQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
         <div id="practiceContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>综合练习</h2>
-          <p class="lesson-intro">把观察气、提子、禁入、打劫、停着与数子连起来。先观察和预测，再动手验证。</p>
+          <p class="lesson-intro">把观察气、提子、禁入、停着与数子连起来。先观察和预测，再动手验证。</p>
+          <p class="board-lesson-note">对弈时，单劫不能立即回提；稍后可在棋形基础中学习打劫。</p>
           <p class="board-lesson-note">数子棋形仅供计算练习，并非真实终局。实际对局应先确认死活，有争议时可恢复对弈。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
@@ -478,7 +465,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=sidebar-record-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=score-manual-practice-1"></script>
   <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

@@ -177,6 +177,7 @@ const practiceExamples = [
   { anchor: 'top', move: [0, 0], tiger: true },
   { anchor: 'corner', move: [0, 0], tiger: true },
   { anchor: 'corner', moves: [[1, 1], [0, 0], [0, 2]], tiger: true },
+  { ...examples[5], quizPractice: 4 },
   { label: '禁入点-04', composite: true },
   { label: '可吃即可落-02（仅 9 路）', capturePractice: true }
 ];
@@ -185,6 +186,7 @@ const capturePracticeIndex = practiceExamples.length - 1;
 const practiceGroups = suicidePracticeGroups.map(group => ({ ...group, examples: [...group.examples] }));
 practiceGroups[1].examples.push(compositeIndex);
 practiceGroups[2].examples.push(capturePracticeIndex);
+practiceGroups[3].examples.push(compositeIndex - 1);
 const tigerReason = '这里是黑棋的虎口。白棋落入后只剩一口气，可以被打吃；这个点不是禁入点。';
 const capturePracticeReason = '这五颗白棋连成一串，只剩 E5 一口气。黑棋落在 E5 后先提走它们，腾出的空点成为黑棋的气，所以可以落子。下方两颗白棋还有气，不会被提走。';
 
@@ -220,6 +222,13 @@ const quizzes = [
     correct: 1
   }
 ];
+const quizGroups = [[-1], [0, 2], [1], [3, 4]];
+const tigerQuiz = {
+  label: '认识虎口',
+  question: '这个黑棋虎口，白棋落进去后会怎样？',
+  answers: ['可以落子，但只剩一口气', '不能落子，这里是禁入点'],
+  correct: 0
+};
 
 const key = (row, col) => `${row},${col}`;
 
@@ -231,6 +240,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const demoSelect = document.getElementById('suicideDemoExample');
   const examplePicker = document.getElementById('suicideExamplePicker');
   const exampleSelect = document.getElementById('suicidePracticeExample');
+  const quizPicker = document.getElementById('suicideQuizPicker');
+  const quizSelect = document.getElementById('suicideQuizExample');
   const practiceNavigation = document.getElementById('suicidePracticeNavigation');
   const previousExercise = document.getElementById('suicidePreviousExercise');
   const nextExercise = document.getElementById('suicideNextExercise');
@@ -247,6 +258,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   let demoChoice = 0;
   let practiceGroup = 0;
   let practiceChoice = 0;
+  let quizGroup = 0;
+  let quizChoice = 0;
   let step = 0;
   let complete = false;
   let compositeStage = 0;
@@ -268,7 +281,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     const col = example.anchor === 'corner' ? 0 : middle;
     const source = mode === 'demo'
       ? bank.demos[index].steps[step]
-      : mode === 'quiz' ? bank.quizzes[index].steps[step] : bank.practices[index].steps[step];
+      : mode === 'quiz' ? bank.quizzes[index].steps[step]
+        : example.quizPractice !== undefined ? bank.quizzes[example.quizPractice].steps[step] : bank.practices[index].steps[step];
     const { board } = libertyPosition(source, size);
     const moves = (example.moves || [example.move]).map(([dr, dc]) => [row + dr, col + dc]);
     return { board, move: moves[0], moves };
@@ -283,7 +297,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     const color = example.turn || BLACK;
     const source = result
       ? mode === 'demo' ? bank.demos[index].steps[step - 1]
-        : mode === 'quiz' ? bank.quizzes[index].steps[0] : bank.practices[index].steps[0]
+        : mode === 'quiz' ? bank.quizzes[index].steps[0]
+          : example.quizPractice !== undefined ? bank.quizzes[example.quizPractice].steps[0] : bank.practices[index].steps[0]
       : null;
     const sourceBoard = source ? libertyPosition(source, size).board : layout.board;
     const game = createGame(size, { board: sourceBoard, turn: color });
@@ -367,7 +382,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   function updateButtons() {
     for (const button of content.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode
-        && Number(button.dataset.index) === (mode === 'practice' ? practiceGroup : index)));
+        && Number(button.dataset.index) === (mode === 'practice' ? practiceGroup : mode === 'quiz' ? quizGroup : index)));
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
@@ -539,7 +554,8 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
     prompt.textContent = example.tiger ? example.moves?.length > 1
       ? `请找出黑棋围出的全部 ${example.moves.length} 个虎口空点。` : '请找出黑棋围出的虎口空点。' : example.legal
-      ? index === 3 ? '轮到黑方，请找出可以提子的落点。' : '轮到黑方，请找出圈住的空点中，连入己方棋串后仍有气的落点。'
+      ? index === 3 ? '轮到黑方，请找出可以提子的落点。'
+        : `轮到${example.turn === WHITE ? '白' : '黑'}方，请找出连入己方棋串后仍有气的落点。`
       : '轮到黑方，请找出黑棋不能落子的空交叉点。';
     publish(example);
     say(prompt.textContent);
@@ -596,13 +612,26 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function showQuiz() {
-    const quiz = quizzes[index];
-    const questionData = bank.quizzes[index];
-    const example = examples[quiz.example];
-    const layout = publish(example, false, null, true);
+    const tiger = index === -1;
+    const quiz = tiger ? tigerQuiz : quizzes[index];
+    const questionData = tiger ? tigerQuiz : bank.quizzes[index];
+    const example = tiger ? null : examples[quiz.example];
+    const tigerBoard = tiger ? libertyPosition(bank.practices[5].steps[0], size).board : null;
+    const move = tiger ? [Math.floor(size / 2), Math.floor(size / 2)] : publish(example, false, null, true).move;
+    function showTiger(result) {
+      const game = createGame(size, { board: tigerBoard, turn: WHITE });
+      if (result && !playStone(game, ...move)) throw new Error('虎口问答的落子无效。');
+      const liberties = result ? getGroupInfo(game.board, ...move).liberties : [];
+      setBoard({ size, board: game.board, turn: game.turn, game,
+        selected: result ? new Set([key(...move)]) : new Set(),
+        liberties: new Set(liberties.map(point => key(point.row, point.col))), incorrect: null,
+        highlights: { horizontal: null, vertical: null, border: false,
+          intersections: new Set([key(...move)]), coordinates: new Set() } });
+    }
+    if (tiger) showTiger(false);
     questionElement.replaceChildren();
     const question = document.createElement('p');
-    question.textContent = `${questionData.question}（${coordinate(layout.move)}）`;
+    question.textContent = `${questionData.question}（${coordinate(move)}）`;
     questionElement.append(question);
     questionData.answers.forEach((answer, answerIndex) => {
       const button = document.createElement('button');
@@ -613,8 +642,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
         for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
         button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
         step = 1;
-        publish(example, true);
-        say(`${correct ? '答对了！' : '再想一想。'}${coordinate(layout.move)}：${example.reason}`, correct ? 'success' : 'error');
+        if (tiger) showTiger(true);
+        else publish(example, true);
+        say(`${correct ? '答对了！' : '再想一想。'}${coordinate(move)}：${tiger ? tigerReason : example.reason}`, correct ? 'success' : 'error');
         if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
       });
       questionElement.append(button);
@@ -655,16 +685,17 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       });
       demoSelect.value = String(demoChoice);
     }
-    examplePicker.hidden = mode !== 'practice';
-    practiceNavigation.hidden = mode !== 'practice';
+    const choices = mode === 'practice' ? practiceGroups[practiceGroup].examples : [];
+    examplePicker.hidden = choices.length < 2;
+    practiceNavigation.hidden = choices.length < 2;
     exampleSelect.replaceChildren();
     if (mode === 'practice') {
-      const choices = practiceGroups[practiceGroup].examples;
       choices.forEach((practiceIndex, choiceIndex) => {
         const option = document.createElement('option');
         option.value = String(choiceIndex);
         option.dataset.positionNumber = String(choiceIndex + 1);
-        const label = practiceIndex >= compositeIndex ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label;
+        const label = practiceExamples[practiceIndex].quizPractice !== undefined || practiceIndex >= compositeIndex
+          ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label;
         option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`;
         exampleSelect.append(option);
       });
@@ -672,6 +703,20 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       previousExercise.disabled = practiceChoice === 0;
       nextExercise.disabled = practiceChoice === choices.length - 1;
     }
+    const quizChoices = mode === 'quiz' ? quizGroups[quizGroup] : [];
+    quizPicker.hidden = quizChoices.length < 2;
+    quizSelect.replaceChildren();
+    quizChoices.forEach((quizIndex, choiceIndex) => {
+      const option = document.createElement('option');
+      option.value = String(choiceIndex);
+      if (quizIndex >= 0) {
+        option.dataset.bankIndex = String(quizIndex);
+        option.dataset.positionNumber = '1';
+      }
+      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${quizIndex < 0 ? tigerQuiz.label : bank.quizzes[quizIndex].label}`;
+      quizSelect.append(option);
+    });
+    if (quizChoices.length) quizSelect.value = String(quizChoice);
     if (mode === 'demo' && index === 1 && demoChoice === 1 && !connectedPosition) {
       setBoard({ size, board: createEmptyBoard(size), turn: WHITE, selected: new Set(), liberties: new Set(), incorrect: null });
       setFeedback(connectedPositionError, 'error');
@@ -709,22 +754,27 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     select('practice', practiceGroups[group].examples[choice]);
   }
 
+  function selectQuiz(group, choice = 0) {
+    quizGroup = group;
+    quizChoice = choice;
+    select('quiz', quizGroups[group][choice]);
+  }
+
   for (const [id, items, itemMode] of [
     ['suicideDemos', bank?.demos || demos, 'demo'],
-    ['suicidePractices', practiceGroups, 'practice'],
-    ['suicideQuizzes', bank?.quizzes || quizzes, 'quiz']
+    ['suicidePractices', bank?.demos || demos, 'practice'],
+    ['suicideQuizzes', bank?.demos || demos, 'quiz']
   ]) {
     items.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
-      const label = (itemMode === 'demo' || itemMode === 'practice') && itemIndex === 2 ? '可吃即可落' : item.label;
-      button.textContent = itemMode === 'demo' || itemMode === 'practice'
-        ? `${String(itemIndex + 1).padStart(2, '0')}. ${label}`
-        : item.label || item.hint;
+      const label = itemIndex === 2 ? '可吃即可落' : item.label;
+      button.textContent = `${String(itemIndex + 1).padStart(2, '0')}. ${label}`;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
       button.addEventListener('click', () => {
         if (itemMode === 'practice') selectPractice(itemIndex);
+        else if (itemMode === 'quiz') selectQuiz(itemIndex);
         else {
           if (itemMode === 'demo') demoChoice = 0;
           select(itemMode, itemIndex);
@@ -769,6 +819,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   exampleSelect.addEventListener('change', () => {
     if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
+  });
+  quizSelect.addEventListener('change', () => {
+    if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
   });
   demoSelect.addEventListener('change', () => {
     if (mode !== 'demo' || (index !== 1 && index !== 2)) return;
@@ -829,7 +882,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       return;
     }
     if (action === 'hint') {
-      say(bank.practices[index].hint);
+      say(example.quizPractice !== undefined ? '注意现在轮到哪一方，观察落子后整串棋的气。' : bank.practices[index].hint);
     } else if (action === 'answer') {
       step = 1;
       const answerLayout = publish(example, true);
@@ -847,7 +900,9 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
       ...(compositePosition ? [{ type: 'practices', group: 'practices:1', number: 4,
         label: '禁入点-04', position: compositePosition }] : []),
       ...(capturePracticePosition ? [{ type: 'practices', group: 'practices:2', number: 2,
-        label: '可吃即可落-02', position: capturePracticePosition }] : [])
+        label: '可吃即可落-02', position: capturePracticePosition }] : []),
+      ...(bank?.quizzes[4] ? [{ type: 'practices', group: 'practices:3', number: 2,
+        label: '换一方来看', position: { ...bank.quizzes[4].steps[0], turn: WHITE } }] : [])
     ],
     enter() {
       size = 9;
