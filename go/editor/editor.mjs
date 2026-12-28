@@ -6,8 +6,8 @@ import { libertyExerciseName } from '../academy/liberties-directory.mjs?v=tiger-
 import { copyEditorPosition, editorDirectoryEntries, validateEditorBank } from '../academy/editor-bank.mjs?v=deleted-entries-1';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs?v=deleted-entries-1';
 import { coordinateName } from '../board-grid.mjs';
-import { boardPoint } from '../academy/board-schema.mjs';
-import { editorCourses as courses, editorCourseGroup as courseGroupFor } from '../academy/editor-courses.mjs?v=deleted-entries-1';
+import { boardPoint } from '../academy/board-schema.mjs?v=corner-star-moves-1';
+import { editorCourses as courses, editorCourseGroup as courseGroupFor } from '../academy/editor-courses.mjs?v=corner-star-moves-1';
 import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=deleted-entries-1';
 const numberedCourse = id => id === 'liberties' || id === 'capture';
 const ids = ['courseGroup', 'courseLesson', 'kind', 'entry', 'addEntry', 'deleteEntry', 'label', 'partField', 'part', 'addPart',

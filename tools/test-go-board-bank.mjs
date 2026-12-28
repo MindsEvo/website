@@ -22,17 +22,17 @@ for (const size of [9, 13, 19]) {
     assert.equal(step[row][col], color);
   }
   const rules = bank.demos[3].steps;
+  const low = size === 9 ? 2 : 3;
+  const high = size - 1 - low;
   for (const [index, points] of [
     [0, []],
-    [1, [['center', 'B']]],
-    [2, [['center', 'B'], ['centerUp', 'W']]],
-    [3, [['center', 'B'], ['centerUp', 'W'], ['centerRight', 'B']]]
+    [1, [[high, high, 'B']]],
+    [2, [[high, high, 'B'], [low, low, 'W']]],
+    [3, [[high, high, 'B'], [low, low, 'W'], [low, high, 'B']]]
   ]) {
     const position = libertyPosition(rules[index], size).board;
     assert.equal(position.flat().filter(Boolean).length, points.length);
-    for (const [name, color] of points) {
-      const [row, col] = boardPoint(name, size);
-      assert.ok(row > 0 && col > 0 && row < size - 1 && col < size - 1);
+    for (const [row, col, color] of points) {
       assert.equal(position[row][col], color);
     }
   }

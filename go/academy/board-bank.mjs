@@ -193,35 +193,35 @@ export default {
           "positionRef": "p-74c77c1b-6491-43b0-8a71-cbc4b07a0552"
         },
         {
-          "selected": "center",
+          "selected": "bottomRightStar",
           "turn": "W",
-          "text": "黑方先在 {center} 落下一子，接下来轮到白方。",
+          "text": "黑方先在右下角的星落下一子，接下来轮到白方。",
           "sgfFiles": {
-            "9": "go-position-92973aad15d254aa66079224c4b53f84af585436a7e6eb9c3ab190aa3aa1b940.sgf",
-            "13": "go-position-397072e307dd83771182256beff0c30703be2d90190d7e20754141ea1ba027eb.sgf",
-            "19": "go-position-36881b23643bb9f90d7098752cd953f34a248e6a7ed688a69be8797a78f60580.sgf"
+            "9": "go-position-42778ae05159fd9217cd84ca9029f1351917706bdcf2fcce20de40283b7d18d0.sgf",
+            "13": "go-position-84b55f2afc0860aae1935beacc7acf178c8e0f6809e13e40f28e74e3ca0fb11b.sgf",
+            "19": "go-position-30882229f8a65fdceef9ee59582891983a20565af96dd4b8c442600cc58c8e44.sgf"
           },
           "positionRef": "p-ae76f2c3-2312-47c5-8f7b-9a17f0d494e2"
         },
         {
-          "selected": "centerUp",
+          "selected": "topLeftStar",
           "turn": "B",
-          "text": "白方在 {centerUp} 落下一子，黑棋仍留在 {center}。接下来轮到黑方。",
+          "text": "白方在左上角的星落下一子，黑棋仍留在右下角的星。接下来轮到黑方。",
           "sgfFiles": {
-            "9": "go-position-cac3da4ae83e7553681c8ab4350aea05cf9229ddd826f129b36b19a6e3ea59db.sgf",
-            "13": "go-position-26e28b937940d02f9fc20b9a0f6eef5ff39dc7a21b24c956d089f17b5618d714.sgf",
-            "19": "go-position-1c27b85cb69408c1782b096ad34ae2dccd00a42c8a96d6691ecb44af237e0e61.sgf"
+            "9": "go-position-91c96d6ad1fef0ac4822eb03841467080b6dede53c29a89b3caca4fba7ec257c.sgf",
+            "13": "go-position-f2417a5f27a97d6aeb4a222cb479c0257b59e1345ba83375b77efd5e3516a7d6.sgf",
+            "19": "go-position-135ef952cb032f973c3af5816d672dd8d8e5fd7e871739ed818d7c33c3bf7ad4.sgf"
           },
           "positionRef": "p-c55543b5-c6fa-4ed6-a646-4223ac11f787"
         },
         {
-          "selected": "centerRight",
+          "selected": "topRightStar",
           "turn": "W",
-          "text": "黑方在 {centerRight} 落子。黑先白后，一人一手，落下的棋子不会移动。",
+          "text": "黑方在右上角的星落子。黑先白后，一人一手，落下的棋子不会移动。",
           "sgfFiles": {
-            "9": "go-position-3e850fa765e72a18337e7683b797b0d72594d7da49e8561294faa93ca23d556c.sgf",
-            "13": "go-position-ed54754c11daf6d01c7840f1e6037a1cbb4cb052b7b1a2d4b37a4f4e24f08b16.sgf",
-            "19": "go-position-5cffecd2a6977c5850cb778ff06cc850feab88e42aa4b26a198bd66e2968b240.sgf"
+            "9": "go-position-872a2e097c355395240d7c9535da97288e5c7ba9b7963380ed24efa943d16ad5.sgf",
+            "13": "go-position-b630197fda6d1d19b91a98b28ac5ffd03dd30343f493a3583a339f2429402e23.sgf",
+            "19": "go-position-ac44f0931482d4764018451b54c201098d30b114fe02d60e49115e0605220986.sgf"
           },
           "positionRef": "p-e4c8a221-e568-49e5-94ed-3dae1a9bcab2"
         }
@@ -249,6 +249,6 @@ export default {
       "positionRef": "p-07faafa7-1b34-406a-9070-2b0148e7867a"
     }
   ],
-  "revision": 11,
+  "revision": 12,
   "format": "sgf-positions-v2"
 };

@@ -1,7 +1,7 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import metadata from './board-bank.mjs';
-import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs';
+import metadata from './board-bank.mjs?v=corner-star-moves-1';
+import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs?v=corner-star-moves-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { quizNarration } from './quiz-narration.mjs';
@@ -29,17 +29,17 @@ const quizzes = [
     question: '空棋盘开始一盘棋时，通常由哪一方先落子？',
     answers: ['白方', '黑方'],
     correct: 1,
-    explanation: '围棋通常由黑方先行，之后双方轮流落子。示例黑棋落在 {center}。',
-    after: { stones: [['center', BLACK]], selected: 'center', turn: WHITE }
+    explanation: '围棋通常由黑方先行，之后双方轮流落子。示例黑棋落在右下角的星。',
+    after: { stones: [['bottomRightStar', BLACK]], selected: 'bottomRightStar', turn: WHITE }
   },
   {
     label: '棋子会移动吗',
-    question: '黑棋落在 {center} 后，白棋在 {top} 落子，黑棋需要移动吗？',
+    question: '黑棋落在右下角的星后，白棋在左上角的星落子，黑棋需要移动吗？',
     answers: ['需要，轮到白棋时要挪开黑棋', '不需要，黑棋留在原处'],
     correct: 1,
-    explanation: '落下的棋子不会移动：黑棋仍在 {center}，白棋落在 {top}。只有棋串被提走时，棋子才会从棋盘上移除。',
-    before: { stones: [['center', BLACK]], selected: 'center', turn: WHITE },
-    after: { stones: [['center', BLACK], ['top', WHITE]], selected: 'center', turn: BLACK }
+    explanation: '落下的棋子不会移动：黑棋仍在右下角的星，白棋落在左上角的星。只有棋串被提走时，棋子才会从棋盘上移除。',
+    before: { stones: [['bottomRightStar', BLACK]], selected: 'bottomRightStar', turn: WHITE },
+    after: { stones: [['bottomRightStar', BLACK], ['topLeftStar', WHITE]], selected: 'bottomRightStar', turn: BLACK }
   },
   {
     label: '比赛标准棋盘',
@@ -74,8 +74,12 @@ const exercisePractices = [
   { label: '根据坐标落子', prompt: '依次在左上角 {corner}、右下角 {bottomRight} 和中央 {center} 落子。',
     stones: [], moves: [{ point: 'corner' }, { point: 'bottomRight' }, { point: 'center' }] },
   { label: '切换棋盘', kind: 'sizes' },
-  { label: '黑白轮流落子', prompt: '黑棋先在 {center} 落子，白棋在 {centerUp} 落子，黑棋再在 {centerRight} 落子。',
-    stones: [], moves: [{ point: 'center' }, { point: 'centerUp' }, { point: 'centerRight' }] }
+  { label: '黑白轮流落子', prompt: '黑棋先在右下角的星落子，白棋在左上角的星落子，黑棋再在右上角的星落子。',
+    stones: [], moves: [
+      { point: 'bottomRightStar', description: '右下角的星' },
+      { point: 'topLeftStar', description: '左上角的星' },
+      { point: 'topRightStar', description: '右上角的星' }
+    ] }
 ];
 const practiceGroups = [
   [0],
@@ -154,7 +158,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function moveDescription(move) {
-    return coordinate(move.point);
+    return move.description || coordinate(move.point);
   }
 
   function selectedStones(board, selectedPoint) {

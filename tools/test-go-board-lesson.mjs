@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createBoardLesson } from '../go/academy/board-lesson.mjs';
-import metadata from '../go/academy/board-bank.mjs';
+import metadata from '../go/academy/board-bank.mjs?v=corner-star-moves-1';
 import { validateBoardBank } from '../go/academy/board-schema.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 
@@ -256,17 +256,25 @@ assert.equal(controls.classList.contains('is-highlighting-size'), false);
 advance(5000);
 assert.equal(board.size, 9);
 
-ids.boardDemos.children[3].click();
-assert.match(spoken.at(-1).text, /黑方先下/);
-control(actions.next);
-assert.equal(board.board[4][4], 'B');
-control(actions.next);
-assert.equal(board.board[3][4], 'W');
-assert.match(spoken.at(-1).text, /E6.*E5/);
-control(actions.next);
-assert.equal(board.board[4][5], 'B');
-assert.match(spoken.at(-1).text, /F5.*不会移动/);
-assert.equal(actions.next.disabled, true);
+for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
+  control(sizeButtons[sizeIndex]);
+  const high = size - 1 - low;
+  ids.boardDemos.children[3].click();
+  assert.match(spoken.at(-1).text, /黑方先下/);
+  control(actions.next);
+  assert.equal(board.board[high][high], 'B');
+  assert.deepEqual(board.selected, new Set([`${high},${high}`]));
+  assert.match(spoken.at(-1).text, /右下角的星/);
+  control(actions.next);
+  assert.equal(board.board[low][low], 'W');
+  assert.deepEqual(board.selected, new Set([`${low},${low}`]));
+  assert.match(spoken.at(-1).text, /左上角的星.*右下角的星/);
+  control(actions.next);
+  assert.equal(board.board[low][high], 'B');
+  assert.deepEqual(board.selected, new Set([`${low},${high}`]));
+  assert.match(spoken.at(-1).text, /右上角的星.*不会移动/);
+  assert.equal(actions.next.disabled, true);
+}
 
 choosePractice(1);
 assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
@@ -382,9 +390,25 @@ for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
   assert.match(feedback.text, /完成啦/);
 
   choosePractice(3);
-  for (const [row, col] of [[middle, middle], [middle - 1, middle], [middle, middle + 1]]) lesson.handlePoint(row, col);
+  const low = size === 9 ? 2 : 3;
+  const high = size - 1 - low;
+  assert.match(ids.boardPracticePrompt.textContent, /右下角的星.*左上角的星.*右上角的星/);
+  lesson.handlePoint(middle, middle);
+  assert.match(feedback.text, /右下角的星/);
+  for (const [row, col] of [[high, high], [low, low], [low, high]]) {
+    lesson.handlePoint(row, col);
+    assert.doesNotMatch(feedback.text, /[A-HJ-T]\d/);
+  }
   assert.deepEqual(board.game.moves.map(move => move.color), ['B', 'W', 'B']);
-  assert.match(feedback.text, /完成啦/);
+  assert.match(feedback.text, /完成啦.*右下角的星.*左上角的星.*右上角的星/);
+
+  chooseQuiz(3, 1);
+  assert.match(ids.boardQuestion.children[0].textContent, /右下角的星.*左上角的星/);
+  assert.equal(board.board[high][high], 'B');
+  ids.boardQuestion.children[2].click();
+  assert.equal(board.board[low][low], 'W');
+  assert.match(feedback.text, /右下角的星.*左上角的星/);
+  assert.doesNotMatch(feedback.text, /[A-HJ-T]\d/);
 }
 
 choosePractice(2);

@@ -13,7 +13,7 @@ import {
   undoMove
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import { createBoardLesson } from './board-lesson.mjs?v=board-intro-cleanup-1';
+import { createBoardLesson } from './board-lesson.mjs?v=corner-star-moves-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberty-exercise-groups-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
@@ -760,7 +760,18 @@ function addBoardCoordinate(text, left, top, className) {
 }
 
 function showFeedback(text, state = '') {
-  feedback.textContent = text;
+  const phrase = '字母跳过 I';
+  const phraseIndex = lesson.id === 'board' ? text.indexOf(phrase) : -1;
+  if (phraseIndex < 0) {
+    feedback.textContent = text;
+  } else {
+    const letterIndex = phraseIndex + phrase.length - 1;
+    const letter = document.createElement('strong');
+    letter.className = 'skipped-coordinate-letter';
+    letter.textContent = 'I';
+    feedback.replaceChildren(document.createTextNode(text.slice(0, letterIndex)), letter,
+      document.createTextNode(text.slice(letterIndex + 1)));
+  }
   feedback.className = `rule-note${state ? ` ${state}` : ''}`;
 }
 

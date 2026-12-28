@@ -3,7 +3,8 @@ import { starLines } from '../board-grid.mjs';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 
 const sizes = [9, 13, 19];
-const names = ['center', 'centerUp', 'centerRight', 'top', 'corner', 'right', 'bottom', 'bottomLeft', 'bottomRight'];
+const names = ['center', 'centerUp', 'centerRight', 'top', 'corner', 'right', 'bottom', 'bottomLeft', 'bottomRight',
+  'topLeftStar', 'topRightStar', 'bottomRightStar'];
 
 export const boardRegionLabels = Object.freeze({
   'corner-stars': '角部星位',
@@ -33,11 +34,13 @@ export function boardRegionSlots(region, size) {
 
 export function boardPoint(name, size) {
   const middle = Math.floor(size / 2);
+  const [low, , high] = starLines(size);
   const points = {
     center: [middle, middle], centerUp: [middle - 1, middle], centerRight: [middle, middle + 1],
     top: [0, middle], corner: [0, 0],
     right: [middle, size - 1], bottom: [size - 1, middle],
-    bottomLeft: [size - 1, 0], bottomRight: [size - 1, size - 1]
+    bottomLeft: [size - 1, 0], bottomRight: [size - 1, size - 1],
+    topLeftStar: [low, low], topRightStar: [low, high], bottomRightStar: [high, high]
   };
   if (Object.hasOwn(points, name)) return points[name];
   const match = /^([A-HJ-T])([1-9]\d?)$/.exec(name);
