@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=manual-count-interactive-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-layout-2" />
 </head>
 <body>
   <header class="topbar">
@@ -20,9 +20,7 @@
   <main class="rules-shell">
     <header class="rules-heading">
       <div>
-        <p class="eyebrow">学习中心 · 首期</p>
         <h1>基础规则</h1>
-        <p>从交叉点开始，观察棋子怎样连接、获得气、被提走，并最终判断棋局结果。</p>
       </div>
       <a class="back-link" href="./index.html">← 返回学习中心</a>
     </header>
@@ -63,14 +61,7 @@
 
       <section class="board-panel lesson-board-panel" aria-label="基础规则练习棋盘">
         <button type="button" class="mobile-course-back" id="mobileCourseBack">← 返回课程目录</button>
-        <div class="lesson-board-head">
-          <div class="turn-indicator" aria-live="polite">
-            <span class="turn-dot black-turn" id="lessonTurnDot" aria-hidden="true"></span>
-            <div><strong id="lessonTurnText">黑方行棋</strong><span id="lessonBoardHint">9 路练习棋盘</span></div>
-          </div>
-          <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
-          <span class="lesson-counter" id="lessonCounter">01 / 07</span>
-        </div>
+        <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="lessonBoard" role="group" aria-label="基础规则练习棋盘"></div>
           <div class="board-coordinates" id="lessonCoordinates" aria-hidden="true" hidden></div>
@@ -94,7 +85,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
         </div>
         <div id="libertyControls" class="liberty-controls" role="group" aria-label="教学播放与棋盘设置" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -109,7 +99,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
         </div>
         <div id="captureControls" class="liberty-controls" role="group" aria-label="打吃与提子课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -124,7 +113,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
         </div>
         <div id="suicideControls" class="liberty-controls" role="group" aria-label="禁入点课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -139,7 +127,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
         </div>
         <div id="passControls" class="liberty-controls" role="group" aria-label="停着与终局课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -154,7 +141,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <span class="liberty-size-note">切换棋盘会重置当前练习</span>
           <button type="button" data-action="pass">停着</button>
           <button type="button" data-action="resume">恢复对弈</button>
           <button type="button" data-action="confirm">确认结束（模拟）</button>
@@ -231,17 +217,14 @@
         </div>
         </div>
         <div id="boardLessonContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>棋盘与落子</h2>
-          <p class="lesson-intro">先认识棋盘的线和交叉点，再学习坐标、星位、边和角，并按提示练习落子。</p>
-          <p class="board-lesson-note"><strong>比赛与练习：</strong>正式比赛的标准棋盘是19路。本系统提供9路、13路和19路，建议从9路开始，逐步过渡到13路、19路。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="boardDemos"></div>
           </section>
           <section class="liberty-section">
             <h3>操作练习</h3>
-            <p class="board-lesson-prompt" id="boardPracticePrompt">选择一道练习，按提示在棋盘上落子。</p>
+            <p class="board-lesson-prompt" id="boardPracticePrompt"></p>
             <div class="liberty-buttons" id="boardPractices"></div>
             <label class="liberty-example-picker" id="boardPracticePicker" hidden>
               <span>选择题目</span>
@@ -299,7 +282,6 @@
           </details>
         </div>
         <div id="captureContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>打吃与提子</h2>
           <p class="lesson-intro">先观察气尽提子，再学习打吃和长一手。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
           <section class="liberty-section">
@@ -335,7 +317,6 @@
           </section>
         </div>
         <div id="suicideContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>禁入点</h2>
           <p class="lesson-intro">先认识盘中、边上和角上的虎口，再观察禁入点。判断落子时，要看整个棋串有没有气，以及能不能提走对方棋子。</p>
           <section class="liberty-section">
@@ -374,7 +355,6 @@
           </section>
         </div>
         <div id="passContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>停着与终局</h2>
           <p class="lesson-intro">停着是放弃本回合落子。双方连续停着后进入数子，确认死活和结果后才结束；若有争议，可以恢复对弈。本节只演示流程，不计算胜负。</p>
           <section class="liberty-section">
@@ -397,7 +377,6 @@
           </section>
         </div>
         <div id="scoreContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>数子与胜负</h2>
           <p class="lesson-intro">先确认并移除死棋，再数各方棋子和单方包围的空点。中立点不计双方；白方按所选贴目加分，提子数不另加。</p>
           <p class="board-lesson-note">人工手动数子练习使用九路棋局，假设棋子均存活；整理仅用于计数，不改变原对局。</p>
@@ -444,7 +423,6 @@
           </section>
         </div>
         <div id="practiceContent" hidden>
-          <div class="content-kicker">基础规则 · 互动课程</div>
           <h2>综合练习</h2>
           <p class="lesson-intro">把观察气、提子、禁入、停着与数子连起来。先观察和预测，再动手验证。</p>
           <p class="board-lesson-note">对弈时，单劫不能立即回提；稍后可在棋形基础中学习打劫。</p>
@@ -476,7 +454,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=capture-course-title-1"></script>
-  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=board-header-cleanup-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
 </body>
 </html>

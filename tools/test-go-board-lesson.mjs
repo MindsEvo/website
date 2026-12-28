@@ -120,6 +120,7 @@ function chooseQuiz(group, choice = 0) {
 }
 
 lesson.enter();
+assert.equal(ids.boardPracticePrompt.textContent, '');
 assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
@@ -481,6 +482,7 @@ assert.equal(board, practiceBoard);
 lesson.leave();
 
 lesson.enter();
+assert.equal(ids.boardPracticePrompt.textContent, '');
 control(actions.voice);
 ids.boardDemos.children[0].click();
 advance(6000);

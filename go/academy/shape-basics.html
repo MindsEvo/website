@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#18283a" />
   <title>棋形基础 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=lesson-sidebar-1" />
-  <link rel="stylesheet" href="./shape-basics.css?v=move-ko-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=lesson-layout-2" />
+  <link rel="stylesheet" href="./shape-basics.css?v=connection-only-1" />
 </head>
 <body>
   <header class="topbar">
@@ -111,19 +111,6 @@
           </select></label>
           <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
         </div>
-        <div id="patternControls" class="liberty-controls" role="group" aria-label="基本棋形课程控制" hidden>
-          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
-          <button type="button" data-action="play">▶ 播放</button>
-          <button type="button" data-action="previous">← 上一步</button>
-          <button type="button" data-action="next">下一步 →</button>
-          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
-          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
-          <label>速度 <input type="range" id="patternSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="patternSpeed">1.00x</output></label>
-          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
-            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
-          </select></label>
-          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
-        </div>
         <div id="lifeControls" class="liberty-controls" role="group" aria-label="双眼与经典眼形课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
           <button type="button" data-action="play">▶ 播放</button>
@@ -221,8 +208,7 @@
             <div id="stringsQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
-        <div id="connectionCourse" hidden>
-        <div id="connectionContent">
+        <div id="connectionContent" hidden>
           <div class="content-kicker">棋形基础 · 互动课程</div>
           <h2>连接点</h2>
           <p class="lesson-intro">先找到两块尚未直接连通的同色棋串，再寻找能让它们连成一串的合法落点。</p>
@@ -253,24 +239,6 @@
             </label>
             <div id="connectionQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
-        </div>
-        <div id="patternContent">
-          <h2>基本棋形与坚实度</h2>
-          <p class="lesson-intro">认识相连棋子的基本形状，比较并、直三、曲三和拐四的棋串与外围气。</p>
-          <p class="board-lesson-note">这里的直三、曲三和拐四指棋子的排列，不是眼内空点。相连不等于不会被提；坚实与否还要看周围局面。</p>
-          <section class="liberty-section">
-            <h3>动态观察</h3><div class="liberty-buttons" id="patternDemos"></div>
-          </section>
-          <section class="liberty-section">
-            <h3>操作练习</h3><p class="board-lesson-prompt" id="patternPrompt">选择一道练习。</p>
-            <div class="liberty-buttons" id="patternPractices"></div>
-            <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
-          </section>
-          <section class="liberty-section">
-            <h3>问答练习</h3><div class="liberty-buttons" id="patternQuizzes"></div>
-            <div id="patternQuestion" class="liberty-question" aria-live="polite"></div>
-          </section>
-        </div>
         </div>
         <div id="cutContent" hidden>
           <div class="content-kicker">棋形基础 · 互动课程</div>
@@ -416,7 +384,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shape-basics.mjs?v=move-ko-1"></script>
-  <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
+  <script type="module" src="./shape-basics.mjs?v=connection-only-1"></script>
+  <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
 </body>
 </html>

@@ -553,7 +553,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
-      promptElement.textContent = '选择一道练习，按提示在棋盘上落子。';
+      promptElement.textContent = '';
       publishLayout();
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
       updateButtons();

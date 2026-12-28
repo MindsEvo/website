@@ -122,7 +122,6 @@ const stringsLesson = createStringsLesson({ setBoard: setInteractiveBoard, setFe
 const connectionLesson = createConnectionLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const cutLesson = createCutLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const eyeLesson = createEyeLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
-const patternLesson = createShapeStudyLesson({ kind: 'pattern', setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const lifeLesson = createShapeStudyLesson({
   kind: 'life', cornerPosition: lifeCornerPosition, cornerError: lifeCornerError,
   setBoard: setInteractiveBoard, setFeedback: showFeedback
@@ -201,55 +200,11 @@ document.getElementById('koContent').addEventListener('click', event => {
 document.getElementById('koContent').addEventListener('change', event => {
   if (event.target.closest('select')) switchKoPart('lesson');
 }, true);
-const connectionParts = {
-  connection: { lesson: connectionLesson, content: document.getElementById('connectionContent'), controls: document.getElementById('connectionControls') },
-  pattern: { lesson: patternLesson, content: document.getElementById('patternContent'), controls: document.getElementById('patternControls') }
-};
-let activeConnectionPart = 'connection';
-
-document.getElementById('connectionCourse').addEventListener('click', event => {
-  const button = event.target.closest('button[data-mode], button[data-action]');
-  if (!button) return;
-  const next = button.closest('#patternContent') ? 'pattern' : 'connection';
-  if (next === activeConnectionPart) return;
-
-  const previous = connectionParts[activeConnectionPart];
-  const current = connectionParts[next];
-  previous.lesson.leave();
-  for (const selected of previous.content.querySelectorAll('[data-mode][aria-pressed="true"]')) {
-    selected.setAttribute('aria-pressed', 'false');
-  }
-  for (const picker of previous.content.querySelectorAll('.liberty-example-picker')) picker.hidden = true;
-  previous.content.querySelector('.liberty-question').replaceChildren();
-  previous.content.querySelector('.board-lesson-prompt').textContent = next === 'pattern'
-    ? '选择一道练习，寻找合法的连接点。' : '选择一道练习。';
-
-  current.lesson.enter();
-  for (const setting of ['volume', 'speed']) {
-    const source = previous.controls.querySelector(`[data-setting="${setting}"]`);
-    const target = current.controls.querySelector(`[data-setting="${setting}"]`);
-    target.value = source.value;
-    if (setting === 'speed') target.dispatchEvent(new Event('input'));
-  }
-  const sourceVoice = previous.controls.querySelector('[data-action="voice"]');
-  const targetVoice = current.controls.querySelector('[data-action="voice"]');
-  if (sourceVoice.getAttribute('aria-pressed') !== targetVoice.getAttribute('aria-pressed')) targetVoice.click();
-  const sourceSize = previous.controls.querySelector('[data-setting="board-size"]');
-  const targetSize = current.controls.querySelector('[data-setting="board-size"]');
-  if (sourceSize.value !== targetSize.value) {
-    targetSize.value = sourceSize.value;
-    targetSize.dispatchEvent(new Event('change'));
-  }
-  activeConnectionPart = next;
-  previous.controls.hidden = true;
-  current.controls.hidden = false;
-}, true);
 window.addEventListener('pagehide', () => {
   stringsLesson.leave();
   connectionLesson.leave();
   cutLesson.leave();
   eyeLesson.leave();
-  patternLesson.leave();
   lifeLesson.leave();
   koLesson.leave();
   koReviewLesson.leave();
@@ -281,7 +236,6 @@ function selectLesson(id) {
   connectionLesson.leave();
   cutLesson.leave();
   eyeLesson.leave();
-  patternLesson.leave();
   lifeLesson.leave();
   koLesson.leave();
   koReviewLesson.leave();
@@ -300,7 +254,7 @@ function resetLesson() {
   const isInteractive = interactiveIds.includes(lesson.id);
   document.getElementById('shapeLegacyContent').hidden = isInteractive;
   document.getElementById('stringsContent').hidden = !isStrings;
-  document.getElementById('connectionCourse').hidden = !isConnect;
+  document.getElementById('connectionContent').hidden = !isConnect;
   document.getElementById('cutContent').hidden = !isCut;
   document.getElementById('eyeContent').hidden = !isEye;
   document.getElementById('lifeContent').hidden = !isLife;
@@ -308,10 +262,9 @@ function resetLesson() {
   document.getElementById('koReviewContent').hidden = !isKo;
   document.getElementById('shapeGameControls').hidden = isInteractive;
   document.getElementById('stringsControls').hidden = !isStrings;
-  document.getElementById('connectionControls').hidden = !isConnect || activeConnectionPart !== 'connection';
+  document.getElementById('connectionControls').hidden = !isConnect;
   document.getElementById('cutControls').hidden = !isCut;
   document.getElementById('eyeControls').hidden = !isEye;
-  document.getElementById('patternControls').hidden = !isConnect || activeConnectionPart !== 'pattern';
   document.getElementById('lifeControls').hidden = !isLife;
   activeKoPart = 'lesson';
   document.getElementById('koControls').hidden = !isKo;
@@ -322,7 +275,7 @@ function resetLesson() {
   renderContent();
   render();
   if (isStrings) stringsLesson.enter();
-  else if (isConnect) connectionParts[activeConnectionPart].lesson.enter();
+  else if (isConnect) connectionLesson.enter();
   else if (isCut) cutLesson.enter();
   else if (isEye) eyeLesson.enter();
   else if (isLife) lifeLesson.enter();
@@ -380,7 +333,7 @@ function handlePoint(row, col) {
     return;
   }
   if (lesson.id === 'connect') {
-    connectionParts[activeConnectionPart].lesson.handlePoint(row, col);
+    connectionLesson.handlePoint(row, col);
     return;
   }
   if (lesson.id === 'cut') {

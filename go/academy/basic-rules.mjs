@@ -13,7 +13,7 @@ import {
   undoMove
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import { createBoardLesson } from './board-lesson.mjs?v=board-exercise-groups-1';
+import { createBoardLesson } from './board-lesson.mjs?v=board-intro-cleanup-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberty-exercise-groups-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
@@ -27,10 +27,6 @@ import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
 const boardElement = document.getElementById('lessonBoard');
-const turnDot = document.getElementById('lessonTurnDot');
-const turnText = document.getElementById('lessonTurnText');
-const boardHint = document.getElementById('lessonBoardHint');
-const counter = document.getElementById('lessonCounter');
 const feedback = document.getElementById('lessonFeedback');
 const title = document.getElementById('lessonTitle');
 const intro = document.getElementById('lessonIntro');
@@ -213,12 +209,7 @@ const pendingPreviews = Object.fromEntries([
   })];
 }));
 const passLesson = createPassLesson({
-  setBoard(state) {
-    setRuleLessonBoard(state);
-    turnDot.hidden = Boolean(state.scoring || state.finished);
-    if (state.scoring) turnText.textContent = '数子阶段';
-    else if (state.finished) turnText.textContent = '模拟终局';
-  },
+  setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 const scoreLesson = createScoreLesson({
@@ -229,11 +220,7 @@ const scoreLesson = createScoreLesson({
     if (!item) throw new Error('题库中缺少人工手动数子练习棋局。');
     return libertyPosition(item.position, 9).board;
   },
-  setBoard(state) {
-    setRuleLessonBoard(state);
-    turnDot.hidden = true;
-    turnText.textContent = '数子示意';
-  },
+  setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 window.addEventListener('focus', () => { void scoreLesson.refreshManualCount(); });
@@ -249,20 +236,11 @@ pendingPreviews.score = createPendingPreview({
   containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
     [type, document.getElementById(`score${type[0].toUpperCase()}${type.slice(1)}`)])),
   lesson: scoreLesson, released: scoreLesson.publishedPositions,
-  setBoard(state) {
-    setRuleLessonBoard(state);
-    turnDot.hidden = true;
-    turnText.textContent = '棋谱预览';
-  },
+  setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 const practiceLesson = createPracticeLesson({
-  setBoard(state) {
-    setRuleLessonBoard(state);
-    turnDot.hidden = Boolean(state.scoring || state.finished);
-    if (state.scoring) turnText.textContent = '数子阶段（示意）';
-    else if (state.finished) turnText.textContent = '模拟终局';
-  },
+  setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 
@@ -392,7 +370,6 @@ function resetLesson() {
   libertyArrows = null;
   incorrectPoint = null;
   incorrectDescription = '选择错误';
-  turnDot.hidden = false;
   highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   deadStones = new Set();
   highlightedTerritory = new Map();
@@ -416,10 +393,8 @@ function renderContent() {
   focus.textContent = lesson.focus;
   task.textContent = lesson.task;
   explanation.innerHTML = `<strong>规则要点</strong><br>${lesson.explanation}`;
-  counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(LESSONS.length).padStart(2, '0')}`;
   progressText.textContent = `第 ${index + 1} 节 / 共 ${LESSONS.length} 节`;
   progressFill.style.width = `${((index + 1) / LESSONS.length) * 100}%`;
-  boardHint.textContent = lesson.id === 'board' || lesson.id === 'practice' ? '9 路自由练习' : '9 路示例局面';
   passButton.hidden = !['pass', 'score', 'practice'].includes(lesson.id);
   options.replaceChildren();
   for (const option of lesson.options || []) {
@@ -831,10 +806,6 @@ function render() {
   const index = LESSONS.indexOf(lesson);
   renderBoard();
   renderScore();
-  turnDot.className = `turn-dot ${game.turn === BLACK ? 'black-turn' : 'white-turn'}`;
-  turnText.textContent = lesson.id === 'liberties' ? '观察与练习' : game.scoring ? '终局数子' : game.finished ? '本节完成' : `${colorName(game.turn)}方行棋`;
-  boardHint.textContent = `${game.size} 路练习棋盘`;
-  counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(LESSONS.length).padStart(2, '0')}`;
   progressText.textContent = `第 ${index + 1} 节 / 共 ${LESSONS.length} 节`;
   progressFill.style.width = `${((index + 1) / LESSONS.length) * 100}%`;
   blackCaptures.textContent = game.captures[BLACK];

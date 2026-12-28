@@ -33,6 +33,8 @@ assert.match(basicPage, /data-lesson="pass"><span>05<\/span>/);
 assert.match(basicPage, /data-lesson="practice"><span>07<\/span>/);
 assert.match(shapePage, /data-shape-lesson="ko"><span>06<\/span>打劫/);
 assert.match(shapePage, /data-shape-lesson="observe"><span>07<\/span>/);
+assert.match(shapePage, /id="connectionContent" hidden/);
+assert.doesNotMatch(shapePage, /基本棋形与坚实度|id="pattern(?:Content|Controls)"/);
 for (const id of ['koContent', 'koControls', 'koReviewContent', 'koReviewControls']) {
   assert.match(shapePage, new RegExp(`id="${id}"`));
 }
