@@ -7,7 +7,6 @@ import lifeMetadata from '../go/academy/life-bank.mjs';
 import boardMetadata from '../go/academy/board-bank.mjs';
 import captureMetadata from '../go/academy/capture-bank.mjs';
 import suicideMetadata from '../go/academy/suicide-bank.mjs';
-import { copyEditorPosition } from '../go/academy/editor-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { createPendingPreview, loadEditorDirectoryBank, pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import { editorCourseGroup, editorCourses } from '../go/academy/editor-courses.mjs';
@@ -60,7 +59,6 @@ class Element {
     this.listeners = {};
     this.hidden = false;
     this.disabled = false;
-    this.selectedIndex = -1;
     this.textContent = '';
   }
   addEventListener(type, handler) { this.listeners[type] = handler; }
@@ -70,54 +68,13 @@ class Element {
       child.parentElement = this;
       this.children.push(child);
     }
-    if (this.tag === 'select' && this.selectedIndex < 0 && this.children.length) this.selectedIndex = 0;
   }
-  after(child) { child.parentElement = this.parentElement; this.parentElement.append(child); }
   replaceChildren(...children) {
     this.children = [];
-    this.selectedIndex = -1;
     this.append(...children);
   }
-  remove() {
-    const siblings = this.parentElement.children;
-    siblings.splice(siblings.indexOf(this), 1);
-  }
-  get options() { return this.children; }
-  get value() { return this.tag === 'select' ? this.children[this.selectedIndex]?.value ?? '' : this.optionValue ?? ''; }
-  set value(value) {
-    if (this.tag === 'select') this.selectedIndex = this.children.findIndex(child => child.value === value);
-    else this.optionValue = value;
-  }
-  contains(child) {
-    for (let node = child; node; node = node.parentElement) if (node === this) return true;
-    return false;
-  }
-  closest(selector) {
-    if (selector === '[hidden]') {
-      for (let node = this; node; node = node.parentElement) if (node.hidden) return node;
-    }
-    if (selector === 'button[data-mode][data-index]' && this.tag === 'button'
-      && this.dataset.mode !== undefined && this.dataset.index !== undefined) return this;
-    if (selector.startsWith('button[id$=') && this.tag === 'button'
-      && /(?:Previous|Next)Exercise$/.test(this.id || '')) return this;
-    return null;
-  }
-  querySelector(selector) {
-    if (selector === '[id$="PreviousExercise"]') return this.children.find(child => child.id?.endsWith('PreviousExercise'));
-    if (selector === '[id$="NextExercise"]') return this.children.find(child => child.id?.endsWith('NextExercise'));
-    const activeMode = selector.match(/^\[data-mode="(practice|quiz)"\]\[aria-pressed="true"\]$/)?.[1];
-    if (activeMode) {
-      return this.children.find(child => child.dataset.mode === activeMode && child['aria-pressed'] === 'true');
-    }
-    return null;
-  }
+  querySelector() { return null; }
   querySelectorAll() { return []; }
-  dispatchEvent(event) {
-    const wrapped = { target: this, stopped: false, stopPropagation() { this.stopped = true; } };
-    for (let node = this.parentElement; node; node = node.parentElement) node.listeners[event.type]?.(wrapped);
-    if (!wrapped.stopped) this.listeners[event.type]?.(wrapped);
-  }
-  click() { this.dispatchEvent({ type: 'click' }); }
 }
 
 globalThis.document = { createElement: tag => new Element(tag) };
@@ -128,7 +85,7 @@ const boardBank = await loadStoredLibertiesBank(boardMetadata, new URL('../go/ac
 const captureBank = await loadStoredLibertiesBank(captureMetadata, new URL('../go/academy/capture-bank.mjs', import.meta.url), value => value);
 const boardWorkspace = structuredClone(boardBank);
 boardWorkspace.practices[0].positions[9].push([0, 1, 'W']);
-let koWorkspace = structuredClone(koBank);
+const koWorkspace = structuredClone(koBank);
 koWorkspace.demos[2].steps[0].positions[9].push([0, 8, 'B']);
 const libertiesWorkspace = structuredClone(libertiesMetadata);
 libertiesWorkspace.practices[0].examples[1].turn = 'W';
@@ -176,415 +133,119 @@ async function waitFor(predicate) {
   throw new Error('Pending preview did not update.');
 }
 
-function setup(course, type, groupIndex, existingSelect = false, released = []) {
+function setup(course) {
   const content = new Element();
   const section = new Element();
   const container = new Element();
   const controls = new Element();
-  const sizeSelect = new Element('input');
-  sizeSelect.value = course === 'score' ? '13' : '9';
-  const komiSelect = new Element('input');
-  komiSelect.value = '4.5';
+  const size = new Element('input');
+  size.value = course === 'score' ? '13' : '9';
+  const komi = new Element('input');
+  komi.value = '4.5';
   controls.querySelector = selector => {
-    if (selector === 'select[aria-label="棋盘尺寸"]') return sizeSelect;
-    if (selector === 'select[data-setting="komi"]') return komiSelect;
+    if (selector === 'select[aria-label="棋盘尺寸"]') return size;
+    if (selector === 'select[data-setting="komi"]') return komi;
     return null;
   };
-  const button = new Element('button');
-  button.dataset = { mode: type === 'demos' ? 'demo' : 'practice', index: String(groupIndex) };
   content.append(section);
   section.append(container);
-  container.append(button);
-  let select;
-  if (existingSelect) {
-    select = new Element('select');
-    for (let i = 0; i < 3; i++) {
-      const option = new Element('option');
-      option.value = String(i);
-      option.dataset.positionNumber = String(i + 1);
-      select.append(option);
-    }
-    section.append(select);
-    for (const suffix of ['PreviousExercise', 'NextExercise']) {
-      const nav = new Element('button');
-      nav.id = `test${suffix}`;
-      section.append(nav);
-    }
-  }
-  let originalSelections = 0;
-  button.addEventListener('click', () => { originalSelections++; });
-  let board;
-  let feedback;
-  let record;
   const recordContainer = course === 'life' ? new Element() : null;
+  let entries, actions, board, feedback, record;
   const preview = createPendingPreview({
-    course, file: `${course}-bank.mjs`, content, controls, containers: { [type]: container },
-    selectors: existingSelect ? { [type]: select } : {},
-    lesson: { leave() {}, clearRecord() { record = null; }, loadRecord(value) { record = value; value.onStep(0); } },
-    recordContainer, released, setBoard: value => { board = value; },
-    setFeedback: value => { feedback = value; }
+    course, file: `${course}-bank.mjs`, content, controls,
+    containers: { demos: container, practices: container, quizzes: container },
+    lesson: {
+      leave() {},
+      clearRecord() { record = null; },
+      loadRecord(value) { record = value; value.onStep(0); }
+    },
+    recordContainer,
+    menuAdapter: {
+      setEntries(value) { entries = value; },
+      setPreview(value) { actions = value; },
+      setSize() {},
+      restoreSelection() {}
+    },
+    setBoard(value) { board = value; },
+    setFeedback(value) { feedback = value; }
   });
-  return { content, section, button, preview, sizeSelect, komiSelect, recordContainer,
-    get select() { return select || section.children.find(child => child.tag === 'label')?.children[1]; },
-    get board() { return board; }, get feedback() { return feedback; }, get record() { return record; },
-    get originalSelections() { return originalSelections; } };
+  return {
+    preview, size, komi, recordContainer,
+    get entries() { return entries; },
+    get board() { return board; },
+    get feedback() { return feedback; },
+    get record() { return record; },
+    show(type, group, number = 1) {
+      const item = entries[type].find(value => value.group === group && value.number === number);
+      assert.ok(item, `Missing ${type} ${group} #${number}`);
+      return actions.show(type, item);
+    },
+    restore() { actions.restore(); }
+  };
 }
 
 assert.deepEqual((await loadEditorDirectoryBank('life', 'life-bank.mjs')).demos[9].steps[0].records[9].moves,
   lifeWorkspace.demos[9].steps[0].records[9].moves);
 assert.throws(() => createPendingPreview({ course: 'life' }), /缺少课程侧栏/);
+assert.throws(() => createPendingPreview({ course: 'board' }), /缺少教学菜单适配器/);
 assert.equal(pendingDirectoryEntries(lifeBank, lifeWorkspace, 'life').demos.some(item => item.group === 'demos:9'), true);
-const life = setup('life', 'demos', 9);
-life.button.click();
-await waitFor(() => Boolean(life.record));
+
+const life = setup('life');
+await waitFor(() => life.entries);
+assert.equal(life.show('demos', 'demos:9'), true);
 assert.equal(life.record.explanation, '保存的讲解');
 assert.equal(life.record.record.moves.length, 2);
 assert.equal(life.recordContainer.children[0].className, 'lesson-record-panel');
 assert.equal(life.recordContainer.children[0].hidden, false);
-assert.equal(life.section.children.includes(life.recordContainer.children[0]), false);
-assert.match(life.select.options[1].textContent, /已保存棋谱/);
-life.preview.leave();
+life.restore();
+assert.equal(life.preview.active, false);
 assert.equal(life.record, null);
 assert.equal(life.recordContainer.children[0].hidden, true);
+life.preview.leave();
 
-const demo = setup('ko', 'demos', 2);
-demo.button.click();
-await waitFor(() => demo.select?.value === 'pending:1');
-assert.equal(demo.preview.active, true);
-assert.match(demo.feedback, /待配置.*暂不提供解说/);
+const demo = setup('ko');
+await waitFor(() => demo.entries);
+assert.equal(demo.show('demos', 'demos:2'), true);
 assert.equal(demo.board.board[0][8], 'B');
-demo.select.value = 'published';
-demo.select.dispatchEvent(new Event('change'));
-await waitFor(() => !demo.preview.active && demo.select.value === 'published');
-assert.equal(demo.originalSelections, 2);
-demo.select.value = 'pending:1';
-demo.select.dispatchEvent(new Event('change'));
-assert.equal(demo.preview.active, true);
-demo.preview.leave();
+assert.match(demo.feedback, /待配置.*暂不提供解说/);
+demo.restore();
 assert.equal(demo.preview.active, false);
+demo.preview.leave();
 
-koWorkspace = structuredClone(koBank);
-koWorkspace.demos.push({ label: 'New position', editorGroup: 'demos:2', editorGroupLabel: 'Demo',
-  editorNumber: 2, steps: [copyEditorPosition(koBank.demos[2].steps[0])] });
-const added = setup('ko', 'demos', 2);
-added.button.click();
-await waitFor(() => added.select?.options.some(option => option.value === 'pending:2'));
-assert.equal(added.select.value, 'published');
-assert.equal(added.preview.active, false);
-added.preview.leave();
-
-koWorkspace.practices[1].steps[0].turn = 'W';
-koWorkspace.quizzes[3].steps[0].turn = 'W';
-const koContent = new Element();
-const koControls = new Element();
-koControls.querySelector = () => null;
-const koPracticeSection = new Element();
-const koQuizSection = new Element();
-const koPracticeContainer = new Element();
-const koQuizContainer = new Element();
-const koPracticeButton = new Element('button');
-const koQuizButton = new Element('button');
-koPracticeButton.dataset = { mode: 'practice', index: '0' };
-koQuizButton.dataset = { mode: 'quiz', index: '2' };
-const koPracticeSelect = new Element('select');
-const koQuizSelect = new Element('select');
-koContent.append(koPracticeSection, koQuizSection);
-koPracticeSection.append(koPracticeContainer, koPracticeSelect);
-koQuizSection.append(koQuizContainer, koQuizSelect);
-koPracticeContainer.append(koPracticeButton);
-koQuizContainer.append(koQuizButton);
-for (const [button, select, indices] of [
-  [koPracticeButton, koPracticeSelect, [0, 1]], [koQuizButton, koQuizSelect, [2, 3]]
+for (const [course, type, group, number, expectedTurn] of [
+  ['board', 'practices', 'practices:0', 1, 'B'],
+  ['capture', 'practices', 'practices:1', 2, 'W'],
+  ['capture', 'practices', 'practices:2', 1, 'W'],
+  ['suicide', 'quizzes', 'quizzes:0', 1, 'W'],
+  ['suicide', 'quizzes', 'quizzes:2', 1, 'W']
 ]) {
-  button.addEventListener('click', () => {
-    button.setAttribute('aria-pressed', 'true');
-    select.replaceChildren();
-    indices.forEach((bankIndex, choice) => {
-      const option = new Element('option');
-      option.value = String(choice);
-      option.dataset = { bankIndex: String(bankIndex), positionNumber: '1' };
-      select.append(option);
-    });
-    select.value = '0';
-  });
+  const instance = setup(course);
+  await waitFor(() => instance.entries);
+  assert.equal(instance.show(type, group, number), true);
+  assert.equal(instance.board.turn, expectedTurn);
+  instance.preview.leave();
 }
-let koBoard;
-const koPreview = createPendingPreview({
-  course: 'ko', file: 'ko-bank.mjs', content: koContent, controls: koControls,
-  containers: { practices: koPracticeContainer, quizzes: koQuizContainer },
-  practiceGroupSelector: koPracticeSelect, quizGroupSelector: koQuizSelect,
-  lesson: { leave() {} }, setBoard: state => { koBoard = state; }, setFeedback() {}
-});
-koPracticeButton.click();
-await waitFor(() => koPracticeSection.children.some(child => child.tag === 'label'));
-assert.equal(koPreview.active, false);
-koPracticeSelect.value = '1';
-koPracticeSelect.dispatchEvent(new Event('change'));
-await waitFor(() => koPreview.active);
-assert.equal(koBoard.turn, 'W');
-const koPracticePreview = koPracticeSection.children.find(child => child.tag === 'label').children[1];
-assert.match(koPracticePreview.options[1].textContent, /找出禁止立即回提的点/);
-koQuizButton.click();
-await waitFor(() => koQuizSection.children.some(child => child.tag === 'label'));
-assert.equal(koPreview.active, false);
-koQuizSelect.value = '1';
-koQuizSelect.dispatchEvent(new Event('change'));
-await waitFor(() => koPreview.active);
-assert.equal(koBoard.turn, 'W');
-const koQuizPreview = koQuizSection.children.find(child => child.tag === 'label').children[1];
-assert.match(koQuizPreview.options[1].textContent, /对方一定要应劫吗/);
-koPreview.leave();
 
-const practice = setup('liberties', 'practices', 0, true);
-practice.button.click();
-await waitFor(() => practice.select.options.some(option => option.value === 'pending:2'));
-assert.equal(practice.select.value, '0');
-const next = practice.section.querySelector('[id$="NextExercise"]');
-const previous = practice.section.querySelector('[id$="PreviousExercise"]');
-next.click();
-assert.equal(practice.select.value, 'pending:2');
-assert.equal(practice.board.turn, 'W');
-assert.equal(next.disabled, false);
-next.click();
-assert.equal(practice.select.value, '2');
-previous.click();
-assert.equal(practice.select.value, 'pending:2');
-practice.select.value = '1';
-practice.select.dispatchEvent(new Event('change'));
-assert.equal(practice.preview.active, false);
-assert.equal(practice.select.value, '1');
-practice.preview.leave();
-
-const boardContent = new Element();
-const boardSection = new Element();
-const boardContainer = new Element();
-const boardControls = new Element();
-boardControls.querySelector = () => null;
-const boardButton = new Element('button');
-boardButton.dataset = { mode: 'practice', index: '1' };
-const boardGroupSelect = new Element('select');
-boardContent.append(boardSection);
-boardSection.append(boardContainer, boardGroupSelect);
-boardContainer.append(boardButton);
-boardButton.addEventListener('click', () => {
-  boardButton.setAttribute('aria-pressed', 'true');
-  boardGroupSelect.replaceChildren();
-  for (const [value, bankIndex] of [['1', '0'], ['2', undefined]]) {
-    const option = new Element('option');
-    option.value = value;
-    if (bankIndex !== undefined) option.dataset.bankIndex = bankIndex;
-    boardGroupSelect.append(option);
-  }
-  boardGroupSelect.value = '1';
-});
-let boardPreviewState;
-const boardPreview = createPendingPreview({
-  course: 'board', file: 'board-bank.mjs', content: boardContent, controls: boardControls,
-  containers: { practices: boardContainer }, practiceGroupSelector: boardGroupSelect,
-  lesson: { leave() {} }, setBoard: state => { boardPreviewState = state; }, setFeedback() {}
-});
-boardButton.click();
-await waitFor(() => boardPreview.active);
-assert.equal(boardPreviewState.board[4][5], 'W');
-const boardPreviewPicker = boardSection.children.find(child => child.tag === 'label').children[1];
-assert.equal(boardPreviewPicker.value, 'pending:1');
-boardPreviewPicker.value = 'published';
-boardPreviewPicker.dispatchEvent(new Event('change'));
-await waitFor(() => !boardPreview.active && boardPreviewPicker.value === 'published');
-assert.equal(boardGroupSelect.value, '1');
-await new Promise(resolve => setTimeout(resolve, 30));
-assert.equal(boardPreview.active, false);
-boardGroupSelect.value = '2';
-boardGroupSelect.dispatchEvent(new Event('change'));
-await waitFor(() => !boardPreview.active);
-assert.equal(boardSection.children.find(child => child.tag === 'label').hidden, true);
-boardGroupSelect.value = '1';
-boardGroupSelect.dispatchEvent(new Event('change'));
-await waitFor(() => boardPreview.active);
-assert.equal(boardPreviewState.board[4][5], 'W');
-boardPreview.leave();
-
-const groupedContent = new Element();
-const groupedSection = new Element();
-const groupedContainer = new Element();
-const groupedControls = new Element();
-groupedControls.querySelector = () => null;
-const groupedButton = new Element('button');
-groupedButton.dataset = { mode: 'practice', index: '1' };
-const groupedSelect = new Element('select');
-const groupedNext = new Element('button');
-groupedNext.id = 'libertyNextExercise';
-groupedContent.append(groupedSection);
-groupedSection.append(groupedContainer, groupedSelect, groupedNext);
-groupedContainer.append(groupedButton);
-groupedButton.addEventListener('click', () => {
-  groupedButton.setAttribute('aria-pressed', 'true');
-  groupedSelect.replaceChildren();
-  for (const [value, bankIndex, number] of [['0', '1', '1'], ['1', '2', '1'], ['2', '0', '2'], ['3', undefined, undefined]]) {
-    const option = new Element('option');
-    option.value = value;
-    if (bankIndex !== undefined) option.dataset = { bankIndex, positionNumber: number };
-    groupedSelect.append(option);
-  }
-  groupedSelect.value = '0';
-});
-groupedNext.addEventListener('click', () => { groupedSelect.value = '3'; });
-let groupedBoard;
-const groupedPreview = createPendingPreview({
-  course: 'liberties', file: 'liberties-bank.mjs', content: groupedContent, controls: groupedControls,
-  containers: { practices: groupedContainer }, practiceGroupSelector: groupedSelect,
-  lesson: { leave() {} }, setBoard: state => { groupedBoard = state; }, setFeedback() {}
-});
-groupedButton.click();
-await waitFor(() => groupedSection.children.some(child => child.tag === 'label'));
-assert.equal(groupedPreview.active, false);
-groupedSelect.value = '1';
-groupedSelect.dispatchEvent(new Event('change'));
-await waitFor(() => groupedPreview.active);
-assert.equal(groupedBoard.turn, 'W');
-const groupedPreviewPicker = groupedSection.children.find(child => child.tag === 'label').children[1];
-assert.match(groupedPreviewPicker.options[1].textContent, /边上找气/);
-groupedSelect.value = '2';
-groupedSelect.dispatchEvent(new Event('change'));
-await waitFor(() => groupedPreview.active && groupedPreviewPicker.value === 'pending:2');
-assert.equal(groupedBoard.turn, 'W');
-groupedNext.click();
-await waitFor(() => !groupedPreview.active);
-assert.equal(groupedSelect.value, '3');
-assert.equal(groupedSection.children.find(child => child.tag === 'label').hidden, true);
-groupedPreview.leave();
-
-const captureContent = new Element();
-const captureSection = new Element();
-const captureContainer = new Element();
-const captureControls = new Element();
-captureControls.querySelector = () => null;
-const captureButton = new Element('button');
-captureButton.dataset = { mode: 'practice', index: '1' };
-const captureSelect = new Element('select');
-const captureNext = new Element('button');
-captureNext.id = 'captureNextExercise';
-captureContent.append(captureSection);
-captureSection.append(captureContainer, captureSelect, captureNext);
-captureContainer.append(captureButton);
-captureButton.addEventListener('click', () => {
-  captureButton.setAttribute('aria-pressed', 'true');
-  captureSelect.replaceChildren();
-  for (const [value, bankIndex, positionNumber] of [['0', '1', '1'], ['1', '1', '2'], ['2', '2', '1'], ['3', '2', '2']]) {
-    const option = new Element('option');
-    option.value = value;
-    option.dataset = { bankIndex, positionNumber };
-    captureSelect.append(option);
-  }
-  captureSelect.value = '0';
-});
-captureNext.addEventListener('click', () => { captureSelect.value = '3'; });
-let captureBoard;
-const capturePreview = createPendingPreview({
-  course: 'capture', file: 'capture-bank.mjs', content: captureContent, controls: captureControls,
-  containers: { practices: captureContainer }, practiceGroupSelector: captureSelect,
-  lesson: { leave() {} }, setBoard: state => { captureBoard = state; }, setFeedback() {}
-});
-captureButton.click();
-await waitFor(() => captureSection.children.some(child => child.tag === 'label'));
-assert.equal(capturePreview.active, false);
-const capturePreviewPicker = captureSection.children.find(child => child.tag === 'label').children[1];
-captureSelect.value = '1';
-captureSelect.dispatchEvent(new Event('change'));
-await waitFor(() => capturePreview.active);
-assert.equal(captureBoard.turn, 'W');
-assert.match(capturePreviewPicker.options[1].textContent, /边上提一子/);
-assert.equal(capturePreviewPicker.value, 'pending:2');
-captureSelect.value = '2';
-captureSelect.dispatchEvent(new Event('change'));
-await waitFor(() => capturePreview.active && capturePreviewPicker.value === 'pending:1');
-assert.equal(captureBoard.turn, 'W');
-assert.match(capturePreviewPicker.options[1].textContent, /角上提一子/);
-captureNext.click();
-await waitFor(() => !capturePreview.active);
-assert.equal(captureSelect.value, '3');
-assert.equal(captureSection.children.find(child => child.tag === 'label').hidden, true);
-captureSelect.value = '1';
-captureSelect.dispatchEvent(new Event('change'));
-await waitFor(() => capturePreview.active);
-const tacticalButton = new Element('button');
-tacticalButton.dataset = { mode: 'practice', index: '3', pendingExcluded: 'true' };
-captureContainer.append(tacticalButton);
-tacticalButton.click();
-assert.equal(capturePreview.active, false);
-assert.equal(captureSection.children.find(child => child.tag === 'label').hidden, true);
-capturePreview.leave();
-
-const quizContent = new Element();
-const quizSection = new Element();
-const quizContainer = new Element();
-const quizControls = new Element();
-quizControls.querySelector = () => null;
-const quizButton = new Element('button');
-quizButton.dataset = { mode: 'quiz', index: '1' };
-const quizSelect = new Element('select');
-quizContent.append(quizSection);
-quizSection.append(quizContainer, quizSelect);
-quizContainer.append(quizButton);
-quizButton.addEventListener('click', () => {
-  quizButton.setAttribute('aria-pressed', 'true');
-  quizSelect.replaceChildren();
-  for (const [value, bankIndex] of [['0', '0'], ['1', '2']]) {
-    const option = new Element('option');
-    option.value = value;
-    option.dataset = { bankIndex, positionNumber: '1' };
-    quizSelect.append(option);
-  }
-  quizSelect.value = '0';
-});
-let quizBoard;
-const quizPreview = createPendingPreview({
-  course: 'suicide', file: 'suicide-bank.mjs', content: quizContent, controls: quizControls,
-  containers: { quizzes: quizContainer }, quizGroupSelector: quizSelect,
-  lesson: { leave() {} }, setBoard: state => { quizBoard = state; }, setFeedback() {}
-});
-quizButton.click();
-await waitFor(() => quizPreview.active);
-assert.equal(quizBoard.turn, 'W');
-const quizPreviewPicker = quizSection.children.find(child => child.tag === 'label').children[1];
-assert.match(quizPreviewPicker.options[1].textContent, /判断禁入点/);
-quizSelect.value = '1';
-quizSelect.dispatchEvent(new Event('change'));
-await waitFor(() => quizPreview.active && quizPreviewPicker.options[1].textContent.includes('角上的禁入点'));
-assert.equal(quizBoard.turn, 'W');
-quizPreviewPicker.value = 'published';
-quizPreviewPicker.dispatchEvent(new Event('change'));
-await waitFor(() => !quizPreview.active);
-assert.equal(quizSelect.value, '1');
-quizPreview.leave();
-
-const score = setup('score', 'demos', 4);
-score.button.click();
-await waitFor(() => score.select?.value === 'pending:1');
+const score = setup('score');
+await waitFor(() => score.entries);
+assert.equal(score.show('demos', 'demos:4'), true);
 assert.equal(score.board.board[0][0], null);
 assert.equal(score.board.board[0][1], 'B');
 assert.equal(score.board.board[1][0], 'B');
 assert.match(score.feedback, /终局预览.*讲解待配置/);
-assert.equal(score.select.options[0].textContent, '待配置入口');
-assert.equal(score.sizeSelect.value, '9');
-assert.equal(score.komiSelect.value, '3.5');
-assert.equal(score.komiSelect.disabled, true);
+assert.equal(score.size.value, '9');
+assert.equal(score.komi.value, '3.5');
+assert.equal(score.komi.disabled, true);
 score.preview.leave();
-assert.equal(score.komiSelect.value, '4.5');
-assert.equal(score.komiSelect.disabled, false);
-const configuredScore = setup('score', 'demos', 4, false, [{
-  type: 'demos', group: 'demos:4', number: 1, position: scoreMetadata.demos[0].steps[0]
-}]);
-configuredScore.button.click();
-await waitFor(() => configuredScore.select?.options.some(option => option.value === 'pending:1'));
-assert.equal(configuredScore.select.options[0].textContent, '已配置棋局');
-configuredScore.preview.leave();
+assert.equal(score.komi.value, '4.5');
+assert.equal(score.komi.disabled, false);
 scoreWorkspace.demos[0].steps[0].records[9].moves.splice(3);
-const unfinishedScore = setup('score', 'demos', 4);
-unfinishedScore.button.click();
-await waitFor(() => unfinishedScore.select?.value === 'pending:1');
+const unfinishedScore = setup('score');
+await waitFor(() => unfinishedScore.entries);
+assert.equal(unfinishedScore.show('demos', 'demos:4'), true);
 assert.match(unfinishedScore.feedback, /最后局面预览/);
 unfinishedScore.preview.leave();
+
 const menuWindowListeners = {};
 globalThis.window = { addEventListener(type, handler) { menuWindowListeners[type] = handler; } };
 const menuContent = new Element();
@@ -599,6 +260,7 @@ menuSection.append(menuContainer);
 let menuEntries;
 let menuPreview;
 let menuBoard;
+let menuFeedback;
 let restoredSelection = 0;
 let selectedSize;
 const menu = createPendingPreview({
@@ -612,9 +274,11 @@ const menu = createPendingPreview({
     restoreSelection() { restoredSelection++; }
   },
   setBoard(value) { menuBoard = value; },
-  setFeedback() {}
+  setFeedback(value) { menuFeedback = value; }
 });
 await waitFor(() => menuEntries?.practices.some(item => item.group === 'practices:2' && item.changed));
+assert.equal(menuPreview.show('practices', { group: 'practices:2', number: 999 }), false);
+assert.match(menuFeedback, /已变化，请重新选择/);
 const changedMenuItem = menuEntries.practices.find(item => item.group === 'practices:2' && item.changed);
 assert.equal(menuPreview.show('practices', changedMenuItem), true);
 assert.equal(menu.active, true);
@@ -667,4 +331,4 @@ assert.equal(buttonBoard.size, 19);
 buttonMenu.leave();
 assert.equal(sizeButton.disabled, true);
 
-console.log('Go pending preview passed: edited positions, original content and practice navigation.');
+console.log('Go pending preview passed: edited positions, saved records, scoring and board sizes.');

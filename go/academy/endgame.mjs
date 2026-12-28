@@ -1,3 +1,4 @@
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import {
   BLACK,
   WHITE,
@@ -110,6 +111,11 @@ const LESSONS = [
   }
 ];
 
+createDirectTopicMenus({
+  prefix: 'endgameReview', demos: [], practices: [], quizzes: [{ label: LESSONS.at(-1).title }],
+  select() { resetLesson(); }
+});
+
 let lesson = LESSONS[0];
 let game = lesson.setup();
 window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
@@ -205,7 +211,8 @@ function selectLesson(id) {
 
 function resetLesson() {
   const interactive = interactiveLessons[lesson.id];
-  document.getElementById('endgameLegacyContent').hidden = Boolean(interactive);
+  document.getElementById('endgameReviewContent').hidden = Boolean(interactive);
+  document.querySelector('#endgameReviewQuizzes [data-mode]').setAttribute('aria-pressed', String(!interactive));
   document.getElementById('endgameGameControls').hidden = Boolean(interactive);
   for (const [id, profile] of [['neutral', 'neutralStudy'], ['value', 'valueStudy'], ['sente', 'initiativeStudy'], ['priority', 'comparisonStudy'], ['count', 'closingStudy']]) {
     document.getElementById(`${profile}Content`).hidden = lesson.id !== id;

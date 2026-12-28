@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>定式 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=topic-menus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=pending-cleanup-1" />
   <link rel="stylesheet" href="./joseki.css?v=stone-focus-1" />
 </head>
 <body>
@@ -112,17 +112,27 @@
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
-        <div id="josekiLegacyContent">
-        <div class="content-kicker">本节目标</div>
-        <h2 id="josekiTitle">三三侵入</h2>
-        <p class="lesson-intro" id="josekiIntro"></p>
-        <div class="lesson-focus"><span>思维重点</span><strong id="josekiFocus"></strong></div>
-        <section class="task-section">
-          <h3>观察与练习</h3>
-          <p id="josekiTask"></p>
-          <div class="lesson-options" id="josekiOptions" role="group" aria-label="定式变化选项"></div>
-        </section>
-        <div class="rule-explanation" id="josekiExplanation"></div>
+        <div id="josekiReviewContent" hidden>
+          <h2 id="josekiTitle">三三侵入</h2>
+          <p class="lesson-intro" id="josekiIntro"></p>
+          <div class="lesson-focus"><span>思维重点</span><strong id="josekiFocus"></strong></div>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="josekiReviewDemos"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <div class="liberty-buttons" id="josekiReviewPractices"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="josekiReviewQuizzes"></div>
+            <p class="board-lesson-prompt"><span id="josekiTask"></span></p>
+            <div class="lesson-options" id="josekiOptions" role="group" aria-label="定式变化选项"></div>
+          </section>
+          <div class="rule-explanation" id="josekiExplanation"></div>
         <a class="joseki-source" href="https://senseis.xmp.net/?33PointInvasion" target="_blank" rel="noopener noreferrer">参考棋谱：Sensei's Library · 33 Point Invasion</a>
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="josekiProgress">第 1 节 / 共 6 节</strong></div>
@@ -257,7 +267,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./joseki.mjs?v=topic-menus-5"></script>
-  <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
+  <script type="module" src="./joseki.mjs?v=review-template-1"></script>
+  <script type="module" src="./study-play.mjs?v=pending-cleanup-1"></script>
 </body>
 </html>

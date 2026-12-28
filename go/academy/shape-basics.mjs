@@ -1,3 +1,4 @@
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
 import { createStringsLesson } from './strings-lesson.mjs?v=topic-menus-5';
 import { createConnectionLesson } from './connection-lesson.mjs?v=topic-menus-5';
@@ -9,7 +10,7 @@ import { createPracticeLesson } from './practice-lesson.mjs?v=topic-menus-5';
 import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs?v=topic-menus-5';
+import { createPendingPreview } from './pending-directory.mjs?v=pending-cleanup-1';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -96,6 +97,11 @@ const LESSONS = [
   }
 ];
 
+createDirectTopicMenus({
+  prefix: 'shapeReview', demos: [], practices: [{ label: LESSONS.at(-1).title }], quizzes: [],
+  select() { resetLesson(); }
+});
+
 let lesson = LESSONS[0];
 let variant = 'line';
 let game = lesson.setup(variant);
@@ -163,7 +169,6 @@ function switchKoPart(next) {
     koPendingPreview.leave();
     koLesson.leave();
     document.querySelectorAll('#koContent [data-mode][aria-pressed="true"]').forEach(button => button.setAttribute('aria-pressed', 'false'));
-    document.querySelectorAll('#koContent .liberty-example-picker').forEach(picker => { picker.hidden = true; });
     document.getElementById('koPracticeNavigation').hidden = true;
     document.getElementById('koQuestion').replaceChildren();
     document.getElementById('koPracticePrompt').textContent = '选择一道练习，观察提劫和回提。';
@@ -253,7 +258,8 @@ function resetLesson() {
   const isLife = lesson.id === 'life';
   const isKo = lesson.id === 'ko';
   const isInteractive = interactiveIds.includes(lesson.id);
-  document.getElementById('shapeLegacyContent').hidden = isInteractive;
+  document.getElementById('shapeReviewContent').hidden = isInteractive;
+  document.querySelector('#shapeReviewPractices [data-mode]').setAttribute('aria-pressed', String(!isInteractive));
   document.getElementById('stringsContent').hidden = !isStrings;
   document.getElementById('connectionContent').hidden = !isConnect;
   document.getElementById('cutContent').hidden = !isCut;

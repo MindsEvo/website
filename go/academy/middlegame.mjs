@@ -1,3 +1,4 @@
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
 import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
 
@@ -90,6 +91,11 @@ const LESSONS = [
   }
 ];
 
+createDirectTopicMenus({
+  prefix: 'midReview', demos: [], practices: [], quizzes: [{ label: LESSONS.at(-1).title }],
+  select() { resetLesson(); }
+});
+
 let lesson = LESSONS[0];
 let game = lesson.setup();
 window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
@@ -153,7 +159,8 @@ function selectLesson(id) {
 
 function resetLesson() {
   const isInteractive = Boolean(interactiveLessons[lesson.id]);
-  document.getElementById('midLegacyContent').hidden = isInteractive;
+  document.getElementById('midReviewContent').hidden = isInteractive;
+  document.querySelector('#midReviewQuizzes [data-mode]').setAttribute('aria-pressed', String(!isInteractive));
   document.getElementById('midGameControls').hidden = isInteractive;
   for (const [id, prefix] of interactiveLessonKinds) {
     document.getElementById(`${prefix}Content`).hidden = lesson.id !== id;

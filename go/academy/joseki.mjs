@@ -1,3 +1,4 @@
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
 import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
 
@@ -98,6 +99,11 @@ const LESSONS = [
   }
 ];
 
+createDirectTopicMenus({
+  prefix: 'josekiReview', demos: [], practices: [], quizzes: [{ label: LESSONS.at(-1).title }],
+  select() { resetLesson(); }
+});
+
 let lesson = LESSONS[0];
 let game = lesson.setup();
 window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
@@ -165,7 +171,8 @@ function selectLesson(id) {
 
 function resetLesson() {
   const isInteractive = Boolean(interactiveLessons[lesson.id]);
-  document.getElementById('josekiLegacyContent').hidden = isInteractive;
+  document.getElementById('josekiReviewContent').hidden = isInteractive;
+  document.querySelector('#josekiReviewQuizzes [data-mode]').setAttribute('aria-pressed', String(!isInteractive));
   document.getElementById('josekiGameControls').hidden = isInteractive;
   for (const kind of Object.keys(interactiveLessons)) {
     document.getElementById(`${kind}Content`).hidden = lesson.id !== kind;

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>中盘 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=topic-menus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=pending-cleanup-1" />
   <link rel="stylesheet" href="./middlegame.css?v=stone-focus-1" />
 </head>
 <body>
@@ -112,17 +112,27 @@
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
-        <div id="midLegacyContent">
-        <div class="content-kicker">本节目标</div>
-        <h2 id="midTitle">发现弱棋</h2>
-        <p class="lesson-intro" id="midIntro"></p>
-        <div class="lesson-focus"><span>思维重点</span><strong id="midFocus"></strong></div>
-        <section class="task-section">
-          <h3>观察与练习</h3>
-          <p id="midTask"></p>
-          <div class="lesson-options" id="midOptions" role="group" aria-label="中盘判断选项"></div>
-        </section>
-        <div class="rule-explanation" id="midExplanation"></div>
+        <div id="midReviewContent" hidden>
+          <h2 id="midTitle">发现弱棋</h2>
+          <p class="lesson-intro" id="midIntro"></p>
+          <div class="lesson-focus"><span>思维重点</span><strong id="midFocus"></strong></div>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="midReviewDemos"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <div class="liberty-buttons" id="midReviewPractices"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="midReviewQuizzes"></div>
+            <p class="board-lesson-prompt"><span id="midTask"></span></p>
+            <div class="lesson-options" id="midOptions" role="group" aria-label="中盘判断选项"></div>
+          </section>
+          <div class="rule-explanation" id="midExplanation"></div>
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="midProgress">第 1 节 / 共 6 节</strong></div>
           <div class="progress-track"><span id="midProgressFill"></span></div>
@@ -256,7 +266,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./middlegame.mjs?v=topic-menus-5"></script>
-  <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
+  <script type="module" src="./middlegame.mjs?v=review-template-1"></script>
+  <script type="module" src="./study-play.mjs?v=pending-cleanup-1"></script>
 </body>
 </html>

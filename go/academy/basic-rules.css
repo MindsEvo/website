@@ -153,8 +153,6 @@
 .liberty-section { margin-top: 16px; }
 .liberty-section h3 { margin: 0 0 7px; color: #233e4d; font-size: 16px; }
 .liberty-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.liberty-buttons.lesson-topic-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lesson-topic-list > button[data-mode] { text-align: left; overflow-wrap: anywhere; }
 .liberty-buttons[hidden] { display: none; }
 #boardLessonContent .liberty-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .liberty-buttons.liberty-topic-list:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,3 +1,4 @@
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
 import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
 
@@ -68,6 +69,11 @@ const LESSONS = [
   }
 ];
 
+createDirectTopicMenus({
+  prefix: 'tesujiReview', demos: [], practices: [{ label: LESSONS.at(-1).title }], quizzes: [],
+  select() { resetLesson(); }
+});
+
 let lesson = LESSONS[0];
 let game = lesson.setup();
 window.addEventListener('go-get-lesson-position', event => { event.detail.game = game; });
@@ -132,7 +138,8 @@ function selectLesson(id) {
 
 function resetLesson() {
   const isInteractive = Boolean(interactiveLessons[lesson.id]);
-  document.getElementById('tesujiLegacyContent').hidden = isInteractive;
+  document.getElementById('tesujiReviewContent').hidden = isInteractive;
+  document.querySelector('#tesujiReviewPractices [data-mode]').setAttribute('aria-pressed', String(!isInteractive));
   document.getElementById('tesujiGameControls').hidden = isInteractive;
   for (const kind of Object.keys(interactiveLessons)) {
     document.getElementById(`${kind}Content`).hidden = lesson.id !== kind;

@@ -1,6 +1,5 @@
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
-const topicListSelector = '.liberty-section .liberty-buttons:not(.liberty-help)';
 const lessonContent = document.querySelector('.lesson-content');
 for (const content of lessonContent.querySelectorAll('[id$="Content"], #legacyLessonContent')) {
   const notes = content.querySelectorAll(':scope > .lesson-intro, :scope > .board-lesson-note, :scope > .lesson-focus');
@@ -12,38 +11,19 @@ for (const content of lessonContent.querySelectorAll('[id$="Content"], #legacyLe
   details.append(summary, ...notes);
   content.append(details);
 }
-const topicNumbers = new WeakMap();
-function numberTopicButtons(list) {
-  const buttons = list.querySelectorAll(':scope > button[data-mode]');
-  if (!buttons.length) return;
-  list.classList.add('lesson-topic-list');
-  buttons.forEach((button, index) => {
-    const number = String(index + 1).padStart(2, '0');
-    const previous = topicNumbers.get(button) || number;
-    const label = button.textContent.replace(new RegExp(`^(?:${previous}|${number})\\.?\\s+`), '');
-    const text = `${number}. ${label}`;
-    topicNumbers.set(button, number);
-    if (button.textContent !== text) button.textContent = text;
-  });
-}
 function numberQuizOptions(question) {
   question.querySelectorAll('button').forEach((button, index) => {
     button.setAttribute('aria-label', `${index + 1}. ${button.textContent.trim()}`);
   });
 }
-lessonContent.querySelectorAll(topicListSelector).forEach(numberTopicButtons);
 lessonContent.querySelectorAll('.liberty-question').forEach(numberQuizOptions);
 new MutationObserver(records => {
-  const lists = new Set();
   const questions = new Set();
   for (const record of records) {
     const target = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
-    const list = target.closest(topicListSelector);
-    if (list) lists.add(list);
     const question = target.closest('.liberty-question');
     if (question) questions.add(question);
   }
-  lists.forEach(numberTopicButtons);
   questions.forEach(numberQuizOptions);
 }).observe(lessonContent, { childList: true, characterData: true, subtree: true });
 

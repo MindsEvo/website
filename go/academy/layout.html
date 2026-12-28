@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>布局 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=topic-menus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=pending-cleanup-1" />
   <link rel="stylesheet" href="./layout.css?v=stone-focus-1" />
 </head>
 <body>
@@ -112,17 +112,27 @@
       </section>
 
       <aside class="lesson-content" aria-label="本节学习内容">
-        <div id="layoutLegacyContent">
-        <div class="content-kicker">本节目标</div>
-        <h2 id="layoutTitle">空角起手</h2>
-        <p class="lesson-intro" id="layoutIntro"></p>
-        <div class="lesson-focus"><span>思维重点</span><strong id="layoutFocus"></strong></div>
-        <section class="task-section">
-          <h3>观察与练习</h3>
-          <p id="layoutTask"></p>
-          <div class="lesson-options" id="layoutOptions" role="group" aria-label="布局练习选项"></div>
-        </section>
-        <div class="rule-explanation" id="layoutExplanation"></div>
+        <div id="layoutReviewContent" hidden>
+          <h2 id="layoutTitle">空角起手</h2>
+          <p class="lesson-intro" id="layoutIntro"></p>
+          <div class="lesson-focus"><span>思维重点</span><strong id="layoutFocus"></strong></div>
+          <section class="liberty-section">
+            <h3>动态观察</h3>
+            <div class="liberty-buttons" id="layoutReviewDemos"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>操作练习</h3>
+            <div class="liberty-buttons" id="layoutReviewPractices"></div>
+            <p class="board-lesson-note">待配置</p>
+          </section>
+          <section class="liberty-section">
+            <h3>问答练习</h3>
+            <div class="liberty-buttons" id="layoutReviewQuizzes"></div>
+            <p class="board-lesson-prompt"><span id="layoutTask"></span></p>
+            <div class="lesson-options" id="layoutOptions" role="group" aria-label="布局练习选项"></div>
+          </section>
+          <div class="rule-explanation" id="layoutExplanation"></div>
         <a class="layout-source" href="https://senseis.xmp.net/?BeginnersGuideToTheOpening" target="_blank" rel="noopener noreferrer">参考：Sensei's Library · Beginners Guide to the Opening</a>
         <div class="course-progress">
           <div class="progress-label"><span>课程进度</span><strong id="layoutProgress">第 1 节 / 共 6 节</strong></div>
@@ -257,7 +267,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./layout.mjs?v=topic-menus-5"></script>
-  <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
+  <script type="module" src="./layout.mjs?v=review-template-1"></script>
+  <script type="module" src="./study-play.mjs?v=pending-cleanup-1"></script>
 </body>
 </html>
