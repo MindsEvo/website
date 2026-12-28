@@ -10,7 +10,7 @@ function parts(bank) {
     ...bank.demos.flatMap(demo => demo.steps),
     ...bank.practices.flatMap(practice => practice.steps || practice.examples || [practice]),
     ...(bank.quizzes || []).flatMap(quiz => quiz.steps || [quiz])
-  ];
+  ].filter(part => !part.editorDeleted);
 }
 
 function point(row, col) {

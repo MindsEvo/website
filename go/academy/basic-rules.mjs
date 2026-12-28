@@ -17,12 +17,9 @@ import { createBoardLesson } from './board-lesson.mjs?v=board-intro-cleanup-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberty-exercise-groups-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
-import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=capture-atari-1';
-import { editorDirectoryEntries } from './editor-bank.mjs?v=score-directory-1';
-import { libertyPosition } from './liberties-schema.mjs';
-import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
+import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=deleted-entries-1';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
-import { createScoreLesson } from './score-lesson.mjs?v=manual-count-empty-points-1';
+import { createScoreLesson, manualCountBoard } from './score-lesson.mjs?v=deleted-entries-1';
 import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
@@ -215,10 +212,7 @@ const passLesson = createPassLesson({
 const scoreLesson = createScoreLesson({
   async loadManualCountBoard() {
     const workspace = await loadEditorDirectoryBank('score', 'score-bank.mjs');
-    const items = editorDirectoryEntries(workspace || scoreBank, 'practices', 'score');
-    const item = items.find(entry => entry.group === 'practices:4' && entry.number === 1);
-    if (!item) throw new Error('题库中缺少人工手动数子练习棋局。');
-    return libertyPosition(item.position, 9).board;
+    return manualCountBoard(workspace);
   },
   setBoard: setRuleLessonBoard,
   setFeedback: showFeedback

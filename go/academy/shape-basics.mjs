@@ -9,7 +9,7 @@ import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
 import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs?v=lesson-sidebar-1';
+import { createPendingPreview } from './pending-directory.mjs?v=deleted-entries-1';
 
 let lifeCornerPosition;
 let lifeCornerError = '';

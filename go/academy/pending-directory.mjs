@@ -1,6 +1,6 @@
-import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=score-directory-1';
+import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=deleted-entries-1';
 import { libertyPosition } from './liberties-schema.mjs';
-import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs?v=deleted-entries-1';
 import { createGame, passTurn, playStone } from '../core.mjs';
 import { defaultKomi } from '../settings.mjs';
 

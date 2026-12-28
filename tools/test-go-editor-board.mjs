@@ -101,6 +101,8 @@ assert.equal(messages.at(-1).recordSize, 9);
 assert.equal(messages.at(-1).komi, 3.5);
 assert.deepEqual(messages.at(-1).moves, [{ color: 'B', row: 0, col: 0, pass: false }]);
 assert.equal(messages.at(-1).initial.board[0][0], null);
+send({ type: 'go-editor-request-record', requestId: 7 });
+assert.equal(messages.at(-1).requestId, 7);
 element('resetButton').dispatch('click');
 assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
 assert.match(point(0, 0).attributes['aria-label'], /空位/);
@@ -112,8 +114,10 @@ send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, l
 assert.match(point(0, 0).attributes['aria-label'], /空位/);
 assert.equal(element('humanAiModeButton').disabled, false);
 assert.equal(element('manualModeButton').attributes['aria-pressed'], 'true');
-element('humanAiModeButton').dispatch('click');
-assert.deepEqual(messages.at(-1), { type: 'go-editor-start-play', mode: 'human-ai' });
+for (const [button, mode] of [['manualModeButton', 'manual'], ['humanAiModeButton', 'human-ai'], ['aiAiModeButton', 'ai-ai']]) {
+  element(button).dispatch('click');
+  assert.deepEqual(messages.at(-1), { type: 'go-editor-start-play', mode });
+}
 send({ type: 'go-editor-position', game: position, target: { row: 4, col: 4 }, locked: true });
 assert.equal(point(0, 0).disabled, true);
 assert.equal(element('humanAiModeButton').disabled, true);

@@ -18,6 +18,7 @@ import { validateBoardBank } from '../go/academy/board-schema.mjs';
 import { validateCaptureBank } from '../go/academy/capture-schema.mjs';
 import { validateKoBank } from '../go/academy/ko-schema.mjs';
 import { validateLibertiesBank } from '../go/academy/liberties-schema.mjs';
+import { manualCountBoard } from '../go/academy/score-lesson.mjs';
 
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
 
@@ -38,6 +39,26 @@ assert.equal(pendingDirectoryEntries(sameScoreRecord, scoreWorkspace, 'score').d
 const invalidScoreIndex = structuredClone(scoreBank);
 invalidScoreIndex.demos[0].editorLessonIndex = -1;
 assert.throws(() => validateEditorBank(invalidScoreIndex, 'score'), /目录不匹配/);
+const deletedScore = structuredClone(scoreBank);
+deletedScore.practices[0].steps[0] = { label: '九路练习局面', stones: [], editorDeleted: true };
+assert.equal(editorDirectoryEntries(deletedScore, 'practices', 'score').length, 0);
+assert.deepEqual(manualCountBoard(deletedScore), manualCountBoard(null));
+const missingScore = structuredClone(scoreBank);
+missingScore.practices = [];
+assert.throws(() => manualCountBoard(missingScore), /缺少人工手动数子/);
+deletedScore.practices.push({
+  label: '人工手动数子-01', editorGroup: 'practices:4', editorGroupLabel: '人工手动数子',
+  editorNumber: 1, steps: [{ label: '题目局面', stones: [[0, 0, 'B']] }]
+});
+assert.equal(manualCountBoard(deletedScore)[4][4], 'B');
+validateEditorBank(deletedScore, 'score');
+const deletedPacked = packLibertiesBank(deletedScore,
+  text => `go-position-${createHash('sha256').update(text).digest('hex')}.sgf`, randomUUID,
+  value => validateEditorBank(value, 'score'));
+assert.equal(deletedPacked.metadata.practices[0].steps[0].sgfFiles, undefined);
+const deletedRoundtrip = unpackLibertiesBank(deletedPacked.metadata, deletedPacked.files, value => validateEditorBank(value, 'score'));
+assert.equal(deletedRoundtrip.practices[0].steps[0].editorDeleted, true);
+assert.deepEqual(editorDirectoryEntries(deletedRoundtrip, 'practices', 'score').map(item => item.number), [1]);
 
 const demos = libertyDirectoryEntries(bank, 'demos');
 const practices = libertyDirectoryEntries(bank, 'practices');

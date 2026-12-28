@@ -1,9 +1,22 @@
 import { quizNarration } from './quiz-narration.mjs';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
 import { libertyPosition } from './liberties-schema.mjs';
+import { editorDirectoryEntries } from './editor-bank.mjs?v=deleted-entries-1';
 import { createManualCountExercise, isManualCountExerciseBoard } from './manual-count-exercise.mjs?v=manual-count-empty-points-1';
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame, finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
+
+export function manualCountBoard(workspace) {
+  const find = bank => editorDirectoryEntries(bank, 'practices', 'score')
+    .find(entry => entry.group === 'practices:4' && entry.number === 1);
+  let item = find(workspace || scoreBank);
+  if (!item && workspace && editorDirectoryEntries(workspace, 'practices', 'score', { includeDeleted: true })
+    .some(entry => entry.group === 'practices:4' && entry.number === 1 && entry.position.editorDeleted)) {
+    item = find(scoreBank);
+  }
+  if (!item) throw new Error('题库中缺少人工手动数子练习棋局。');
+  return libertyPosition(item.position, 9).board;
+}
 
 const demos = [
   { label: '9、13、19路比较', stages: ['size9', 'size13', 'size19'] },

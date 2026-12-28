@@ -40,7 +40,7 @@ function createGoLibertiesBankRouter(file, type) {
       const service = getService(req, res, workspace);
       if (!service) return;
       try {
-        return res.json({ ok: true, workspace, bank: await service.load() });
+        return res.json({ ok: true, workspace, capabilities: { deletedGames: true }, bank: await service.load() });
       } catch (error) {
         return res.status(500).json({ ok: false, error: error.message });
       }
@@ -49,7 +49,7 @@ function createGoLibertiesBankRouter(file, type) {
       const service = getService(req, res, workspace);
       if (!service) return;
       try {
-        return res.json({ ok: true, workspace, bank: await service.save(req.body) });
+        return res.json({ ok: true, workspace, capabilities: { deletedGames: true }, bank: await service.save(req.body) });
       } catch (error) {
         return res.status(error.status || 500).json({ ok: false, error: error.message });
       }

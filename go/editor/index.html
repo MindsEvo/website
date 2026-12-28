@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>围棋题库编辑器 | MindsEvo</title>
-  <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./editor.css?v=separate-saves-1" />
+  <link rel="stylesheet" href="../play/play.css?v=editor-management-1" />
+  <link rel="stylesheet" href="./editor.css?v=move-heading-1" />
 </head>
 <body>
   <header class="topbar">
@@ -14,8 +14,7 @@
   </header>
   <main class="editor-shell">
     <header class="editor-heading">
-      <div><p class="eyebrow">题库管理 · 互动课程样板</p><h1>编辑器</h1></div>
-      <p>编辑器用于管理初始棋局、对弈求解，并保存棋谱和整体解说。</p>
+      <h1>编辑器</h1>
     </header>
     <div class="editor-layout">
       <div class="editor-sidebar"><section class="editor-panel" aria-label="题目设置">
@@ -24,10 +23,9 @@
         <label>小节<select id="courseLesson"></select></label>
         <label>内容类型<select id="kind"><option value="demos">L1 · 动态观察</option><option value="practices">L2 · 操作练习</option><option value="quizzes">L3 · 问答练习</option></select></label>
         <label>选择类别<select id="entry"></select></label>
-        <div class="editor-actions"><button type="button" id="addEntry">另存为新棋局</button><button type="button" id="deleteEntry">删除新增棋局</button></div>
         <label>题目名称<input id="label" maxlength="120" /></label>
         <label id="partField">选择棋局<select id="part"></select></label>
-        <div class="editor-actions"><button type="button" id="addPart">新增棋局</button><button type="button" id="deletePart">删除棋局</button></div>
+        <div class="editor-actions"><button type="button" id="addPart">新增棋局</button></div>
         <label id="exampleLabelField" hidden>例子名称<input id="exampleLabel" maxlength="120" /></label>
       </section>
       <section class="editor-panel" aria-label="摆子与对弈">
@@ -37,7 +35,6 @@
         </div>
         <div class="editor-toolbar" role="group" aria-label="编辑与对弈">
           <button type="button" id="editMode" aria-pressed="true">编辑摆子</button>
-          <button type="button" id="playMode" aria-pressed="false">开始对弈</button>
           <button type="button" id="clearBoard">清除棋盘</button>
         </div>
         <p id="boardStatus" class="editor-note" role="status"></p>
@@ -45,69 +42,73 @@
       <aside class="editor-panel editor-save">
         <h2>题库保存</h2>
         <button type="button" id="save">保存到题库</button>
-        <button type="button" id="saveCurrentPosition">保存当前局面到本棋局</button>
-        <button type="button" id="reload">重新载入题库</button>
+        <button type="button" id="addEntry">另存为新棋局</button>
+        <button type="button" id="deleteEntry">删除棋局</button>
         <p id="status" role="status" aria-live="polite">正在连接本地题库服务…</p>
       </aside></div>
       <section class="editor-panel editor-board-panel" aria-label="编辑棋盘">
-        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9&amp;v=stone-focus-1"></iframe>
+        <iframe id="playFrame" title="围棋编辑与对弈棋盘" src="../play/index.html?embed=editor&amp;size=9&amp;v=save-record-1"></iframe>
       </section>
+      <div class="editor-record-column">
+        <div id="editorManagement" class="editor-management" data-editing="true"></div>
+        <section class="editor-panel" aria-label="棋谱保存">
+          <section class="info-section move-section editor-move-section" aria-label="落子记录">
+            <div class="section-heading">
+              <div><h2><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h2></div>
+              <span class="move-count" id="moveCount">0 手</span>
+            </div>
+            <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
+          </section>
+          <p class="editor-note" id="recordStatus" role="status"></p>
+          <button type="button" id="saveRecord">保存棋谱</button>
+          <section class="editor-explanation" aria-label="棋局整体解说">
+            <label for="explanation">解说
+              <textarea id="explanation" maxlength="20000" rows="5" placeholder="输入当前棋局的整体解说"></textarea>
+            </label>
+            <button type="button" id="saveExplanation">保存解说</button>
+            <p class="editor-note" id="explanationStatus" role="status"></p>
+          </section>
+        </section>
+      </div>
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
-          <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">保存后与对弈页面共用题库和目录；数子课程的人工手动数子练习会直接使用九路棋局，其他已发布课程的练习及判题仍需单独配置。</p>
+          <div class="section-heading"><div><h2>系统题库</h2></div></div>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
       </aside>
-      <section class="editor-panel" aria-label="棋谱保存">
-        <h2>棋谱与落子记录</h2>
-        <p class="editor-note">载入局面后可播放已有棋谱，也可选择手动、人机或 AI-AI 对弈。完成求解后点击“记录当前对弈”；棋谱按棋盘尺寸保存。</p>
-        <div class="editor-actions"><button type="button" id="captureRecord">记录当前对弈</button><button type="button" id="deleteRecord">删除当前棋谱</button></div>
-        <section class="info-section move-section editor-move-section" aria-label="本局进程">
-          <div class="section-heading">
-            <div><p class="section-kicker">本局进程</p><h3><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h3></div>
-            <span class="move-count" id="moveCount">0 手</span>
-          </div>
-          <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
-        </section>
-        <p class="editor-note" id="recordStatus" role="status"></p>
-        <button type="button" id="saveRecord">保存棋谱</button>
-        <section class="editor-explanation" aria-label="棋局整体解说">
-          <label for="explanation">棋局整体解说（当前棋盘尺寸）
-            <textarea id="explanation" maxlength="20000" rows="5" placeholder="输入当前棋局的整体解说"></textarea>
-          </label>
-          <button type="button" id="saveExplanation">保存解说</button>
-          <p class="editor-note" id="explanationStatus" role="status"></p>
-        </section>
-      </section>
     </div>
   </main>
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
     <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
+    <p>打开编辑器后可直接在空棋盘摆子或对弈。保存时选择课程、内容类型和分类；先保存起始棋局，再保存棋谱或解说。</p>
     <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号，确认后直接保存；数子课程的人工手动数子操作练习直接使用原棋局的九路局面，并重新计算答案，其他课程解说和判题不会自动修改。</p>
-    <p>对弈后可选择“保存当前局面到本棋局”更新所选棋局，或另存为新棋局保留原题。更新局面会移除该尺寸不再适用的棋谱；此操作不保存对局过程。</p>
-    <p>原课程题目不能在编辑题库中删除，以保持已有目录分类稳定；另存的新增棋局可以删除。</p>
+    <p>删除棋局会立即从编辑器和对弈题库移除该棋局及其棋谱、解说，已发布课程不受影响。</p>
     <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
-    <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。更改起始局面会删除不再匹配的已保存棋谱。</p>
-    <p>从对弈切换到编辑摆子会保留当前局面和对局记录；终局可另存为新棋局，原题及棋谱不受影响。摆子模式下也可直接选择对弈模式。</p>
+    <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。“保存棋谱”直接保存当前对弈，并可覆盖已有棋谱。更改起始局面会删除不再匹配的已保存棋谱。</p>
+    <p>从对弈切换到编辑摆子会暂时保留当前局面和对局记录；保存棋谱保留对局过程，另存新棋局保存起始摆子。摆子模式下也可直接选择对弈模式。</p>
     <p>9、13、19 路局面分别编辑。课程解说及判题须另行同步。</p>
     <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
     <p>局面和已记录着法写入 SGF 文件。载入棋局后可使用棋盘控制栏播放已保存的棋谱；暂不支持外部 SGF 导入。</p>
-    <p>保存需要运行本地服务（端口 8787）；不同编辑窗口同时修改时，后保存者需重新载入。</p>
+    <p>保存需要运行本地服务（端口 8787）；不同编辑窗口同时修改时，后保存者需先保留未保存的修改，再刷新网页。</p>
     <form method="dialog"><button type="submit">关闭</button></form>
   </dialog>
   <dialog id="copyDialog" class="editor-help" aria-labelledby="copyTitle">
     <form id="copyForm">
       <h2 id="copyTitle">另存为新棋局</h2>
       <p id="copyGroup"></p>
+      <div id="draftDestination" hidden>
+        <label>课程 <select id="draftCourse"></select></label>
+        <label>内容类型 <select id="draftKind"><option value="demos">动态观察</option><option value="practices">操作练习</option><option value="quizzes">问答练习</option></select></label>
+        <label>分类 <select id="draftGroup"></select></label>
+      </div>
       <label>新棋局序号 <input id="copyNumber" type="number" min="1" step="1" required /></label>
-      <p>将当前摆子保存为新棋局，同时保存本题库中其他未保存的棋局修改；棋谱和解说仍需分别保存。原题当前尺寸的摆子恢复为已保存的局面，原有棋谱不变。</p>
-      <div class="editor-actions"><button type="submit">保存新棋局</button><button type="button" id="cancelCopy">取消</button></div>
+      <p id="copyNotice">将起始摆子保存为新棋局，同时保存本题库中其他未保存的棋局修改；棋谱和解说仍需分别保存。原题恢复为已保存的局面，原有棋谱不变。</p>
+      <div class="editor-actions"><button type="submit" id="copySubmit">保存新棋局</button><button type="button" id="cancelCopy">取消</button></div>
       <p id="copyError" role="alert"></p>
     </form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=capture-course-title-1"></script>
+  <script type="module" src="./editor.mjs?v=delete-loaded-game-1"></script>
 </body>
 </html>

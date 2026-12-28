@@ -1088,7 +1088,8 @@ if (embedded) {
     } else if (editorEmbedded && event.data?.type === 'go-editor-request-record' && embeddedActive && !editingPosition) {
       const initial = game.history[0] || game;
       window.parent.postMessage({
-        type: 'go-editor-record', initial, moves: game.moves, komi, recordSize: game.size
+        type: 'go-editor-record', initial, moves: game.moves, komi, recordSize: game.size,
+        ...(event.data.requestId !== undefined ? { requestId: event.data.requestId } : {})
       }, window.location.origin);
     } else if (editorEmbedded && event.data?.type === 'go-editor-toggle-move-numbers') {
       setMoveNumbersVisible(Boolean(event.data.show));

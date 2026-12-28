@@ -1,5 +1,5 @@
 import { validateLibertiesBank } from './liberties-schema.mjs';
-import { validateEditorBank } from './editor-bank.mjs?v=score-directory-1';
+import { validateEditorBank } from './editor-bank.mjs?v=deleted-entries-1';
 import { validateBoardBank } from './board-schema.mjs';
 import { validateCaptureBank } from './capture-schema.mjs';
 import { validateSuicideBank } from './suicide-schema.mjs?v=tiger-04-1';

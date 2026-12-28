@@ -5,7 +5,7 @@ import { suicidePracticeGroups } from './suicide-practice-groups.mjs?v=tiger-04-
 const types = ['demos', 'practices', 'quizzes'];
 const positionFields = ['stones', 'positions', 'positionRef', 'records', 'explanations', 'anchor', 'corner', 'edge', 'turn'];
 
-export function editorDirectoryEntries(bank, type, course) {
+export function editorDirectoryEntries(bank, type, course, { includeDeleted = false } = {}) {
   const entries = bank[type] || [];
   const originalCount = entries.findIndex(entry => entry.editorGroup !== undefined);
   const count = originalCount < 0 ? entries.length : originalCount;
@@ -13,7 +13,7 @@ export function editorDirectoryEntries(bank, type, course) {
   const groups = suicidePracticeGroups.map((group, groupIndex) => ({
     ...group,
     examples: group.examples.filter((index, number) => index < count || !entries.slice(count).some(entry =>
-      entry.editorGroup === `${type}:${groupIndex}` && entry.editorNumber === number + 1))
+      entry.editorGroup === `${type}:${groupIndex}` && entry.editorNumber === number + 1 && !entry.steps[0].editorDeleted))
   }));
   const items = course === 'suicide' ? suicideDirectoryEntries(legacy, type, groups)
     : libertyDirectoryEntries(legacy, type, course === 'liberties' || course === 'capture');
@@ -47,7 +47,7 @@ export function editorDirectoryEntries(bank, type, course) {
     if (last < 0) throw new Error('新增棋局的原分类不存在。');
     result.splice(last + 1, 0, item);
   });
-  return result.map(item => {
+  return result.filter(item => includeDeleted || !item.position.editorDeleted).map(item => {
     if (course !== 'suicide' || !['demos:2', 'practices:2'].includes(item.group)) return item;
     return {
       ...item,
@@ -76,6 +76,11 @@ export function validateEditorBank(bank, course) {
       const positions = entry.steps || entry.examples || [entry];
       if (!Array.isArray(positions) || !positions.length || positions.length > 50) throw new Error('编辑棋局数量无效。');
       for (const part of positions) {
+        if (part.editorDeleted !== undefined && (part.editorDeleted !== true
+          || part.records !== undefined || part.explanations !== undefined || part.positionRef !== undefined
+          || part.positions !== undefined || !Array.isArray(part.stones) || part.stones.length)) {
+          throw new Error('已删除棋局的占位信息无效。');
+        }
         const position = {};
         for (const field of positionFields) if (part[field] !== undefined) position[field] = part[field];
         validatePosition(position, '编辑棋局', false, false);

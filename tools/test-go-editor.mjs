@@ -167,6 +167,7 @@ try {
     const publishedBefore = await readFile(file, 'utf8');
     const workspace = await (await fetch(workspaceUrl, { headers: { origin } })).json();
     assert.equal(workspace.workspace, true);
+    assert.equal(workspace.capabilities.deletedGames, true);
     workspace.bank.demos[0].steps[0].positions[9] = [];
     delete workspace.bank.demos[0].steps[0].records;
     const workspaceUpdate = await fetch(workspaceUrl, {
