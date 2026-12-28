@@ -94,7 +94,7 @@ export async function loadPendingDirectory(course, file, released = []) {
   return pendingDirectoryEntries(published, workspace, course, released);
 }
 
-export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, practiceGroupSelector, quizGroupSelector, lesson, recordContainer, setBoard, setFeedback, released = [] }) {
+export function createPendingPreview({ course, file, content, controls, containers, selectors = {}, practiceGroupSelector, quizGroupSelector, lesson, recordContainer, setBoard, setFeedback, released = [], menuAdapter }) {
   if (course === 'life' && !recordContainer) throw new Error('棋谱预览缺少课程侧栏。');
   let entries = { demos: [], practices: [], quizzes: [] };
   let current = null;
@@ -219,6 +219,7 @@ export function createPendingPreview({ course, file, content, controls, containe
     for (const element of [
       ...controls.querySelectorAll('button[data-action], button[data-go-mode]'),
       ...current.container.parentElement.querySelectorAll('.liberty-help button, .liberty-question button'),
+      ...(menuAdapter ? content.querySelectorAll('#libertyShowMaterials') : []),
       ...(komiSelect ? [komiSelect] : [])
     ]) {
       disabled.set(element, element.disabled);
@@ -349,6 +350,75 @@ export function createPendingPreview({ course, file, content, controls, containe
   }
 
   const groupSelectors = { practices: practiceGroupSelector, quizzes: quizGroupSelector };
+
+  if (menuAdapter) {
+    let active = true;
+    async function refreshMenu() {
+      const request = ++generation;
+      try {
+        const result = await loadPendingDirectory(course, file, released);
+        if (request !== generation || !active) return;
+        entries = result;
+        status.hidden = true;
+        menuAdapter.setEntries(entries);
+        if (preview) {
+          const item = entries[current.type].find(candidate => key(candidate) === key(preview.item));
+          if (item) {
+            preview.item = item;
+            show(item, preview.size);
+          } else {
+            restore();
+            current = null;
+            menuAdapter.restoreSelection();
+          }
+        }
+      } catch (error) {
+        if (request !== generation || !active) return;
+        status.textContent = `待配置棋局目录加载失败：${error.message}`;
+        status.hidden = false;
+      }
+    }
+    menuAdapter.setPreview({
+      restore,
+      show(type, item) {
+        const latest = entries[type].find(candidate => key(candidate) === key(item));
+        if (!latest) {
+          setFeedback('待配置棋局已变化，请重新选择。', 'error');
+          return false;
+        }
+        current = { type, group: latest.group, container: containers[type] };
+        start(latest);
+        return true;
+      }
+    });
+    controls.addEventListener('change', event => {
+      if (!preview || !event.target.matches('select[aria-label="棋盘尺寸"]')) return;
+      event.stopPropagation();
+      const size = Number(event.target.value);
+      if (!sizes.includes(size)) return;
+      preview.size = size;
+      menuAdapter.setSize(size);
+      show(preview.item, size);
+    }, true);
+    window.addEventListener('focus', () => { if (!content.hidden) void refreshMenu(); });
+    if (typeof window.BroadcastChannel === 'function') {
+      const channel = new window.BroadcastChannel('go-editor-bank-changes');
+      channel.addEventListener('message', event => {
+        if (event.data?.course === course) void refreshMenu();
+      });
+    }
+    void refreshMenu();
+    return {
+      get active() { return Boolean(preview); },
+      enter() { active = true; void refreshMenu(); },
+      leave() {
+        active = false;
+        generation += 1;
+        restore();
+        current = null;
+      }
+    };
+  }
 
   function selectGrouped(button, type) {
     const selector = groupSelectors[type];

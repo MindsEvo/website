@@ -63,11 +63,13 @@ unchanged positions. Restart the local server after changes to the Go bank
 validation or storage modules, then refresh the editor so it can load and save
 the updated bank. Older servers return 404 for the workspace endpoint rather
 than saving into a published bank.
-One recorded line is supported per position and size. In “气与棋串”, an
+One recorded line is supported per position and size. In “气与连接”, an
 explanation can also be saved without a recorded line. Existing recorded-line
 explanations remain readable. The lesson keeps answers and practice materials
 hidden until requested, and can replay a recorded line. The play page loads the
 same materials and can prepare the line for stepwise replay with undo/redo.
+Each “气与连接” topic opens its own menu; modified and new workspace positions
+appear there as pending previews alongside the published teaching content.
 Go course quizzes narrate the question, choices and answer feedback when voice
 is enabled.
 Practice examples retain their assigned numbers when other examples are removed.

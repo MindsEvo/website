@@ -239,7 +239,8 @@ export default {
         { "region": "center-star", "count": 1 },
         { "region": "corners", "count": 4 },
         { "region": "side-edges", "count": 2 },
-        { "region": "end-edges", "count": 2 }
+        { "region": "end-edges", "count": 2 },
+        { "region": "any-empty", "count": 2 }
       ],
       "sgfFiles": {
         "9": "go-position-fca6a47dd1703ff3fc509677072603263b6f0b43e9d1822b41af1b79a2a2a83e.sgf",
@@ -249,6 +250,6 @@ export default {
       "positionRef": "p-07faafa7-1b34-406a-9070-2b0148e7867a"
     }
   ],
-  "revision": 12,
+  "revision": 13,
   "format": "sgf-positions-v2"
 };

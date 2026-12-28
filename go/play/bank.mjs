@@ -6,7 +6,7 @@ import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
 import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=deleted-entries-1';
 import { editorDirectoryEntries } from '../academy/editor-bank.mjs?v=deleted-entries-1';
-import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs?v=corner-star-moves-1';
+import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs?v=liberties-connection-1';
 
 const embedded = ['study', 'editor'].includes(new URLSearchParams(window.location.search).get('embed')) && window.parent !== window;
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createBoardLesson } from '../go/academy/board-lesson.mjs';
-import metadata from '../go/academy/board-bank.mjs?v=corner-star-moves-1';
+import metadata from '../go/academy/board-bank.mjs?v=free-placement-1';
 import { validateBoardBank } from '../go/academy/board-schema.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 
@@ -277,13 +277,13 @@ for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
 }
 
 choosePractice(1);
-assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
-assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
-assert.match(spoken.at(-1).text, /请黑方在角部星位落子/);
+assert.match(ids.boardPracticePrompt.textContent, /第 1\/19 手/);
+assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/19 手/);
+assert.equal(spoken.at(-1).text, '请黑方在角上的星落子。');
 const practiceSpeechCount = spoken.length;
 control(sizeButtons[1]);
 assert.equal(board.size, 13);
-assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手.*角部星位/);
+assert.match(ids.boardPracticePrompt.textContent, /第 1\/19 手.*角上的星/);
 assert.equal(spoken.length, practiceSpeechCount);
 for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
   control(sizeButtons[sizeIndex]);
@@ -291,23 +291,26 @@ for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
   const high = size - 1 - low;
   const last = size - 1;
   const moves = [
-    [high, high, '角部星位'], [low, high, '角部星位'], [high, low, '角部星位'], [low, low, '角部星位'],
-    [middle, high, '左右星位'], [middle, low, '左右星位'],
-    [high, middle, '上下星位'], [low, middle, '上下星位'], [middle, middle, '中央星位'],
-    [last, last, '四个角'], [0, last, '四个角'], [last, 0, '四个角'], [0, 0, '四个角'],
-    [middle, last, '左右边'], [middle, 0, '左右边'], [last, middle, '上下边'], [0, middle, '上下边']
+    [high, high, '角上的星'], [low, high, '角上的星'], [high, low, '角上的星'], [low, low, '角上的星'],
+    [middle, high, '左右的星'], [middle, low, '左右的星'],
+    [high, middle, '上下的星'], [low, middle, '上下的星'], [middle, middle, '中间的星'],
+    [last, last, '角上'], [0, last, '角上'], [last, 0, '角上'], [0, 0, '角上'],
+    [middle, last, '左右边'], [middle, 0, '左右边'], [last, middle, '上下边'], [0, middle, '上下边'],
+    [1, 1, '棋盘上任意空交叉点'], [0, 1, '棋盘上任意空交叉点']
   ];
   lesson.handlePoint(middle, middle);
   assert.equal(feedback.state, 'error');
   assert.equal(board.game.moves.length, 0);
-  assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
+  assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/19 手/);
   for (const [index, [row, col, label]] of moves.entries()) {
-    assert.match(ids.boardPracticePrompt.textContent, new RegExp(`第 ${index + 1}/17 手.*${label}`));
-    if (index === 1 || index === 14) {
-      const wrong = index === 1 ? moves[0] : [middle + 1, last];
+    assert.match(ids.boardPracticePrompt.textContent, new RegExp(`第 ${index + 1}/19 手.*${label}`));
+    assert.doesNotMatch(ids.boardPracticePrompt.textContent, /每个位置只落一次|本组还需/);
+    if (index === 1 || index === 14 || index === 18) {
+      const wrong = index === 1 ? moves[0] : index === 14 ? [middle + 1, last] : moves[17];
       lesson.handlePoint(wrong[0], wrong[1]);
       assert.equal(feedback.state, 'error');
       assert.equal(board.game.moves.length, index);
+      assert.match(spoken.at(-1).text, index === 14 ? /请换另一边落子/ : /这里已经有棋子/);
     }
     const color = index % 2 ? 'W' : 'B';
     lesson.handlePoint(row, col);
@@ -317,16 +320,17 @@ for (const [sizeIndex, size, low] of [[0, 9, 2], [1, 13, 3], [2, 19, 3]]) {
     assert.deepEqual(board.selected, new Set([`${row},${col}`]));
     assert.equal(feedback.state, 'success');
     assert.match(feedback.text, new RegExp(`${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`));
-    assert.match(spoken.at(-1).text, new RegExp(`${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`));
-    assert.doesNotMatch(spoken.at(-1).text, /第 \d+\/17 手/);
+    const expected = index === moves.length - 1 ? '练习完成。'
+      : `请${index % 2 ? '黑' : '白'}方在${moves[index + 1][2]}落子。`;
+    assert.equal(spoken.at(-1).text, expected);
   }
   assert.match(feedback.text, /练习完成/);
   lesson.handlePoint(middle, middle);
-  assert.equal(board.game.moves.length, 17);
+  assert.equal(board.game.moves.length, 19);
   assert.match(feedback.text, /已完成/);
   control(actions.reset);
   assert.equal(board.game.moves.length, 0);
-  assert.match(ids.boardPracticePrompt.textContent, /第 1\/17 手/);
+  assert.match(ids.boardPracticePrompt.textContent, /第 1\/19 手/);
 }
 
 control(sizeButtons[0]);
@@ -367,7 +371,7 @@ ids.boardQuestion.children[3].click();
 assert.equal(feedback.state, 'success');
 assert.equal(sizeButtons[2].attributes['aria-pressed'], 'true');
 choosePractice(1);
-assert.match(ids.boardPracticePrompt.textContent, /角部星位/);
+assert.match(ids.boardPracticePrompt.textContent, /角上的星/);
 lesson.handlePoint(3, 3);
 assert.equal(board.board[3][3], 'B');
 assert.match(feedback.text, /D16/);
@@ -392,15 +396,29 @@ for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
   choosePractice(3);
   const low = size === 9 ? 2 : 3;
   const high = size - 1 - low;
-  assert.match(ids.boardPracticePrompt.textContent, /右下角的星.*左上角的星.*右上角的星/);
-  lesson.handlePoint(middle, middle);
-  assert.match(feedback.text, /右下角的星/);
-  for (const [row, col] of [[high, high], [low, low], [low, high]]) {
+  assert.match(ids.boardPracticePrompt.textContent, /请在棋盘上的任何位置按黑先白后的次序走三回合/);
+  assert.equal(spoken.at(-1).text, '请在棋盘上的任何位置按黑先白后的次序走三回合。');
+  const freeMoves = [[middle, middle], [0, 0], [1, 2], [size - 1, size - 1], [1, 3], [size - 1, middle]];
+  for (const [moveIndex, [row, col]] of freeMoves.entries()) {
+    assert.match(ids.boardPracticePrompt.textContent, new RegExp(`第 ${moveIndex + 1}/6 手`));
+    if (moveIndex === 1) {
+      lesson.handlePoint(middle, middle);
+      assert.equal(feedback.state, 'error');
+      assert.equal(board.game.moves.length, 1);
+      assert.match(feedback.text, /这里已经有棋子/);
+    }
     lesson.handlePoint(row, col);
-    assert.doesNotMatch(feedback.text, /[A-HJ-T]\d/);
+    assert.equal(board.board[row][col], moveIndex % 2 ? 'W' : 'B');
+    assert.equal(board.game.moves.length, moveIndex + 1);
   }
-  assert.deepEqual(board.game.moves.map(move => move.color), ['B', 'W', 'B']);
-  assert.match(feedback.text, /完成啦.*右下角的星.*左上角的星.*右上角的星/);
+  assert.deepEqual(board.game.moves.map(move => move.color), ['B', 'W', 'B', 'W', 'B', 'W']);
+  assert.match(feedback.text, /练习完成/);
+  lesson.handlePoint(1, 1);
+  assert.equal(board.game.moves.length, 6);
+  assert.match(feedback.text, /已完成/);
+  control(actions.reset);
+  assert.equal(board.game.moves.length, 0);
+  assert.equal(board.turn, 'B');
 
   chooseQuiz(3, 1);
   assert.match(ids.boardQuestion.children[0].textContent, /右下角的星.*左上角的星/);

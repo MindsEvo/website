@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=skipped-coordinate-letter-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=liberties-menus-1" />
 </head>
 <body>
   <header class="topbar">
@@ -30,7 +30,7 @@
         <nav class="lesson-nav" aria-label="基础规则小节">
           <p class="lesson-nav-title">课程目录</p>
           <button type="button" class="lesson-nav-item is-current" data-lesson="board"><span>01</span>棋盘与落子</button>
-          <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与棋串</button>
+          <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与连接</button>
           <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>打吃与提子</button>
           <button type="button" class="lesson-nav-item" data-lesson="suicide"><span>04</span>禁入点</button>
           <button type="button" class="lesson-nav-item" data-lesson="pass"><span>05</span>停着与终局</button>
@@ -243,7 +243,7 @@
         </div>
         <div id="libertyContent" hidden>
           <div class="content-kicker">基础规则 · 互动样板</div>
-          <h2>气与棋串</h2>
+          <h2>气与连接</h2>
           <p class="lesson-intro">先看一看，再动手找气，最后回答问题。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
@@ -252,10 +252,6 @@
           <section class="liberty-section">
             <h3>操作练习</h3>
             <div class="liberty-buttons" id="libertyPractices"></div>
-            <label class="liberty-example-picker" id="libertyExamplePicker" hidden>
-              <span>选择题目</span>
-              <select id="libertyPracticeExample" aria-label="选择练习例子"></select>
-            </label>
             <div class="liberty-buttons" id="libertyPracticeNavigation" hidden>
               <button type="button" id="libertyPreviousExercise">← 上一题</button>
               <button type="button" id="libertyNextExercise">下一题 →</button>
@@ -269,10 +265,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="libertyQuizzes"></div>
-            <label class="liberty-example-picker" id="libertyQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="libertyQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="libertyQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
           <details class="liberty-sources">
@@ -454,7 +446,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=skipped-coordinate-letter-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=liberties-menus-1"></script>
   <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
 </body>
 </html>

@@ -13,11 +13,11 @@ import {
   undoMove
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import { createBoardLesson } from './board-lesson.mjs?v=corner-star-moves-1';
-import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberty-exercise-groups-1';
+import { createBoardLesson } from './board-lesson.mjs?v=turn-practice-1';
+import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberties-menus-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
-import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=deleted-entries-1';
+import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=liberties-menus-1';
 import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
 import { createScoreLesson, manualCountBoard } from './score-lesson.mjs?v=deleted-entries-1';
 import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
@@ -59,10 +59,10 @@ const LESSONS = [
     setup: () => createGame(9)
   },
   {
-    id: 'liberties', title: '气与棋串', focus: '观察局部连接关系',
-    intro: '棋子上下左右相邻的空交叉点叫作“气”。同色棋子上下左右连接成棋串后，共享这整块棋串的气。',
-    task: '点击黑棋棋串，观察它包含几颗棋子、共有几口气；再点白棋比较。',
-    explanation: '斜角相邻不算连接。棋串的气是整组共享的空点，不是每颗棋子各自单独计算。',
+    id: 'liberties', title: '气与连接', focus: '观察局部连接关系',
+    intro: '棋子上下左右相邻的空交叉点叫作“气”。同色棋子上下左右紧挨着，就连在一起，共同拥有气。',
+    task: '点击黑棋，观察和它连在一起的棋子共有几口气；再点白棋比较。',
+    explanation: '斜着相邻不算直接连接。数相连棋子的气时，同一个空点只算一次。',
     setup: () => {
       const board = createEmptyBoard(9);
       for (const [row, col, color] of [
@@ -199,8 +199,9 @@ const pendingPreviews = Object.fromEntries([
     controls: document.getElementById(controlsId),
     containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
       [type, document.getElementById(`${prefix}${type[0].toUpperCase()}${type.slice(1)}`)])),
-    selectors, practiceGroupSelector: ['board', 'liberties', 'capture'].includes(course) ? document.getElementById(`${prefix}PracticeExample`) : null,
+    selectors, practiceGroupSelector: ['board', 'capture'].includes(course) ? document.getElementById(`${prefix}PracticeExample`) : null,
     quizGroupSelector: course === 'suicide' ? document.getElementById(`${prefix}QuizExample`) : null,
+    menuAdapter: course === 'liberties' ? lessonInstance.menuAdapter : null,
     lesson: lessonInstance, setBoard: setRuleLessonBoard, setFeedback: showFeedback,
     released: lessonInstance.publishedPositions || []
   })];
@@ -295,6 +296,7 @@ function selectLesson(id) {
   if (next === lesson && mobileLayout.matches) {
     mobileCourseView = 'lesson';
     updateMobileCourseView();
+    pendingPreviews[id]?.enter?.();
     mobileCourseBack.focus();
     return;
   }
@@ -312,6 +314,7 @@ function selectLesson(id) {
   mobileCourseView = 'lesson';
   updateMobileCourseView();
   resetLesson();
+  pendingPreviews[id]?.enter?.();
   if (mobileLayout.matches) mobileCourseBack.focus();
 }
 
@@ -411,7 +414,7 @@ function renderContent() {
 
 function initialFeedback() {
   if (lesson.id === 'score') return '双方已停着。观察当前分区，再试着标记白棋为死棋。';
-  if (lesson.id === 'liberties') return '点击任一棋子，查看它所在棋串的共同气。';
+  if (lesson.id === 'liberties') return '点击任一棋子，查看与它相连的棋子共有的气。';
   if (lesson.id === 'capture') return '轮到黑方；白棋仅剩 E4 一口气。';
   return '选择棋盘交叉点开始练习。';
 }
@@ -604,7 +607,7 @@ function renderBoard() {
       const forbiddenPoint = highlightedBoardFeatures.forbiddenIntersections?.has(key);
       const owner = highlightedTerritory.get(key);
       const ownerLabel = owner === BLACK ? '黑方空点' : owner === WHITE ? '白方空点' : owner === 'neutral' ? '中立点' : '';
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，目标棋串' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，圈出的目标棋' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
       if (featurePoint) button.classList.add('lesson-feature-point');
       if (tigerPoint) button.classList.add('lesson-tiger-point');
       if (countedPoint) button.classList.add('lesson-counted-point');

@@ -585,4 +585,49 @@ unfinishedScore.button.click();
 await waitFor(() => unfinishedScore.select?.value === 'pending:1');
 assert.match(unfinishedScore.feedback, /最后局面预览/);
 unfinishedScore.preview.leave();
+const menuWindowListeners = {};
+globalThis.window = { addEventListener(type, handler) { menuWindowListeners[type] = handler; } };
+const menuContent = new Element();
+const menuSection = new Element();
+const menuContainer = new Element();
+const menuControls = new Element();
+const menuSize = new Element('input');
+menuSize.value = '9';
+menuControls.querySelector = () => menuSize;
+menuContent.append(menuSection);
+menuSection.append(menuContainer);
+let menuEntries;
+let menuPreview;
+let menuBoard;
+let restoredSelection = 0;
+let selectedSize;
+const menu = createPendingPreview({
+  course: 'liberties', file: 'liberties-bank.mjs', content: menuContent, controls: menuControls,
+  containers: { practices: menuContainer },
+  lesson: { leave() {} },
+  menuAdapter: {
+    setEntries(value) { menuEntries = value; },
+    setPreview(value) { menuPreview = value; },
+    setSize(value) { selectedSize = value; },
+    restoreSelection() { restoredSelection++; }
+  },
+  setBoard(value) { menuBoard = value; },
+  setFeedback() {}
+});
+await waitFor(() => menuEntries?.practices.some(item => item.group === 'practices:2' && item.changed));
+const changedMenuItem = menuEntries.practices.find(item => item.group === 'practices:2' && item.changed);
+assert.equal(menuPreview.show('practices', changedMenuItem), true);
+assert.equal(menu.active, true);
+menuControls.listeners.change({
+  target: { matches: () => true, value: '13' },
+  stopPropagation() {}
+});
+assert.equal(selectedSize, 13);
+assert.equal(menuBoard.size, 13);
+libertiesWorkspace.practices[2].examples[0].turn = undefined;
+menuWindowListeners.focus();
+await waitFor(() => restoredSelection === 1);
+assert.equal(menu.active, false);
+menu.leave();
+
 console.log('Go pending preview passed: edited positions, original content and practice navigation.');

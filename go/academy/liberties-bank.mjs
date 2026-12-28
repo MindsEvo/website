@@ -68,7 +68,7 @@ export default {
         },
         {
           "highlight": true,
-          "text": "另一颗黑棋相连，它们组成一串，整串共同拥有六口气。",
+          "text": "另一颗黑棋和它上下左右紧挨着，连在一起的棋也叫棋串。它们共同拥有六口气。",
           "positionRef": "p-188b82d4-7c2f-44e8-8e9b-f73331a1fe66",
           "sgfFiles": {
             "9": "go-position-eaf8976801903f2a752f50269a5cacd5d9917c2e6210e6b8a691f1a05c816ced.sgf",
@@ -93,7 +93,7 @@ export default {
       "steps": [
         {
           "highlight": true,
-          "text": "这两颗黑棋只在斜方向相邻，没有连成一串。圈出的是其中一颗棋子。",
+          "text": "这两颗黑棋只在斜方向相邻，没有直接连在一起。圈出的是其中一颗棋子。",
           "positionRef": "p-5e51c431-e158-44b4-b0c4-2d8fd79dff97",
           "sgfFiles": {
             "9": "go-position-96ac19acf15ed7eec0476ff8f8bc255863ba8f78d21a3722a8f60fe474740bbf.sgf",
@@ -103,7 +103,7 @@ export default {
         },
         {
           "highlight": true,
-          "text": "中间补上一颗黑棋后，它们上下左右连在一起，成为一串。",
+          "text": "中间补上一颗黑棋后，它们上下左右连在一起。",
           "positionRef": "p-d93352f9-83b7-4737-ab84-60f5ab1395ba",
           "sgfFiles": {
             "9": "go-position-dbf1568de0193c179766f3018686c3e30b46a67f8c623f8734bdaa08396e2ab4.sgf",
@@ -220,7 +220,7 @@ export default {
             ]
           },
           "explanations": {
-            "9": "A1 和 B1 的黑棋紧挨着，连成一串。A2、B2 和 C1 是这串棋的气，共有三口气；棋盘外不算气。"
+            "9": "A1 和 B1 的黑棋紧挨着，连在一起。A2、B2 和 C1 是它们的气，共有三口气；棋盘外不算气。"
           },
           "sgfFiles": {
             "9": "go-position-1fa35e9c0ded350eff1be200147824155c161b6afb6647443592bd02561f7470.sgf",
@@ -244,7 +244,7 @@ export default {
             ]
           },
           "explanations": {
-            "9": "J1、H1 和 J2 的黑棋连成一串。G1、H2 和 J3 是这串棋的气，共有三口气；相邻的空点不要重复计算。"
+            "9": "J1、H1 和 J2 的黑棋连在一起。G1、H2 和 J3 是它们的气，共有三口气；相邻的空点不要重复计算。"
           },
           "sgfFiles": {
             "9": "go-position-553d3d2813917e588c1577376748ff73c61460fb4e5163b45f24e916bf59f707.sgf",
@@ -256,7 +256,7 @@ export default {
     },
     {
       "label": "边上找气",
-      "hint": "沿棋盘边找黑棋串旁边的空点。白棋占住的交叉点不算气，棋盘外也没有交叉点。",
+      "hint": "沿棋盘边找相连黑棋旁边的空点。白棋占住的交叉点不算气，棋盘外也没有交叉点。",
       "examples": [
         {
           "label": "例子一：边中单子",
@@ -312,7 +312,7 @@ export default {
     },
     {
       "label": "棋串找气",
-      "hint": "先看清整块相连的黑棋，再找棋串周围的空点。白棋占住的点不算气，同一个空点只算一次。",
+      "hint": "先看清连在一起的黑棋，再找它们周围的空点。白棋占住的点不算气，同一个空点只算一次。",
       "examples": [
         {
           "label": "例子一：并排双子",

@@ -7,13 +7,14 @@ const names = ['center', 'centerUp', 'centerRight', 'top', 'corner', 'right', 'b
   'topLeftStar', 'topRightStar', 'bottomRightStar'];
 
 export const boardRegionLabels = Object.freeze({
-  'corner-stars': '角部星位',
-  'side-stars': '左右星位',
-  'end-stars': '上下星位',
-  'center-star': '中央星位',
-  'corners': '四个角',
+  'corner-stars': '角上的星',
+  'side-stars': '左右的星',
+  'end-stars': '上下的星',
+  'center-star': '中间的星',
+  'corners': '角上',
   'side-edges': '左右边',
-  'end-edges': '上下边'
+  'end-edges': '上下边',
+  'any-empty': '棋盘上任意空交叉点'
 });
 
 export function boardRegionSlots(region, size) {
@@ -28,6 +29,7 @@ export function boardRegionSlots(region, size) {
     case 'corners': return [one(0, 0), one(0, last), one(last, 0), one(last, last)];
     case 'side-edges': return [0, last].map(col => Array.from({ length: last - 1 }, (_, i) => [i + 1, col]));
     case 'end-edges': return [0, last].map(row => Array.from({ length: last - 1 }, (_, i) => [row, i + 1]));
+    case 'any-empty': return Array.from({ length: size * size }, (_, i) => one(Math.floor(i / size), i % size));
     default: throw new Error('落子区域无效。');
   }
 }

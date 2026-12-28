@@ -1,7 +1,7 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import metadata from './board-bank.mjs?v=corner-star-moves-1';
-import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs?v=corner-star-moves-1';
+import metadata from './board-bank.mjs?v=free-placement-1';
+import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs?v=free-placement-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { quizNarration } from './quiz-narration.mjs';
@@ -74,12 +74,8 @@ const exercisePractices = [
   { label: '根据坐标落子', prompt: '依次在左上角 {corner}、右下角 {bottomRight} 和中央 {center} 落子。',
     stones: [], moves: [{ point: 'corner' }, { point: 'bottomRight' }, { point: 'center' }] },
   { label: '切换棋盘', kind: 'sizes' },
-  { label: '黑白轮流落子', prompt: '黑棋先在右下角的星落子，白棋在左上角的星落子，黑棋再在右上角的星落子。',
-    stones: [], moves: [
-      { point: 'bottomRightStar', description: '右下角的星' },
-      { point: 'topLeftStar', description: '左上角的星' },
-      { point: 'topRightStar', description: '右上角的星' }
-    ] }
+  { label: '黑白轮流落子', kind: 'free-play', prompt: '请在棋盘上的任何位置按黑先白后的次序走三回合。',
+    stones: [], moves: [{ region: 'any-empty', count: 6 }] }
 ];
 const practiceGroups = [
   [0],
@@ -158,7 +154,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function moveDescription(move) {
-    return move.description || coordinate(move.point);
+    return coordinate(move.point);
   }
 
   function selectedStones(board, selectedPoint) {
@@ -444,13 +440,10 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   function regionPrompt(practice) {
     const move = practice.moves[practiceMove];
     const total = practice.moves.reduce((sum, item) => sum + item.count, 0);
-    const remaining = move.count - practiceCount;
-    const note = move.region === 'side-edges' || move.region === 'end-edges'
-      ? `${move.count === 2 ? '两边各一次，' : ''}不含角点` : '每个位置只落一次';
     const available = boardRegionSlots(move.region, size).some((slot, index) => !practiceSlots.has(index)
       && slot.some(([row, col]) => !game.board[row][col] && playStone(structuredClone(game), row, col)));
     const warning = available ? '' : '当前没有符合要求的合法落点，请重置练习或调整初始棋盘。';
-    const spoken = `请${game.turn === BLACK ? '黑' : '白'}方在${boardRegionLabels[move.region]}落子（${note}，本组还需 ${remaining} 手）。${warning}`;
+    const spoken = `请${game.turn === BLACK ? '黑' : '白'}方在${boardRegionLabels[move.region]}落子。${warning}`;
     return { display: `第 ${game.moves.length + 1}/${total} 手：${spoken}`, spoken };
   }
 
@@ -482,7 +475,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     const prompt = region ? `${intro} ${region.display}` : intro;
     promptElement.textContent = prompt;
     publish(game.board, game.turn, null, incorrect, game);
-    if (narrate) sayFeedback(prompt, '', region ? `${intro} ${region.spoken}` : prompt);
+    if (narrate) sayFeedback(prompt, '', practice.kind === 'free-play' ? intro : region ? region.spoken : prompt);
     else setFeedback(prompt);
     updateButtons();
   }
@@ -691,10 +684,15 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     if (move.region) {
       const slots = boardRegionSlots(move.region, size);
       const slot = slots.findIndex(points => points.some(([r, c]) => r === row && c === col));
-      if (slot < 0 || practiceSlots.has(slot) || game.board[row][col]) {
+      if (slot < 0 || (move.region !== 'any-empty' && practiceSlots.has(slot)) || game.board[row][col]) {
         incorrect = key(row, col);
         publish(game.board, game.turn, null, incorrect, game);
-        sayRegionFeedback(practice, '这里不符合当前要求。', 'error');
+        const edge = move.region === 'side-edges' || move.region === 'end-edges';
+        const corner = (row === 0 || row === size - 1) && (col === 0 || col === size - 1);
+        const reason = game.board[row][col] ? '这里已经有棋子，请换一个位置。'
+          : edge && slot >= 0 && practiceSlots.has(slot) ? '请换另一边落子。'
+          : edge && corner ? '请选择边上不是角点的位置。' : '这里不符合当前要求。';
+        sayRegionFeedback(practice, reason, 'error');
         return;
       }
       const color = game.turn === BLACK ? '黑' : '白';
@@ -705,7 +703,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
         return;
       }
       incorrect = null;
-      practiceSlots.add(slot);
+      if (move.region !== 'any-empty') practiceSlots.add(slot);
       practiceCount += 1;
       if (practiceCount === move.count) {
         practiceMove += 1;
@@ -716,11 +714,11 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       const placed = `${color}棋落在 ${coordinateAt(row, col)}。`;
       if (practiceMove === practice.moves.length) {
         promptElement.textContent = '练习完成！点击重置可以再试一次。';
-        sayFeedback(`正确！${placed}练习完成。`, 'success');
+        sayFeedback(`正确！${placed}练习完成。`, 'success', '练习完成。');
       } else {
         const prompt = regionPrompt(practice);
         promptElement.textContent = prompt.display;
-        sayFeedback(`正确！${placed}${prompt.display}`, 'success', `正确！${placed}${prompt.spoken}`);
+        sayFeedback(`正确！${placed}${prompt.display}`, 'success', prompt.spoken);
       }
       return;
     }

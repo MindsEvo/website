@@ -21,19 +21,30 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
+  focus() {}
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
 const ids = Object.fromEntries([
   'libertyContent', 'libertyControls', 'libertyQuestion',
   'libertyDemos', 'libertyPractices', 'libertyQuizzes',
-  'libertyExamplePicker', 'libertyPracticeExample', 'libertyPracticeNavigation',
-  'libertyQuizPicker', 'libertyQuizExample',
+  'libertyPracticeNavigation',
   'libertyPreviousExercise', 'libertyNextExercise', 'libertyMaterials', 'libertyExplanation',
   'libertyShowMaterials', 'libertyRecordPrevious', 'libertyRecordNext', 'libertyRecordPlay', 'libertyRecordStatus'
 ].map(id => [id, new Element()]));
@@ -58,10 +69,12 @@ const sizeButtons = [9, 13, 19].map(size => {
 controls.querySelectorAll = () => sizeButtons;
 ids.libertyContent.querySelectorAll = () => [
   ...ids.libertyDemos.children, ...ids.libertyPractices.children, ...ids.libertyQuizzes.children
-];
+].map(wrapper => wrapper.children[0]);
+const documentListeners = {};
 globalThis.document = {
   getElementById: id => ids[id],
-  createElement: () => new Element()
+  createElement: () => new Element(),
+  addEventListener: (type, listener) => { documentListeners[type] = listener; }
 };
 const spoken = [];
 globalThis.window = {
@@ -94,14 +107,14 @@ function control(button) {
   controls.listeners.click({ target: { closest: () => button } });
 }
 function choosePractice(group, choice = 0) {
-  ids.libertyPractices.children[group].click();
-  ids.libertyPracticeExample.value = String(choice);
-  ids.libertyPracticeExample.listeners.change();
+  const [button, menu] = ids.libertyPractices.children[group].children;
+  button.click();
+  menu.children[choice].click();
 }
 function chooseQuiz(group, choice = 0) {
-  ids.libertyQuizzes.children[group].click();
-  ids.libertyQuizExample.value = String(choice);
-  ids.libertyQuizExample.listeners.change();
+  const [button, menu] = ids.libertyQuizzes.children[group].children;
+  button.click();
+  menu.children[choice].click();
 }
 
 lesson.enter();
@@ -114,8 +127,39 @@ assert.deepEqual(ids.libertyDemos.children.map(button => button.textContent),
   ['01 一颗棋子的气', '02 边与角', '03 连接与共同气', '04 斜着不相连', '05 对方占住气']);
 assert.deepEqual(ids.libertyPractices.children.map(button => button.textContent), ids.libertyDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.libertyQuizzes.children.map(button => button.textContent), ids.libertyDemos.children.map(button => button.textContent));
-assert.equal(ids.libertyExamplePicker.hidden, true);
-assert.equal(ids.libertyQuizPicker.hidden, true);
+const [firstDemoButton, firstDemoMenu] = ids.libertyDemos.children[0].children;
+firstDemoButton.click();
+assert.equal(firstDemoMenu.hidden, false);
+assert.equal(firstDemoButton.attributes['aria-expanded'], 'true');
+assert.equal(spoken.length, 0);
+const [firstPracticeButton, firstPracticeMenu] = ids.libertyPractices.children[0].children;
+firstPracticeButton.click();
+assert.equal(firstDemoMenu.hidden, true);
+assert.equal(firstPracticeMenu.hidden, false);
+documentListeners.keydown({ key: 'Escape' });
+assert.equal(firstPracticeMenu.hidden, true);
+let restored = 0;
+let previewed;
+lesson.menuAdapter.setPreview({
+  restore() { restored++; },
+  show(type, item) { previewed = { type, item }; return true; }
+});
+const pendingCorner = { group: 'practices:1', number: 9, displayLabel: '新角上棋局', changed: false };
+const pendingEdge = { group: 'practices:2', number: 1, displayLabel: '修改边上棋局', changed: true };
+lesson.menuAdapter.setEntries({ demos: [], practices: [pendingCorner, pendingEdge], quizzes: [] });
+assert.equal(ids.libertyPractices.children[1].children[1].children.length, 10);
+assert.match(ids.libertyPractices.children[1].children[1].children[8].textContent, /待配置/);
+assert.match(ids.libertyPractices.children[1].children[1].children[9].textContent, /修改待配置/);
+choosePractice(1, 8);
+assert.equal(previewed.type, 'practices');
+assert.equal(previewed.item, pendingCorner);
+ids.libertyNextExercise.click();
+assert.equal(previewed.item, pendingEdge);
+ids.libertyPreviousExercise.click();
+assert.equal(previewed.item, pendingCorner);
+choosePractice(1, 0);
+assert.ok(restored >= 4);
+lesson.menuAdapter.setEntries({ demos: [], practices: [], quizzes: [] });
 for (const [sizeIndex, middle] of [[0, 4], [1, 6], [2, 9]]) {
   control(sizeButtons[sizeIndex]);
   ids.libertyDemos.children[0].click();
@@ -155,6 +199,7 @@ ids.libertyDemos.children[2].click();
 spoken.at(-1).onend();
 await new Promise(resolve => setTimeout(resolve, 950));
 assert.equal(board.arrows.liberties.size, 6);
+assert.match(spoken.at(-1).text, /连在一起的棋也叫棋串/);
 for (const point of board.arrows.liberties) {
   const [row, col] = point.split(',').map(Number);
   const [fromRow, fromCol] = board.arrows.origins.get(point);
@@ -175,11 +220,11 @@ assert.equal(spoken.at(-1).rate, 1);
 control(actions.next);
 assert.deepEqual([...board.notLiberties].sort(), ['3,3', '3,5', '5,3', '5,5']);
 ids.libertyPractices.children[1].click();
-assert.equal(spoken.at(-1).text, '请点击黑棋串所有的气。');
+assert.equal(spoken.at(-1).text, '请点击圈出的黑棋所有的气。');
 assert.match(feedback.text, /已找到 0 口，共有 2 口/);
 speed.value = '10';
 speed.listeners.input();
-assert.equal(spoken.at(-1).text, '请点击黑棋串所有的气。');
+assert.equal(spoken.at(-1).text, '请点击圈出的黑棋所有的气。');
 spoken.at(-1).onerror();
 assert.match(feedback.text, /已找到 0 口，共有 2 口.*语音播放失败/);
 speed.value = '5';
@@ -199,15 +244,14 @@ assert.deepEqual([...board.liberties], ['0,1', '1,0']);
 assert.equal(spoken.at(-1).text, '太棒了！你找到了全部的气。');
 choosePractice(1, 3);
 assert.match(feedback.text, /共有 3 口/);
-assert.equal(ids.libertyExamplePicker.hidden, false);
-assert.equal(ids.libertyPracticeExample.children.length, 8);
+assert.equal(ids.libertyPractices.children[1].children[1].children.length, 8);
 assert.equal(ids.libertyMaterials.hidden, true);
 assert.equal(ids.libertyPreviousExercise.disabled, false);
-assert.match(ids.libertyPracticeExample.children[3].textContent, /边上找气-01-L2$/);
+assert.match(ids.libertyPractices.children[1].children[1].children[3].textContent, /边上找气-01-L2$/);
 ids.libertyNextExercise.click();
-assert.equal(ids.libertyPracticeExample.value, '4');
+assert.match(feedback.text, /共有 4 口/);
 ids.libertyPreviousExercise.click();
-assert.equal(ids.libertyPracticeExample.value, '3');
+assert.match(feedback.text, /共有 3 口/);
 ids.libertyContent.listeners.click({ target: { closest: () => ({ dataset: { action: 'answer' } }) } });
 assert.equal(ids.libertyMaterials.hidden, false);
 assert.equal(ids.libertyExplanation.textContent, '练习解说');
@@ -223,42 +267,35 @@ assert.equal(ids.libertyMaterials.hidden, true);
 ids.libertyPreviousExercise.click();
 lesson.handlePoint(0, 3);
 assert.equal(board.liberties.size, 1);
-ids.libertyPracticeExample.value = '4';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(1, 4);
 assert.match(feedback.text, /共有 4 口/);
 assert.equal(board.liberties.size, 0);
 assert.equal(board.board[0].filter(Boolean).length, 2);
-ids.libertyPracticeExample.value = '5';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(1, 5);
 assert.match(feedback.text, /共有 3 口/);
 assert.equal(board.board[0][0], 'B');
 assert.equal(board.board[1][0], 'B');
-ids.libertyPracticeExample.value = '6';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(1, 6);
 assert.match(feedback.text, /共有 3 口/);
 lesson.handlePoint(2, 5);
 assert.deepEqual([...board.liberties], ['2,5']);
-ids.libertyPracticeExample.value = '7';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(1, 7);
 assert.match(feedback.text, /共有 2 口/);
 lesson.handlePoint(1, 1);
 assert.deepEqual([...board.liberties], ['1,1']);
 ids.libertyPractices.children[2].click();
-assert.equal(ids.libertyPracticeExample.children.length, 5);
+assert.equal(ids.libertyPractices.children[2].children[1].children.length, 5);
+assert.match(ids.libertyPractices.children[2].children[1].children[0].textContent, /相连棋子找气-01-L2$/);
 assert.match(feedback.text, /共有 6 口/);
-ids.libertyPracticeExample.value = '1';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(2, 1);
 assert.match(feedback.text, /共有 7 口/);
-ids.libertyPracticeExample.value = '2';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(2, 2);
 assert.match(feedback.text, /共有 10 口/);
-ids.libertyPracticeExample.value = '3';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(2, 3);
 assert.match(feedback.text, /共有 5 口/);
 lesson.handlePoint(3, 3);
 assert.deepEqual([...board.liberties], ['3,3']);
-ids.libertyPracticeExample.value = '4';
-ids.libertyPracticeExample.listeners.change();
+choosePractice(2, 4);
 assert.match(feedback.text, /共有 4 口/);
 lesson.handlePoint(4, 3);
 assert.deepEqual([...board.liberties], ['4,3']);
@@ -349,13 +386,12 @@ assert.equal(spoken.length, mutedQuizSpeechCount);
 control(actions.voice);
 for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
   control(sizeButtons[sizeIndex]);
-  for (const [group, choice, stones, liberties] of [
-    [3, 0, 1, 4], [3, 1, 3, 7], [4, 0, 1, 4], [4, 1, 1, 3]
+  for (const [group, choice, demo, stones, liberties] of [
+    [3, 0, 3, 1, 4], [3, 1, 3, 3, 7], [0, 0, 4, 1, 4], [0, 1, 4, 1, 3]
   ]) {
     choosePractice(group, choice);
-    assert.equal(ids.libertyExamplePicker.hidden, false);
     assert.equal(ids.libertyPractices.children[group].attributes['aria-pressed'], 'true');
-    assert.deepEqual(board.board, libertyPosition(lessonBank.demos[group].steps[choice], size).board);
+    assert.deepEqual(board.board, libertyPosition(lessonBank.demos[demo].steps[choice], size).board);
     assert.equal(board.selected.size, stones);
     const [row, col] = [...board.selected][0].split(',').map(Number);
     const info = getGroupInfo(board.board, row, col);
@@ -366,13 +402,22 @@ for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
     ids.libertyContent.listeners.click({ target: { closest: () => ({ dataset: { action: 'answer' } }) } });
     assert.equal(board.liberties.size, liberties);
   }
+  for (const [choice, example] of lessonBank.practices[0].examples.entries()) {
+    choosePractice(4, choice);
+    assert.equal(ids.libertyPractices.children[4].children[1].children.length, lessonBank.practices[0].examples.length);
+    assert.deepEqual(board.board, libertyPosition(example, size).board);
+    ids.libertyContent.listeners.click({ target: { closest: () => ({ dataset: { action: 'hint' } }) } });
+    assert.equal(feedback.text, lessonBank.practices[0].hint);
+    ids.libertyContent.listeners.click({ target: { closest: () => ({ dataset: { action: 'answer' } }) } });
+    const [row, col] = [...board.selected][0].split(',').map(Number);
+    assert.equal(board.liberties.size, getGroupInfo(board.board, row, col).liberties.length);
+  }
 }
 for (const [group, choice, correct] of [
   [0, 0, 0], [0, 1, 2], [1, 0, 1], [1, 1, 0], [2, 0, 0], [3, 0, 1], [4, 0, 0]
 ]) {
   chooseQuiz(group, choice);
   assert.equal(ids.libertyQuizzes.children[group].attributes['aria-pressed'], 'true');
-  assert.equal(ids.libertyQuizPicker.hidden, group > 1);
   const wrong = correct === 0 ? 1 : 0;
   ids.libertyQuestion.children[wrong + 1].click();
   assert.equal(feedback.state, 'error');
@@ -399,7 +444,7 @@ cornerPractice.pendingTargets = [9];
 ids.libertyPractices.children[1].click();
 assert.match(feedback.text, /尚未配置可用的教学目标/);
 control(sizeButtons[1]);
-assert.match(feedback.text, /请点击黑棋串所有的气/);
+assert.match(feedback.text, /请点击圈出的黑棋所有的气/);
 control(sizeButtons[0]);
 cornerPractice.positions[9] = [[8, 0, 'B'], [8, 1, 'B']];
 cornerPractice.targets = { 9: [8, 0] };
