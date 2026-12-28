@@ -19,11 +19,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -48,8 +62,8 @@ controls.querySelector = selector => {
   if (selector === '[data-setting="board-size"]') return sizeSelect;
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
-ids.connectionContent.querySelectorAll = () => [...ids.connectionDemos.children, ...ids.connectionPractices.children, ...ids.connectionQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+ids.connectionContent.querySelectorAll = () => [...ids.connectionDemos.children, ...ids.connectionPractices.children, ...ids.connectionQuizzes.children].map(element => element.children[0]);
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -76,11 +90,9 @@ const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listene
 const help = action => ids.connectionContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const practice = index => {
   const [group, choice] = [[0, 0], [0, 1], [1, 2], [2, 3], [3, 4], [4, 5]][index];
-  ids.connectionPractices.children[group].click();
-  if (Number(ids.connectionPracticeExample.value) !== choice) {
-    ids.connectionPracticeExample.value = String(choice);
-    ids.connectionPracticeExample.listeners.change();
-  }
+  const [button, menu] = ids.connectionPractices.children[group].children;
+  button.click();
+  menu.children.find(option => option.dataset.topicChoice === String(choice)).click();
 };
 const demo = index => ids.connectionDemos.children[index].click();
 const point = (size, row, col) => [Math.floor(size / 2) + row, Math.floor(size / 2) + col];
@@ -110,13 +122,10 @@ assert.equal(spoken.length, 0);
 assert.deepEqual(ids.connectionPractices.children.map(button => button.textContent), ids.connectionDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.connectionQuizzes.children.map(button => button.textContent), ids.connectionDemos.children.map(button => button.textContent));
 practice(1);
-assert.equal(ids.connectionPracticePicker.hidden, false);
-assert.deepEqual(ids.connectionPracticeExample.children.map(option => option.value), ['0', '1']);
+assert.deepEqual(ids.connectionPractices.children[0].children[1].children.map(option => option.dataset.topicChoice), ['0', '1']);
 assert.equal(ids.connectionPractices.children[0].attributes['aria-pressed'], 'true');
 assert.equal(board.focus.has(pointKey(9, -1, 0)), true);
 ids.connectionQuizzes.children[0].click();
-assert.equal(ids.connectionPracticePicker.hidden, true);
-assert.equal(ids.connectionQuizPicker.hidden, true);
 demo(0);
 assert.match(spoken.at(-1).text, /绿圈黑棋.*两串/);
 speed.value = '10';
@@ -186,7 +195,6 @@ for (const size of [9, 13, 19]) {
 
   practice(5);
   assert.equal(board.turn, WHITE);
-  assert.equal(ids.connectionPracticePicker.hidden, true);
   assert.match(ids.connectionPrompt.textContent, /白方/);
   const original = board.board.map(row => [...row]);
   lesson.handlePoint(...point(size, 3, 3));

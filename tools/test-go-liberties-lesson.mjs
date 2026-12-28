@@ -31,6 +31,7 @@ class Element {
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   focus() {}
+  contains(element) { return this === element || this.children.some(child => child.contains(element)); }
   addEventListener(type, listener) { this.listeners[type] = listener; }
   click() {
     if (this.className === 'liberty-topic-menu') {
@@ -137,6 +138,9 @@ firstPracticeButton.click();
 assert.equal(firstDemoMenu.hidden, true);
 assert.equal(firstPracticeMenu.hidden, false);
 documentListeners.keydown({ key: 'Escape' });
+assert.equal(firstPracticeMenu.hidden, true);
+firstPracticeButton.click();
+documentListeners.click({ target: new Element() });
 assert.equal(firstPracticeMenu.hidden, true);
 let restored = 0;
 let previewed;

@@ -630,4 +630,41 @@ await waitFor(() => restoredSelection === 1);
 assert.equal(menu.active, false);
 menu.leave();
 
+const buttonControls = new Element();
+buttonControls.querySelector = () => null;
+const sizeButton = new Element('button');
+sizeButton.dataset.boardSize = '19';
+sizeButton.disabled = true;
+sizeButton.closest = () => sizeButton;
+buttonControls.querySelectorAll = selector => selector.includes('data-board-size') ? [sizeButton] : [];
+let buttonPreview;
+let buttonEntries;
+let buttonBoard;
+let buttonSize;
+const buttonMenu = createPendingPreview({
+  course: 'liberties', file: 'liberties-bank.mjs', content: menuContent, controls: buttonControls,
+  containers: { practices: menuContainer },
+  lesson: { leave() {} },
+  menuAdapter: {
+    setEntries(value) { buttonEntries = value; },
+    setPreview(value) { buttonPreview = value; },
+    getSize() { return 13; },
+    setSize(value) { buttonSize = value; },
+    restoreSelection() {}
+  },
+  setBoard(value) { buttonBoard = value; },
+  setFeedback() {}
+});
+await waitFor(() => buttonEntries?.practices.some(item => item.group === 'practices:0'));
+assert.equal(buttonPreview.show('practices', buttonEntries.practices.find(item => item.group === 'practices:0')), true);
+assert.equal(buttonBoard.size, 13);
+assert.equal(sizeButton.disabled, false);
+let stopped = false;
+buttonControls.listeners.click({ target: sizeButton, stopPropagation() { stopped = true; } });
+assert.equal(stopped, true);
+assert.equal(buttonSize, 19);
+assert.equal(buttonBoard.size, 19);
+buttonMenu.leave();
+assert.equal(sizeButton.disabled, true);
+
 console.log('Go pending preview passed: edited positions, original content and practice navigation.');

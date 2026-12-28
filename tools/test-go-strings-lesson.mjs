@@ -18,11 +18,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -47,8 +61,8 @@ controls.querySelector = selector => {
   if (selector === '[data-setting="board-size"]') return sizeSelect;
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
-ids.stringsContent.querySelectorAll = () => [...ids.stringsDemos.children, ...ids.stringsPractices.children, ...ids.stringsQuizzes.children, ids.stringsObserve];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+ids.stringsContent.querySelectorAll = () => [...ids.stringsDemos.children, ...ids.stringsPractices.children, ...ids.stringsQuizzes.children].map(element => element.children[0]).concat(ids.stringsObserve);
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -75,11 +89,9 @@ const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listene
 const help = action => ids.stringsContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const practice = index => {
   const [group, choice] = [[1, 0], [1, 1], [2, 2], [2, 3], [0, 4], [3, 5], [4, 6]][index];
-  ids.stringsPractices.children[group].click();
-  if (Number(ids.stringsPracticeExample.value) !== choice) {
-    ids.stringsPracticeExample.value = String(choice);
-    ids.stringsPracticeExample.listeners.change();
-  }
+  const [button, menu] = ids.stringsPractices.children[group].children;
+  button.click();
+  menu.children.find(option => option.dataset.topicChoice === String(choice)).click();
 };
 const demo = index => ids.stringsDemos.children[index].click();
 const point = (size, row, col) => [Math.floor(size / 2) + row, Math.floor(size / 2) + col];
@@ -91,16 +103,11 @@ assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.deepEqual(ids.stringsPractices.children.map(button => button.textContent), ids.stringsDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.stringsQuizzes.children.map(button => button.textContent), ids.stringsDemos.children.map(button => button.textContent));
-ids.stringsPractices.children[1].click();
-assert.equal(ids.stringsPracticePicker.hidden, false);
-assert.deepEqual(ids.stringsPracticeExample.children.map(option => option.value), ['0', '1']);
-ids.stringsPracticeExample.value = '1';
-ids.stringsPracticeExample.listeners.change();
-assert.match(ids.stringsPracticeExample.children[1].textContent, /找弯曲棋串/);
+practice(1);
+assert.deepEqual(ids.stringsPractices.children[1].children[1].children.map(option => option.dataset.topicChoice), ['0', '1']);
+assert.match(ids.stringsPractices.children[1].children[1].children[1].textContent, /找弯曲棋串/);
 assert.equal(ids.stringsPractices.children[1].attributes['aria-pressed'], 'true');
 ids.stringsQuizzes.children[1].click();
-assert.equal(ids.stringsPracticePicker.hidden, true);
-assert.equal(ids.stringsQuizPicker.hidden, true);
 assert.match(ids.stringsQuestion.children[0].textContent, /拐弯/);
 demo(2);
 assert.equal(board.selected.size, 1);
@@ -201,7 +208,6 @@ for (const size of [9, 13, 19]) {
   }
 
   practice(4);
-  assert.equal(ids.stringsPracticePicker.hidden, true);
   lesson.handlePoint(...point(size, 0, 0));
   assert.match(ids.stringsPrompt.textContent, /练习完成/);
   practice(5);

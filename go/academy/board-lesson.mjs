@@ -5,6 +5,7 @@ import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } fr
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { quizNarration } from './quiz-narration.mjs';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 
 let bankError = '';
 let bank;
@@ -92,15 +93,8 @@ const numberedLabel = (index, label) => `${String(index + 1).padStart(2, '0')} $
 export function createBoardLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('boardLessonContent');
   const controls = document.getElementById('boardLessonControls');
-  const demoContainer = document.getElementById('boardDemos');
-  const practiceContainer = document.getElementById('boardPractices');
-  const quizContainer = document.getElementById('boardQuizzes');
   const promptElement = document.getElementById('boardPracticePrompt');
   const questionElement = document.getElementById('boardQuestion');
-  const practicePicker = document.getElementById('boardPracticePicker');
-  const practiceExample = document.getElementById('boardPracticeExample');
-  const quizPicker = document.getElementById('boardQuizPicker');
-  const quizExample = document.getElementById('boardQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -289,12 +283,6 @@ export function createBoardLesson({ setBoard, setFeedback }) {
       ? groups.findIndex(group => group.includes(index)) : index;
     for (const button of content.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode && Number(button.dataset.index) === groupIndex));
-    }
-    if (mode === 'practice') {
-      for (const option of practiceExample.children) {
-        const choice = practiceGroups[groupIndex].indexOf(Number(option.value));
-        option.textContent = numberedLabel(choice, resolveText(exercisePractices[Number(option.value)].label));
-      }
     }
     for (const button of controls.querySelectorAll('[data-board-size]')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
@@ -526,26 +514,6 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     practiceMove = 0;
     incorrect = null;
     questionElement.replaceChildren();
-    for (const [itemMode, picker, example, groups, items] of [
-      ['practice', practicePicker, practiceExample, practiceGroups, exercisePractices],
-      ['quiz', quizPicker, quizExample, quizGroups, quizzes]
-    ]) {
-      picker.hidden = true;
-      example.replaceChildren();
-      if (mode !== itemMode) continue;
-      const group = groups.find(entry => entry.includes(index));
-      picker.hidden = group.length < 2;
-      group.forEach((itemIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(itemIndex);
-        option.textContent = numberedLabel(choiceIndex, resolveText(items[itemIndex].label));
-        if (itemMode === 'practice' && itemIndex > 0 && itemIndex <= practices.length) {
-          option.dataset.bankIndex = String(itemIndex - 1);
-        }
-        example.append(option);
-      });
-      example.value = String(index);
-    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -557,27 +525,24 @@ export function createBoardLesson({ setBoard, setFeedback }) {
     }
   }
 
-  for (const [container, itemMode] of [
-    [demoContainer, 'demo'], [practiceContainer, 'practice'], [quizContainer, 'quiz']
-  ]) {
-    demos.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = numberedLabel(itemIndex, item.label);
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      const group = itemMode === 'practice' ? practiceGroups[itemIndex] : quizGroups[itemIndex];
-      if (itemMode !== 'demo' && !group?.length) button.disabled = true;
-      button.addEventListener('click', () => select(itemMode, itemMode === 'demo' ? itemIndex : group[0]));
-      container.append(button);
-    });
-  }
-
-  practiceExample.addEventListener('change', () => {
-    if (mode === 'practice') select('practice', Number(practiceExample.value));
-  });
-  quizExample.addEventListener('change', () => {
-    if (mode === 'quiz') select('quiz', Number(quizExample.value));
+  const topicMenus = createPendingTopicMenus({
+    prefix: 'board', topics: demos.map((item, itemIndex) => ({ label: numberedLabel(itemIndex, item.label) })),
+    publishedChoices(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [{ label: demos[itemIndex].label, value: itemIndex }];
+      const groups = itemMode === 'practice' ? practiceGroups : quizGroups;
+      const items = itemMode === 'practice' ? exercisePractices : quizzes;
+      return groups[itemIndex].map((value, choice) => ({ label: numberedLabel(choice, resolveText(items[value].label)), value }));
+    },
+    pendingGroups(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [`demos:${itemIndex}`];
+      if (itemMode === 'quiz') return [`quizzes:${itemIndex}`];
+      return practiceGroups[itemIndex].filter(value => value > 0 && value <= practices.length)
+        .map(value => `practices:${value - 1}`);
+    },
+    select: (itemMode, _itemIndex, value) => select(itemMode, value),
+    getSize: () => size,
+    setSize: value => { size = value; },
+    onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
   });
 
   controls.addEventListener('click', event => {
@@ -749,7 +714,9 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   updateSpeedValue();
 
   return {
+    menuAdapter: topicMenus.menuAdapter,
     enter() {
+      topicMenus.reset();
       size = 9;
       voiceButton.setAttribute('aria-pressed', String(voice));
       voiceButton.textContent = voice ? '语音开' : '语音关';

@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import {
   BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame,
   finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone
@@ -428,19 +429,10 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback, co
     updateButtons();
   }
 
-  for (const [id, items, itemMode] of [
-    [`${prefix}Demos`, scenarios, 'demo'], [`${prefix}Exercises`, scenarios, 'practice'], [`${prefix}Quizzes`, quizzes, 'quiz']
-  ]) {
-    items.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = itemMode === 'practice' ? item.exercise : item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
-      document.getElementById(id).append(button);
-    });
-  }
+  createDirectTopicMenus({
+    prefix, demos: scenarios, practices: scenarios.map(item => ({ label: item.exercise })),
+    quizzes, select, practiceSuffix: 'Exercises'
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');

@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './ko-bank.mjs';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
@@ -102,13 +103,9 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const controls = document.getElementById('koControls');
   const prompt = document.getElementById('koPracticePrompt');
   const questionElement = document.getElementById('koQuestion');
-  const examplePicker = document.getElementById('koExamplePicker');
-  const exampleSelect = document.getElementById('koPracticeExample');
   const practiceNavigation = document.getElementById('koPracticeNavigation');
   const previousExercise = document.getElementById('koPreviousExercise');
   const nextExercise = document.getElementById('koNextExercise');
-  const quizPicker = document.getElementById('koQuizPicker');
-  const quizSelect = document.getElementById('koQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -511,35 +508,6 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     step = 0;
     complete = false;
     questionElement.replaceChildren();
-    const choices = mode === 'practice' ? practiceGroups[practiceGroup] : [];
-    examplePicker.hidden = choices.length < 2;
-    practiceNavigation.hidden = choices.length < 2;
-    exampleSelect.replaceChildren();
-    choices.forEach((practiceIndex, choiceIndex) => {
-      const option = document.createElement('option');
-      option.value = String(choiceIndex);
-      if (practiceIndex < practices.length) {
-        option.dataset.bankIndex = String(practiceIndex);
-        option.dataset.positionNumber = '1';
-      }
-      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${practiceIndex === 4 ? `${threatPractice.label}（仅 9 路）` : bank.practices[practiceIndex].label}`;
-      exampleSelect.append(option);
-    });
-    if (choices.length) exampleSelect.value = String(practiceChoice);
-    previousExercise.disabled = practiceChoice === 0;
-    nextExercise.disabled = practiceChoice >= choices.length - 1;
-    const quizChoices = mode === 'quiz' ? quizGroups[quizGroup] : [];
-    quizPicker.hidden = quizChoices.length < 2;
-    quizSelect.replaceChildren();
-    quizChoices.forEach((quizIndex, choiceIndex) => {
-      const option = document.createElement('option');
-      option.value = String(choiceIndex);
-      option.dataset.bankIndex = String(quizIndex);
-      option.dataset.positionNumber = '1';
-      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${bank.quizzes[quizIndex].label}`;
-      quizSelect.append(option);
-    });
-    if (quizChoices.length) quizSelect.value = String(quizChoice);
     if (((mode === 'demo' && index === 2) || (mode === 'practice' && index === 4)) && !threatPosition) {
       setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
       setFeedback(threatPositionError, 'error');
@@ -569,24 +537,34 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     select('quiz', quizGroups[group][choice]);
   }
 
-  for (const [id, items, itemMode] of [
-    ['koDemos', bank?.demos || demos, 'demo'], ['koPractices', bank?.demos || demos, 'practice'],
-    ['koQuizzes', bank?.demos || demos, 'quiz']
-  ]) {
-    items.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => {
-        if (itemMode === 'practice') selectPractice(itemIndex);
-        else if (itemMode === 'quiz') selectQuiz(itemIndex);
-        else select(itemMode, itemIndex);
-      });
-      document.getElementById(id).append(button);
-    });
-  }
+  const topicMenus = createPendingTopicMenus({
+    prefix: 'ko', topics: bank?.demos || demos,
+    publishedChoices(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [{ label: (bank?.demos || demos)[itemIndex].label, value: itemIndex }];
+      const groups = itemMode === 'practice' ? practiceGroups : quizGroups;
+      return groups[itemIndex].map((entry, choice) => ({
+        label: `${String(choice + 1).padStart(2, '0')}. ${itemMode === 'practice'
+          ? entry === 4 ? `${threatPractice.label}（仅 9 路）` : (bank?.practices || practices)[entry].label
+          : (bank?.quizzes || quizzes)[entry].label}`,
+        value: choice
+      }));
+    },
+    pendingGroups(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [`demos:${itemIndex}`];
+      const key = itemMode === 'practice' ? 'practices' : 'quizzes';
+      const groups = itemMode === 'practice' ? practiceGroups : quizGroups;
+      return groups[itemIndex].filter(entry => itemMode !== 'practice' || entry < practices.length).map(entry => `${key}:${entry}`);
+    },
+    select(itemMode, itemIndex, choice) {
+      if (itemMode === 'practice') selectPractice(itemIndex, choice);
+      else if (itemMode === 'quiz') selectQuiz(itemIndex, choice);
+      else select(itemMode, itemIndex);
+    },
+    getSize: () => size,
+    setSize: value => { size = value; },
+    navigation: { container: practiceNavigation, previous: previousExercise, next: nextExercise },
+    onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -628,18 +606,6 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
     }
   });
 
-  exampleSelect.addEventListener('change', () => {
-    if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
-  });
-  previousExercise.addEventListener('click', () => {
-    if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
-  });
-  nextExercise.addEventListener('click', () => {
-    if (mode === 'practice' && practiceChoice < practiceGroups[practiceGroup].length - 1) selectPractice(practiceGroup, practiceChoice + 1);
-  });
-  quizSelect.addEventListener('change', () => {
-    if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
-  });
 
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
@@ -694,9 +660,11 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    menuAdapter: topicMenus.menuAdapter,
     publishedPositions: threatPosition ? [{ type: 'demos', group: 'demos:2', number: 1,
       label: '认识劫材', position: threatPosition }] : [],
     enter() {
+      topicMenus.reset();
       size = 9;
       select('none');
       if (bankError) setFeedback(bankError, 'error');

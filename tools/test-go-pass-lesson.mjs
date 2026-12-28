@@ -17,11 +17,24 @@ class Element {
       toggle: (name, force) => force ? classes.add(name) : classes.delete(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -50,7 +63,7 @@ const sizeButtons = [9, 13, 19].map(size => {
 });
 controls.querySelectorAll = () => sizeButtons;
 ids.passContent.querySelectorAll = () => [...ids.passDemos.children, ...ids.passPractices.children, ...ids.passQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
 const timers = new Map();
 let nextTimer = 0;

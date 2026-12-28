@@ -18,11 +18,24 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -56,7 +69,7 @@ controls.querySelectorAll = () => sizeButtons;
 ids.captureContent.querySelectorAll = () => [
   ...ids.captureDemos.children, ...ids.capturePractices.children, ...ids.captureQuizzes.children
 ];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
 globalThis.window = {
   speechSynthesis: { cancel() {}, speak(utterance) { spoken.push(utterance); } },
@@ -74,14 +87,14 @@ const lesson = createCaptureLesson({
 });
 function control(button) { controls.listeners.click({ target: { closest: () => button } }); }
 function choosePractice(group, choice = 0) {
-  ids.capturePractices.children[group].click();
-  ids.capturePracticeExample.value = String(choice);
-  ids.capturePracticeExample.listeners.change();
+  const menu = ids.capturePractices.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 }
 function chooseQuiz(group, choice = 0) {
-  ids.captureQuizzes.children[group].click();
-  ids.captureQuizExample.value = String(choice);
-  ids.captureQuizExample.listeners.change();
+  const menu = ids.captureQuizzes.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 }
 function help(action) {
   ids.captureContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
@@ -94,8 +107,6 @@ assert.deepEqual(ids.capturePractices.children.map(button => button.textContent)
 assert.deepEqual(ids.captureQuizzes.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.captureDemos.children.map(button => button.textContent),
   [...lessonBank.demos.map(demo => demo.label), '一手双打']);
-assert.equal(ids.captureExamplePicker.hidden, true);
-assert.equal(ids.captureQuizPicker.hidden, true);
 ids.captureDemos.children[0].click();
 assert.equal(board.board[4][4], 'W');
 assert.deepEqual([...board.liberties], ['5,4']);
@@ -164,14 +175,13 @@ assert.equal(feedback.state, 'success');
 assert.equal(ids.captureQuestion.children[2].disabled, true);
 
 choosePractice(1);
-assert.deepEqual(ids.capturePracticeExample.children.map(option => [option.dataset.bankIndex, option.dataset.positionNumber]),
-  [['1', '1'], ['2', '1']]);
+assert.equal(ids.capturePractices.children[1].children[1].children.length, 2);
 assert.equal(board.board[0][4], 'W');
 ids.captureNextExercise.click();
-assert.equal(ids.capturePracticeExample.value, '1');
+assert.equal(ids.captureNextExercise.disabled, true);
 assert.equal(board.board[0][0], 'W');
 ids.capturePreviousExercise.click();
-assert.equal(ids.capturePracticeExample.value, '0');
+assert.equal(ids.capturePreviousExercise.disabled, true);
 assert.equal(board.board[0][4], 'W');
 chooseQuiz(1, 0);
 assert.match(ids.captureQuestion.children[0].textContent, /边上/);
@@ -184,7 +194,7 @@ for (const sizeButton of sizeButtons) {
     const [group, choice] = [[0, 0], [1, 0], [1, 1], [2, 0]][i];
     choosePractice(group, choice);
     assert.equal(ids.capturePractices.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.captureExamplePicker.hidden, group === 2);
+    assert.equal(ids.capturePracticeNavigation.hidden, group === 2);
     const size = Number(sizeButton.dataset.boardSize);
     const middle = Math.floor(size / 2);
     const moves = [[middle + 1, middle], [0, middle - 1], [1, 0], [middle, middle + 2]];
@@ -196,7 +206,7 @@ for (const sizeButton of sizeButtons) {
   for (const [group, choice, correct] of [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [2, 0, 1]]) {
     chooseQuiz(group, choice);
     assert.equal(ids.captureQuizzes.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.captureQuizPicker.hidden, group === 2);
+    assert.equal(ids.captureQuizzes.children[group].children[1].children.length, group === 2 ? 1 : group === 0 ? 5 : 2);
     const wrong = correct === 0 ? 1 : 0;
     ids.captureQuestion.children[wrong + 1].click();
     assert.equal(feedback.state, 'error');
@@ -263,7 +273,7 @@ lessonBank.practices[0].examples.push({
   solutions: { 9: { mode: 'play', target: [4, 4] } }, pendingTargets: [13, 19]
 });
 ids.capturePractices.children[0].click();
-assert.deepEqual(ids.capturePracticeExample.children.map(option => option.textContent),
+assert.deepEqual(ids.capturePractices.children[0].children[1].children.map(option => option.textContent),
   ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2', '盘中打吃', '白棋向外长']);
 help('answer');
 assert.equal(ids.captureExplanation.textContent, '提子例题解说。');
@@ -304,7 +314,7 @@ ids.capturePreviousExercise.click();
 ids.capturePreviousExercise.click();
 ids.capturePreviousExercise.click();
 assert.equal(lesson.playTarget(), null);
-assert.equal(ids.capturePracticeExample.value, '0');
+assert.equal(ids.capturePreviousExercise.disabled, true);
 original.positions = { 9: [[-4, -4, 'W'], [-4, -3, 'B']] };
 original.solutions[9] = { target: [0, 0], move: [1, 0], count: 1 };
 ids.capturePractices.children[0].click();
@@ -319,4 +329,14 @@ ids.captureDemos.children[0].click();
 assert.match(feedback.text, /尚未配置/);
 assert.equal(actions.play.textContent, '▶ 播放');
 lesson.leave();
+const pendingCapture = { group: 'practices:2', number: 2, displayLabel: '新棋局', changed: false };
+let capturePreview;
+lesson.menuAdapter.setPreview({ restore() {}, show(type, item) { capturePreview = { type, item }; return true; } });
+lesson.menuAdapter.setEntries({ demos: [], practices: [pendingCapture], quizzes: [] });
+assert.match(ids.capturePractices.children[1].children[1].children.at(-1).textContent, /新棋局/);
+assert.doesNotMatch(ids.capturePractices.children[0].children[1].children.at(-1).textContent, /新棋局/);
+const captureMenu = ids.capturePractices.children[1];
+captureMenu.children[0].click();
+captureMenu.children[1].children.at(-1).click();
+assert.deepEqual(capturePreview, { type: 'practices', item: pendingCapture });
 console.log('Go capture lesson passed: demonstrations, feedback, captures, quizzes and board sizes.');

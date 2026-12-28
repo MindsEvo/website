@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createGroupedTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 import { findConnectionPoints } from './connection-points.mjs';
@@ -112,10 +113,6 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
   const controls = document.getElementById('connectionControls');
   const prompt = document.getElementById('connectionPrompt');
   const questionElement = document.getElementById('connectionQuestion');
-  const practicePicker = document.getElementById('connectionPracticePicker');
-  const practiceExample = document.getElementById('connectionPracticeExample');
-  const quizPicker = document.getElementById('connectionQuizPicker');
-  const quizExample = document.getElementById('connectionQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -340,23 +337,6 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
     step = 0;
     complete = false;
     questionElement.replaceChildren();
-    for (const [itemMode, picker, example, items, groupKey] of [
-      ['practice', practicePicker, practiceExample, practices, 'practices'],
-      ['quiz', quizPicker, quizExample, quizzes, 'quizzes']
-    ]) {
-      picker.hidden = true;
-      example.replaceChildren();
-      if (mode !== itemMode) continue;
-      const group = exerciseGroups.find(entry => entry[groupKey].includes(index));
-      picker.hidden = group[groupKey].length < 2;
-      group[groupKey].forEach((itemIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(itemIndex);
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${items[itemIndex].label}`;
-        example.append(option);
-      });
-      example.value = String(index);
-    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -368,26 +348,7 @@ export function createConnectionLesson({ setBoard, setFeedback: reportFeedback }
     }
   }
 
-  for (const [id, itemMode] of [
-    ['connectionDemos', 'demo'], ['connectionPractices', 'practice'], ['connectionQuizzes', 'quiz']
-  ]) {
-    demos.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemMode === 'demo'
-        ? itemIndex : exerciseGroups[itemIndex][itemMode === 'practice' ? 'practices' : 'quizzes'][0]));
-      document.getElementById(id).append(button);
-    });
-  }
-  practiceExample.addEventListener('change', () => {
-    if (mode === 'practice') select('practice', Number(practiceExample.value));
-  });
-  quizExample.addEventListener('change', () => {
-    if (mode === 'quiz') select('quiz', Number(quizExample.value));
-  });
+  createGroupedTopicMenus({ prefix: 'connection', demos, practices, quizzes, groups: exerciseGroups, select });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');

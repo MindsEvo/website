@@ -157,15 +157,15 @@
 .lesson-topic-list > button[data-mode] { text-align: left; overflow-wrap: anywhere; }
 .liberty-buttons[hidden] { display: none; }
 #boardLessonContent .liberty-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#libertyContent .liberty-section > .liberty-buttons:not(.liberty-help):not(#libertyPracticeNavigation) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#libertyContent .liberty-topic-menu { position: relative; min-width: 0; }
-#libertyContent .liberty-topic-menu > button { display: flex; justify-content: space-between; gap: 6px; width: 100%; }
-#libertyContent .liberty-topic-menu > button::after { content: "\25be"; flex: none; }
-#libertyContent .liberty-topic-options { position: absolute; z-index: 20; left: 0; top: 100%; min-width: 100%; width: max-content; max-width: min(300px, 85vw); max-height: 260px; overflow-y: auto; padding: 4px; border: 1px solid #d5e1df; border-radius: 4px; background: #fff; box-shadow: 0 4px 12px #0002; }
-#libertyContent .liberty-topic-menu:nth-child(even) .liberty-topic-options { left: auto; right: 0; }
-#libertyContent .liberty-topic-options[hidden] { display: none; }
-#libertyContent .liberty-topic-options button { display: block; width: 100%; border: 0; background: #fff; }
-#libertyContent .liberty-topic-options button:hover, #libertyContent .liberty-topic-options button:focus-visible { background: #e7f4ef; }
+.liberty-buttons.liberty-topic-list:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.liberty-topic-menu { position: relative; min-width: 0; }
+.liberty-topic-menu > button { display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left; overflow-wrap: anywhere; }
+.liberty-topic-menu > button::after { content: "\25be"; flex: none; }
+.liberty-topic-options { position: absolute; z-index: 20; left: 0; top: 100%; min-width: 100%; width: max-content; max-width: min(300px, 85vw); max-height: 260px; overflow-y: auto; padding: 4px; border: 1px solid #d5e1df; border-radius: 4px; background: #fff; box-shadow: 0 4px 12px #0002; }
+.liberty-topic-menu:nth-child(even) .liberty-topic-options { left: auto; right: 0; }
+.liberty-topic-options[hidden] { display: none; }
+.liberty-buttons .liberty-topic-options button { display: block; width: 100%; border: 0; background: #fff; text-align: left; overflow-wrap: anywhere; }
+.liberty-buttons .liberty-topic-options button:hover, .liberty-buttons .liberty-topic-options button:focus-visible { background: #e7f4ef; }
 #boardLessonContent .liberty-buttons button, #libertyContent .liberty-buttons button { overflow-wrap: anywhere; text-align: left; }
 #boardLessonContent .liberty-question button, #libertyContent .liberty-question button { text-align: left; }
 .board-lesson-prompt { margin: 0 0 8px; color: #647987; font-size: 13px; line-height: 1.6; }

@@ -8,12 +8,19 @@ class Element {
     this.dataset = {};
     this.listeners = {};
     this.value = '';
+    this.classList = { add() {} };
   }
-  append(child) { this.children.push(child); }
+  append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute() {}
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
 }
 
 const ids = Object.fromEntries([
@@ -32,7 +39,7 @@ const settings = {
 ids.stringsControls.querySelector = selector =>
   settings[selector] || actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 ids.stringsContent.querySelectorAll = () => [];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.window = {
   speechSynthesis: { cancel() {}, speak() {} },

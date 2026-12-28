@@ -11,7 +11,7 @@ import {
   undoMove
 } from '../core.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
-import { createScoreLesson } from './score-lesson.mjs?v=stone-focus-1';
+import { createScoreLesson } from './score-lesson.mjs?v=topic-menus-5';
 
 const BOARD_SIZE = 9;
 const settings = loadGoSettings();

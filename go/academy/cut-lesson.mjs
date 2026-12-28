@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createGroupedTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 import { findConnectionPoints } from './connection-points.mjs';
@@ -128,10 +129,6 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
   const controls = document.getElementById('cutControls');
   const prompt = document.getElementById('cutPrompt');
   const questionElement = document.getElementById('cutQuestion');
-  const practicePicker = document.getElementById('cutPracticePicker');
-  const practiceExample = document.getElementById('cutPracticeExample');
-  const quizPicker = document.getElementById('cutQuizPicker');
-  const quizExample = document.getElementById('cutQuizExample');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -413,23 +410,6 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
     phase = 0;
     complete = false;
     questionElement.replaceChildren();
-    for (const [itemMode, picker, example, items, groupKey] of [
-      ['practice', practicePicker, practiceExample, practices, 'practices'],
-      ['quiz', quizPicker, quizExample, quizzes, 'quizzes']
-    ]) {
-      picker.hidden = true;
-      example.replaceChildren();
-      if (mode !== itemMode) continue;
-      const group = exerciseGroups.find(entry => entry[groupKey].includes(index));
-      picker.hidden = group[groupKey].length < 2;
-      group[groupKey].forEach((itemIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(itemIndex);
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${items[itemIndex].label}`;
-        example.append(option);
-      });
-      example.value = String(index);
-    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -441,26 +421,7 @@ export function createCutLesson({ setBoard, setFeedback: reportFeedback }) {
     }
   }
 
-  for (const [id, itemMode] of [
-    ['cutDemos', 'demo'], ['cutPractices', 'practice'], ['cutQuizzes', 'quiz']
-  ]) {
-    demos.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemMode === 'demo'
-        ? itemIndex : exerciseGroups[itemIndex][itemMode === 'practice' ? 'practices' : 'quizzes'][0]));
-      document.getElementById(id).append(button);
-    });
-  }
-  practiceExample.addEventListener('change', () => {
-    if (mode === 'practice') select('practice', Number(practiceExample.value));
-  });
-  quizExample.addEventListener('change', () => {
-    if (mode === 'quiz') select('quiz', Number(quizExample.value));
-  });
+  createGroupedTopicMenus({ prefix: 'cut', demos, practices, quizzes, groups: exerciseGroups, select });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');

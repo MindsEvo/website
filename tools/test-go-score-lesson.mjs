@@ -20,11 +20,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -53,7 +67,7 @@ controls.querySelector = selector => {
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
 ids.scoreContent.querySelectorAll = () => [...ids.scoreDemos.children, ...ids.scorePractices.children, ...ids.scoreQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -81,14 +95,14 @@ const changeKomi = komi => { komiSelect.value = String(komi); komiSelect.listene
 const help = action => ids.scoreContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const demo = label => ids.scoreDemos.children.find(button => button.textContent === label).click();
 const choosePractice = (group, choice = 0) => {
-  ids.scorePractices.children[group].click();
-  ids.scorePracticeExample.value = String(choice);
-  ids.scorePracticeExample.listeners.change();
+  const menu = ids.scorePractices.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 };
 const chooseQuiz = (group, choice = 0) => {
-  ids.scoreQuizzes.children[group].click();
-  ids.scoreQuizExample.value = String(choice);
-  ids.scoreQuizExample.listeners.change();
+  const menu = ids.scoreQuizzes.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 };
 
 lesson.enter();
@@ -256,7 +270,7 @@ for (const size of [9, 13, 19]) {
     const [group, choice] = [[1, 0], [1, 1], [1, 2], [3, 0]][practice];
     choosePractice(group, choice);
     assert.equal(ids.scorePractices.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.scoreExamplePicker.hidden, group !== 1);
+    assert.equal(ids.scorePracticeNavigation.hidden, group !== 1);
     const target = [[0, 0], [0, size - 1], [0, middle], [middle, 1]][practice];
     lesson.handlePoint(size - 1, practice === 2 ? 0 : middle);
     assert.equal(feedback.state, 'error');
@@ -276,7 +290,7 @@ for (const size of [9, 13, 19]) {
     const [group, choice] = [[1, 0], [1, 1], [1, 2], [2, 0], [3, 0]][quiz];
     chooseQuiz(group, choice);
     assert.equal(ids.scoreQuizzes.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.scoreQuizPicker.hidden, group !== 1);
+    assert.equal(ids.scoreQuizzes.children[group].children[1].children.length, group === 1 ? 3 : 1);
     const correct = [0, 1, 0, 1, 0][quiz];
     ids.scoreQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');
@@ -287,7 +301,7 @@ for (const size of [9, 13, 19]) {
   }
 
   choosePractice(0);
-  assert.equal(ids.scoreExamplePicker.hidden, true);
+  assert.equal(ids.scorePracticeNavigation.hidden, true);
   lesson.handlePoint(1, 0);
   assert.equal(feedback.state, 'error');
   lesson.handlePoint(0, 0);
@@ -324,7 +338,7 @@ changeSize(13);
 choosePractice(4);
 assert.equal(board.size, 9);
 assert.equal(sizeSelect.disabled, true);
-assert.equal(ids.scoreExamplePicker.hidden, true);
+assert.equal(ids.scorePracticeNavigation.hidden, true);
 assert.match(ids.scorePracticePrompt.textContent, /逐个点击黑棋和黑方空点/);
 assert.deepEqual(
   (({ blackArea, whiteArea, neutralPoints }) => [blackArea, whiteArea, neutralPoints])(calculateAreaScore(board.board, 9)),
@@ -362,7 +376,7 @@ assert.match(ids.scoreSummary.textContent, /中立 9 点/);
 assert.equal(board.highlights.intersections.size, 18);
 chooseQuiz(4, 0);
 assert.equal(sizeSelect.disabled, false);
-assert.equal(ids.scoreQuizPicker.hidden, false);
+assert.equal(ids.scoreQuizzes.children[4].children[1].children.length, 2);
 ids.scoreQuestion.children[1].click();
 assert.equal(feedback.state, 'success');
 chooseQuiz(4, 1);
@@ -371,9 +385,9 @@ ids.scoreQuestion.children[1].click();
 assert.equal(feedback.state, 'success');
 choosePractice(1, 0);
 ids.scoreNextExercise.click();
-assert.equal(ids.scorePracticeExample.value, '1');
+assert.equal(ids.scorePreviousExercise.disabled, false);
 ids.scorePreviousExercise.click();
-assert.equal(ids.scorePracticeExample.value, '0');
+assert.equal(ids.scorePreviousExercise.disabled, true);
 
 demo('9、13、19路比较');
 assert.equal(board.size, 9);
@@ -1138,4 +1152,14 @@ assert.match(ids.scorePracticePrompt.textContent, /交换/);
 mappedLesson.leave();
 await mappedLesson.refreshManualCount();
 assert.deepEqual(board.board, interactiveBoard);
+const pendingScore = { group: 'practices:1', number: 2, displayLabel: '新棋局', changed: false };
+let scorePreview;
+mappedLesson.menuAdapter.setPreview({ restore() {}, show(type, item) { scorePreview = { type, item }; return true; } });
+mappedLesson.menuAdapter.setEntries({ demos: [], practices: [pendingScore], quizzes: [] });
+assert.match(ids.scorePractices.children[1].children[1].children.at(-1).textContent, /新棋局/);
+assert.doesNotMatch(ids.scorePractices.children[0].children[1].children.at(-1).textContent, /新棋局/);
+const scoreMenu = ids.scorePractices.children[1];
+scoreMenu.children[0].click();
+scoreMenu.children[1].children.at(-1).click();
+assert.deepEqual(scorePreview, { type: 'practices', item: pendingScore });
 console.log('Go score lesson passed: area ownership, dead stones, scoring, all board sizes, demonstrations, practice and quizzes.');

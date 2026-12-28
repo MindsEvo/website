@@ -25,11 +25,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -56,11 +70,11 @@ for (const prefix of ['pattern', 'life', 'atari', 'cut', 'hane', 'snapback', 'sq
   };
   ids[`${prefix}Content`].querySelectorAll = () => [
     ...ids[`${prefix}Demos`].children, ...ids[`${prefix}Practices`].children, ...ids[`${prefix}Quizzes`].children
-  ];
+  ].map(element => element.className === 'liberty-topic-menu' ? element.children[0] : element);
   panels[prefix] = { controls, actions, speed, sizeSelect };
 }
 for (const suffix of ['PracticePicker', 'PracticeExample', 'QuizPicker', 'QuizExample']) ids[`life${suffix}`] = new Element();
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -88,13 +102,13 @@ const changeSize = (kind, size) => { panels[kind].sizeSelect.value = String(size
 const help = (kind, action) => ids[`${kind}Content`].listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const choose = (kind, type, index) => {
   if (kind === 'life' && (type === 'Practices' || type === 'Quizzes')) {
-    const groups = type === 'Practices' ? [0, 1, 2, 3, 5, 6, 7, 8, 4, 9, 9, 0] : [0, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9];
-    ids[`life${type}`].children[groups[index]].click();
-    const example = ids[type === 'Practices' ? 'lifePracticeExample' : 'lifeQuizExample'];
-    if (Number(example.value) !== index) {
-      example.value = String(index);
-      example.listeners.change();
-    }
+    const groups = type === 'Practices'
+      ? [[0, 11], [1], [2], [3], [8], [4], [5], [6], [7], [9, 10]]
+      : [[0], [2], [1, 3], [4], [5], [6], [7], [8], [9], [10, 11]];
+    const group = groups.findIndex(items => items.includes(index));
+    const menu = ids[`life${type}`].children[group];
+    menu.children[0].click();
+    menu.children[1].children[groups[group].indexOf(index)].click();
     return;
   }
   ids[`${kind}${type}`].children[index].click();
@@ -116,12 +130,24 @@ lessons.pattern.leave();
 assert.equal(timers.size, 0);
 control('pattern', 'voice');
 lessons.life.enter();
+const pendingLife = { group: 'practices:0', number: 2, displayLabel: '新棋局', changed: false };
+const savedLife = { group: 'demos:0', number: 2, displayLabel: '保存的演示', position: { records: { 9: {} } } };
+let lifePreview;
+lessons.life.menuAdapter.setPreview({ restore() {}, show(type, item) { lifePreview = { type, item }; return true; } });
+lessons.life.menuAdapter.setEntries({ demos: [savedLife], practices: [pendingLife], quizzes: [] });
+assert.match(ids.lifeDemos.children[0].children[1].children.at(-1).textContent, /保存的演示（已保存棋谱）/);
+assert.match(ids.lifePractices.children[0].children[1].children.at(-1).textContent, /新棋局/);
+assert.doesNotMatch(ids.lifePractices.children[1].children[1].children.at(-1).textContent, /新棋局/);
+ids.lifePractices.children[0].children[0].click();
+ids.lifePractices.children[0].children[1].children.at(-1).click();
+assert.deepEqual(lifePreview, { type: 'practices', item: pendingLife });
+lessons.life.menuAdapter.setEntries({ demos: [], practices: [], quizzes: [] });
+lessons.life.menuAdapter.setPreview(null);
+lessons.life.enter();
 assert.deepEqual(ids.lifePractices.children.map(button => button.textContent), ids.lifeDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.lifeQuizzes.children.map(button => button.textContent), ids.lifeDemos.children.map(button => button.textContent));
 choose('life', 'Quizzes', 3);
-assert.equal(ids.lifeQuizPicker.hidden, false);
-assert.deepEqual(ids.lifeQuizExample.children.map(option => option.value), ['1', '3']);
-assert.equal(ids.lifeQuizExample.children[1].dataset.bankIndex, '3');
+assert.equal(ids.lifeQuizzes.children[2].children[1].children.length, 2);
 assert.equal(ids.lifeQuizzes.children[2].attributes['aria-pressed'], 'true');
 assert.equal(ids.lifeDemos.children[9].textContent, '板六：边与角');
 choose('life', 'Demos', 9);
@@ -530,7 +556,7 @@ for (const size of [9, 13, 19]) {
   ids.lifeQuestion.children[1].click();
   assert.equal(feedback.state, 'success');
   choose('life', 'Practices', 10);
-  assert.equal(ids.lifePracticePicker.hidden, false);
+  assert.equal(ids.lifePractices.children[9].children[1].children.length, 2);
   assert.equal(board.turn, BLACK);
   click('life', 8, 2);
   assert.equal(board.game.captures[BLACK], 7);
@@ -540,7 +566,7 @@ for (const size of [9, 13, 19]) {
   help('life', 'answer');
   assert.deepEqual([...board.focus], ['8,2']);
   choose('life', 'Quizzes', 11);
-  assert.equal(ids.lifeQuizPicker.hidden, false);
+  assert.equal(ids.lifeQuizzes.children[9].children[1].children.length, 2);
   assert.match(ids.lifeQuestion.children[0].textContent, /C2/);
   ids.lifeQuestion.children[1].click();
   assert.equal(feedback.state, 'success');
@@ -2930,9 +2956,8 @@ ids.lifeDemos.children[demoOffset].click();
 assert.equal(feedback.state, 'error');
 assert.match(feedback.text, /棋谱不存在/);
 assert.equal(spoken.length, speechCount);
-ids.lifePractices.children[missingCornerPracticeOffset].click();
-ids.lifePracticeExample.value = '11';
-ids.lifePracticeExample.listeners.change();
+ids.lifePractices.children[missingCornerPracticeOffset].children[0].click();
+ids.lifePractices.children[missingCornerPracticeOffset].children[1].children[1].click();
 assert.equal(feedback.state, 'error');
 assert.match(feedback.text, /棋谱不存在/);
 missingCornerLesson.handlePoint(0, 0);

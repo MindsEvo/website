@@ -198,7 +198,7 @@ export function createPendingPreview({ course, file, content, controls, containe
     restore();
     lesson.leave();
     const sizeSelect = controls.querySelector('select[aria-label="棋盘尺寸"]');
-    let size = sizes.includes(Number(sizeSelect?.value)) ? Number(sizeSelect.value) : 9;
+    let size = sizes.includes(Number(sizeSelect?.value)) ? Number(sizeSelect.value) : (menuAdapter?.getSize?.() ?? 9);
     if (['score', 'life'].includes(course) && !item.position.records?.[size] && item.position.records?.[9]) {
       size = 9;
       if (sizeSelect) sizeSelect.value = '9';
@@ -219,11 +219,20 @@ export function createPendingPreview({ course, file, content, controls, containe
     for (const element of [
       ...controls.querySelectorAll('button[data-action], button[data-go-mode]'),
       ...current.container.parentElement.querySelectorAll('.liberty-help button, .liberty-question button'),
-      ...(menuAdapter ? content.querySelectorAll('#libertyShowMaterials') : []),
+      ...(menuAdapter ? content.querySelectorAll('#libertyShowMaterials, #captureShowMaterials') : []),
       ...(komiSelect ? [komiSelect] : [])
     ]) {
       disabled.set(element, element.disabled);
       element.disabled = true;
+    }
+    if (menuAdapter) {
+      for (const element of [
+        ...controls.querySelectorAll('button[data-board-size]'),
+        ...(sizeSelect ? [sizeSelect] : [])
+      ]) {
+        disabled.set(element, element.disabled);
+        element.disabled = false;
+      }
     }
     show(item, size);
   }
@@ -398,6 +407,20 @@ export function createPendingPreview({ course, file, content, controls, containe
       if (!sizes.includes(size)) return;
       preview.size = size;
       menuAdapter.setSize(size);
+      show(preview.item, size);
+    }, true);
+    controls.addEventListener('click', event => {
+      if (!preview) return;
+      const button = event.target.closest('button[data-board-size]');
+      if (!button) return;
+      event.stopPropagation();
+      const size = Number(button.dataset.boardSize);
+      if (!sizes.includes(size)) return;
+      preview.size = size;
+      menuAdapter.setSize(size);
+      for (const sizeButton of controls.querySelectorAll('[data-board-size]')) {
+        sizeButton.setAttribute('aria-pressed', String(Number(sizeButton.dataset.boardSize) === size));
+      }
       show(preview.item, size);
     }, true);
     window.addEventListener('focus', () => { if (!content.hidden) void refreshMenu(); });

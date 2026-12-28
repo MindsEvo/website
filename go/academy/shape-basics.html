@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>棋形基础 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=narration-emphasis-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=topic-menus-1" />
   <link rel="stylesheet" href="./shape-basics.css?v=connection-only-1" />
 </head>
 <body>
@@ -188,10 +188,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="stringsPrompt">选择一道练习，观察棋串。</p>
             <div class="liberty-buttons" id="stringsPractices"></div>
-            <label class="liberty-example-picker" id="stringsPracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="stringsPracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -201,10 +197,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="stringsQuizzes"></div>
-            <label class="liberty-example-picker" id="stringsQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="stringsQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="stringsQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -221,10 +213,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="connectionPrompt">选择一道练习，寻找合法的连接点。</p>
             <div class="liberty-buttons" id="connectionPractices"></div>
-            <label class="liberty-example-picker" id="connectionPracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="connectionPracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -233,10 +221,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="connectionQuizzes"></div>
-            <label class="liberty-example-picker" id="connectionQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="connectionQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="connectionQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -253,10 +237,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="cutPrompt">选择一道练习，观察断点与应对。</p>
             <div class="liberty-buttons" id="cutPractices"></div>
-            <label class="liberty-example-picker" id="cutPracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="cutPracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -265,10 +245,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="cutQuizzes"></div>
-            <label class="liberty-example-picker" id="cutQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="cutQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="cutQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -285,10 +261,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="eyePrompt">选择一道练习，观察眼点。</p>
             <div class="liberty-buttons" id="eyePractices"></div>
-            <label class="liberty-example-picker" id="eyePracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="eyePracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
             <div class="liberty-buttons liberty-help">
               <button type="button" data-action="hint">提示</button>
               <button type="button" data-action="answer">参考答案</button>
@@ -297,10 +269,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="eyeQuizzes"></div>
-            <label class="liberty-example-picker" id="eyeQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="eyeQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="eyeQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -315,18 +283,10 @@
           <section class="liberty-section">
             <h3>操作练习</h3><p class="board-lesson-prompt" id="lifePrompt">选择一道练习。</p>
             <div class="liberty-buttons" id="lifePractices"></div>
-            <label class="liberty-example-picker" id="lifePracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="lifePracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
             <div class="liberty-buttons liberty-help"><button type="button" data-action="hint">提示</button><button type="button" data-action="answer">参考答案</button></div>
           </section>
           <section class="liberty-section">
             <h3>问答练习</h3><div class="liberty-buttons" id="lifeQuizzes"></div>
-            <label class="liberty-example-picker" id="lifeQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="lifeQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="lifeQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
           <p class="board-lesson-note">眼形参考：<a href="https://senseis.xmp.net/?EyeShape">Sensei's Library：Eye Shape</a></p>
@@ -343,10 +303,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="koPracticePrompt">选择一道练习，观察提劫和回提。</p>
             <div class="liberty-buttons" id="koPractices"></div>
-            <label class="liberty-example-picker" id="koExamplePicker" hidden>
-              <span>选择题目</span>
-              <select id="koPracticeExample" aria-label="选择练习例子"></select>
-            </label>
             <div class="liberty-buttons" id="koPracticeNavigation" hidden>
               <button type="button" id="koPreviousExercise">← 上一题</button>
               <button type="button" id="koNextExercise">下一题 →</button>
@@ -359,10 +315,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="koQuizzes"></div>
-            <label class="liberty-example-picker" id="koQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="koQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="koQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
           <details class="liberty-sources">
@@ -384,7 +336,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./shape-basics.mjs?v=deleted-entries-1"></script>
+  <script type="module" src="./shape-basics.mjs?v=topic-menus-5"></script>
   <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
 </body>
 </html>

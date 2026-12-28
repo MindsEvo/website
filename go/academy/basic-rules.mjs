@@ -13,14 +13,14 @@ import {
   undoMove
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import { createBoardLesson } from './board-lesson.mjs?v=turn-practice-1';
-import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberties-menus-1';
-import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
-import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
-import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=liberties-menus-1';
-import { createPassLesson } from './pass-lesson.mjs?v=practice-prompt-1';
-import { createScoreLesson, manualCountBoard } from './score-lesson.mjs?v=deleted-entries-1';
-import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
+import { createBoardLesson } from './board-lesson.mjs?v=topic-menus-5';
+import { createLibertiesLesson } from './liberties-lesson.mjs?v=topic-menus-5';
+import { createCaptureLesson } from './capture-lesson.mjs?v=topic-menus-5';
+import { createSuicideLesson } from './suicide-lesson.mjs?v=topic-menus-5';
+import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=topic-menus-5';
+import { createPassLesson } from './pass-lesson.mjs?v=topic-menus-5';
+import { createScoreLesson, manualCountBoard } from './score-lesson.mjs?v=topic-menus-5';
+import { createPracticeLesson } from './practice-lesson.mjs?v=topic-menus-5';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
 const boardElement = document.getElementById('lessonBoard');
@@ -189,19 +189,12 @@ const pendingPreviews = Object.fromEntries([
   ['capture', 'capture', captureLesson, 'captureContent', 'captureControls', 'capture'],
   ['suicide', 'suicide', suicideLesson, 'suicideContent', 'suicideControls', 'suicide']
 ].map(([id, course, lessonInstance, contentId, controlsId, prefix]) => {
-  const selectors = {};
-  if (course === 'suicide') {
-    selectors.practices = document.getElementById(`${prefix}PracticeExample`);
-  }
-  if (course === 'suicide') selectors.demos = document.getElementById('suicideDemoExample');
   return [id, createPendingPreview({
     course, file: `${course}-bank.mjs`, content: document.getElementById(contentId),
     controls: document.getElementById(controlsId),
     containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
       [type, document.getElementById(`${prefix}${type[0].toUpperCase()}${type.slice(1)}`)])),
-    selectors, practiceGroupSelector: ['board', 'capture'].includes(course) ? document.getElementById(`${prefix}PracticeExample`) : null,
-    quizGroupSelector: course === 'suicide' ? document.getElementById(`${prefix}QuizExample`) : null,
-    menuAdapter: course === 'liberties' ? lessonInstance.menuAdapter : null,
+    menuAdapter: lessonInstance.menuAdapter,
     lesson: lessonInstance, setBoard: setRuleLessonBoard, setFeedback: showFeedback,
     released: lessonInstance.publishedPositions || []
   })];
@@ -230,7 +223,7 @@ pendingPreviews.score = createPendingPreview({
   controls: document.getElementById('scoreControls'),
   containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
     [type, document.getElementById(`score${type[0].toUpperCase()}${type.slice(1)}`)])),
-  lesson: scoreLesson, released: scoreLesson.publishedPositions,
+  lesson: scoreLesson, menuAdapter: scoreLesson.menuAdapter, released: scoreLesson.publishedPositions,
   setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });

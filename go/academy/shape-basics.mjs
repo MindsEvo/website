@@ -1,15 +1,15 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createStringsLesson } from './strings-lesson.mjs?v=strings-exercise-groups-1';
-import { createConnectionLesson } from './connection-lesson.mjs?v=connection-exercise-groups-1';
-import { createCutLesson } from './cut-lesson.mjs?v=cut-exercise-groups-1';
-import { createEyeLesson } from './eye-lesson.mjs?v=eye-exercises-1';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=life-exercise-groups-2';
-import { createKoLesson } from './ko-lesson.mjs?v=ko-exercise-groups-1';
-import { createPracticeLesson } from './practice-lesson.mjs?v=move-ko-1';
+import { createStringsLesson } from './strings-lesson.mjs?v=topic-menus-5';
+import { createConnectionLesson } from './connection-lesson.mjs?v=topic-menus-5';
+import { createCutLesson } from './cut-lesson.mjs?v=topic-menus-5';
+import { createEyeLesson } from './eye-lesson.mjs?v=topic-menus-5';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
+import { createKoLesson } from './ko-lesson.mjs?v=topic-menus-5';
+import { createPracticeLesson } from './practice-lesson.mjs?v=topic-menus-5';
 import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs?v=deleted-entries-1';
+import { createPendingPreview } from './pending-directory.mjs?v=topic-menus-5';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -136,8 +136,7 @@ const koPendingPreview = createPendingPreview({
     practices: document.getElementById('koPractices'),
     quizzes: document.getElementById('koQuizzes')
   },
-  practiceGroupSelector: document.getElementById('koPracticeExample'),
-  quizGroupSelector: document.getElementById('koQuizExample'),
+  menuAdapter: koLesson.menuAdapter,
   lesson: koLesson, setBoard: setInteractiveBoard, setFeedback: showFeedback,
   released: koLesson.publishedPositions || []
 });
@@ -149,8 +148,7 @@ const lifePendingPreview = createPendingPreview({
     practices: document.getElementById('lifePractices'),
     quizzes: document.getElementById('lifeQuizzes')
   },
-  practiceGroupSelector: document.getElementById('lifePracticeExample'),
-  quizGroupSelector: document.getElementById('lifeQuizExample'),
+  menuAdapter: lifeLesson.menuAdapter,
   lesson: lifeLesson, recordContainer: document.getElementById('shapeSidebar'),
   setBoard: setInteractiveBoard, setFeedback: showFeedback
 });
@@ -176,6 +174,7 @@ function switchKoPart(next) {
     document.getElementById('koReviewQuestion').replaceChildren();
     document.getElementById('koReviewPrompt').textContent = '选择一道综合练习，按步骤操作。';
     koLesson.enter();
+    koPendingPreview.enter();
     document.querySelector(`#koControls [data-board-size="${size}"]`).click();
   }
   for (const setting of ['volume', 'speed']) {
@@ -245,6 +244,8 @@ function selectLesson(id) {
 }
 
 function resetLesson() {
+  lifePendingPreview.leave();
+  koPendingPreview.leave();
   const isStrings = lesson.id === 'strings';
   const isConnect = lesson.id === 'connect';
   const isCut = lesson.id === 'cut';
@@ -278,8 +279,8 @@ function resetLesson() {
   else if (isConnect) connectionLesson.enter();
   else if (isCut) cutLesson.enter();
   else if (isEye) eyeLesson.enter();
-  else if (isLife) lifeLesson.enter();
-  else if (isKo) koLesson.enter();
+  else if (isLife) { lifeLesson.enter(); lifePendingPreview.enter(); }
+  else if (isKo) { koLesson.enter(); koPendingPreview.enter(); }
   else showFeedback(initialFeedback());
 }
 

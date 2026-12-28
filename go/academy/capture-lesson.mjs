@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import metadata from './capture-bank.mjs';
 import { libertyPosition } from './liberties-schema.mjs';
@@ -84,10 +85,6 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   const controls = document.getElementById('captureControls');
   const questionElement = document.getElementById('captureQuestion');
   const prompt = document.getElementById('capturePracticePrompt');
-  const examplePicker = document.getElementById('captureExamplePicker');
-  const exampleSelect = document.getElementById('capturePracticeExample');
-  const quizPicker = document.getElementById('captureQuizPicker');
-  const quizSelect = document.getElementById('captureQuizExample');
   const practiceNavigation = document.getElementById('capturePracticeNavigation');
   const previousExercise = document.getElementById('capturePreviousExercise');
   const nextExercise = document.getElementById('captureNextExercise');
@@ -469,33 +466,6 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     complete = false;
     materials.hidden = true;
     showMaterials.hidden = mode !== 'demo';
-    const choices = mode === 'practice' ? practiceChoices(index) : [];
-    examplePicker.hidden = choices.length < 2;
-    practiceNavigation.hidden = choices.length < 2;
-    exampleSelect.replaceChildren();
-    choices.forEach((example, i) => {
-      const option = document.createElement('option');
-      option.value = String(i);
-      if (!example.tactical) {
-        option.dataset.bankIndex = String(example.bankIndex);
-        option.dataset.positionNumber = String(example.number);
-      }
-      option.textContent = example.label;
-      exampleSelect.append(option);
-    });
-    if (choices.length) exampleSelect.value = String(exampleIndex);
-    previousExercise.disabled = exampleIndex === 0;
-    nextExercise.disabled = exampleIndex >= choices.length - 1;
-    const choicesForQuiz = mode === 'quiz' ? quizChoices(index) : [];
-    quizPicker.hidden = choicesForQuiz.length < 2;
-    quizSelect.replaceChildren();
-    choicesForQuiz.forEach(({ quiz }, i) => {
-      const option = document.createElement('option');
-      option.value = String(i);
-      option.textContent = `${String(i + 1).padStart(2, '0')} ${quiz.label}`;
-      quizSelect.append(option);
-    });
-    if (choicesForQuiz.length) quizSelect.value = String(exampleIndex);
     questionElement.replaceChildren();
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -508,22 +478,29 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     }
   }
 
-  for (const [id, itemMode] of [
-    ['captureDemos', 'demo'], ['capturePractices', 'practice'], ['captureQuizzes', 'quiz']
-  ]) {
-    groups.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      if (itemMode === 'practice' && !practiceChoices(itemIndex).length) button.disabled = true;
-      if (itemMode === 'quiz' && !quizChoices(itemIndex).length) button.disabled = true;
-      if (itemIndex >= demos.length) button.dataset.pendingExcluded = 'true';
-      button.addEventListener('click', () => select(itemMode, itemIndex));
-      document.getElementById(id).append(button);
-    });
-  }
+  const topicMenus = createPendingTopicMenus({
+    prefix: 'capture', topics: groups,
+    publishedChoices(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [{ label: groups[itemIndex].label, value: 0 }];
+      if (itemMode === 'practice') return practiceChoices(itemIndex).map((item, value) => ({ label: item.label, value }));
+      return quizChoices(itemIndex).map(({ quiz }, value) => ({
+        label: `${String(value + 1).padStart(2, '0')} ${quiz.label}`, value
+      }));
+    },
+    pendingGroups(itemMode, itemIndex) {
+      if (itemIndex >= demos.length) return [];
+      if (itemMode === 'practice') {
+        return [...new Set(practiceChoices(itemIndex).filter(item => !item.tactical)
+          .map(item => `practices:${item.bankIndex}`))];
+      }
+      return [`${itemMode === 'demo' ? 'demos' : 'quizzes'}:${itemIndex}`];
+    },
+    select: (itemMode, itemIndex, value) => select(itemMode, itemIndex, value),
+    getSize: () => size,
+    setSize: value => { size = value; },
+    navigation: { container: practiceNavigation, previous: previousExercise, next: nextExercise },
+    onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -558,18 +535,6 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     }
   });
 
-  exampleSelect.addEventListener('change', () => {
-    if (mode === 'practice') select('practice', index, Number(exampleSelect.value));
-  });
-  quizSelect.addEventListener('change', () => {
-    if (mode === 'quiz') select('quiz', index, Number(quizSelect.value));
-  });
-  previousExercise.addEventListener('click', () => {
-    if (mode === 'practice' && exampleIndex > 0) select('practice', index, exampleIndex - 1);
-  });
-  nextExercise.addEventListener('click', () => {
-    if (mode === 'practice' && exampleIndex < practiceChoices(index).length - 1) select('practice', index, exampleIndex + 1);
-  });
   showMaterials.addEventListener('click', showRecord);
   recordPrevious.addEventListener('click', () => {
     stopRecord();
@@ -647,8 +612,10 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    menuAdapter: topicMenus.menuAdapter,
     enter() {
       size = 9;
+      topicMenus.reset();
       select('none');
       if (bankError) setFeedback(bankError, 'error');
     },

@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, getPositionKey, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 
@@ -1873,10 +1874,6 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
   const controls = document.getElementById(`${prefix}Controls`);
   const prompt = document.getElementById(`${prefix}Prompt`);
   const questionElement = document.getElementById(`${prefix}Question`);
-  const practicePicker = kind === 'life' ? document.getElementById('lifePracticePicker') : null;
-  const practiceExample = kind === 'life' ? document.getElementById('lifePracticeExample') : null;
-  const quizPicker = kind === 'life' ? document.getElementById('lifeQuizPicker') : null;
-  const quizExample = kind === 'life' ? document.getElementById('lifeQuizExample') : null;
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -2206,29 +2203,6 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       }
     }
     questionElement.replaceChildren();
-    if (kind === 'life') {
-      for (const [itemMode, picker, example, groupKey, bankCount] of [
-        ['practice', practicePicker, practiceExample, 'practices', 8],
-        ['quiz', quizPicker, quizExample, 'quizzes', 6]
-      ]) {
-        picker.hidden = true;
-        example.replaceChildren();
-        if (mode !== itemMode) continue;
-        const group = lifeExerciseGroups.find(entry => entry[groupKey].includes(index));
-        picker.hidden = group[groupKey].length < 2;
-        group[groupKey].forEach((itemIndex, choiceIndex) => {
-          const option = document.createElement('option');
-          option.value = String(itemIndex);
-          option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${course[groupKey][itemIndex].label}`;
-          if (itemIndex < bankCount) {
-            option.dataset.bankIndex = String(itemIndex);
-            option.dataset.positionNumber = '1';
-          }
-          example.append(option);
-        });
-        example.value = String(index);
-      }
-    }
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
@@ -2240,28 +2214,36 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     }
   }
 
-  for (const [id, items, itemMode] of [
-    [`${prefix}Demos`, course.demos, 'demo'], [`${prefix}Practices`, course.practices, 'practice'],
-    [`${prefix}Quizzes`, course.quizzes, 'quiz']
-  ]) {
-    const buttons = kind === 'life' && itemMode !== 'demo' ? course.demos : items;
-    buttons.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, kind === 'life' && itemMode !== 'demo'
-        ? lifeExerciseGroups[itemIndex][itemMode === 'practice' ? 'practices' : 'quizzes'][0] : itemIndex));
-      document.getElementById(id).append(button);
-    });
-  }
+  let topicMenus;
   if (kind === 'life') {
-    practiceExample.addEventListener('change', () => {
-      if (mode === 'practice') select('practice', Number(practiceExample.value));
+    topicMenus = createPendingTopicMenus({
+      prefix, topics: course.demos,
+      publishedChoices(itemMode, itemIndex) {
+        if (itemMode === 'demo') return [{ label: course.demos[itemIndex].label, value: itemIndex }];
+        const key = itemMode === 'practice' ? 'practices' : 'quizzes';
+        return lifeExerciseGroups[itemIndex][key].map((value, choice) => ({
+          label: `${String(choice + 1).padStart(2, '0')}. ${course[key][value].label}`, value
+        }));
+      },
+      pendingGroups(itemMode, itemIndex) {
+        if (itemMode === 'demo') return [`demos:${itemIndex}`];
+        const key = itemMode === 'practice' ? 'practices' : 'quizzes';
+        const count = itemMode === 'practice' ? 8 : 6;
+        return lifeExerciseGroups[itemIndex][key].filter(value => value < count).map(value => `${key}:${value}`);
+      },
+      pendingLabel(itemMode, item) {
+        if (itemMode === 'demo' && Object.keys(item.position.records || {}).length) {
+          return `${String(item.number).padStart(2, '0')}. ${item.displayLabel}（已保存棋谱）`;
+        }
+      },
+      select: (itemMode, _itemIndex, value) => select(itemMode, value),
+      getSize: () => size,
+      setSize: value => { size = value; },
+      onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
     });
-    quizExample.addEventListener('change', () => {
-      if (mode === 'quiz') select('quiz', Number(quizExample.value));
+  } else {
+    createDirectTopicMenus({
+      prefix, demos: course.demos, practices: course.practices, quizzes: course.quizzes, select
     });
   }
 
@@ -2354,6 +2336,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    menuAdapter: topicMenus?.menuAdapter,
     loadRecord({ board, record, explanation, onStep }) {
       stop();
       size = board.length;
@@ -2386,6 +2369,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     enter() {
       size = fixedSize === null ? loadGoSettings().size : fixedSize;
       storageWarning = false;
+      topicMenus?.reset();
       select('none');
     },
     leave: stop,

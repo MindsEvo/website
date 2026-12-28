@@ -1,5 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=cut-jian-tiger-3';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
 
 const boardElement = document.getElementById('tesujiBoard');
 const turnDot = document.getElementById('tesujiTurnDot');

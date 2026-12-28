@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=liberties-menus-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=topic-menus-1" />
 </head>
 <body>
   <header class="topbar">
@@ -226,18 +226,10 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="boardPracticePrompt"></p>
             <div class="liberty-buttons" id="boardPractices"></div>
-            <label class="liberty-example-picker" id="boardPracticePicker" hidden>
-              <span>选择题目</span>
-              <select id="boardPracticeExample" aria-label="选择操作练习题目"></select>
-            </label>
           </section>
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="boardQuizzes"></div>
-            <label class="liberty-example-picker" id="boardQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="boardQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="boardQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -284,10 +276,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="capturePracticePrompt">选择一道练习，找出提子的一手。</p>
             <div class="liberty-buttons" id="capturePractices"></div>
-            <label class="liberty-example-picker" id="captureExamplePicker" hidden>
-              <span>选择题目</span>
-              <select id="capturePracticeExample" aria-label="选择练习例子"></select>
-            </label>
             <div class="liberty-buttons" id="capturePracticeNavigation" hidden>
               <button type="button" id="capturePreviousExercise">← 上一题</button>
               <button type="button" id="captureNextExercise">下一题 →</button>
@@ -301,10 +289,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="captureQuizzes"></div>
-            <label class="liberty-example-picker" id="captureQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="captureQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="captureQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -314,19 +298,11 @@
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="suicideDemos"></div>
-            <label class="liberty-example-picker" id="suicideDemoPicker" hidden>
-              <span>选择演示</span>
-              <select id="suicideDemoExample" aria-label="选择禁入点演示"></select>
-            </label>
           </section>
           <section class="liberty-section">
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="suicidePracticePrompt">选择一道练习，观察棋形并回答问题。</p>
             <div class="liberty-buttons" id="suicidePractices"></div>
-            <label class="liberty-example-picker" id="suicideExamplePicker" hidden>
-              <span>选择题目</span>
-              <select id="suicidePracticeExample" aria-label="选择练习例子"></select>
-            </label>
             <div class="liberty-buttons" id="suicidePracticeNavigation" hidden>
               <button type="button" id="suicidePreviousExercise">← 上一题</button>
               <button type="button" id="suicideNextExercise">下一题 →</button>
@@ -339,10 +315,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="suicideQuizzes"></div>
-            <label class="liberty-example-picker" id="suicideQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="suicideQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="suicideQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -380,10 +352,6 @@
             <h3>操作练习</h3>
             <p class="board-lesson-prompt" id="scorePracticePrompt">选择一道练习，辨认区域或标记死棋。</p>
             <div class="liberty-buttons" id="scorePractices"></div>
-            <label class="liberty-example-picker" id="scoreExamplePicker" hidden>
-              <span>选择题目</span>
-              <select id="scorePracticeExample" aria-label="选择练习例子"></select>
-            </label>
             <div class="liberty-buttons" id="scorePracticeNavigation" hidden>
               <button type="button" id="scorePreviousExercise">← 上一题</button>
               <button type="button" id="scoreNextExercise">下一题 →</button>
@@ -407,10 +375,6 @@
           <section class="liberty-section">
             <h3>问答练习</h3>
             <div class="liberty-buttons" id="scoreQuizzes"></div>
-            <label class="liberty-example-picker" id="scoreQuizPicker" hidden>
-              <span>选择题目</span>
-              <select id="scoreQuizExample" aria-label="选择问答练习题目"></select>
-            </label>
             <div id="scoreQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
         </div>
@@ -446,7 +410,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=liberties-menus-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=topic-menus-5"></script>
   <script type="module" src="./study-play.mjs?v=lesson-layout-2"></script>
 </body>
 </html>

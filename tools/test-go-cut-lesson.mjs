@@ -19,11 +19,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -47,8 +61,8 @@ controls.querySelector = selector => {
   if (selector === '[data-setting="board-size"]') return sizeSelect;
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
-ids.cutContent.querySelectorAll = () => [...ids.cutDemos.children, ...ids.cutPractices.children, ...ids.cutQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+ids.cutContent.querySelectorAll = () => [...ids.cutDemos.children, ...ids.cutPractices.children, ...ids.cutQuizzes.children].map(element => element.children[0]);
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -75,19 +89,15 @@ const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listene
 const help = action => ids.cutContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const practice = index => {
   const group = [0, 0, 0, 3, 2, 2, 1, 1, 4][index];
-  ids.cutPractices.children[group].click();
-  if (Number(ids.cutPracticeExample.value) !== index) {
-    ids.cutPracticeExample.value = String(index);
-    ids.cutPracticeExample.listeners.change();
-  }
+  const [button, menu] = ids.cutPractices.children[group].children;
+  button.click();
+  menu.children.find(option => option.dataset.topicChoice === String(index)).click();
 };
 const quiz = index => {
   const group = [0, 2, 3, 4, 4, 1][index];
-  ids.cutQuizzes.children[group].click();
-  if (Number(ids.cutQuizExample.value) !== index) {
-    ids.cutQuizExample.value = String(index);
-    ids.cutQuizExample.listeners.change();
-  }
+  const [button, menu] = ids.cutQuizzes.children[group].children;
+  button.click();
+  menu.children.find(option => option.dataset.topicChoice === String(index)).click();
 };
 const demo = index => ids.cutDemos.children[index].click();
 const point = (size, row, col, edge = false) => [(edge ? 0 : Math.floor(size / 2)) + row, Math.floor(size / 2) + col];
@@ -100,12 +110,10 @@ assert.equal(spoken.length, 0);
 assert.deepEqual(ids.cutPractices.children.map(button => button.textContent), ids.cutDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.cutQuizzes.children.map(button => button.textContent), ids.cutDemos.children.map(button => button.textContent));
 practice(2);
-assert.equal(ids.cutPracticePicker.hidden, false);
-assert.deepEqual(ids.cutPracticeExample.children.map(option => option.value), ['0', '1', '2']);
+assert.deepEqual(ids.cutPractices.children[0].children[1].children.map(option => option.dataset.topicChoice), ['0', '1', '2']);
 assert.equal(ids.cutPractices.children[0].attributes['aria-pressed'], 'true');
 quiz(4);
-assert.equal(ids.cutQuizPicker.hidden, false);
-assert.deepEqual(ids.cutQuizExample.children.map(option => option.value), ['3', '4']);
+assert.deepEqual(ids.cutQuizzes.children[4].children[1].children.map(option => option.dataset.topicChoice), ['3', '4']);
 assert.equal(ids.cutQuizzes.children[4].attributes['aria-pressed'], 'true');
 demo(0);
 speed.value = '10';

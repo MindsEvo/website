@@ -25,11 +25,24 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -62,7 +75,7 @@ controls.querySelectorAll = () => sizeButtons;
 ids.suicideContent.querySelectorAll = () => [
   ...ids.suicideDemos.children, ...ids.suicidePractices.children, ...ids.suicideQuizzes.children
 ];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
 globalThis.window = {
   speechSynthesis: { cancel() {}, speak(utterance) { spoken.push(utterance); } },
@@ -78,16 +91,14 @@ const lesson = createSuicideLesson({
 });
 const control = button => controls.listeners.click({ target: { closest: () => button } });
 const help = action => ids.suicideContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
-const chooseExercise = (group, choice) => {
-  ids.suicidePractices.children[group].click();
-  ids.suicidePracticeExample.value = String(choice);
-  ids.suicidePracticeExample.listeners.change();
+const chooseMenu = (type, group, choice) => {
+  const menu = ids[`suicide${type}`].children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 };
-const chooseQuiz = (group, choice) => {
-  ids.suicideQuizzes.children[group].click();
-  ids.suicideQuizExample.value = String(choice);
-  ids.suicideQuizExample.listeners.change();
-};
+const chooseExercise = (group, choice) => chooseMenu('Practices', group, choice);
+const chooseQuiz = (group, choice) => chooseMenu('Quizzes', group, choice);
+const chooseDemo = (group, choice) => chooseMenu('Demos', group, choice);
 
 const originalDemoText = [
   '再看盘中、边上和角上的三个空点。黑棋围住了它们，轮到白方，想一想白棋能不能落进去。',
@@ -144,7 +155,6 @@ for (const sizeButton of sizeButtons) {
   assert.equal(actions.next.disabled, true);
 
   ids.suicideDemos.children[1].click();
-  assert.equal(ids.suicideDemoExample.value, '0');
   assert.equal(feedback.text, `1 / 4：${originalDemoText[0]}`);
   assert.equal(spoken.at(-1).text, originalDemoText[0]);
   assert.deepEqual(board.board, libertyPosition(metadata.demos[1].steps[0], size).board);
@@ -164,9 +174,7 @@ for (const sizeButton of sizeButtons) {
   }
   assert.equal(actions.next.disabled, true);
 
-  ids.suicideDemos.children[2].click();
-  ids.suicideDemoExample.value = '1';
-  ids.suicideDemoExample.listeners.change();
+  chooseDemo(2, 1);
   control(sizeButton);
   const captureCoordinate = `${'ABCDEFGHJKLMNOPQRST'[middle]}${size - middle - 1}`;
   const originalCaptureBoard = libertyPosition(metadata.demos[2].steps[0], size).board;
@@ -190,7 +198,7 @@ for (const sizeButton of sizeButtons) {
 }
 control(sizeButtons[1]);
 ids.suicideDemos.children[2].click();
-assert.deepEqual(ids.suicideDemoExample.children.map(option => option.textContent), [
+assert.deepEqual(ids.suicideDemos.children[2].children[1].children.map(option => option.textContent), [
   '01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）'
 ]);
 assert.equal(board.size, 9);
@@ -217,18 +225,15 @@ assert.equal(board.turn, 'W');
 assert.match(spoken.at(-1).text, /提走这三颗白棋.*可吃即可落/);
 control(actions.reset);
 assert.deepEqual(board.board, newCaptureBoard);
-ids.suicideDemoExample.value = '1';
-ids.suicideDemoExample.listeners.change();
+chooseDemo(2, 1);
 assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
 control(sizeButtons[1]);
 ids.suicideDemos.children[1].click();
-assert.equal(ids.suicideDemoPicker.hidden, false);
-assert.equal(ids.suicideDemoExample.children.length, 2);
-assert.deepEqual(ids.suicideDemoExample.children.map(option => option.textContent), [
+assert.equal(ids.suicideDemos.children[1].children[1].children.length, 2);
+assert.deepEqual(ids.suicideDemos.children[1].children[1].children.map(option => option.textContent), [
   '01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）'
 ]);
-ids.suicideDemoExample.value = '1';
-ids.suicideDemoExample.listeners.change();
+chooseDemo(1, 1);
 assert.equal(board.size, 9);
 assert.equal(board.turn, 'W');
 assert.equal(board.board.flat().filter(Boolean).length, 16);
@@ -254,17 +259,15 @@ for (const [point, stone] of [[[4, 4], [3, 4]], [[8, 6], [8, 5]], [[8, 1], [8, 0
 }
 assert.equal(actions.next.disabled, true);
 control(actions.reset);
-assert.equal(ids.suicideDemoExample.value, '1');
 assert.equal(board.highlights.intersections.size, 3);
-ids.suicideDemoExample.value = '0';
-ids.suicideDemoExample.listeners.change();
+chooseDemo(1, 0);
 assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
 assert.equal(feedback.text, `1 / 4：${originalDemoText[0]}`);
 assert.deepEqual(board.board, libertyPosition(metadata.demos[1].steps[0], 9).board);
 control(sizeButtons[2]);
 assert.equal(board.size, 19);
 ids.suicideDemos.children[0].click();
-assert.equal(ids.suicideDemoPicker.hidden, true);
+assert.equal(ids.suicideDemos.children[0].children[1].children.length, 1);
 control(sizeButtons[0]);
 
 assert.deepEqual(ids.suicidePractices.children.map(button => button.textContent), [
@@ -276,8 +279,8 @@ control(sizeButtons[2]);
 chooseExercise(2, 1);
 assert.equal(board.size, 9);
 assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
-assert.equal(ids.suicidePracticeExample.children.length, 2);
-assert.match(ids.suicidePracticeExample.children[1].textContent, /可吃即可落-02.*仅 9 路/);
+assert.equal(ids.suicidePractices.children[2].children[1].children.length, 2);
+assert.match(ids.suicidePractices.children[2].children[1].children[1].textContent, /可吃即可落-02.*仅 9 路/);
 assert.match(ids.suicidePracticePrompt.textContent, /黑方.*提走一串白棋/);
 const captureInitial = board.board.map(row => [...row]);
 const whiteGroup = getGroupInfo(captureInitial, 3, 3);
@@ -304,7 +307,7 @@ help('answer');
 assert.match(feedback.text, /参考答案：E5/);
 assert.deepEqual(board.board, expectedCapture.board);
 ids.suicidePreviousExercise.click();
-assert.equal(ids.suicidePracticeExample.value, '0');
+assert.equal(ids.suicidePreviousExercise.disabled, true);
 assert.deepEqual(sizeButtons.map(button => button.disabled), [false, false, false]);
 control(sizeButtons[1]);
 assert.equal(board.size, 13);
@@ -352,7 +355,7 @@ for (const sizeButton of sizeButtons) {
   const size = Number(sizeButton.dataset.boardSize);
   const middle = Math.floor(size / 2);
   chooseQuiz(0, 0);
-  assert.equal(ids.suicideQuizPicker.hidden, true);
+  assert.equal(ids.suicideQuizzes.children[0].children[1].children.length, 1);
   assert.equal(board.turn, 'W');
   assert.equal(board.highlights.intersections.has(`${middle},${middle}`), true);
   ids.suicideQuestion.children[2].click();
@@ -362,11 +365,10 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[middle][middle], 'W');
   assert.equal(board.liberties.size, 1);
   assert.match(feedback.text, /不是禁入点/);
-  for (const [group, choice, correct, bankIndex] of [[1, 0, 0, 0], [1, 1, 1, 2], [2, 0, 1, 1], [3, 0, 0, 3], [3, 1, 1, 4]]) {
+  for (const [group, choice, correct] of [[1, 0, 0], [1, 1, 1], [2, 0, 1], [3, 0, 0], [3, 1, 1]]) {
     chooseQuiz(group, choice);
     assert.equal(ids.suicideQuizzes.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.suicideQuizPicker.hidden, group === 2);
-    assert.equal(ids.suicideQuizExample.children[choice].dataset.bankIndex, String(bankIndex));
+    assert.equal(ids.suicideQuizzes.children[group].children[1].children.length, group === 2 ? 1 : 2);
     ids.suicideQuestion.children[(correct === 0 ? 1 : 0) + 1].click();
     assert.equal(feedback.state, 'error');
     ids.suicideQuestion.children[correct + 1].click();
@@ -375,9 +377,8 @@ for (const sizeButton of sizeButtons) {
   const tigerPoints = [[middle, middle], [0, middle], [0, 0]];
   for (const [choice, point] of tigerPoints.entries()) {
     chooseExercise(0, choice);
-    assert.equal(ids.suicideExamplePicker.hidden, false);
-    assert.equal(ids.suicidePracticeExample.children.length, 4);
-    assert.equal(ids.suicidePracticeExample.value, String(choice));
+    assert.equal(ids.suicidePracticeNavigation.hidden, false);
+    assert.equal(ids.suicidePractices.children[0].children[1].children.length, 4);
     assert.equal(ids.suicidePractices.children[0].attributes['aria-pressed'], 'true');
     const before = board.board.map(row => [...row]);
     const white = createGame(size, { board: before, turn: 'W' });
@@ -398,7 +399,6 @@ for (const sizeButton of sizeButtons) {
     assert.equal(board.incorrect, null);
     assert.match(feedback.text, /不是禁入点/);
     control(actions.reset);
-    assert.equal(ids.suicidePracticeExample.value, String(choice));
     assert.deepEqual(board.board, before);
     help('answer');
     assert.deepEqual(board.board, before);
@@ -406,7 +406,6 @@ for (const sizeButton of sizeButtons) {
   }
   assert.equal(ids.suicideNextExercise.disabled, false);
   ids.suicideNextExercise.click();
-  assert.equal(ids.suicidePracticeExample.value, '3');
   assert.equal(ids.suicideNextExercise.disabled, true);
   const before = board.board.map(row => [...row]);
   assert.equal(before[0][1], 'B');
@@ -442,9 +441,7 @@ for (const sizeButton of sizeButtons) {
   assert.match(feedback.text, new RegExp(`B${size - 1}、A${size}、C${size}`));
   for (const point of answers) assert.equal(board.highlights.intersections.has(point.join(',')), true);
   ids.suicidePreviousExercise.click();
-  assert.equal(ids.suicidePracticeExample.value, '2');
   ids.suicideNextExercise.click();
-  assert.equal(ids.suicidePracticeExample.value, '3');
   const moves = [[middle, middle], [0, middle], [0, 0], [middle + 1, middle], [middle, middle]];
   for (const [i, move] of moves.entries()) {
     chooseExercise(i < 3 ? 1 : i - 1, i < 3 ? i : 0);
@@ -465,7 +462,7 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.board[middle][middle], null);
   assert.equal(board.turn, 'B');
   chooseExercise(3, 1);
-  assert.equal(ids.suicideExamplePicker.hidden, false);
+  assert.equal(ids.suicidePracticeNavigation.hidden, false);
   assert.match(ids.suicidePracticePrompt.textContent, /白方/);
   assert.equal(board.turn, 'W');
   help('hint');
@@ -522,8 +519,8 @@ for (const sizeButton of sizeButtons) {
   control(sizeButton);
   const size = Number(sizeButton.dataset.boardSize);
   chooseExercise(1, 3);
-  assert.equal(ids.suicidePracticeExample.children.length, 4);
-  assert.match(ids.suicidePracticeExample.children[3].textContent, /禁入点-04/);
+  assert.equal(ids.suicidePractices.children[1].children[1].children.length, 4);
+  assert.match(ids.suicidePractices.children[1].children[1].children[3].textContent, /禁入点-04/);
   assert.match(ids.suicidePracticePrompt.textContent, /第一步.*4 个虎口/);
   assert.equal(board.turn, 'W');
   const initial = board.board.map(row => [...row]);
@@ -579,4 +576,12 @@ for (const sizeButton of sizeButtons) {
   assert.equal(board.highlights.forbiddenIntersections.size, 3);
 }
 lesson.leave();
+const pendingSuicide = { group: 'quizzes:2', number: 2, displayLabel: '新棋局', changed: false };
+let suicidePreview;
+lesson.menuAdapter.setPreview({ restore() {}, show(type, item) { suicidePreview = { type, item }; return true; } });
+lesson.menuAdapter.setEntries({ demos: [], practices: [], quizzes: [pendingSuicide] });
+assert.match(ids.suicideQuizzes.children[1].children[1].children.at(-1).textContent, /新棋局/);
+assert.doesNotMatch(ids.suicideQuizzes.children[2].children[1].children.at(-1).textContent, /新棋局/);
+chooseQuiz(1, 2);
+assert.deepEqual(suicidePreview, { type: 'quizzes', item: pendingSuicide });
 console.log('Go suicide lesson passed: demonstrations, feedback, legal exceptions, quizzes and board sizes.');

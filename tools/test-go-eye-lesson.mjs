@@ -18,11 +18,25 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { if (!this.disabled) this.listeners.click?.(); }
+  click() {
+    if (this.disabled) return;
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -45,8 +59,8 @@ controls.querySelector = selector => {
   if (selector === '[data-setting="board-size"]') return sizeSelect;
   return actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 };
-ids.eyeContent.querySelectorAll = () => [...ids.eyeDemos.children, ...ids.eyePractices.children, ...ids.eyeQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+ids.eyeContent.querySelectorAll = () => [...ids.eyeDemos.children, ...ids.eyePractices.children, ...ids.eyeQuizzes.children].map(element => element.children[0]);
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const storage = new Map();
 globalThis.localStorage = {
   getItem: key => storage.has(key) ? storage.get(key) : null,
@@ -73,18 +87,17 @@ const changeSize = size => { sizeSelect.value = String(size); sizeSelect.listene
 const help = action => ids.eyeContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const practiceGroups = [[0, 1], [2, 3, 4, 5], [6], [7], [8], [9, 10, 11]];
 const quizGroups = [[0, 1], [2, 3], [4], [5], [6], [7, 8, 9]];
-const selectExercise = (index, groups, buttons, picker, example) => {
+const selectExercise = (index, groups, buttons) => {
   const group = groups.findIndex(items => items.includes(index));
   assert.notEqual(group, -1);
-  buttons.children[group].click();
-  assert.equal(picker.hidden, groups[group].length < 2);
-  assert.deepEqual(example.children.map(option => Number(option.value)), groups[group]);
-  example.value = String(index);
-  example.listeners.change();
+  const [button, menu] = buttons.children[group].children;
+  assert.deepEqual(menu.children.map(option => Number(option.dataset.topicChoice)), groups[group]);
+  button.click();
+  menu.children.find(option => Number(option.dataset.topicChoice) === index).click();
   assert.equal(buttons.children[group].attributes['aria-pressed'], 'true');
 };
-const practice = index => selectExercise(index, practiceGroups, ids.eyePractices, ids.eyePracticePicker, ids.eyePracticeExample);
-const quiz = index => selectExercise(index, quizGroups, ids.eyeQuizzes, ids.eyeQuizPicker, ids.eyeQuizExample);
+const practice = index => selectExercise(index, practiceGroups, ids.eyePractices);
+const quiz = index => selectExercise(index, quizGroups, ids.eyeQuizzes);
 const demo = index => ids.eyeDemos.children[index].click();
 const whiteGame = () => createGame(board.size, { board: board.board, turn: WHITE });
 
@@ -95,8 +108,6 @@ assert.deepEqual(ids.eyeDemos.children.map(button => button.textContent),
   ['认识眼点', '边和角的眼', '两只独立的眼', '角上的两眼', '两块棋各有一眼', '认识假眼']);
 assert.deepEqual(ids.eyePractices.children.map(button => button.textContent), ids.eyeDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.eyeQuizzes.children.map(button => button.textContent), ids.eyeDemos.children.map(button => button.textContent));
-assert.equal(ids.eyePracticePicker.hidden, true);
-assert.equal(ids.eyeQuizPicker.hidden, true);
 demo(0);
 speed.value = '10';
 speed.listeners.input();
@@ -349,7 +360,6 @@ for (const size of [9, 13, 19]) {
 
   for (let item = 0; item < quizGroups.flat().length; item += 1) {
     quiz(item);
-    assert.equal(ids.eyePracticePicker.hidden, true);
     const correct = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1][item];
     ids.eyeQuestion.children[2 - correct].click();
     assert.equal(feedback.state, 'error');

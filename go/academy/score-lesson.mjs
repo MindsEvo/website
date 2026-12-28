@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { editorDirectoryEntries } from './editor-bank.mjs?v=deleted-entries-1';
@@ -282,13 +283,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   const prompt = document.getElementById(`${profile}PracticePrompt`);
   const questionElement = document.getElementById(`${profile}Question`);
   const summary = document.getElementById(`${profile}Summary`);
-  const examplePicker = profile === 'score' ? document.getElementById('scoreExamplePicker') : null;
-  const exampleSelect = profile === 'score' ? document.getElementById('scorePracticeExample') : null;
   const practiceNavigation = profile === 'score' ? document.getElementById('scorePracticeNavigation') : null;
   const previousExercise = profile === 'score' ? document.getElementById('scorePreviousExercise') : null;
   const nextExercise = profile === 'score' ? document.getElementById('scoreNextExercise') : null;
-  const quizPicker = profile === 'score' ? document.getElementById('scoreQuizPicker') : null;
-  const quizSelect = profile === 'score' ? document.getElementById('scoreQuizExample') : null;
   const manualAnswer = profile === 'score' ? document.getElementById('scoreManualAnswer') : null;
   const manualAnswerLabel = profile === 'score' ? document.getElementById('scoreManualAnswerLabel') : null;
   const manualNumber = profile === 'score' ? document.getElementById('scoreManualNumber') : null;
@@ -1116,31 +1113,6 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     }
     countMarks.clear();
     questionElement.replaceChildren();
-    if (profile === 'score') {
-      const choices = mode === 'practice' ? scorePracticeGroups[practiceGroup] : [];
-      examplePicker.hidden = choices.length < 2;
-      practiceNavigation.hidden = choices.length < 2;
-      exampleSelect.replaceChildren();
-      choices.forEach((practiceIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(choiceIndex);
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${coursePractices[practiceIndex].label}`;
-        exampleSelect.append(option);
-      });
-      if (choices.length) exampleSelect.value = String(practiceChoice);
-      previousExercise.disabled = practiceChoice === 0;
-      nextExercise.disabled = practiceChoice >= choices.length - 1;
-      const quizChoices = mode === 'quiz' ? scoreQuizGroups[quizGroup] : [];
-      quizPicker.hidden = quizChoices.length < 2;
-      quizSelect.replaceChildren();
-      quizChoices.forEach((quizIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(choiceIndex);
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${courseQuizzes[quizIndex].label}`;
-        quizSelect.append(option);
-      });
-      if (quizChoices.length) quizSelect.value = String(quizChoice);
-    }
     if (mode === 'demo' && courseDemos[index].pending) {
       setBoard({ size, board: createEmptyBoard(size) });
       summary.hidden = true;
@@ -1217,23 +1189,32 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     select('quiz', scoreQuizGroups[group][choice]);
   }
 
-  for (const [id, items, itemMode] of [
-    [`${profile}Demos`, courseDemos, 'demo'],
-    [`${profile}Practices`, profile === 'score' ? courseDemos : coursePractices, 'practice'],
-    [`${profile}Quizzes`, profile === 'score' ? courseDemos : courseQuizzes, 'quiz']
-  ]) {
-    items.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => {
-        if (profile === 'score' && itemMode === 'practice') selectPractice(itemIndex);
-        else if (profile === 'score' && itemMode === 'quiz') selectQuiz(itemIndex);
+  let topicMenus;
+  if (profile === 'score') {
+    topicMenus = createPendingTopicMenus({
+      prefix: profile, topics: courseDemos,
+      publishedChoices(itemMode, itemIndex) {
+        if (itemMode === 'demo') return [{ label: courseDemos[itemIndex].label, value: itemIndex }];
+        const groups = itemMode === 'practice' ? scorePracticeGroups : scoreQuizGroups;
+        const items = itemMode === 'practice' ? coursePractices : courseQuizzes;
+        return groups[itemIndex].map((entry, value) => ({
+          label: `${String(value + 1).padStart(2, '0')}. ${items[entry].label}`, value
+        }));
+      },
+      pendingGroups: (itemMode, itemIndex) => [`${{ demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode]}:${itemIndex}`],
+      select(itemMode, itemIndex, choice) {
+        if (itemMode === 'practice') selectPractice(itemIndex, choice);
+        else if (itemMode === 'quiz') selectQuiz(itemIndex, choice);
         else select(itemMode, itemIndex);
-      });
-      document.getElementById(id).append(button);
+      },
+      getSize: () => size,
+      setSize: value => { size = value; },
+      navigation: { container: practiceNavigation, previous: previousExercise, next: nextExercise },
+      onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
+    });
+  } else {
+    createDirectTopicMenus({
+      prefix: profile, demos: courseDemos, practices: coursePractices, quizzes: courseQuizzes, select
     });
   }
 
@@ -1243,18 +1224,6 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       if (!active || mode !== 'practice' || !manualExercise || manualCountStatus !== 'ready') return;
       const value = manualExercise.stage.kind === 'winner' ? manualWinner.value : manualNumber.value;
       showManualExercise(manualExercise.submit(value));
-    });
-    exampleSelect.addEventListener('change', () => {
-      if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
-    });
-    previousExercise.addEventListener('click', () => {
-      if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
-    });
-    nextExercise.addEventListener('click', () => {
-      if (mode === 'practice' && practiceChoice < scorePracticeGroups[practiceGroup].length - 1) selectPractice(practiceGroup, practiceChoice + 1);
-    });
-    quizSelect.addEventListener('change', () => {
-      if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
     });
   }
 
@@ -1417,11 +1386,13 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    menuAdapter: topicMenus?.menuAdapter,
     publishedPositions: profile === 'score' ? [{
       type: 'demos', group: 'demos:4', number: 1, label: '人工手动数子', position: manualPosition
     }] : [],
     enter() {
       active = true;
+      topicMenus?.reset();
       ({ size, komi } = loadGoSettings());
       storageWarning = false;
       select('none');

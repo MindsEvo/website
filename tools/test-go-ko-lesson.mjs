@@ -37,11 +37,24 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) { return selector === 'button' ? this.children.filter(child => child.type === 'button') : []; }
 }
 
@@ -70,7 +83,7 @@ const sizeButtons = [9, 13, 19].map(size => {
 });
 controls.querySelectorAll = () => sizeButtons;
 ids.koContent.querySelectorAll = () => [...ids.koDemos.children, ...ids.koPractices.children, ...ids.koQuizzes.children];
-globalThis.document = { getElementById: id => ids[id], createElement: () => new Element() };
+globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
 const timers = new Map();
 let nextTimer = 0;
@@ -91,14 +104,14 @@ const lesson = createKoLesson({
 const control = button => controls.listeners.click({ target: { closest: () => button } });
 const help = action => ids.koContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const choosePractice = (group, choice = 0) => {
-  ids.koPractices.children[group].click();
-  ids.koPracticeExample.value = String(choice);
-  ids.koPracticeExample.listeners.change();
+  const menu = ids.koPractices.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 };
 const chooseQuiz = (group, choice = 0) => {
-  ids.koQuizzes.children[group].click();
-  ids.koQuizExample.value = String(choice);
-  ids.koQuizExample.listeners.change();
+  const menu = ids.koQuizzes.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
 };
 const advanceTimer = () => {
   assert.equal(timers.size, 1);
@@ -170,8 +183,7 @@ assert.equal(feedback.state, 'success');
 assert.equal(ids.koQuestion.children[1].disabled, true);
 
 ids.koQuizzes.children[2].click();
-assert.equal(ids.koQuizPicker.hidden, false);
-assert.deepEqual(ids.koQuizExample.children.map(option => option.dataset.bankIndex), ['2', '3']);
+assert.equal(ids.koQuizzes.children[2].children[1].children.length, 2);
 ids.koQuestion.children[2].click();
 assert.match(feedback.text, /不一定是劫材/);
 chooseQuiz(2, 1);
@@ -184,7 +196,7 @@ for (const sizeButton of sizeButtons) {
   for (const [group, choice, correct] of [[0, 0, 0], [1, 0, 0], [2, 0, 1], [2, 1, 1]]) {
     chooseQuiz(group, choice);
     assert.equal(ids.koQuizzes.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.koQuizPicker.hidden, group !== 2);
+    assert.equal(ids.koQuizzes.children[group].children[1].children.length, group === 2 ? 2 : 1);
     ids.koQuestion.children[(correct === 0 ? 1 : 0) + 1].click();
     assert.equal(feedback.state, 'error');
     ids.koQuestion.children[correct + 1].click();
@@ -195,7 +207,7 @@ for (const sizeButton of sizeButtons) {
     const [group, choice] = [[0, 0], [0, 1], [1, 0], [1, 1]][i];
     choosePractice(group, choice);
     assert.equal(ids.koPractices.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.koExamplePicker.hidden, false);
+    assert.equal(ids.koPracticeNavigation.hidden, false);
     const before = board.board.map(row => [...row]);
     assert.equal(board.board[0][size - 1], 'B');
     if (i === 0) {
@@ -389,7 +401,7 @@ choosePractice(2);
 assert.equal(timers.size, 0);
 assert.equal(board.size, 9);
 assert.deepEqual(sizeButtons.map(button => button.disabled), [false, true, true]);
-assert.equal(ids.koExamplePicker.hidden, true);
+assert.equal(ids.koPracticeNavigation.hidden, true);
 assert.match(ids.koPracticePrompt.textContent, /打吃右下角两颗白棋/);
 const threatStart = board.board.map(row => [...row]);
 assert.equal(board.turn, 'B');
@@ -410,13 +422,29 @@ help('answer');
 assert.match(feedback.text, /参考答案：G3/);
 assert.equal(board.board[6][6], 'B');
 choosePractice(0, 0);
-assert.deepEqual(ids.koPracticeExample.children.map(option => option.dataset.bankIndex), ['0', '1']);
+assert.equal(ids.koPractices.children[0].children[1].children.length, 2);
 ids.koNextExercise.click();
-assert.equal(ids.koPracticeExample.value, '1');
+assert.equal(ids.koNextExercise.disabled, true);
 assert.equal(board.turn, 'W');
 ids.koPreviousExercise.click();
-assert.equal(ids.koPracticeExample.value, '0');
+assert.equal(ids.koPreviousExercise.disabled, true);
 assert.equal(board.turn, 'B');
 lesson.leave();
 assert.equal(timers.size, 0);
+const pendingPractice = { group: 'practices:1', number: 2, displayLabel: '新棋局', changed: false };
+const pendingQuiz = { group: 'quizzes:3', number: 1, displayLabel: '修改棋局', changed: true };
+let shown;
+lesson.menuAdapter.setPreview({
+  restore() {},
+  show(type, item) { shown = { type, item }; return true; }
+});
+lesson.menuAdapter.setEntries({ demos: [], practices: [pendingPractice], quizzes: [pendingQuiz] });
+assert.equal(ids.koPractices.children[0].children[1].children.length, 3);
+assert.equal(ids.koPractices.children[1].children[1].children.length, 2);
+choosePractice(0, 2);
+assert.deepEqual(shown, { type: 'practices', item: pendingPractice });
+ids.koPreviousExercise.click();
+assert.equal(board.turn, 'W');
+chooseQuiz(2, 2);
+assert.deepEqual(shown, { type: 'quizzes', item: pendingQuiz });
 console.log('Go ko lesson passed: ko history, demonstrations, feedback, quizzes and board sizes.');

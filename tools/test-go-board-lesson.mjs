@@ -20,11 +20,24 @@ class Element {
       contains: name => classes.has(name)
     };
   }
-  append(child) { this.children.push(child); }
+  append(...children) {
+    this.children.push(...children);
+    if (this.className === 'liberty-topic-menu' && this.children.length >= 2) {
+      this.attributes = this.children[0].attributes;
+      this.dataset = this.children[0].dataset;
+      this.textContent = this.children[0].textContent;
+    }
+  }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  click() { this.listeners.click?.(); }
+  click() {
+    if (this.className === 'liberty-topic-menu') {
+      this.children[0].click();
+      this.children[1].children[0].click();
+    } else this.listeners.click?.();
+  }
+  focus() {}
   querySelectorAll(selector) {
     return selector === 'button' ? this.children.filter(child => child.type === 'button') : [];
   }
@@ -58,7 +71,8 @@ ids.boardLessonContent.querySelectorAll = () => [
 ];
 globalThis.document = {
   getElementById: id => ids[id],
-  createElement: () => new Element()
+  createElement: () => new Element(),
+  addEventListener() {}
 };
 const spoken = [];
 let now = 0;
@@ -103,19 +117,15 @@ function control(button) {
   controls.listeners.click({ target: { closest: () => button } });
 }
 function choosePractice(group, choice = 0) {
-  ids.boardPractices.children[group].click();
-  const example = ids.boardPracticeExample;
-  assert.equal(ids.boardPracticePicker.hidden, example.children.length < 2);
-  example.value = example.children[choice].value;
-  example.listeners.change();
+  const menu = ids.boardPractices.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
   assert.equal(ids.boardPractices.children[group].attributes['aria-pressed'], 'true');
 }
 function chooseQuiz(group, choice = 0) {
-  ids.boardQuizzes.children[group].click();
-  const example = ids.boardQuizExample;
-  assert.equal(ids.boardQuizPicker.hidden, example.children.length < 2);
-  example.value = example.children[choice].value;
-  example.listeners.change();
+  const menu = ids.boardQuizzes.children[group];
+  menu.children[0].click();
+  menu.children[1].children[choice].click();
   assert.equal(ids.boardQuizzes.children[group].attributes['aria-pressed'], 'true');
 }
 
@@ -131,8 +141,6 @@ assert.deepEqual(
 );
 assert.deepEqual(ids.boardPractices.children.map(button => button.textContent), ids.boardDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.boardQuizzes.children.map(button => button.textContent), ids.boardDemos.children.map(button => button.textContent));
-assert.equal(ids.boardPracticePicker.hidden, true);
-assert.equal(ids.boardQuizPicker.hidden, true);
 ids.boardDemos.children[0].click();
 assert.match(spoken.at(-1).text, /叫横线/);
 assert.equal(board.highlights.horizontal, 0);
@@ -380,7 +388,7 @@ for (const [sizeIndex, size] of [[0, 9], [1, 13], [2, 19]]) {
   control(sizeButtons[sizeIndex]);
   const middle = Math.floor(size / 2);
   choosePractice(0);
-  assert.equal(ids.boardPracticePicker.hidden, true);
+  assert.equal(ids.boardPractices.children[0].children[1].children.length, 1);
   lesson.handlePoint(middle, middle);
   lesson.handlePoint(0, middle);
   assert.equal(board.board[middle][middle], 'B');
@@ -450,7 +458,6 @@ assert.equal(board.size, 9);
 
 for (const [group, choice, correct] of [[1, 0, 0], [1, 1, 0], [3, 1, 1]]) {
   chooseQuiz(group, choice);
-  assert.equal(ids.boardPracticePicker.hidden, true);
   const wrong = correct === 0 ? 1 : 0;
   ids.boardQuestion.children[wrong + 1].click();
   assert.equal(feedback.state, 'error');
@@ -571,5 +578,16 @@ assert.equal(board.game.moves.length, 0);
 assert.equal(feedback.state, 'error');
 assert.match(feedback.text, /不能落子/);
 modified.leave();
+
+const pendingBoard = { group: 'practices:0', number: 2, displayLabel: '新棋局', changed: false };
+let boardPreview;
+modified.menuAdapter.setPreview({ restore() {}, show(type, item) { boardPreview = { type, item }; return true; } });
+modified.menuAdapter.setEntries({ demos: [], practices: [pendingBoard], quizzes: [] });
+assert.equal(ids.boardPractices.children[0].children[1].children.length, 1);
+const boardMenu = ids.boardPractices.children[1];
+assert.match(boardMenu.children[1].children.at(-1).textContent, /新棋局/);
+boardMenu.children[0].click();
+boardMenu.children[1].children.at(-1).click();
+assert.deepEqual(boardPreview, { type: 'practices', item: pendingBoard });
 
 console.log('Go board lesson passed: demonstrations, placement practice, turn order, quizzes and board sizes.');

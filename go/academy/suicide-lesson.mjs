@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './suicide-bank.mjs?v=tiger-04-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
@@ -236,12 +237,6 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('suicideContent');
   const controls = document.getElementById('suicideControls');
   const prompt = document.getElementById('suicidePracticePrompt');
-  const demoPicker = document.getElementById('suicideDemoPicker');
-  const demoSelect = document.getElementById('suicideDemoExample');
-  const examplePicker = document.getElementById('suicideExamplePicker');
-  const exampleSelect = document.getElementById('suicidePracticeExample');
-  const quizPicker = document.getElementById('suicideQuizPicker');
-  const quizSelect = document.getElementById('suicideQuizExample');
   const practiceNavigation = document.getElementById('suicidePracticeNavigation');
   const previousExercise = document.getElementById('suicidePreviousExercise');
   const nextExercise = document.getElementById('suicideNextExercise');
@@ -669,54 +664,6 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     compositeStage = 0;
     foundPoints.clear();
     questionElement.replaceChildren();
-    demoPicker.hidden = mode !== 'demo' || (index !== 1 && index !== 2);
-    demoSelect.replaceChildren();
-    if (!demoPicker.hidden) {
-      const labels = index === 1
-        ? ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）']
-        : ['01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）'];
-      demoSelect.setAttribute('aria-label', index === 1 ? '选择禁入点演示' : '选择可吃即可落演示');
-      labels.forEach((label, choice) => {
-        const option = document.createElement('option');
-        option.value = String(choice);
-        option.dataset.positionNumber = String(index === 2 ? 2 - choice : choice + 1);
-        option.textContent = label;
-        demoSelect.append(option);
-      });
-      demoSelect.value = String(demoChoice);
-    }
-    const choices = mode === 'practice' ? practiceGroups[practiceGroup].examples : [];
-    examplePicker.hidden = choices.length < 2;
-    practiceNavigation.hidden = choices.length < 2;
-    exampleSelect.replaceChildren();
-    if (mode === 'practice') {
-      choices.forEach((practiceIndex, choiceIndex) => {
-        const option = document.createElement('option');
-        option.value = String(choiceIndex);
-        option.dataset.positionNumber = String(choiceIndex + 1);
-        const label = practiceExamples[practiceIndex].quizPractice !== undefined || practiceIndex >= compositeIndex
-          ? practiceExamples[practiceIndex].label : bank.practices[practiceIndex].label;
-        option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`;
-        exampleSelect.append(option);
-      });
-      exampleSelect.value = String(practiceChoice);
-      previousExercise.disabled = practiceChoice === 0;
-      nextExercise.disabled = practiceChoice === choices.length - 1;
-    }
-    const quizChoices = mode === 'quiz' ? quizGroups[quizGroup] : [];
-    quizPicker.hidden = quizChoices.length < 2;
-    quizSelect.replaceChildren();
-    quizChoices.forEach((quizIndex, choiceIndex) => {
-      const option = document.createElement('option');
-      option.value = String(choiceIndex);
-      if (quizIndex >= 0) {
-        option.dataset.bankIndex = String(quizIndex);
-        option.dataset.positionNumber = '1';
-      }
-      option.textContent = `${String(choiceIndex + 1).padStart(2, '0')}. ${quizIndex < 0 ? tigerQuiz.label : bank.quizzes[quizIndex].label}`;
-      quizSelect.append(option);
-    });
-    if (quizChoices.length) quizSelect.value = String(quizChoice);
     if (mode === 'demo' && index === 1 && demoChoice === 1 && !connectedPosition) {
       setBoard({ size, board: createEmptyBoard(size), turn: WHITE, selected: new Set(), liberties: new Set(), incorrect: null });
       setFeedback(connectedPositionError, 'error');
@@ -760,29 +707,42 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     select('quiz', quizGroups[group][choice]);
   }
 
-  for (const [id, items, itemMode] of [
-    ['suicideDemos', bank?.demos || demos, 'demo'],
-    ['suicidePractices', bank?.demos || demos, 'practice'],
-    ['suicideQuizzes', bank?.demos || demos, 'quiz']
-  ]) {
-    items.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      const label = itemIndex === 2 ? '可吃即可落' : item.label;
-      button.textContent = `${String(itemIndex + 1).padStart(2, '0')}. ${label}`;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => {
-        if (itemMode === 'practice') selectPractice(itemIndex);
-        else if (itemMode === 'quiz') selectQuiz(itemIndex);
-        else {
-          if (itemMode === 'demo') demoChoice = 0;
-          select(itemMode, itemIndex);
-        }
+  const topicMenus = createPendingTopicMenus({
+    prefix: 'suicide',
+    topics: (bank?.demos || demos).map((item, index) => ({
+      label: `${String(index + 1).padStart(2, '0')}. ${index === 2 ? '可吃即可落' : item.label}`
+    })),
+    publishedChoices(itemMode, itemIndex) {
+      if (itemMode === 'demo') {
+        const labels = itemIndex === 1 ? ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）']
+          : itemIndex === 2 ? ['01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）']
+          : [(bank?.demos || demos)[itemIndex].label];
+        return labels.map((label, value) => ({ label, value }));
+      }
+      if (itemMode === 'quiz') return quizGroups[itemIndex].map((entry, value) => ({
+        label: `${String(value + 1).padStart(2, '0')}. ${entry < 0 ? tigerQuiz.label : (bank?.quizzes || quizzes)[entry].label}`, value
+      }));
+      return practiceGroups[itemIndex].examples.map((entry, value) => {
+        const label = practiceExamples[entry].quizPractice !== undefined || entry >= compositeIndex
+          ? practiceExamples[entry].label : (bank?.practices || practiceExamples)[entry].label;
+        return { label: `${String(value + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`, value };
       });
-      document.getElementById(id).append(button);
-    });
-  }
+    },
+    pendingGroups(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [`demos:${itemIndex}`];
+      if (itemMode === 'practice') return [`practices:${itemIndex}`];
+      return quizGroups[itemIndex].filter(entry => entry >= 0).map(entry => `quizzes:${entry}`);
+    },
+    select(itemMode, itemIndex, choice) {
+      if (itemMode === 'practice') selectPractice(itemIndex, choice);
+      else if (itemMode === 'quiz') selectQuiz(itemIndex, choice);
+      else { demoChoice = choice; select(itemMode, itemIndex); }
+    },
+    getSize: () => size,
+    setSize: value => { size = value; },
+    navigation: { container: practiceNavigation, previous: previousExercise, next: nextExercise },
+    onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -817,25 +777,6 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     }
   });
 
-  exampleSelect.addEventListener('change', () => {
-    if (mode === 'practice') selectPractice(practiceGroup, Number(exampleSelect.value));
-  });
-  quizSelect.addEventListener('change', () => {
-    if (mode === 'quiz') selectQuiz(quizGroup, Number(quizSelect.value));
-  });
-  demoSelect.addEventListener('change', () => {
-    if (mode !== 'demo' || (index !== 1 && index !== 2)) return;
-    demoChoice = Number(demoSelect.value);
-    select('demo', index);
-  });
-  previousExercise.addEventListener('click', () => {
-    if (mode === 'practice' && practiceChoice > 0) selectPractice(practiceGroup, practiceChoice - 1);
-  });
-  nextExercise.addEventListener('click', () => {
-    if (mode === 'practice' && practiceChoice < practiceGroups[practiceGroup].examples.length - 1) {
-      selectPractice(practiceGroup, practiceChoice + 1);
-    }
-  });
 
   speed.addEventListener('input', () => {
     speedValue.textContent = `${rate().toFixed(2)}x`;
@@ -893,6 +834,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
 
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
+    menuAdapter: topicMenus.menuAdapter,
     publishedPositions: [
       ...(connectedPosition ? [{ type: 'demos', group: 'demos:1', number: 2, position: connectedPosition }] : []),
       ...(capturePosition ? [{ type: 'demos', group: 'demos:2', number: 2,
@@ -906,6 +848,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     ],
     enter() {
       size = 9;
+      topicMenus.reset();
       select('none');
       if (bankError) setFeedback(bankError, 'error');
     },

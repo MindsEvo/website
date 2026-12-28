@@ -1,5 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
 
 const boardElement = document.getElementById('josekiBoard');
 const turnDot = document.getElementById('josekiTurnDot');

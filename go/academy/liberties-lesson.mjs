@@ -4,6 +4,7 @@ import { libertyPosition, libertyTarget } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
 import { quizNarration } from './quiz-narration.mjs';
+import { createTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 
 let bankError = '';
 let bank;
@@ -85,14 +86,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   let pendingEntries = { demos: [], practices: [], quizzes: [] };
   let pendingPreview = null;
   let selectedChoice = null;
-  const topicMenus = [];
-
-  function closeMenus() {
-    for (const { button, menu } of topicMenus) {
-      menu.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
-    }
-  }
+  const topicMenus = createTopicMenus({ choicesFor, choose, onRender: updatePracticeNavigation });
 
   function choicesFor(itemMode, itemIndex) {
     const type = { demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode];
@@ -135,8 +129,8 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   }
 
   function choose(itemMode, itemIndex, choice) {
-    closeMenus();
-    topicMenus.find(topic => topic.itemMode === itemMode && topic.itemIndex === itemIndex)?.button.focus();
+    topicMenus.close();
+    topicMenus.focus(itemMode, itemIndex);
     pendingPreview?.restore();
     select(itemMode, itemIndex, choice.exampleIndex ?? 0, Boolean(choice.item));
     selectedChoice = choice;
@@ -144,21 +138,6 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
       selectedChoice = null;
       select(itemMode, itemIndex);
       setFeedback('待配置棋局已变化，请重新选择。', 'error');
-    }
-    updatePracticeNavigation();
-  }
-
-  function renderMenus() {
-    for (const { button, menu, itemMode, itemIndex } of topicMenus) {
-      menu.replaceChildren();
-      for (const choice of choicesFor(itemMode, itemIndex)) {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.textContent = choice.label;
-        option.addEventListener('click', () => choose(itemMode, itemIndex, choice));
-        menu.append(option);
-      }
-      button.disabled = !menu.children.length;
     }
     updatePracticeNavigation();
   }
@@ -485,42 +464,15 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   ]) {
     const container = document.getElementById(containerId);
     demos.forEach((item, itemIndex) => {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'liberty-topic-menu';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = `${String(itemIndex + 1).padStart(2, '0')} ${item.label}`;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.setAttribute('aria-expanded', 'false');
-      const menu = document.createElement('div');
-      menu.className = 'liberty-topic-options';
-      menu.id = `${containerId}Menu${itemIndex}`;
-      button.setAttribute('aria-controls', menu.id);
-      menu.hidden = true;
-      button.addEventListener('click', () => {
-        const opening = menu.hidden;
-        closeMenus();
-        menu.hidden = !opening;
-        button.setAttribute('aria-expanded', String(opening));
+      topicMenus.append(container, {
+        id: `${containerId}Menu${itemIndex}`,
+        label: `${String(itemIndex + 1).padStart(2, '0')} ${item.label}`,
+        mode: itemMode,
+        index: itemIndex
       });
-      wrapper.append(button, menu);
-      container.append(wrapper);
-      topicMenus.push({ button, menu, wrapper, itemMode, itemIndex });
     });
   }
-  renderMenus();
-  document.addEventListener('click', event => {
-    if (!topicMenus.some(({ wrapper }) => wrapper.contains(event.target))) closeMenus();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    const open = topicMenus.find(({ menu }) => !menu.hidden);
-    if (open) {
-      closeMenus();
-      open.button.focus();
-    }
-  });
+  topicMenus.render();
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -629,7 +581,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   return {
     menuAdapter: {
       setPreview(preview) { pendingPreview = preview; },
-      setEntries(entries) { pendingEntries = entries; renderMenus(); },
+      setEntries(entries) { pendingEntries = entries; topicMenus.render(); },
       setSize(value) { size = value; },
       restoreSelection() {
         selectedChoice = null;
@@ -640,7 +592,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     enter() {
       size = 9;
       selectedChoice = null;
-      closeMenus();
+      topicMenus.close();
       select('none', 0);
       if (bankError) setFeedback(bankError, 'error');
     },

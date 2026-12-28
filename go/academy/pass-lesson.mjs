@@ -1,4 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
+import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, finishScoring, passTurn, playStone, resumeAfterScoring } from '../core.mjs';
 
 const demos = [
@@ -327,19 +328,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
     }
   }
 
-  for (const [id, items, itemMode] of [
-    ['passDemos', demos, 'demo'], ['passPractices', practices, 'practice'], ['passQuizzes', quizzes, 'quiz']
-  ]) {
-    items.forEach((item, itemIndex) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.label;
-      button.dataset.mode = itemMode;
-      button.dataset.index = itemIndex;
-      button.addEventListener('click', () => select(itemMode, itemIndex));
-      document.getElementById(id).append(button);
-    });
-  }
+  createDirectTopicMenus({ prefix: 'pass', demos, practices, quizzes, select });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
