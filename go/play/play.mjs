@@ -7,11 +7,11 @@ import { coordinateName, renderBoardGrid } from '../board-grid.mjs';
 
 const boardElement = document.getElementById('goBoard');
 const boardCoordinates = document.getElementById('boardCoordinates');
+const turnIndicator = document.getElementById('turnIndicator');
 const turnStone = document.getElementById('turnStone');
 const turnText = document.getElementById('turnText');
 const gameModeTitle = document.getElementById('gameModeTitle');
 const gameStatus = document.getElementById('gameStatus');
-const boardSizeLabel = document.getElementById('boardSizeLabel');
 const boardSizeSelect = document.getElementById('boardSizeSelect');
 const komiSelect = document.getElementById('komiSelect');
 const importTurnControl = document.getElementById('importTurnControl');
@@ -38,11 +38,10 @@ const aiRunButton = document.getElementById('aiRunButton');
 const soundButton = document.getElementById('soundButton');
 const voiceButton = document.getElementById('voiceButton');
 const scorePanel = document.getElementById('scorePanel');
-const scoringInstructions = document.getElementById('scoringInstructions');
 const blackAreaScore = document.getElementById('blackAreaScore');
 const whiteAreaScore = document.getElementById('whiteAreaScore');
 const neutralAreaScore = document.getElementById('neutralAreaScore');
-const scoreResultElement = document.getElementById('scoreResult');
+const scoringHint = document.getElementById('scoringHint');
 const confirmScoreButton = document.getElementById('confirmScoreButton');
 const resumeGameButton = document.getElementById('resumeGameButton');
 const aiPanel = document.getElementById('aiPanel');
@@ -220,7 +219,7 @@ confirmScoreButton.addEventListener('click', () => {
   finishScoring(game);
   render();
   ruleNote.textContent = resultText(finalScore);
-  audio.speak(`对局结束。${ruleNote.textContent}`);
+  audio.speak(`对局结束。${ruleNote.textContent}如有争议或遗漏标记死棋，可以点击悔棋，继续对弈。`);
 });
 resumeGameButton.addEventListener('click', () => {
   if (!resumeAfterScoring(game)) return;
@@ -434,10 +433,9 @@ function ensureEngine() {
 }
 
 function announceEngineReady() {
-  const info = getEngineInfo();
   ruleNote.textContent = mode === 'ai-ai'
-    ? `本地引擎已就绪（${info.backend || '未报告后端'}，小型验证模型）；点击开始运行黑白双方。`
-    : `本地引擎已就绪（${info.backend || '未报告后端'}，小型验证模型）；你执${colorName(humanColor)}，AI 执${colorName(otherColor(humanColor))}。`;
+    ? '引擎已就绪，点击开始运行黑白双方。'
+    : `引擎已就绪，你执${colorName(humanColor)}，AI 执${colorName(otherColor(humanColor))}。`;
 }
 
 function showEngineError(error) {
@@ -680,17 +678,9 @@ function renderAiPanel() {
   humanColorSelect.value = humanColor;
   humanAiResume.hidden = mode !== 'human-ai' || !humanAiPaused || !isAiTurn();
   const info = engineReady ? getEngineInfo() : null;
-  const activity = requestPurpose === 'move' ? '思考中'
-    : requestPurpose === 'review' ? '分析中'
-      : mode === 'ai-ai' ? aiAutoplay ? '运行中' : '已暂停'
-        : humanAiPaused ? '已暂停' : '等待玩家';
   aiEngineStatus.textContent = engineError ? `引擎错误：${engineError}`
-    : !engineReady ? '正在加载本地引擎…'
-      : `${activity} · ${info.backend || '后端未报告'} · KataGo 小型验证模型${info.modelName ? `（${info.modelName}）` : ''}${info.backendNote ? `；${info.backendNote}` : ''}`;
-  analysisStatus.textContent = analysisError ? `分析失败：${analysisError}`
-    : game.scoring || game.finished ? '数子或终局时不进行局面预估'
-      : requestPurpose ? '正在分析当前棋盘…'
-        : currentAnalysis ? '当前棋盘分析完成' : '等待当前局面分析';
+    : info?.backendNote || '';
+  analysisStatus.textContent = analysisError ? `分析失败：${analysisError}` : '';
   const rate = currentAnalysis?.rootWinRate;
   const lead = currentAnalysis?.rootScoreLead;
   const visits = currentAnalysis?.rootVisits;
@@ -716,17 +706,18 @@ function renderAiPanel() {
 
 function render() {
   if (!embedded) syncAnalysisPosition();
-  renderBoard();
+  const scoringSuspects = game.scoring ? findScoringSuspects() : new Set();
+  renderBoard(scoringSuspects);
   renderStatus();
   renderMoves();
   blackCaptures.textContent = game.captures[BLACK];
   whiteCaptures.textContent = game.captures[WHITE];
-  renderScorePanel();
+  renderScorePanel(scoringSuspects);
   undoButton.disabled = recordPlaybackActive || game.history.length === 0;
   redoButton.disabled = recordPlaybackActive || game.redoStack.length === 0;
   passButton.disabled = recordPlaybackActive || game.finished || game.scoring || isAiControlledTurn() || mode === 'ai-ai';
   document.getElementById('resetButton').disabled = recordPlaybackActive;
-  gameModeTitle.textContent = mode === 'human-ai' ? '人机对弈' : mode === 'ai-ai' ? 'AI 自动对弈' : '双人手动对弈';
+  gameModeTitle.textContent = mode === 'human-ai' ? '人机对弈' : mode === 'ai-ai' ? 'AI 自动对弈' : '对弈练习';
   document.title = `${gameModeTitle.textContent} | MindsEvo 围棋`;
   manualModeButton.classList.toggle('is-active', mode === 'manual');
   manualModeButton.setAttribute('aria-pressed', String(mode === 'manual'));
@@ -738,14 +729,15 @@ function render() {
   aiAiModeButton.setAttribute('aria-pressed', String(mode === 'ai-ai'));
   aiAiModeButton.disabled = recordPlaybackActive || game.scoring || game.finished;
   updateAutoplayButton();
-  boardSizeLabel.textContent = `${game.size} 路`;
   boardSizeSelect.value = String(game.size);
   importTurnSelect.value = game.turn;
   komiSelect.value = String(komi);
   komiSelect.disabled = recordPlaybackActive || isKomiLocked();
   komiSelect.title = komiSelect.disabled ? '对局开始后锁定，请重新开始后修改' : '选择白方贴目';
   if (editingPosition) {
+    turnStone.hidden = true;
     turnText.textContent = '编辑摆子';
+    turnIndicator.setAttribute('aria-label', turnText.textContent);
     gameStatus.textContent = editorLocked ? '请先连接题库服务' : '单击摆子，双击删除';
     for (const control of [document.getElementById('resetButton'), undoButton, redoButton, passButton,
       komiSelect]) control.disabled = true;
@@ -763,7 +755,7 @@ function render() {
   if (embedded) window.parent.postMessage({ type: 'go-play-state', mode, aiDisabled: game.scoring || game.finished }, window.location.origin);
 }
 
-function renderBoard() {
+function renderBoard(scoringSuspects = game.scoring ? findScoringSuspects() : new Set()) {
   const reuseEditorGrid = editingPosition && editorGrid?.size === game.size;
   if (!reuseEditorGrid) {
     boardElement.replaceChildren();
@@ -793,13 +785,15 @@ function renderBoard() {
       button.style.top = `${4 + (92 * row / (game.size - 1))}%`;
       const key = `${row},${col}`;
       const isDead = deadStones.has(key);
+      const isSuspect = scoringSuspects.has(key);
       const stone = game.board[row][col];
       const target = editingPosition && editorTarget?.row === row && editorTarget?.col === col;
       const captureGoal = captureGroup.has(key);
       const recordedMove = moveNumbers.get(key);
       const number = stone && recordedMove?.color === stone ? recordedMove.number : null;
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}` : '，空位'}${target || captureGoal ? '，目标棋子' : ''}`);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${number ? `，第 ${number} 手` : ''}${isDead ? '，标记为死棋' : ''}${isSuspect ? '，仅剩一气，请确认是否为死棋' : ''}` : '，空位'}${target || captureGoal ? '，目标棋子' : ''}`);
       if (isDead) button.classList.add('dead-selected');
+      if (isSuspect) button.classList.add('scoring-suspect');
       if (target) button.classList.add('editor-target');
       if (captureGoal) button.classList.add('capture-target');
       if (target && !stone) button.classList.add('empty-editor-target');
@@ -886,20 +880,21 @@ function reportCaptureGoal(targetWasWhite, movingColor) {
 
 function renderStatus() {
   turnStone.className = `turn-stone ${game.turn === BLACK ? 'black-stone' : 'white-stone'}`;
+  turnStone.hidden = game.finished || game.scoring;
   turnText.textContent = game.finished
-    ? finalScore ? resultText(finalScore) : '本局已结束'
+    ? '本局已结束'
     : game.scoring ? '终局数子'
-    : isAiAiRunning() ? 'AI 自动对弈'
-      : isAiTurn() ? '本地 AI 行棋' : mode === 'human-ai' ? `你（${colorName(humanColor)}）行棋` : `${colorName(game.turn)}方行棋`;
+      : '行棋';
+  turnIndicator.setAttribute('aria-label', game.finished || game.scoring ? turnText.textContent : `${colorName(game.turn)}方行棋`);
   gameStatus.textContent = game.finished
     ? finalScore ? finalScore.winner ? `${colorName(finalScore.winner)}方胜` : '和棋' : '本局已结束'
     : game.scoring ? '标记死棋并确认胜负'
     : mode === 'ai-ai' ? aiAutoplay ? '本地 AI 分析中' : 'AI 对弈已暂停'
       : isAiTurn() ? humanAiPaused ? '已暂停，等待 AI 继续' : '本地分析中'
-      : game.consecutivePasses === 1 ? '对方已停着' : `${colorName(game.turn)}方回合`;
+      : game.consecutivePasses === 1 ? '对方已停着' : '';
 }
 
-function renderScorePanel() {
+function renderScorePanel(scoringSuspects) {
   const visible = game.scoring || Boolean(finalScore);
   scorePanel.hidden = !visible;
   if (!visible) return;
@@ -907,13 +902,28 @@ function renderScorePanel() {
   blackAreaScore.textContent = `${score.blackArea} 目`;
   whiteAreaScore.textContent = `${score.whiteArea} + ${score.komi.toFixed(1)} = ${score.whiteScore.toFixed(1)} 目`;
   neutralAreaScore.textContent = `${score.neutralPoints} 目`;
-  scoringInstructions.textContent = game.finished
-    ? '本局已完成数子。'
-    : '点击棋盘上的死棋棋子，整块棋会一起标记；再次点击可取消。';
+  scoringHint.hidden = !game.scoring || scoringSuspects.size === 0;
   confirmScoreButton.hidden = !game.scoring;
   resumeGameButton.hidden = !game.scoring;
-  scoreResultElement.hidden = !finalScore;
-  scoreResultElement.textContent = finalScore ? resultText(finalScore) : '';
+}
+
+function findScoringSuspects() {
+  const board = game.board.map((row, rowIndex) =>
+    row.map((stone, colIndex) => deadStones.has(`${rowIndex},${colIndex}`) ? null : stone));
+  const visited = new Set();
+  const suspects = new Set();
+  for (let row = 0; row < game.size; row += 1) {
+    for (let col = 0; col < game.size; col += 1) {
+      if (!board[row][col] || visited.has(`${row},${col}`)) continue;
+      const group = getGroupInfo(board, row, col);
+      for (const stone of group.stones) {
+        const key = `${stone.row},${stone.col}`;
+        visited.add(key);
+        if (group.liberties.length === 1) suspects.add(key);
+      }
+    }
+  }
+  return suspects;
 }
 
 function toggleDeadGroup(row, col) {

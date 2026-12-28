@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#18283a" />
-  <title>双人手动对弈 | MindsEvo 围棋</title>
-  <link rel="stylesheet" href="./play.css?v=stone-focus-1" />
+  <title>对弈练习 | MindsEvo 围棋</title>
+  <link rel="stylesheet" href="./play.css?v=move-number-color-1" />
 </head>
 <body>
   <header class="topbar">
@@ -18,18 +18,13 @@
 
   <main class="play-shell">
     <header class="page-heading">
-      <div><p class="eyebrow">围棋 · 对弈</p><h1 id="gameModeTitle">双人手动对弈</h1></div>
+      <div><p class="eyebrow">围棋 · 对弈</p><h1 id="gameModeTitle">对弈练习</h1></div>
       <a class="back-link" href="../index.html">← 返回围棋首页</a>
     </header>
 
     <div class="play-layout">
+      <div class="board-game-layout">
       <section class="board-panel" aria-label="围棋棋盘与操作">
-        <div class="turn-banner" aria-live="polite">
-          <span class="turn-stone black-stone" id="turnStone" aria-hidden="true"></span>
-          <div><strong id="turnText">黑方行棋</strong><span id="gameStatus">黑棋先行</span></div>
-          <span class="board-size-label" id="boardSizeLabel">9 路</span>
-        </div>
-
         <div class="board-stage">
           <div class="go-board" id="goBoard" role="group" aria-label="9 路围棋棋盘"></div>
           <div class="board-coordinates" id="boardCoordinates" aria-hidden="true"></div>
@@ -56,27 +51,10 @@
             </div>
             <button type="button" class="tool-button icon-tool" id="soundButton" aria-pressed="true" title="关闭落子音效" aria-label="关闭落子音效"><span class="tool-icon" aria-hidden="true">🔊</span></button>
             <button type="button" class="tool-button icon-tool" id="voiceButton" aria-pressed="true" title="关闭语音提示" aria-label="关闭语音提示"><span class="tool-icon" aria-hidden="true">🎤</span></button>
-            <button type="button" class="tool-button pass-tool" id="passButton" title="停着" aria-label="停着">
-              <span class="tool-icon" aria-hidden="true">Ⅱ</span><span>停着</span>
-            </button>
-            <div class="size-control">
-              <label><span class="control-label">棋盘</span>
-                <select id="boardSizeSelect" aria-label="棋盘尺寸">
-                  <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
-                </select>
-              </label>
-              <label><span class="control-label">贴目</span>
-                <select id="komiSelect" aria-label="白方贴目"></select>
-              </label>
-              <label id="importTurnControl" hidden><span class="control-label">行棋</span>
-                <select id="importTurnSelect" aria-label="选择行棋方">
-                  <option value="B">黑方</option><option value="W">白方</option>
-                </select>
-              </label>
-            </div>
           </div>
         </nav>
 
+        <p class="game-state" id="gameStatus" role="status"></p>
         <p class="rule-note" id="importNotice" hidden></p>
         <p class="rule-note" id="captureGoalStatus" role="status" hidden></p>
         <p class="rule-note" id="ruleNote" role="status">点击棋盘交叉点落子。支持提子、自杀禁入与单劫规则。</p>
@@ -88,8 +66,7 @@
           <p id="bankExplanation"></p>
         </details>
         <section class="info-section ai-panel" id="aiPanel" hidden aria-label="AI 设置与局面分析">
-          <div class="section-heading"><div><p class="section-kicker">本地围棋引擎</p><h2>AI 对弈设置</h2></div></div>
-          <p class="ai-status" id="aiEngineStatus" role="status">引擎尚未加载</p>
+          <div class="section-heading"><div><h2>AI 对弈设置</h2></div></div>
           <div id="humanAiSettings" hidden>
             <label class="ai-setting">我的棋色
               <select id="humanColorSelect" aria-label="我的棋色"><option value="B">执黑 · 先行</option><option value="W">执白 · 后行</option></select>
@@ -107,10 +84,9 @@
               <select id="whiteAiEffort" aria-label="白方 AI 思考量"><option value="quick">快速</option><option value="standard">标准</option><option value="thorough" selected>较充分</option></select>
             </label>
           </div>
-          <p class="ai-help">思考量是搜索上限而非段位；实际搜索次数受设备和时间限制。</p>
+          <p class="ai-status" id="aiEngineStatus" role="status"></p>
           <div class="analysis-panel">
             <h3>当前局面预估</h3>
-            <p class="ai-status" id="analysisStatus" role="status">等待分析</p>
             <dl class="analysis-values">
               <div><dt>黑方胜率</dt><dd id="analysisWinRate">—</dd></div>
               <div><dt>预计领先</dt><dd id="analysisLead">—</dd></div>
@@ -119,46 +95,67 @@
             <label class="candidate-toggle"><input id="showCandidates" type="checkbox">显示候选落点</label>
             <p id="analysisCandidates" class="ai-candidates" hidden></p>
             <button type="button" class="ai-resume-button" id="reanalyzeButton">重新分析</button>
-            <p class="ai-help">胜率与领先目数为黑方视角，已计入贴目；仅供参考，并非终局结果。</p>
+            <p class="ai-status" id="analysisStatus" role="status"></p>
           </div>
         </section>
-        <section class="info-section">
-          <div class="section-heading"><div><p class="section-kicker">棋局统计</p><h2>提子</h2></div></div>
-          <div class="capture-row"><span class="capture-stone black-stone" aria-hidden="true"></span><span>黑方提子</span><strong id="blackCaptures">0</strong></div>
-          <div class="capture-row"><span class="capture-stone white-stone" aria-hidden="true"></span><span>白方提子</span><strong id="whiteCaptures">0</strong></div>
+        <section class="info-section game-management" aria-label="棋局管理">
+          <div class="section-heading"><h2>棋局管理</h2></div>
+          <div class="management-settings">
+            <label class="management-setting board-size-setting"><span>棋盘</span>
+              <select id="boardSizeSelect" aria-label="棋盘尺寸">
+                <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
+              </select>
+            </label>
+            <label class="management-setting"><span>贴目</span>
+              <select id="komiSelect" aria-label="白方贴目"></select>
+            </label>
+            <label class="management-setting" id="importTurnControl" hidden><span>行棋方</span>
+              <select id="importTurnSelect" aria-label="选择行棋方">
+                <option value="B">黑方</option><option value="W">白方</option>
+              </select>
+            </label>
+          </div>
+          <div class="capture-row">
+            <span>提子：</span>
+            <span title="黑方提子">黑子 <strong id="blackCaptures">0</strong></span>
+            <span title="白方提子">白子 <strong id="whiteCaptures">0</strong></span>
+          </div>
+          <div class="management-actions">
+            <button type="button" class="tool-button pass-tool" id="passButton" title="停着" aria-label="停着">
+              <span>停着</span>
+            </button>
+            <span class="turn-indicator" id="turnIndicator" role="status" aria-live="polite" aria-label="黑方行棋">
+              <span class="turn-stone black-stone" id="turnStone" aria-hidden="true"></span><strong id="turnText">行棋</strong>
+            </span>
+          </div>
         </section>
         <section class="info-section scoring-panel" id="scorePanel" hidden aria-label="终局数子">
-          <div class="section-heading"><div><p class="section-kicker">中国规则 · 数子法</p><h2>终局数子</h2></div></div>
-          <p class="scoring-instructions" id="scoringInstructions">点击棋盘上的死棋棋子，整块棋会一起标记。</p>
+          <div class="section-heading"><h2>终局数子</h2></div>
           <div class="score-row"><span>黑方地盘</span><strong id="blackAreaScore">0 目</strong></div>
           <div class="score-row"><span>白方地盘 + 贴目</span><strong id="whiteAreaScore">0 + 7.5 = 7.5 目</strong></div>
           <div class="score-row neutral-score"><span>中立点</span><strong id="neutralAreaScore">0 目</strong></div>
-          <p class="score-result" id="scoreResult" role="status" aria-live="polite" hidden></p>
+          <p class="scoring-hint" id="scoringHint" role="status" hidden>虚线圈内的棋块仅剩一气，可能有遗漏，请确认是否标记为死棋。</p>
           <div class="score-actions">
             <button type="button" class="confirm-score-button" id="confirmScoreButton">确认结果</button>
             <button type="button" class="resume-game-button" id="resumeGameButton">恢复对弈</button>
           </div>
         </section>
         <section class="info-section move-section" id="moveSection">
-          <div class="section-heading"><div><p class="section-kicker">本局进程</p><h2><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h2></div><span class="move-count" id="moveCount">0 手</span></div>
+          <div class="section-heading"><div><h2><button type="button" class="move-numbers-toggle" id="moveNumbersButton" aria-label="落子记录：显示棋子编号" aria-pressed="false" title="点击显示棋子编号">落子记录 <span id="moveNumbersIndicator" aria-hidden="true">编号关</span></button></h2></div><span class="move-count" id="moveCount">0 手</span></div>
           <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
         </section>
-        <section class="scope-note">
-          <strong>当前版本</strong>
-          <p>人机与 AI 自动对弈支持 9、13、19 路，默认贴目分别为 3.5、4.5、7.5 目，也可选择 0–10 目。切换棋盘恢复对应默认值；对局开始后贴目锁定，重新开始后可修改。点击“落子记录”可显示或隐藏棋子编号，停着也计入手数。双方连续停着后标记死棋并按所选贴目计分。控制栏可分别关闭落子音效和语音提示。当前使用 KataGo 小型验证模型，适合体验，不用于高可信求解。</p>
-        </section>
       </aside>
+      </div>
       <aside class="bank-panel" aria-label="系统题库目录">
         <section class="info-section">
-          <div class="section-heading"><div><p class="section-kicker">学习与练习</p><h2>系统题库</h2></div></div>
-          <p class="bank-help">选择题目后加载初始局面，可手动、人机或 AI-AI 对弈。已保存的棋谱可播放，并显示题库解说。</p>
+          <div class="section-heading"><div><h2>系统题库</h2></div></div>
           <p class="bank-status" id="bankStatus" role="status">正在加载课程目录…</p>
           <div class="bank-tree" id="bankTree"></div>
         </section>
       </aside>
     </div>
   </main>
-  <script type="module" src="./play.mjs?v=editor-position-retain-1"></script>
+  <script type="module" src="./play.mjs?v=scoring-hint-1"></script>
   <script type="module" src="./bank.mjs?v=capture-course-title-1"></script>
 </body>
 </html>

@@ -31,6 +31,19 @@ const html = await readFile(new URL('../go/play/index.html', import.meta.url), '
 assert.doesNotMatch(html, /bankPrepareRecord/);
 assert.match(html, /<summary>题库解说<\/summary>/);
 assert.doesNotMatch(html, /bankRecordText/);
+assert.doesNotMatch(html, /本地围棋引擎|学习与练习|选择题目后加载初始局面|当前版本/);
+assert.doesNotMatch(html, /思考量是搜索上限而非段位/);
+const management = html.match(/<section class="info-section game-management"[\s\S]*?<\/section>/)?.[0];
+assert.ok(management);
+for (const id of ['boardSizeSelect', 'komiSelect', 'importTurnSelect', 'turnIndicator', 'passButton', 'blackCaptures', 'whiteCaptures']) {
+  assert.ok(management.includes(`id="${id}"`), `${id} should be in game management`);
+}
+assert.match(management, /<h2>棋局管理<\/h2>/);
+assert.doesNotMatch(management, /<h2>提子<\/h2>/);
+assert.ok(management.indexOf('id="passButton"') < management.indexOf('id="turnIndicator"'));
+assert.match(management, /id="passButton"[^>]*>\s*<span>停着<\/span>\s*<\/button>/);
+assert.doesNotMatch(html, /中国规则 · 数子法|id="scoringInstructions"/);
+assert.doesNotMatch(html, /id="scoreResult"/);
 for (const id of ['humanAiEffort', 'blackAiEffort', 'whiteAiEffort']) {
   const options = html.match(new RegExp(`<select id="${id}"[^>]*>(.*?)</select>`))?.[1];
   const selected = options?.match(/<option value="([^"]+)" selected>/)?.[1];
@@ -57,6 +70,12 @@ globalThis.window = {
   confirm: () => true
 };
 window.parent = window;
+const spoken = [];
+globalThis.SpeechSynthesisUtterance = class {
+  constructor(text) { this.text = text; }
+};
+window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance;
+window.speechSynthesis = { speak(utterance) { spoken.push(utterance.text); }, cancel() {} };
 
 let worker;
 globalThis.Worker = class {
@@ -82,6 +101,11 @@ const result = (x, y, rate = 0.6) => ({
   moves: [{ x, y, visits: 20, order: 0 }]
 });
 await import('../go/play/play.mjs');
+assert.equal(element('gameModeTitle').textContent, '对弈练习');
+assert.equal(element('turnText').textContent, '行棋');
+assert.equal(element('turnIndicator').attributes['aria-label'], '黑方行棋');
+assert.match(element('turnStone').className, /black-stone/);
+assert.equal(element('gameStatus').textContent, '');
 assert.equal(element('aiPanel').hidden, true);
 assert.equal(element('aiRunButton').hidden, false);
 assert.equal(element('aiRunButton').disabled, true);
@@ -89,11 +113,28 @@ assert.equal(element('aiRunButton').disabled, true);
 element('humanAiModeButton').dispatch('click');
 await flush();
 const firstReview = worker.requests.at(-1);
+assert.equal(element('aiEngineStatus').textContent, '');
+assert.equal(element('analysisStatus').textContent, '');
+assert.doesNotMatch(element('ruleNote').textContent, /小型验证模型|test/);
 assert.equal(firstReview.visits, 128);
 assert.equal(firstReview.maxTimeMs, 3600);
+worker.respond(firstReview, result(0, 0));
+await flush();
+assert.equal(element('aiEngineStatus').textContent, '');
+assert.equal(element('analysisStatus').textContent, '');
+element('reanalyzeButton').dispatch('click');
+await flush();
+const secondReview = worker.requests.at(-1);
+worker.onmessage({ data: { type: 'katago:analyze_result', id: secondReview.id, ok: false, error: '测试错误' } });
+await flush();
+assert.equal(element('analysisStatus').textContent, '分析失败：测试错误');
+element('reanalyzeButton').dispatch('click');
+await flush();
+assert.equal(element('analysisStatus').textContent, '');
+const thirdReview = worker.requests.at(-1);
 select('humanAiEffort', 'quick');
 await flush();
-assert.equal(firstReview.canceled, true);
+assert.equal(thirdReview.canceled, true);
 select('humanColorSelect', 'W');
 await flush();
 const opening = worker.requests.at(-1);
@@ -102,7 +143,9 @@ assert.equal(opening.visits, 32);
 worker.respond(opening, result(0, 0));
 await flush();
 assert.equal(element('moveCount').textContent, '1 手');
-assert.equal(element('turnText').textContent, '你（白）行棋');
+assert.equal(element('turnText').textContent, '行棋');
+assert.equal(element('turnIndicator').attributes['aria-label'], '白方行棋');
+assert.match(element('turnStone').className, /white-stone/);
 
 const review = worker.requests.at(-1);
 worker.respond(review, result(1, 0, 0.55), 'katago:analyze_update');
@@ -124,7 +167,7 @@ assert.equal(element('humanAiResume').hidden, false);
 element('redoButton').dispatch('click');
 await flush();
 assert.equal(element('moveCount').textContent, '1 手');
-assert.equal(element('turnText').textContent, '你（白）行棋');
+assert.equal(element('turnIndicator').attributes['aria-label'], '白方行棋');
 
 select('boardSizeSelect', '13');
 await flush();
@@ -137,6 +180,10 @@ assert.equal(worker.requests.at(-1).currentPlayer, 'black');
 
 element('aiAiModeButton').dispatch('click');
 await flush();
+worker.respond(worker.requests.at(-1), result(1, 0));
+await flush();
+assert.equal(element('aiEngineStatus').textContent, '');
+assert.equal(element('analysisStatus').textContent, '');
 select('blackAiEffort', 'quick');
 select('whiteAiEffort', 'thorough');
 await flush();
@@ -196,6 +243,8 @@ assert.equal(displayedNumber(0, 0), '2');
 point(1, 0).dispatch('click');
 assert.equal(displayedNumber(0, 0), undefined);
 assert.equal(displayedNumber(1, 0), '3');
+assert.equal(element('blackCaptures').textContent, 1);
+assert.equal(element('whiteCaptures').textContent, 0);
 element('passButton').dispatch('click');
 point(0, 0).dispatch('click');
 assert.equal(displayedNumber(0, 0), '5');
@@ -206,6 +255,9 @@ element('redoButton').dispatch('click');
 assert.equal(displayedNumber(0, 0), '5');
 element('passButton').dispatch('click');
 element('passButton').dispatch('click');
+assert.equal(element('turnText').textContent, '终局数子');
+assert.equal(element('turnStone').hidden, true);
+assert.equal(element('turnIndicator').attributes['aria-label'], '终局数子');
 point(0, 0).dispatch('click');
 assert.equal(displayedNumber(0, 0), '5');
 assert.ok(point(0, 0).children.some(child => child.className === 'dead-mark'));
@@ -214,8 +266,15 @@ assert.equal(element('moveNumbersButton').attributes['aria-pressed'], 'false');
 assert.equal(displayedNumber(0, 0), undefined);
 element('moveNumbersButton').dispatch('click');
 assert.equal(displayedNumber(0, 0), '5');
+element('confirmScoreButton').dispatch('click');
+assert.equal(element('turnText').textContent, '本局已结束');
+assert.equal(element('turnIndicator').attributes['aria-label'], '本局已结束');
+assert.equal(element('scorePanel').hidden, false);
+assert.match(element('ruleNote').textContent, /方胜|和棋/);
 element('resetButton').dispatch('click');
 assert.equal(displayedNumber(0, 0), undefined);
+assert.equal(element('turnText').textContent, '行棋');
+assert.equal(element('turnStone').hidden, false);
 
 element('resetButton').dispatch('click');
 point(0, 0).dispatch('click');
@@ -268,11 +327,60 @@ assert.match(point(0, 0).attributes['aria-label'], /空位/);
 select('importTurnSelect', 'W');
 assert.equal(element('moveCount').textContent, '0 手');
 element('resetButton').dispatch('click');
-assert.match(element('turnText').textContent, /白/);
+assert.equal(element('turnIndicator').attributes['aria-label'], '白方行棋');
 assert.match(point(4, 4).attributes['aria-label'], /黑棋/);
 select('boardSizeSelect', '13');
 element('resetButton').dispatch('click');
 assert.match(element('ruleNote').textContent, /黑棋先行/);
+
+const scoringBoard = [
+  '.B...BBBW', 'B.BB.BBWW', 'BBBWBBBBW', 'BBBW.BWWW', 'B..BBBW.W',
+  'BBBBWWWBW', '..BBBWWWW', '..BWWW.WW', 'BBBBW.W.W'
+].map(row => [...row].map(stone => stone === '.' ? null : stone));
+const scoringLoad = { board: scoringBoard, label: '死棋检查', komi: 3.5, loaded: false };
+windowListeners['go-bank-load-position']({ detail: scoringLoad });
+assert.equal(scoringLoad.loaded, true);
+assert.doesNotMatch(point(2, 3).attributes['aria-label'], /仅剩一气/);
+element('passButton').dispatch('click');
+element('passButton').dispatch('click');
+assert.equal(element('scoringHint').hidden, false);
+assert.match(point(2, 3).attributes['aria-label'], /仅剩一气/);
+assert.match(point(3, 3).attributes['aria-label'], /仅剩一气/);
+assert.match(point(5, 7).attributes['aria-label'], /仅剩一气/);
+assert.doesNotMatch(point(0, 5).attributes['aria-label'], /仅剩一气/);
+point(5, 7).dispatch('click');
+assert.match(point(5, 7).attributes['aria-label'], /标记为死棋/);
+assert.doesNotMatch(point(5, 7).attributes['aria-label'], /仅剩一气/);
+assert.match(point(2, 3).attributes['aria-label'], /仅剩一气/);
+point(2, 3).dispatch('click');
+assert.match(point(3, 3).attributes['aria-label'], /标记为死棋/);
+assert.doesNotMatch(point(3, 3).attributes['aria-label'], /仅剩一气/);
+assert.equal(element('scoringHint').hidden, true);
+assert.equal(element('blackAreaScore').textContent, '51 目');
+point(3, 3).dispatch('click');
+assert.equal(element('scoringHint').hidden, false);
+assert.match(point(2, 3).attributes['aria-label'], /仅剩一气/);
+element('moveNumbersButton').dispatch('click');
+assert.match(point(2, 3).attributes['aria-label'], /仅剩一气/);
+element('confirmScoreButton').dispatch('click');
+assert.equal(element('scoringHint').hidden, true);
+assert.match(element('ruleNote').textContent, /黑方胜 12\.5 目/);
+assert.doesNotMatch(point(2, 3).attributes['aria-label'], /仅剩一气/);
+assert.match(spoken.at(-1), /如有争议或遗漏标记死棋，可以点击悔棋，继续对弈/);
+
+for (const size of [13, 19]) {
+  const largeBoard = Array.from({ length: size }, () => Array(size).fill(null));
+  largeBoard[0][0] = 'W';
+  largeBoard[0][1] = 'B';
+  const largeLoad = { board: largeBoard, label: `${size}路死棋检查`, loaded: false };
+  windowListeners['go-bank-load-position']({ detail: largeLoad });
+  assert.equal(largeLoad.loaded, true);
+  element('passButton').dispatch('click');
+  element('passButton').dispatch('click');
+  assert.match(element('goBoard').children[1].attributes['aria-label'], /仅剩一气/);
+  element('resumeGameButton').dispatch('click');
+  assert.doesNotMatch(element('goBoard').children[1].attributes['aria-label'], /仅剩一气/);
+}
 
 console.log('Go AI panel passed: search settings, white opening, undo, cancellation, stale analysis and AI-AI.');
 console.log('Go move numbers passed: toggle, captures, replayed points, passes, undo, redo and scoring.');
