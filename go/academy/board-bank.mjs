@@ -160,7 +160,7 @@ export default {
         },
         {
           "boardSize": 13,
-          "text": "这是十三路棋盘。熟悉九路之后，可以在更大的棋盘上练习。",
+          "text": "这是十三路棋盘，可以作为由九路到十九路的过渡练习。",
           "sgfFiles": {
             "9": "go-position-510be59ed8e9ca2fbbf410b4727083b3e6b309015d0f67293b0a7a4851d1cf67.sgf",
             "13": "go-position-1c9a4aa480368e8927dae16c9acf5f4eb8d50cfa775c03aa0aec50aba9530ef9.sgf",
@@ -170,7 +170,7 @@ export default {
         },
         {
           "boardSize": 19,
-          "text": "这是十九路棋盘，是正式比赛使用的标准棋盘。你可以用棋盘下方的选项切换大小。",
+          "text": "这是十九路棋盘，是正式比赛使用的标准棋盘，中间的星也叫天元。你可以用棋盘下方的选项切换大小。",
           "sgfFiles": {
             "9": "go-position-c9aa2b291456d1e645ea20822d2aec019ae0d867871564fdbf8524e2c3cd7e72.sgf",
             "13": "go-position-e8c890f4e9d4820115997e0d7224382d5d62f55c0ef572bf5b573c83673f7a24.sgf",

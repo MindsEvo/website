@@ -94,7 +94,7 @@ let confirmResult = true;
 let confirmMessage = '';
 globalThis.DOMParser = class {
   parseFromString(content) {
-    const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '提子', '禁入点', '数子与胜负'];
+    const titles = content === 'shape' ? ['棋串结构', '双眼与经典眼形'] : ['棋盘与落子', '打吃与提子', '禁入点', '数子与胜负'];
     return { querySelectorAll: () => titles.map(title => ({
       cloneNode: () => ({ textContent: title, querySelector: () => null })
     })) };

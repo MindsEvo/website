@@ -32,12 +32,11 @@
       <div class="lesson-sidebar">
         <nav class="lesson-nav" aria-label="手筋小节">
           <p class="lesson-nav-title">课程目录</p>
-          <button type="button" class="lesson-nav-item is-current" data-tesuji-lesson="atari"><span>01</span>打吃</button>
-          <button type="button" class="lesson-nav-item" data-tesuji-lesson="cut"><span>02</span>断</button>
-          <button type="button" class="lesson-nav-item" data-tesuji-lesson="hane"><span>03</span>扳</button>
-          <button type="button" class="lesson-nav-item" data-tesuji-lesson="snapback"><span>04</span>倒扑</button>
-          <button type="button" class="lesson-nav-item" data-tesuji-lesson="squeeze"><span>05</span>紧气与次序</button>
-          <button type="button" class="lesson-nav-item" data-tesuji-lesson="review"><span>06</span>综合练习</button>
+          <button type="button" class="lesson-nav-item is-current" data-tesuji-lesson="cut"><span>01</span>断</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="hane"><span>02</span>扳</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="snapback"><span>03</span>倒扑</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="squeeze"><span>04</span>紧气与次序</button>
+          <button type="button" class="lesson-nav-item" data-tesuji-lesson="review"><span>05</span>综合练习</button>
         </nav>
       </div>
 
@@ -47,7 +46,7 @@
             <span class="turn-dot black-turn" id="tesujiTurnDot" aria-hidden="true"></span>
             <div><strong id="tesujiTurnText">黑方行棋</strong><span id="tesujiBoardHint">9 路手筋练习</span></div>
           </div>
-          <span class="lesson-counter" id="tesujiCounter">01 / 06</span>
+          <span class="lesson-counter" id="tesujiCounter">01 / 05</span>
         </div>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="tesujiBoard" role="group" aria-label="手筋练习棋盘"></div>
@@ -57,19 +56,6 @@
           <span class="lesson-captures"><span>黑提 <b id="tesujiBlackCaptures">0</b></span><span>白提 <b id="tesujiWhiteCaptures">0</b></span></span>
           <button type="button" class="tool-button icon-tool" id="tesujiUndoButton" title="悔棋" aria-label="悔棋" disabled><span class="tool-icon" aria-hidden="true">↶</span></button>
           <button type="button" class="tool-button icon-tool" id="tesujiResetButton" title="重置本节" aria-label="重置本节"><span class="tool-icon" aria-hidden="true">↻</span></button>
-        </div>
-        <div id="atariControls" class="liberty-controls" role="group" aria-label="打吃课程控制" hidden>
-          <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
-          <button type="button" data-action="play">▶ 播放</button>
-          <button type="button" data-action="previous">← 上一步</button>
-          <button type="button" data-action="next">下一步 →</button>
-          <button type="button" data-action="voice" aria-pressed="true">语音开</button>
-          <label>音量 <input type="range" data-setting="volume" min="0" max="100" value="80" aria-label="语音音量"></label>
-          <label>速度 <input type="range" id="atariSpeed" data-setting="speed" min="1" max="10" value="5" aria-label="播放速度"><output data-speed-value for="atariSpeed">1.00x</output></label>
-          <label>棋盘 <select data-setting="board-size" aria-label="棋盘尺寸">
-            <option value="9">9路</option><option value="13">13路</option><option value="19">19路</option>
-          </select></label>
-          <span class="liberty-size-note">切换棋盘恢复默认贴目，并重置练习</span>
         </div>
         <div id="cutControls" class="liberty-controls" role="group" aria-label="断课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -129,7 +115,7 @@
       <aside class="lesson-content" aria-label="本节学习内容">
         <div id="tesujiLegacyContent">
         <div class="content-kicker">本节目标</div>
-        <h2 id="tesujiTitle">打吃</h2>
+        <h2 id="tesujiTitle">断</h2>
         <p class="lesson-intro" id="tesujiIntro"></p>
         <div class="lesson-focus"><span>思维重点</span><strong id="tesujiFocus"></strong></div>
         <section class="task-section">
@@ -139,33 +125,9 @@
         </section>
         <div class="rule-explanation" id="tesujiExplanation"></div>
         <div class="course-progress">
-          <div class="progress-label"><span>课程进度</span><strong id="tesujiProgress">第 1 节 / 共 6 节</strong></div>
+          <div class="progress-label"><span>课程进度</span><strong id="tesujiProgress">第 1 节 / 共 5 节</strong></div>
           <div class="progress-track"><span id="tesujiProgressFill"></span></div>
         </div>
-        </div>
-        <div id="atariContent" hidden>
-          <div class="content-kicker">手筋 · 互动课程</div>
-          <h2>打吃</h2>
-          <p class="lesson-intro">观察盘中、边角和棋串的打吃，学习向外长出与一手双打。</p>
-          <p class="board-lesson-note">打吃是让对方棋串只剩一口气，不等于已经提子；还要观察对方的应对。</p>
-          <section class="liberty-section">
-            <h3>动态观察</h3>
-            <div class="liberty-buttons" id="atariDemos"></div>
-          </section>
-          <section class="liberty-section">
-            <h3>操作练习</h3>
-            <p class="board-lesson-prompt" id="atariPrompt">选择一道练习。</p>
-            <div class="liberty-buttons" id="atariPractices"></div>
-            <div class="liberty-buttons liberty-help">
-              <button type="button" data-action="hint">提示</button>
-              <button type="button" data-action="answer">参考答案</button>
-            </div>
-          </section>
-          <section class="liberty-section">
-            <h3>问答练习</h3>
-            <div class="liberty-buttons" id="atariQuizzes"></div>
-            <div id="atariQuestion" class="liberty-question" aria-live="polite"></div>
-          </section>
         </div>
         <div id="cutContent" hidden>
           <div class="content-kicker">手筋 · 互动课程</div>
@@ -266,7 +228,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./tesuji.mjs"></script>
+  <script type="module" src="./tesuji.mjs?v=cut-jian-tiger-3"></script>
   <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>

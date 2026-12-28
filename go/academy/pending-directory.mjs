@@ -397,6 +397,12 @@ export function createPendingPreview({ course, file, content, controls, containe
     if (!type) return;
     restore();
     for (const { label } of generated.values()) label.hidden = true;
+    if (button.dataset.pendingExcluded === 'true') {
+      current = null;
+      generation += 1;
+      selectionVersion += 1;
+      return;
+    }
     if (groupSelectors[type]) {
       current = null;
       generation += 1;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createCaptureLesson } from '../go/academy/capture-lesson.mjs';
+import { atariCourse } from '../go/academy/shape-study-lesson.mjs';
 import captureBank from './fixtures/go-capture-bank.mjs';
 
 class Element {
@@ -91,6 +92,8 @@ assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.deepEqual(ids.capturePractices.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.captureQuizzes.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
+assert.deepEqual(ids.captureDemos.children.map(button => button.textContent),
+  [...lessonBank.demos.map(demo => demo.label), '一手双打']);
 assert.equal(ids.captureExamplePicker.hidden, true);
 assert.equal(ids.captureQuizPicker.hidden, true);
 ids.captureDemos.children[0].click();
@@ -105,6 +108,21 @@ assert.equal(board.board[4][4], null);
 assert.equal(board.board[5][4], 'B');
 assert.equal(board.turn, 'W');
 assert.match(spoken.at(-1).text, /提走了 1 颗/);
+control(actions.next);
+assert.match(spoken.at(-1).text, /换一个局面.*两口气/);
+assert.equal(board.board[4][4], 'W');
+assert.equal(board.liberties.size, 2);
+control(actions.next);
+assert.match(spoken.at(-1).text, /这叫打吃/);
+assert.equal(board.board[4][4], 'W');
+assert.equal(board.liberties.size, 1);
+control(actions.next);
+assert.match(spoken.at(-1).text, /向左长出/);
+assert.equal(board.board[4][3], 'W');
+assert.equal(board.liberties.size, 3);
+control(actions.previous);
+assert.equal(board.board[4][3], null);
+assert.equal(board.liberties.size, 1);
 
 ids.capturePractices.children[2].click();
 assert.equal(board.selected.size, 2);
@@ -166,7 +184,7 @@ for (const sizeButton of sizeButtons) {
     const [group, choice] = [[0, 0], [1, 0], [1, 1], [2, 0]][i];
     choosePractice(group, choice);
     assert.equal(ids.capturePractices.children[group].attributes['aria-pressed'], 'true');
-    assert.equal(ids.captureExamplePicker.hidden, group !== 1);
+    assert.equal(ids.captureExamplePicker.hidden, group === 2);
     const size = Number(sizeButton.dataset.boardSize);
     const middle = Math.floor(size / 2);
     const moves = [[middle + 1, middle], [0, middle - 1], [1, 0], [middle, middle + 2]];
@@ -184,6 +202,44 @@ for (const sizeButton of sizeButtons) {
     assert.equal(feedback.state, 'error');
     ids.captureQuestion.children[correct + 1].click();
     assert.equal(feedback.state, 'success');
+  }
+}
+for (const sizeButton of sizeButtons) {
+  control(sizeButton);
+  const size = Number(sizeButton.dataset.boardSize);
+  const middle = Math.floor(size / 2);
+  ids.captureDemos.children[3].click();
+  const steps = atariCourse.demos[4].steps;
+  for (let step = 0; step < steps.length; step += 1) {
+    assert.match(feedback.text, new RegExp(steps[step].text));
+    if (step < steps.length - 1) control(actions.next);
+  }
+  assert.equal(actions.next.disabled, true);
+  const cases = [
+    [0, 1, [middle + 1, middle], /只剩一口气/],
+    [0, 2, [middle, middle - 1], /向外长出/],
+    [3, 0, [middle, middle], /两串白棋/]
+  ];
+  for (const [group, choice, move, result] of cases) {
+    choosePractice(group, choice);
+    lesson.handlePoint(size - 1, size - 1);
+    assert.equal(feedback.state, 'error');
+    help('hint');
+    assert.match(feedback.text, /提示/);
+    help('answer');
+    assert.match(feedback.text, /参考答案/);
+    assert.equal(board.focus.has(move.join(',')), true);
+    lesson.handlePoint(...move);
+    assert.equal(feedback.state, 'success');
+    assert.match(feedback.text, result);
+    help('answer');
+    assert.match(feedback.text, /练习已完成/);
+  }
+  for (const [group, choice, correct] of [[0, 2, 0], [0, 3, 1], [0, 4, 0], [3, 0, 1]]) {
+    chooseQuiz(group, choice);
+    ids.captureQuestion.children[correct + 1].click();
+    assert.equal(feedback.state, 'success');
+    assert.equal(ids.captureQuestion.children[correct + 1].disabled, true);
   }
 }
 control(sizeButtons[0]);
@@ -208,7 +264,7 @@ lessonBank.practices[0].examples.push({
 });
 ids.capturePractices.children[0].click();
 assert.deepEqual(ids.capturePracticeExample.children.map(option => option.textContent),
-  ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2']);
+  ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2', '盘中打吃', '白棋向外长']);
 help('answer');
 assert.equal(ids.captureExplanation.textContent, '提子例题解说。');
 assert.equal(ids.captureMaterials.hidden, false);

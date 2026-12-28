@@ -1,5 +1,5 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=cut-jian-tiger-3';
 
 const boardElement = document.getElementById('tesujiBoard');
 const turnDot = document.getElementById('tesujiTurnDot');
@@ -21,15 +21,6 @@ const whiteCaptures = document.getElementById('tesujiWhiteCaptures');
 const undoButton = document.getElementById('tesujiUndoButton');
 
 const LESSONS = [
-  {
-    id: 'atari', title: '打吃', focus: '先紧气，再判断后续',
-    intro: '打吃是落子后使对方整块棋只剩一口气。它迫使对方回应，但不代表这块棋已经被提走。',
-    task: '黑方行棋。找到能让 E5 白棋只剩一口气的落点。',
-    explanation: '落子后点击白棋，查看整块棋的共同气。若对方能逃出或反打吃，还要继续计算。',
-    setup: () => createGame(9, { board: boardFrom([[4, 4, WHITE], [3, 4, BLACK], [4, 5, BLACK]]) }),
-    target: [5, 4], opponent: [4, 4],
-    success: () => '打吃成功：白棋现在只剩一口气。它还没有被提走，白方仍可能应对。'
-  },
   {
     id: 'cut', title: '断', focus: '占据两块棋之间的连接点',
     intro: '当对方两块棋之间存在可利用的断点，在关键位置落子可以阻止它们直接连成一块。',
@@ -101,7 +92,7 @@ function createInteractiveLesson(kind) {
     setFeedback: showFeedback
   });
 }
-const interactiveLessons = Object.fromEntries(['atari', 'cut', 'hane', 'snapback', 'squeeze'].map(kind => [kind, createInteractiveLesson(kind)]));
+const interactiveLessons = Object.fromEntries(['cut', 'hane', 'snapback', 'squeeze'].map(kind => [kind, createInteractiveLesson(kind)]));
 window.addEventListener('pagehide', () => {
   for (const interactive of Object.values(interactiveLessons)) interactive.leave();
 });
@@ -187,7 +178,6 @@ function renderContent() {
 }
 
 function startMessage() {
-  if (lesson.id === 'atari') return '黑方行棋：找到打吃白棋的落点。';
   if (lesson.id === 'cut') return '白方行棋：观察 D5 与 F5 之间的 E5。';
   if (lesson.id === 'hane') return '黑方行棋：在 E6 向上扳。';
   if (lesson.id === 'snapback') return '黑方先行：第一手在 E5 扑入。';
@@ -221,7 +211,7 @@ function handlePoint(row, col) {
     showFeedback('这手不合法。确认目标点为空，并检查整块棋落子后是否有气。');
     return;
   }
-  if (lesson.id === 'atari' || lesson.id === 'squeeze') {
+  if (lesson.id === 'squeeze') {
     const info = getGroupInfo(game.board, ...lesson.opponent);
     highlightedStones = new Set(info.stones.map(pointKey));
     completed = true;

@@ -216,6 +216,10 @@ lessons.atari.leave();
 assert.equal(timers.size, 0);
 control('atari', 'voice');
 lessons.cut.enter();
+assert.equal(ids.cutDemos.children[1].textContent, '断点的保护与处理');
+assert.equal(ids.cutDemos.children[2].textContent, '尖');
+choose('cut', 'Demos', 2);
+assert.match(spoken.at(-1).text, /斜着对角相邻.*叫做尖/);
 choose('cut', 'Demos', 0);
 assert.match(spoken.at(-1).text, /两串/);
 spoken.at(-1).onend();
@@ -792,6 +796,44 @@ for (const size of [9, 13, 19]) {
       const seed = demo === 2 ? [m, m] : [m, m - 1];
       const other = demo === 2 ? [m + 1, m + 1] : [m, m + 1];
       assert.ok(getGroupInfo(board.board, ...seed).stones.some(({ row, col }) => row === other[0] && col === other[1]));
+    }
+    if (demo === 1) {
+      control('cut', 'next');
+      assert.equal(board.board[m][m], null);
+      assert.equal(board.focus.has(`${m},${m}`), true);
+      control('cut', 'next');
+      assert.equal(board.board[m - 1][m], BLACK);
+      assert.equal(board.focus.has(`${m},${m}`), true);
+      assert.match(feedback.text, /形成虎口/);
+      control('cut', 'next');
+      assert.equal(board.board[m][m], WHITE);
+      assert.deepEqual([...board.liberties], [`${m + 1},${m}`]);
+      assert.equal(getGroupInfo(board.board, m, m).liberties.length, 1);
+      control('cut', 'next');
+      assert.equal(board.board[m][m], null);
+      assert.equal(board.board[m + 1][m], BLACK);
+      assert.equal(board.game.captures[BLACK], 1);
+      assert.equal(getGroupInfo(board.board, m, m - 1).stones.some(({ row, col }) => row === m && col === m + 1), false);
+      assert.match(feedback.text, /仍未直接连成一串/);
+      assert.equal(panels.cut.actions.next.disabled, true);
+      control('cut', 'previous');
+      assert.equal(board.board[m][m], WHITE);
+    }
+    if (demo === 2) {
+      control('cut', 'next');
+      assert.equal(board.board[m][m + 1], WHITE);
+      assert.equal(board.board[m + 1][m], null);
+      assert.equal(board.board[m + 2][m], BLACK);
+      assert.equal(board.focus.has(`${m + 1},${m}`), true);
+      assert.equal(board.focus.has(`${m + 2},${m}`), true);
+      const tiger = createGame(size, { board: board.board, turn: WHITE });
+      assert.equal(playStone(tiger, m + 1, m), true);
+      assert.deepEqual(getGroupInfo(tiger.board, m + 1, m).liberties, [{ row: m + 1, col: m - 1 }]);
+      assert.match(feedback.text, /黑棋也可以做虎来保护一个断点/);
+      assert.equal(panels.cut.actions.next.disabled, true);
+      control('cut', 'previous');
+      assert.equal(board.board[m][m + 1], WHITE);
+      assert.equal(board.board[m + 1][m], BLACK);
     }
     if (demo === 3) {
       control('cut', 'previous');

@@ -15,9 +15,9 @@ import {
 import { starLines } from '../board-grid.mjs';
 import { createBoardLesson } from './board-lesson.mjs?v=board-exercise-groups-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=liberty-exercise-groups-1';
-import { createCaptureLesson } from './capture-lesson.mjs?v=capture-exercise-groups-1';
+import { createCaptureLesson } from './capture-lesson.mjs?v=capture-atari-prune-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=suicide-exercise-groups-1';
-import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=score-manual-practice-1';
+import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=capture-atari-1';
 import { editorDirectoryEntries } from './editor-bank.mjs?v=score-directory-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
@@ -80,7 +80,7 @@ const LESSONS = [
     }
   },
   {
-    id: 'capture', title: '提子', focus: '观察条件变化与结果',
+    id: 'capture', title: '打吃与提子', focus: '观察条件变化与结果',
     intro: '当一整块对方棋串的最后一口气被占据，这块棋串就被提走。提的是整块棋串，不只是最后那颗棋子。',
     task: '白棋只剩一口气。找出并占住它的最后一口气，观察白棋被提走。',
     explanation: '先找出棋串，再数它的气。落子前预测结果，落子后检查棋盘是否与预测一致。',
@@ -165,13 +165,13 @@ const libertiesLesson = createLibertiesLesson({
   setFeedback: showFeedback
 });
 const captureLesson = createCaptureLesson({
-  setBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect }) {
+  setBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, focus, incorrect }) {
     game = lessonGame || createGame(size, { board, turn });
     selectedGroup = selected || new Set();
     highlightedLiberties = liberties || new Set();
     excludedLiberties = new Set();
     incorrectPoint = incorrect;
-    highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
+    highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: focus || new Set(), coordinates: new Set() };
     render();
   },
   setFeedback: showFeedback

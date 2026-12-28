@@ -5,6 +5,7 @@ import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
 import { validateCaptureBank } from './capture-schema.mjs';
+import { atariCourse, absoluteShapePoint, makeShapeGame, shapeTacticalCandidates } from './shape-study-lesson.mjs?v=capture-atari-1';
 
 let bank;
 let bankError = '';
@@ -70,11 +71,15 @@ const quizzes = [
   }
 ];
 const quizGroups = [[0, 3], [4, 2], [1]];
+const atariPractices = [[0, 4], [], [], [5]];
+const atariQuizzes = [[0, 1, 2], [], [], [5]];
 
 const key = (row, col) => `${row},${col}`;
 
 export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const { demos = [], practices = [] } = lessonBank || {};
+  const groups = demos.length ? [...demos.map((demo, captureIndex) => ({ label: demo.label, captureIndex })),
+    { label: atariCourse.demos[4].label, atariIndex: 4 }] : [];
   const content = document.getElementById('captureContent');
   const controls = document.getElementById('captureControls');
   const questionElement = document.getElementById('captureQuestion');
@@ -169,6 +174,27 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     return layout;
   }
 
+  function drawAtari(item, state, { wrong = null, focus = [], liberties = item.liberties } = {}) {
+    const shape = atariCourse.shapes[item.shape];
+    const seeds = item.allGroups ? shape.seeds : [shape.seed];
+    const groups = seeds.map(seed => getGroupInfo(state.board, ...absoluteShapePoint(shape, size, seed)));
+    setBoard({
+      size, board: state.board, turn: state.turn, game: state,
+      selected: new Set(groups.flatMap(group => group.stones.map(({ row, col }) => key(row, col)))),
+      liberties: new Set(liberties ? groups.flatMap(group => group.liberties.map(({ row, col }) => key(row, col))) : []),
+      focus: new Set(focus.map(({ row, col }) => key(row, col))), incorrect: wrong
+    });
+  }
+
+  function atariGame(item) {
+    return makeShapeGame(atariCourse.shapes[item.shape], size, item.surround, item.moves, item.turn);
+  }
+
+  function atariTargets(item, state) {
+    const shape = atariCourse.shapes[item.shape];
+    return shapeTacticalCandidates(item, shape, state, size);
+  }
+
   function stop() {
     stopRecord();
     playing = false;
@@ -189,7 +215,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
 
   function practiceChoices(group) {
     const groups = [[0], [1, 2], [3, ...practices.slice(4).map((_, i) => i + 4)]];
-    return (groups[group] || []).flatMap(bankIndex => {
+    const choices = (groups[group] || []).flatMap(bankIndex => {
       const practice = practices[bankIndex];
       if (!practice) return [];
       return (practice.examples || [practice]).map((item, choiceIndex) => ({
@@ -197,10 +223,26 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
         label: libertyExerciseName(practice.label, choiceIndex, 'L2', item.number)
       }));
     });
+    for (const entry of atariPractices[group] || []) {
+      const item = atariCourse.practices[entry];
+      choices.push({ item, tactical: true, label: item.label });
+    }
+    return choices;
+  }
+
+  function selectedChoice() {
+    return practiceChoices(index)[exampleIndex];
   }
 
   function selectedPractice() {
-    return practiceChoices(index)[exampleIndex].item;
+    return selectedChoice().item;
+  }
+
+  function quizChoices(group) {
+    return [
+      ...(quizGroups[group] || []).map(quizIndex => ({ quiz: quizzes[quizIndex] })),
+      ...(atariQuizzes[group] || []).map(quizIndex => ({ quiz: atariCourse.quizzes[quizIndex], tactical: true }))
+    ];
   }
 
   function currentMaterial() {
@@ -275,7 +317,10 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   }
 
   function demoLength() {
-    return demos[index].steps.length * 2;
+    const group = groups[index];
+    return (group.captureIndex === undefined ? 0 : demos[group.captureIndex].steps.length * 2)
+      + (index === 0 ? atariCourse.demos[0].steps.length
+        : group.atariIndex === undefined ? 0 : atariCourse.demos[group.atariIndex].steps.length);
   }
 
   function updateButtons() {
@@ -291,7 +336,22 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   }
 
   function showDemo() {
-    const example = demos[index].steps[Math.floor(step / 2)];
+    const group = groups[index];
+    const captureLength = group.captureIndex === undefined ? 0 : demos[group.captureIndex].steps.length * 2;
+    if (step >= captureLength) {
+      const item = atariCourse.demos[index === 0 ? 0 : group.atariIndex].steps[step - captureLength];
+      const state = atariGame(item);
+      const focus = item.focusMove && state.lastMove ? [state.lastMove] : [];
+      const text = index === 0 && step === captureLength ? `换一个局面。${item.text}` : item.text;
+      drawAtari(item, state, { focus });
+      materials.hidden = true;
+      showMaterials.hidden = true;
+      setFeedback(`${step + 1} / ${demoLength()}：${text}`);
+      updateButtons();
+      return text;
+    }
+    showMaterials.hidden = false;
+    const example = demos[group.captureIndex].steps[Math.floor(step / 2)];
     const after = step % 2 === 1;
     materials.hidden = true;
     const layout = publish(example, after, null, true);
@@ -351,6 +411,16 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
 
   function showPractice() {
     const example = selectedPractice();
+    if (selectedChoice().tactical) {
+      game = atariGame(example);
+      complete = false;
+      if (!atariTargets(example, game).length) throw new Error('打吃练习缺少答案。');
+      drawAtari(example, game);
+      prompt.textContent = example.prompt;
+      say(prompt.textContent);
+      updateButtons();
+      return;
+    }
     const layout = position(example);
     game = createGame(size, { board: layout.board });
     complete = false;
@@ -364,9 +434,10 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   }
 
   function showQuiz() {
-    const quiz = quizzes[quizGroups[index][exampleIndex]];
-    const example = quizExamples[quiz.example];
-    publish(example);
+    const { quiz, tactical } = quizChoices(index)[exampleIndex];
+    const example = tactical ? null : quizExamples[quiz.example];
+    if (tactical) drawAtari(quiz, atariGame(quiz));
+    else publish(example);
     questionElement.replaceChildren();
     const question = document.createElement('p');
     question.textContent = quiz.question;
@@ -379,8 +450,8 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
         const correct = answerIndex === quiz.correct;
         for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
         button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
-        const layout = publish(example, true);
-        say(`${correct ? '答对了！' : '再想一想。'}${quiz.explanation}黑棋落在 ${coordinate(layout.move)}。`, correct ? 'success' : 'error');
+        const layout = tactical ? null : publish(example, true);
+        say(`${correct ? '答对了！' : '再想一想。'}${quiz.explanation}${layout ? `黑棋落在 ${coordinate(layout.move)}。` : ''}`, correct ? 'success' : 'error');
         if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;
       });
       questionElement.append(button);
@@ -405,24 +476,26 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     choices.forEach((example, i) => {
       const option = document.createElement('option');
       option.value = String(i);
-      option.dataset.bankIndex = String(example.bankIndex);
-      option.dataset.positionNumber = String(example.number);
+      if (!example.tactical) {
+        option.dataset.bankIndex = String(example.bankIndex);
+        option.dataset.positionNumber = String(example.number);
+      }
       option.textContent = example.label;
       exampleSelect.append(option);
     });
     if (choices.length) exampleSelect.value = String(exampleIndex);
     previousExercise.disabled = exampleIndex === 0;
     nextExercise.disabled = exampleIndex >= choices.length - 1;
-    const quizChoices = mode === 'quiz' ? quizGroups[index] : [];
-    quizPicker.hidden = quizChoices.length < 2;
+    const choicesForQuiz = mode === 'quiz' ? quizChoices(index) : [];
+    quizPicker.hidden = choicesForQuiz.length < 2;
     quizSelect.replaceChildren();
-    quizChoices.forEach((quizIndex, i) => {
+    choicesForQuiz.forEach(({ quiz }, i) => {
       const option = document.createElement('option');
       option.value = String(i);
-      option.textContent = `${String(i + 1).padStart(2, '0')} ${quizzes[quizIndex].label}`;
+      option.textContent = `${String(i + 1).padStart(2, '0')} ${quiz.label}`;
       quizSelect.append(option);
     });
-    if (quizChoices.length) quizSelect.value = String(exampleIndex);
+    if (choicesForQuiz.length) quizSelect.value = String(exampleIndex);
     questionElement.replaceChildren();
     if (mode === 'demo') start();
     else if (mode === 'practice') showPractice();
@@ -438,14 +511,15 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   for (const [id, itemMode] of [
     ['captureDemos', 'demo'], ['capturePractices', 'practice'], ['captureQuizzes', 'quiz']
   ]) {
-    demos.forEach((item, itemIndex) => {
+    groups.forEach((item, itemIndex) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = item.label;
       button.dataset.mode = itemMode;
       button.dataset.index = itemIndex;
       if (itemMode === 'practice' && !practiceChoices(itemIndex).length) button.disabled = true;
-      if (itemMode === 'quiz' && !quizGroups[itemIndex]?.length) button.disabled = true;
+      if (itemMode === 'quiz' && !quizChoices(itemIndex).length) button.disabled = true;
+      if (itemIndex >= demos.length) button.dataset.pendingExcluded = 'true';
       button.addEventListener('click', () => select(itemMode, itemIndex));
       document.getElementById(id).append(button);
     });
@@ -534,6 +608,20 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
       return;
     }
     const example = selectedPractice();
+    if (selectedChoice().tactical) {
+      if (complete) {
+        say('练习已完成。点击重置可以再试一次。');
+        return;
+      }
+      if (action === 'hint') say(`提示：${example.hint}`);
+      else if (action === 'answer') {
+        const targets = atariTargets(example, game);
+        drawAtari(example, game, { focus: targets });
+        const points = targets.map(({ row, col }) => coordinate([row, col])).join(' 或 ');
+        say(`参考答案：${game.turn === WHITE ? '白' : '黑'}方可以下在 ${points}。`);
+      }
+      return;
+    }
     const layout = position(example);
     if (!layout.target || (!layout.move && layout.mode !== 'play')) {
       if (action === 'answer') showRecord();
@@ -567,6 +655,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     leave() { stop(); materials.hidden = true; },
     playTarget() {
       if (mode !== 'practice') return null;
+      if (selectedChoice().tactical) return null;
       const layout = position(selectedPractice());
       return layout.mode === 'play' && game.board[layout.target[0]][layout.target[1]] === WHITE
         ? layout.target : null;
@@ -574,6 +663,21 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     handlePoint(row, col) {
       if (mode !== 'practice' || complete) return;
       const example = selectedPractice();
+      if (selectedChoice().tactical) {
+        const targets = atariTargets(example, game);
+        if (!targets.some(point => point.row === row && point.col === col)) {
+          drawAtari(example, game, { wrong: key(row, col) });
+          say('这个位置不符合题目要求，请再观察。', 'error');
+          return;
+        }
+        if (!playStone(game, row, col)) throw new Error('打吃练习的正确着法不合法。');
+        complete = true;
+        drawAtari(example, game, { focus: [{ row, col }], liberties: true });
+        say(example.kind === 'escape' ? '答对了！白棋向外长出，这串棋暂时增加了气，仍要看后续应对。'
+            : example.kind === 'doubleAtari' ? '答对了！两串白棋各只剩一口气，都还没有被提走。'
+              : '答对了！这串白棋只剩一口气，还没有被提走；白方仍可能应对。', 'success');
+        return;
+      }
       const layout = position(example);
       if (!layout.target || (!layout.move && layout.mode !== 'play')) {
         say('当前局面尚未配置可用的教学目标，暂不能练习。', 'error');

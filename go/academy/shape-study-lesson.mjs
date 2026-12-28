@@ -272,7 +272,7 @@ const atariDouble = {
   stones: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
   white: [[-1, 0], [1, 0]], seed: [-1, 0], seeds: [[-1, 0], [1, 0]]
 };
-const atariCourse = {
+export const atariCourse = {
   shapes: {
     center: atariCenter, edge: atariEdge, corner: atariCorner, pair: atariPair, double: atariDouble,
     escaping: { ...atariCenter, stones: [...atariCenter.stones, [1, 0]] }
@@ -353,14 +353,19 @@ const cutCourse = {
       { shape: 'jump', allGroups: true, text: '两颗圈出的黑棋隔着一个空点，现在是两串，还没有直接相连。轮到白方。' },
       { shape: 'jump', allGroups: true, turn: WHITE, moves: [[0, 0]], focusMove: true, text: '白棋占住中间的连接点，这叫断。黑棋不能再从这个点直接接上，但还要看其他连接路线。' }
     ] },
-    { label: '先接保护断点', steps: [
-      { shape: 'jump', allGroups: true, text: '同样的局面，换成黑方先走。看看黑棋怎样保护中间的断点。' },
-      { shape: 'jump', allGroups: true, moves: [[0, 0]], focusMove: true, liberties: true, text: '黑棋先在中间接上，三颗黑棋成为同一串。白棋不能在已被占住的点落子。' }
+    { label: '断点的保护与处理', steps: [
+      { shape: 'jump', allGroups: true, text: '同样的局面，换成黑方先走。看看黑棋怎样处理和保护中间的断点。' },
+      { shape: 'jump', allGroups: true, moves: [[0, 0]], focusMove: true, liberties: true, text: '黑棋可直接在中间接上，三颗黑棋成为同一串。' },
+      { shape: 'jump', allGroups: true, focus: [[0, 0]], text: '回到原来的局面。除了直接接上，还可以做虎口来保护断点。' },
+      { shape: 'jump', allGroups: true, moves: [[-1, 0]], focus: [[0, 0]], text: '黑棋在中间空点的上方落子，三个方向围住中间空点，形成虎口。' },
+      { shape: 'jump', allGroups: true, moves: [[-1, 0], [0, 0]], focusMove: true, liberties: true, libertySeeds: [[0, 0]], text: '如果白棋下入虎口，就是羊入虎口，直接被吃掉。' },
+      { shape: 'jump', allGroups: true, moves: [[-1, 0], [0, 0], [1, 0]], focusMove: true, text: '黑棋提掉这颗白棋后， 注意此时黑棋仍未直接连成一串，而且是四串独立的棋子， 但是却是很高效坚实的棋形' }
     ] },
-    { label: '斜着还有另一条路', steps: [
-      { shape: 'diagonal', allGroups: true, text: '两颗黑棋斜着相邻，并不是同一串。它们之间有两个可以直接连接的空点。' },
-      { shape: 'diagonal', allGroups: true, turn: WHITE, moves: [[0, 1]], focusMove: true, text: '白棋占住其中一个点，但另一个连接点仍然空着。只占一个点，并不一定能切断连接。' },
-      { shape: 'diagonal', allGroups: true, turn: WHITE, moves: [[0, 1], [1, 0]], focusMove: true, liberties: true, text: '黑棋从另一个点接上，三颗黑棋成为同一串。断之前要检查对方的应对。' }
+    { label: '尖', steps: [
+      { shape: 'diagonal', allGroups: true, text: '两颗黑棋斜着对角相邻，这种关系叫做尖。它们还不是同一串，中间有两个可以直接连接的空点， 也是潜在的断点' },
+      { shape: 'diagonal', allGroups: true, turn: WHITE, moves: [[0, 1]], focusMove: true, text: '白棋占住其中一个点，还没有切断黑棋的连接。' },
+      { shape: 'diagonal', allGroups: true, turn: WHITE, moves: [[0, 1], [1, 0]], focusMove: true, liberties: true, text: '黑棋从另一个点接上，三颗黑棋成为同一串。' },
+      { shape: 'diagonal', allGroups: true, turn: WHITE, moves: [[0, 1], [2, 0]], focus: [[2, 0], [1, 0]], text: '黑棋也可以做虎来保护这个断点。' }
     ] },
     { label: '断子气紧被提', steps: [
       { shape: 'tight', allGroups: true, text: '白方想在中间断开左右黑棋。先看看中间落子后的气。' },
@@ -1764,12 +1769,12 @@ const runStudyCourse = {
 
 const key = (row, col) => `${row},${col}`;
 
-function absoluteShapePoint(shape, size, [row, col]) {
+export function absoluteShapePoint(shape, size, [row, col]) {
   return [(shape.origin === 'edge' || shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + row,
     (shape.origin === 'corner' ? 0 : Math.floor(size / 2)) + col];
 }
 
-function makeShapeGame(shape, size, surround = false, moves = [], turn = BLACK) {
+export function makeShapeGame(shape, size, surround = false, moves = [], turn = BLACK) {
   const absolute = point => absoluteShapePoint(shape, size, point);
   const board = createEmptyBoard(size);
   for (const point of shape.stones) {
@@ -1793,6 +1798,24 @@ function makeShapeGame(shape, size, surround = false, moves = [], turn = BLACK) 
     if (!legal) throw new Error('课程演示中有不合法的着法。');
   }
   return state;
+}
+
+export function shapeTacticalCandidates(item, shape, state, size) {
+  const seeds = (item.kind === 'doubleAtari' ? shape.seeds : [shape.seed]).map(point => absoluteShapePoint(shape, size, point));
+  const targetColor = item.kind === 'escape' ? state.turn : state.turn === BLACK ? WHITE : BLACK;
+  if (seeds.some(([row, col]) => state.board[row][col] !== targetColor)) throw new Error('打吃练习的目标棋串不正确。');
+  const points = new Map();
+  for (const [row, col] of seeds) {
+    for (const point of getGroupInfo(state.board, row, col).liberties) points.set(key(point.row, point.col), point);
+  }
+  return [...points.values()].filter(({ row, col }) => {
+    const trial = createGame(size, { board: state.board, turn: state.turn });
+    trial.previousPositionKey = state.previousPositionKey;
+    if (!playStone(trial, row, col)) return false;
+    return seeds.every(([seedRow, seedCol]) => trial.board[seedRow][seedCol] === targetColor
+      && (item.kind === 'escape' ? getGroupInfo(trial.board, seedRow, seedCol).liberties.length >= 2
+        : getGroupInfo(trial.board, seedRow, seedCol).liberties.length === 1));
+  });
 }
 
 export function createLifeDirectoryBank() {
@@ -1905,13 +1928,14 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     return getGroupInfo(state.board, ...absolute(shape, shape.seed));
   }
 
-  function draw(shape, state, { focus = [], liberties = false, wrong = null, allGroups = false, selectGroups = true } = {}) {
+  function draw(shape, state, { focus = [], liberties = false, libertySeeds = null, wrong = null, allGroups = false, selectGroups = true } = {}) {
     const info = groupOf(shape, state);
     const groups = allGroups ? shape.seeds.map(seed => getGroupInfo(state.board, ...absolute(shape, seed))) : [info];
+    const libertyGroups = libertySeeds ? libertySeeds.map(seed => getGroupInfo(state.board, ...absolute(shape, seed))) : groups;
     setBoard({
       size, board: state.board, turn: state.turn, game: state,
       selected: new Set(selectGroups ? groups.flatMap(group => group.stones.map(({ row, col }) => key(row, col))) : []),
-      liberties: new Set(liberties ? groups.flatMap(group => group.liberties.map(({ row, col }) => key(row, col))) : []),
+      liberties: new Set(liberties ? libertyGroups.flatMap(group => group.liberties.map(({ row, col }) => key(row, col))) : []),
       focus: new Set(focus.map(({ row, col }) => key(row, col))),
       incorrect: wrong
     });
@@ -2010,10 +2034,10 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       }
       wrong = key(row, col);
     }
-    const focus = item.focusMove && state.lastMove ? [state.lastMove]
+    const focus = item.focus ? absolutePoints(shape, item.focus) : item.focusMove && state.lastMove ? [state.lastMove]
       : item.eyes ? absolutePoints(shape, shape.eyes).filter(({ row, col }) => !state.board[row][col]) : [];
     if (item.eyes && !focus.length && state.lastMove) focus.push(state.lastMove);
-    draw(shape, state, { focus, liberties: item.liberties, wrong, allGroups: item.allGroups });
+    draw(shape, state, { focus, liberties: item.liberties, libertySeeds: item.libertySeeds, wrong, allGroups: item.allGroups });
     setFeedback(`${step + 1} / ${activeDemo().steps.length}：${item.text}`);
     updateButtons();
   }
@@ -2109,21 +2133,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
     if (item.kind === 'place' || item.kind === 'vital') return absolutePoints(shape, item.targets);
     if (item.kind === 'eyes' || item.kind === 'probe' || item.kind === 'capture') return absolutePoints(shape, shape.eyes);
     if (item.kind === 'atari' || item.kind === 'doubleAtari' || item.kind === 'escape') {
-      const seeds = (item.kind === 'doubleAtari' ? shape.seeds : [shape.seed]).map(point => absolute(shape, point));
-      const targetColor = item.kind === 'escape' ? state.turn : state.turn === BLACK ? WHITE : BLACK;
-      if (seeds.some(([row, col]) => state.board[row][col] !== targetColor)) throw new Error('打吃练习的目标棋串不正确。');
-      const points = new Map();
-      for (const [row, col] of seeds) {
-        for (const point of getGroupInfo(state.board, row, col).liberties) points.set(key(point.row, point.col), point);
-      }
-      return [...points.values()].filter(({ row, col }) => {
-        const trial = createGame(size, { board: state.board, turn: state.turn });
-        trial.previousPositionKey = state.previousPositionKey;
-        if (!playStone(trial, row, col)) return false;
-        return seeds.every(([seedRow, seedCol]) => trial.board[seedRow][seedCol] === targetColor
-          && (item.kind === 'escape' ? getGroupInfo(trial.board, seedRow, seedCol).liberties.length >= 2
-            : getGroupInfo(trial.board, seedRow, seedCol).liberties.length === 1));
-      });
+      return shapeTacticalCandidates(item, shape, state, size);
     }
     return groupOf(shape, state).liberties;
   }

@@ -33,7 +33,7 @@
           <p class="lesson-nav-title">课程目录</p>
           <button type="button" class="lesson-nav-item is-current" data-lesson="board"><span>01</span>棋盘与落子</button>
           <button type="button" class="lesson-nav-item" data-lesson="liberties"><span>02</span>气与棋串</button>
-          <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>提子</button>
+          <button type="button" class="lesson-nav-item" data-lesson="capture"><span>03</span>打吃与提子</button>
           <button type="button" class="lesson-nav-item" data-lesson="suicide"><span>04</span>禁入点</button>
           <button type="button" class="lesson-nav-item" data-lesson="pass"><span>05</span>停着与终局</button>
           <button type="button" class="lesson-nav-item" data-lesson="score"><span>06</span>数子与胜负</button>
@@ -111,7 +111,7 @@
           </fieldset>
           <span class="liberty-size-note">切换棋盘会重置当前练习</span>
         </div>
-        <div id="captureControls" class="liberty-controls" role="group" aria-label="提子课程控制" hidden>
+        <div id="captureControls" class="liberty-controls" role="group" aria-label="打吃与提子课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
           <button type="button" data-action="play">▶ 播放</button>
           <button type="button" data-action="previous">← 上一步</button>
@@ -300,8 +300,8 @@
         </div>
         <div id="captureContent" hidden>
           <div class="content-kicker">基础规则 · 互动课程</div>
-          <h2>提子</h2>
-          <p class="lesson-intro">先找出棋串和它的最后一口气，再观察占住这口气后整串棋子怎样被提走。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
+          <h2>打吃与提子</h2>
+          <p class="lesson-intro">先观察气尽提子，再学习打吃和长一手。绿圈标出黑棋、红圈标出白棋，绿色数字表示气，红叉表示选错。</p>
           <section class="liberty-section">
             <h3>动态观察</h3>
             <div class="liberty-buttons" id="captureDemos"></div>
@@ -476,7 +476,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=manual-count-empty-points-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=capture-course-title-1"></script>
   <script type="module" src="./study-play.mjs?v=lesson-sidebar-1"></script>
 </body>
 </html>
