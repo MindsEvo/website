@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createPassLesson } from '../go/academy/pass-lesson.mjs';
+import { createPassLesson, passMoveNumbers, passRecordFrames } from '../go/academy/pass-lesson.mjs';
 
 class Element {
   constructor() {
@@ -40,7 +40,7 @@ class Element {
 
 const ids = Object.fromEntries([
   'passContent', 'passControls', 'passQuestion', 'passPracticePrompt', 'passPhase', 'passCue',
-  'passDemos', 'passPractices', 'passQuizzes'
+  'passDemos', 'passPractices', 'passQuizzes', 'passActions'
 ].map(id => [id, new Element()]));
 const controls = ids.passControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'resume', 'confirm']
@@ -62,6 +62,7 @@ const sizeButtons = [9, 13, 19].map(size => {
   return button;
 });
 controls.querySelectorAll = () => sizeButtons;
+ids.passActions.querySelector = selector => actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 ids.passContent.querySelectorAll = () => [...ids.passDemos.children, ...ids.passPractices.children, ...ids.passQuizzes.children];
 globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
@@ -78,12 +79,44 @@ let board;
 let feedback;
 const lesson = createPassLesson({
   setBoard: state => { board = state; },
-  setFeedback: (text, state) => { feedback = { text, state }; }
+  setFeedback: (text, state) => { feedback = { text, state }; },
+  bank: { demos: [], practices: [], quizzes: [] }
 });
-const control = button => controls.listeners.click({ target: { closest: () => button } });
+const control = button => {
+  const listener = ['pass', 'resume', 'confirm'].includes(button.dataset.action)
+    ? ids.passActions.listeners.click : controls.listeners.click;
+  listener({ target: { closest: () => button } });
+};
 const help = action => ids.passContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const highlighted = () => ['pass', 'resume', 'confirm']
   .filter(action => actions[action].classList.contains('is-practice-prompt'));
+
+const recordFrames = passRecordFrames(
+  { stones: [], turn: 'B' },
+  {
+    turn: 'B', komi: 3.5, moves: [
+      { color: 'B', pass: true }, { color: 'W', row: 2, col: 6, pass: false },
+      { color: 'B', row: 2, col: 7, pass: false }, { color: 'W', pass: true },
+      { color: 'B', row: 3, col: 6, pass: false }, { color: 'W', pass: true }, { color: 'B', pass: true }
+    ]
+  },
+  9
+);
+assert.deepEqual(recordFrames.map(frame => frame.moveNumber), [1, 2, 3, 4, 5, 6, 7]);
+assert.match(recordFrames[0].text, /黑方停着/);
+assert.match(recordFrames[1].text, /白方在 G7 落子.*计数清零/);
+assert.match(recordFrames.at(-1).text, /连续第二次停着.*进入数子阶段/);
+assert.match(`这是一个 AI 对弈的次序和结局。${recordFrames[0].text}`, /^这是一个 AI 对弈的次序和结局。第 1 手/);
+assert.deepEqual([...passMoveNumbers(
+  { moves: recordFrames.map(frame => frame.move) },
+  recordFrames.at(-1).state,
+  6
+).values()], [2, 3, 5]);
+assert.ok([...passMoveNumbers(
+  { moves: recordFrames.map(frame => frame.move) },
+  recordFrames.at(-1).state,
+  6
+).values()].length === 3);
 
 lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
@@ -190,7 +223,7 @@ assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
 assert.deepEqual(highlighted(), []);
 
 ids.passQuizzes.children[1].click();
-assert.match(spoken.at(-1).text, /连续停着次数怎样变化.*E5.*选项1：清零.*选项2：仍然算一次/);
+assert.match(spoken.at(-1).text, /连续停着次数怎样变化.*E5.*选项一，清零.*选项二，仍然算一次/);
 assert.equal(board.highlights.intersections.has('4,4'), true);
 ids.passQuestion.children[2].click();
 assert.equal(feedback.state, 'error');

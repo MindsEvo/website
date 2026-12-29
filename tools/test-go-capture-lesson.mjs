@@ -106,7 +106,8 @@ assert.equal(spoken.length, 0);
 assert.deepEqual(ids.capturePractices.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.captureQuizzes.children.map(button => button.textContent), ids.captureDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.captureDemos.children.map(button => button.textContent),
-  [...lessonBank.demos.map(demo => demo.label), '一手双打']);
+  [...lessonBank.demos.map((demo, index) => `${String(index + 1).padStart(2, '0')} ${demo.label}`),
+    `${String(lessonBank.demos.length + 1).padStart(2, '0')} 一手双打`]);
 ids.captureDemos.children[0].click();
 assert.equal(board.board[4][4], 'W');
 assert.deepEqual([...board.liberties], ['5,4']);
@@ -155,7 +156,7 @@ help('hint');
 assert.match(spoken.at(-1).text, /空点/);
 
 ids.captureQuizzes.children[2].click();
-assert.match(spoken.at(-1).text, /黑棋占住白棋串的最后一口气后.*选项1：只提走一颗.*选项2：整串两颗都提走.*选项3：一颗也不提/);
+assert.match(spoken.at(-1).text, /黑棋占住白棋串的最后一口气后.*选项一，只提走一颗.*选项二，整串两颗都提走.*选项三，一颗也不提/);
 assert.equal(feedback.text, '请选择一个答案。');
 const quizSpeech = spoken.at(-1);
 speed.value = '5';

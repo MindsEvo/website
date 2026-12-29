@@ -1,5 +1,12 @@
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
+if (typeof window.BroadcastChannel === 'function') {
+  const bankChanges = new window.BroadcastChannel('go-editor-bank-changes');
+  bankChanges.addEventListener('message', event => {
+    if (event.data?.course) window.location.reload();
+  });
+}
+
 const lessonContent = document.querySelector('.lesson-content');
 for (const content of lessonContent.querySelectorAll('[id$="Content"], #legacyLessonContent')) {
   const notes = content.querySelectorAll(':scope > .lesson-intro, :scope > .board-lesson-note, :scope > .lesson-focus');

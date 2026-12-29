@@ -4,6 +4,7 @@ import { createScoreLesson } from '../go/academy/score-lesson.mjs';
 import scoreBank from '../go/academy/score-bank.mjs';
 import { pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import { defaultKomi } from '../go/settings.mjs';
+import { quizNarration } from '../go/academy/quiz-narration.mjs';
 
 class Element {
   constructor() {
@@ -1036,7 +1037,7 @@ closingControl('voice');
 for (const quiz of ids.closingStudyQuizzes.children) {
   quiz.click();
   const [question, ...answers] = ids.closingStudyQuestion.children;
-  assert.equal(spoken.at(-1).text, `${question.textContent} ${answers.map((answer, index) => `选项${index + 1}：${answer.textContent}。`).join('')}`);
+  assert.equal(spoken.at(-1).text, quizNarration(question.textContent, answers.map(answer => answer.textContent)));
 }
 closingControl('voice');
 closingLesson.leave();

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18283a" />
   <title>基础规则 | MindsEvo 围棋</title>
   <link rel="stylesheet" href="../play/play.css?v=stone-focus-1" />
-  <link rel="stylesheet" href="./basic-rules.css?v=pending-cleanup-1" />
+  <link rel="stylesheet" href="./basic-rules.css?v=pass-layout-restored-1" />
 </head>
 <body>
   <header class="topbar">
@@ -61,7 +61,6 @@
 
       <section class="board-panel lesson-board-panel" aria-label="基础规则练习棋盘">
         <button type="button" class="mobile-course-back" id="mobileCourseBack">← 返回课程目录</button>
-        <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
         <div class="board-stage lesson-board-stage">
           <div class="go-board" id="lessonBoard" role="group" aria-label="基础规则练习棋盘"></div>
           <div class="board-coordinates" id="lessonCoordinates" aria-hidden="true" hidden></div>
@@ -141,10 +140,6 @@
             <button type="button" data-board-size="13" aria-pressed="false">13路</button>
             <button type="button" data-board-size="19" aria-pressed="false">19路</button>
           </fieldset>
-          <button type="button" data-action="pass">停着</button>
-          <button type="button" data-action="resume">恢复对弈</button>
-          <button type="button" data-action="confirm">确认结束（模拟）</button>
-          <span id="passPhase" class="liberty-size-note" role="status" aria-live="polite">请选择学习内容</span>
         </div>
         <div id="scoreControls" class="liberty-controls" role="group" aria-label="数子与胜负课程控制" hidden>
           <button type="button" data-action="reset" title="重新开始">↺ 重置</button>
@@ -339,6 +334,15 @@
             <div class="liberty-buttons" id="passQuizzes"></div>
             <div id="passQuestion" class="liberty-question" aria-live="polite"></div>
           </section>
+          <section class="liberty-section pass-actions-section" aria-label="停着与终局操作">
+            <span id="passCue" class="pass-cue" role="status" aria-live="polite" hidden></span>
+            <div id="passActions" class="liberty-buttons">
+              <button type="button" data-action="pass">停着</button>
+              <button type="button" data-action="resume">恢复对弈</button>
+              <button type="button" data-action="confirm">确认结束（模拟）</button>
+            </div>
+            <span id="passPhase" class="liberty-size-note" role="status" aria-live="polite">请选择学习内容</span>
+          </section>
         </div>
         <div id="scoreContent" hidden>
           <h2>数子与胜负</h2>
@@ -410,7 +414,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="./basic-rules.mjs?v=pending-cleanup-1"></script>
-  <script type="module" src="./study-play.mjs?v=pending-cleanup-1"></script>
+  <script type="module" src="./basic-rules.mjs?v=pass-layout-restored-1"></script>
+  <script type="module" src="./study-play.mjs?v=direct-bank-1"></script>
 </body>
 </html>

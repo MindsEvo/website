@@ -1,9 +1,25 @@
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, finishScoring, passTurn, playStone, resumeAfterScoring } from '../core.mjs';
+import metadata from './pass-bank.mjs?v=pass-direct-1';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs';
+import { validateEditorBank } from './editor-bank.mjs';
+import { libertyPosition } from './liberties-schema.mjs';
+
+const bankUrl = new URL('./pass-bank.mjs', import.meta.url);
+let currentMetadata = metadata;
+if (globalThis.location?.protocol?.startsWith('http')) {
+  const response = await fetch(bankUrl, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`停着与终局题库加载失败（HTTP ${response.status}）。`);
+  const source = (await response.text()).trim();
+  if (!source.startsWith('export default ') || !source.endsWith(';')) throw new Error('停着与终局题库格式无效。');
+  currentMetadata = JSON.parse(source.slice('export default '.length, -1));
+}
+const lessonBank = await loadStoredLibertiesBank(currentMetadata, bankUrl,
+  bank => validateEditorBank(bank, 'pass'));
 
 const demos = [
-  { label: '停着与终局全过程', stages: [0, 1, 2, 3, 4, 4, 4] }
+  { label: '停着与终局', stages: [0, 1, 2, 3, 4, 4, 4] }
 ];
 
 const practices = [
@@ -38,13 +54,54 @@ const quizzes = [
 
 const key = (row, col) => `${row},${col}`;
 
-export function createPassLesson({ setBoard, setFeedback }) {
+export function replayPassRecord(part, record, size) {
+  const state = createGame(size, { board: libertyPosition(part, size).board, turn: record.turn });
+  for (const move of record.moves) {
+    if (!(move.pass ? passTurn(state) : playStone(state, move.row, move.col))) throw new Error('停着课程棋谱包含非法着法。');
+  }
+  return state;
+}
+
+export function passRecordFrames(part, record, size, count = 7) {
+  const start = Math.max(0, record.moves.length - count);
+  const state = createGame(size, { board: libertyPosition(part, size).board, turn: record.turn });
+  for (const move of record.moves.slice(0, start)) {
+    if (!(move.pass ? passTurn(state) : playStone(state, move.row, move.col))) throw new Error('停着课程棋谱包含非法着法。');
+  }
+  return record.moves.slice(start).map((move, index) => {
+    if (!(move.pass ? passTurn(state) : playStone(state, move.row, move.col))) throw new Error('停着课程棋谱包含非法着法。');
+    const moveNumber = start + index + 1;
+    const color = move.color === BLACK ? '黑方' : '白方';
+    const action = move.pass ? '停着' : `在 ${'ABCDEFGHJKLMNOPQRST'[move.col]}${size - move.row} 落子`;
+    const text = state.scoring
+      ? `第 ${moveNumber} 手，${color}${action}。这是双方连续第二次停着，棋局进入数子阶段，先确认死活和双方结果。`
+      : move.pass
+        ? `第 ${moveNumber} 手，${color}${action}。只停着一次，棋局不会结束；要看下一方是否继续落子或也选择停着。`
+        : `第 ${moveNumber} 手，${color}${action}。出现落子后，连续停着计数清零，棋局继续。`;
+    return { moveNumber, move, state: structuredClone(state), text };
+  });
+}
+
+export function passMoveNumbers(record, state, step = record.moves.length - 1) {
+  const teachingStart = Math.max(0, record.moves.length - 7);
+  const numbers = new Map();
+  for (let index = 0; index <= Math.min(teachingStart + step, record.moves.length - 1); index += 1) {
+    const move = record.moves[index];
+    if (!move.pass && state.board[move.row][move.col] === move.color) {
+      numbers.set(key(move.row, move.col), index + 1);
+    }
+  }
+  return numbers;
+}
+
+export function createPassLesson({ setBoard, setFeedback, bank: configuredBank = lessonBank }) {
   const content = document.getElementById('passContent');
   const controls = document.getElementById('passControls');
   const prompt = document.getElementById('passPracticePrompt');
   const questionElement = document.getElementById('passQuestion');
   const phaseElement = document.getElementById('passPhase');
   const passCue = document.getElementById('passCue');
+  const actionBar = document.getElementById('passActions');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -74,8 +131,28 @@ export function createPassLesson({ setBoard, setFeedback }) {
     return [middle, middle];
   }
 
+  function catalogPart(nextMode = mode, nextIndex = index) {
+    const type = nextMode === 'demo' ? 'demos' : nextMode === 'practice' ? 'practices' : 'quizzes';
+    return configuredBank[type]?.[nextIndex]?.steps?.[0] || null;
+  }
+
+  function savedDemoRecord() {
+    return catalogPart('demo', index)?.records?.[size] || null;
+  }
+
+  function demoLength() {
+    const record = savedDemoRecord();
+    return record ? Math.min(7, record.moves.length) : demos[index].stages.length;
+  }
+
   function coordinate([row, col]) {
     return `${'ABCDEFGHJKLMNOPQRST'[col]}${size - row}`;
+  }
+
+  function recordFrames() {
+    const record = savedDemoRecord();
+    const part = catalogPart('demo', index);
+    return passRecordFrames(part, record, size);
   }
 
   function apply(gameState, action) {
@@ -89,11 +166,15 @@ export function createPassLesson({ setBoard, setFeedback }) {
   }
 
   function makeGame(stage) {
-    const board = createEmptyBoard(size);
-    const [row, col] = point();
-    board[row][col - 1] = BLACK;
-    board[row][col + 1] = WHITE;
-    const gameState = createGame(size, { board, turn: BLACK });
+    const part = catalogPart();
+    const initial = part ? libertyPosition(part, size) : null;
+    const board = initial?.board || createEmptyBoard(size);
+    if (!part) {
+      const [row, col] = point();
+      board[row][col - 1] = BLACK;
+      board[row][col + 1] = WHITE;
+    }
+    const gameState = createGame(size, { board, turn: part?.turn || BLACK });
     if (stage >= 1) apply(gameState, 'pass');
     if (stage >= 2) apply(gameState, 'point');
     if (stage >= 3) apply(gameState, 'pass');
@@ -103,11 +184,12 @@ export function createPassLesson({ setBoard, setFeedback }) {
     return gameState;
   }
 
-  function publish(gameState, wrong = null, markPoint = false) {
+  function publish(gameState, wrong = null, markPoint = false, moveNumbers = new Map()) {
     const last = gameState.lastMove;
     setBoard({
       size, board: gameState.board, turn: gameState.turn, game: gameState, scoring: gameState.scoring, finished: gameState.finished,
       selected: last ? new Set([key(last.row, last.col)]) : new Set(), liberties: new Set(), incorrect: wrong,
+      moveNumbers,
       highlights: { horizontal: null, vertical: null, border: false,
         intersections: markPoint ? new Set([key(...point())]) : new Set(), coordinates: new Set() }
     });
@@ -139,7 +221,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
   }
 
   function speak(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();
@@ -177,17 +259,33 @@ export function createPassLesson({ setBoard, setFeedback }) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.boardSize) === size));
     }
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
-    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demos[index].stages.length - 1;
+    controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demoLength() - 1;
     playButton.disabled = mode !== 'demo';
     const expected = mode === 'practice' && !complete ? practices[index].actions[practiceStep] : null;
     for (const action of ['pass', 'resume', 'confirm']) {
-      const button = controls.querySelector(`[data-action="${action}"]`);
+    const button = actionBar.querySelector(`[data-action="${action}"]`);
       button.disabled = expected !== action;
       button.classList.toggle('is-practice-prompt', expected === action);
     }
   }
 
   function showDemo() {
+    const record = savedDemoRecord();
+    if (record) {
+      const frame = recordFrames()[step];
+      const { move, state, text } = frame;
+      const moveNumbers = passMoveNumbers(savedDemoRecord(), state, step);
+      publish(state, null, false, moveNumbers);
+      passCue.hidden = !move.pass;
+      if (move.pass) {
+        passCue.dataset.color = move.color;
+        passCue.textContent = `✋ ${move.color === BLACK ? '黑方' : '白方'}停着（Pass）`;
+      }
+      const explanation = `${step === 0 ? '这是一个 AI 对弈的次序和结局。' : ''}${text}`;
+      setFeedback(`${step + 1} / ${demoLength()}：${explanation}`);
+      updateButtons();
+      return explanation;
+    }
     const stage = demos[index].stages[step];
     publish(makeGame(stage), null, stage === 2);
     const passColor = step === 1 || step === 3 ? BLACK : step === 4 ? WHITE : null;
@@ -208,7 +306,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
 
   function scheduleNext(token, readingText = '') {
     if (!playing || token !== sequence) return;
-    if (step === demos[index].stages.length - 1) {
+    if (step === demoLength() - 1) {
       stop();
       return;
     }
@@ -240,7 +338,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
   function start() {
     if (mode !== 'demo') return;
     stop();
-    if (step === demos[index].stages.length - 1) step = 0;
+    if (step === demoLength() - 1) step = 0;
     playing = true;
     playButton.textContent = 'Ⅱ 暂停';
     narrate(showDemo());
@@ -308,6 +406,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
       updateButtons();
     }
+
   }
 
   function completeAction(action) {
@@ -328,7 +427,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
     }
   }
 
-  createDirectTopicMenus({ prefix: 'pass', demos, practices, quizzes, select });
+  const topicMenus = createDirectTopicMenus({ prefix: 'pass', demos, practices, quizzes, select });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -361,6 +460,9 @@ export function createPassLesson({ setBoard, setFeedback }) {
         narrate(showDemo());
       }
     }
+  });
+  actionBar.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
     if (['pass', 'resume', 'confirm'].includes(action)) completeAction(action);
   });
 
@@ -410,7 +512,7 @@ export function createPassLesson({ setBoard, setFeedback }) {
       stop();
       passCue.hidden = true;
       for (const action of ['pass', 'resume', 'confirm']) {
-        controls.querySelector(`[data-action="${action}"]`).classList.remove('is-practice-prompt');
+        actionBar.querySelector(`[data-action="${action}"]`).classList.remove('is-practice-prompt');
       }
     },
     handlePoint(row, col) {

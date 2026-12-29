@@ -1,4 +1,4 @@
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import {
   BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame,
@@ -243,7 +243,7 @@ export function createPracticeLesson({ setBoard, setFeedback: reportFeedback, co
   }
 
   function speak(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();

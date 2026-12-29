@@ -130,8 +130,8 @@ lesson.leave();
 assert.equal(timers.size, 0);
 ids.stringsQuizzes.children[0].click();
 assert.ok(spoken.at(-1).text.startsWith(ids.stringsQuestion.children[0].textContent));
-assert.ok(spoken.at(-1).text.includes(`选项1：${ids.stringsQuestion.children[1].textContent}`));
-assert.ok(spoken.at(-1).text.includes(`选项2：${ids.stringsQuestion.children[2].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项一，${ids.stringsQuestion.children[1].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项二，${ids.stringsQuestion.children[2].textContent}`));
 control('voice');
 
 for (const size of [9, 13, 19]) {

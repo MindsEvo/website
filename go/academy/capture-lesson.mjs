@@ -1,4 +1,4 @@
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import metadata from './capture-bank.mjs';
@@ -6,7 +6,7 @@ import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
 import { validateCaptureBank } from './capture-schema.mjs';
-import { atariCourse, absoluteShapePoint, makeShapeGame, shapeTacticalCandidates } from './shape-study-lesson.mjs?v=capture-atari-1';
+import { atariCourse, absoluteShapePoint, makeShapeGame, shapeTacticalCandidates } from './shape-study-lesson.mjs?v=speech-text-1';
 
 let bank;
 let bankError = '';
@@ -79,8 +79,13 @@ const key = (row, col) => `${row},${col}`;
 
 export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const { demos = [], practices = [] } = lessonBank || {};
-  const groups = demos.length ? [...demos.map((demo, captureIndex) => ({ label: demo.label, captureIndex })),
-    { label: atariCourse.demos[4].label, atariIndex: 4 }] : [];
+  const groups = demos.length ? [...demos.map((demo, captureIndex) => ({
+    label: `${String(captureIndex + 1).padStart(2, '0')} ${demo.label}`, captureIndex
+  })),
+  {
+    label: `${String(demos.length + 1).padStart(2, '0')} ${atariCourse.demos[4].label}`,
+    atariIndex: 4
+  }] : [];
   const content = document.getElementById('captureContent');
   const controls = document.getElementById('captureControls');
   const questionElement = document.getElementById('captureQuestion');
@@ -283,7 +288,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
   }
 
   function speak(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();

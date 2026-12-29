@@ -1,4 +1,4 @@
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
 import { libertyPosition } from './liberties-schema.mjs';
@@ -752,7 +752,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   }
 
   function speak(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();

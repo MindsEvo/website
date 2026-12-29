@@ -1,6 +1,6 @@
 import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=speech-text-1';
 
 const boardElement = document.getElementById('josekiBoard');
 const turnDot = document.getElementById('josekiTurnDot');

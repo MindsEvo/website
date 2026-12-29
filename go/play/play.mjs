@@ -1119,13 +1119,25 @@ if (embedded) {
           throw new Error('提子目标无效。');
         }
         if (editorEmbedded && event.data.record) {
-          if (position.moves.length || position.history.length || position.redoStack.length
-            || position.previousPositionKey || position.captures.B || position.captures.W
-            || event.data.record.turn !== position.turn || event.data.record.komi !== event.data.komi) {
+          const hasPositionMoves = position.moves.length || position.history.length || position.redoStack.length;
+          if (!hasPositionMoves && (position.previousPositionKey || position.captures.B || position.captures.W)) {
             throw new Error('棋谱与初始局面不匹配。');
           }
-          prepared = replayStoredRecord(position, event.data.record);
-          while (undoMove(prepared)) {}
+          if (!hasPositionMoves) {
+            prepared = replayStoredRecord(position, event.data.record);
+            while (undoMove(prepared)) {}
+          } else {
+            const initial = position.history[0] || position;
+            if (event.data.record.turn !== initial.turn || event.data.record.komi !== event.data.komi) {
+              throw new Error('棋谱与最终局面不匹配。');
+            }
+            const replayed = replayStoredRecord(createGame(position.size, {
+              board: initial.board, turn: event.data.record.turn
+            }), event.data.record);
+            if (JSON.stringify(replayed.board) !== JSON.stringify(position.board)) {
+              throw new Error('棋谱与最终局面不匹配。');
+            }
+          }
         }
       } catch (error) {
         ruleNote.textContent = `无法导入教学局面：${error.message}`;

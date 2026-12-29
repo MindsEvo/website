@@ -163,26 +163,9 @@ try {
     assert.equal(conflict.status, 409);
     assert.equal((await service.load()).practices.at(-1).hint, '修改后的提示');
 
-    const workspaceUrl = url.replace('/bank?', '/bank/workspace?');
-    const publishedBefore = await readFile(file, 'utf8');
-    const workspace = await (await fetch(workspaceUrl, { headers: { origin } })).json();
-    assert.equal(workspace.workspace, true);
-    assert.equal(workspace.capabilities.deletedGames, true);
-    workspace.bank.demos[0].steps[0].positions[9] = [];
-    delete workspace.bank.demos[0].steps[0].records;
-    const workspaceUpdate = await fetch(workspaceUrl, {
-      method: 'PUT', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(workspace.bank)
-    });
-    assert.equal(workspaceUpdate.status, 200);
-    assert.equal((await workspaceUpdate.json()).workspace, true);
-    const workspaceConflict = await fetch(workspaceUrl, {
-      method: 'PUT', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(workspace.bank)
-    });
-    assert.equal(workspaceConflict.status, 409);
-    assert.equal(await readFile(file, 'utf8'), publishedBefore);
-    const reloadedWorkspace = await (await fetch(workspaceUrl, { headers: { origin } })).json();
-    assert.deepEqual(reloadedWorkspace.bank.demos[0].steps[0].positions[9], []);
-    assert.notDeepEqual((await service.load()).demos[0].steps[0].positions[9], []);
+    assert.equal(loaded.capabilities?.deletedGames, true);
+    const disabledWorkspace = await fetch(url.replace('/bank?', '/bank/workspace?'), { headers: { origin } });
+    assert.equal(disabledWorkspace.status, 404);
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
@@ -212,7 +195,7 @@ try {
     const listener = scoreApp.listen(0, '127.0.0.1', () => resolve(listener));
   });
   try {
-    const url = `http://127.0.0.1:${scoreServer.address().port}/api/v1/go/bank/workspace?course=score`;
+    const url = `http://127.0.0.1:${scoreServer.address().port}/api/v1/go/bank?course=score`;
     const defaultUrl = `http://127.0.0.1:${scoreServer.address().port}/api/v1/go/default-bank?course=score`;
     assert.equal((await (await fetch(defaultUrl)).json()).bank.demos[0].label, '人工手动数子');
     const loaded = await (await fetch(url)).json();

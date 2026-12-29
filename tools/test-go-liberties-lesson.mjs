@@ -4,6 +4,7 @@ import metadata from '../go/academy/liberties-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { getGroupInfo } from '../go/core.mjs';
 import { libertyPosition } from '../go/academy/liberties-schema.mjs';
+import { quizNarration } from '../go/academy/quiz-narration.mjs';
 
 class Element {
   constructor() {
@@ -331,7 +332,7 @@ assert.doesNotMatch(feedback.text, /语音播放失败/);
 spoken.at(-1).onerror();
 assert.match(feedback.text, /语音播放失败/);
 ids.libertyQuizzes.children[0].click();
-assert.equal(spoken.at(-1).text, '哪一种点是棋子的气？ 选项1：上下左右紧挨着的空交叉点。选项2：斜着相邻的所有点。选项3：任何空交叉点。');
+assert.equal(spoken.at(-1).text, '哪一种点是棋子的气？ 选项一，上下左右紧挨着的空交叉点。选项二，斜着相邻的所有点。选项三，任何空交叉点。');
 assert.equal(feedback.text, '请选择一个答案。');
 const quizQuestionSpeech = spoken.at(-1);
 speed.value = '10';
@@ -380,7 +381,7 @@ assert.equal(ids.libertyQuestion.children[2].disabled, true);
 for (const quiz of ids.libertyQuizzes.children) {
   quiz.click();
   const [question, ...answers] = ids.libertyQuestion.children;
-  assert.equal(spoken.at(-1).text, `${question.textContent} ${answers.map((answer, index) => `选项${index + 1}：${answer.textContent}。`).join('')}`);
+  assert.equal(spoken.at(-1).text, quizNarration(question.textContent, answers.map(answer => answer.textContent)));
 }
 control(actions.voice);
 const mutedQuizSpeechCount = spoken.length;

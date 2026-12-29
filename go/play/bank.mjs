@@ -4,9 +4,8 @@ import { coordinateName } from '../board-grid.mjs';
 import { libertyExplanation } from '../academy/liberties-directory.mjs?v=tiger-04-1';
 import { libertyPosition } from '../academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank } from '../academy/liberties-storage.mjs';
-import { loadEditorDirectoryBank } from '../academy/pending-directory.mjs?v=deleted-entries-1';
 import { editorDirectoryEntries } from '../academy/editor-bank.mjs?v=deleted-entries-1';
-import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs?v=liberties-connection-1';
+import { editorCourses, editorCourseGroup } from '../academy/editor-courses.mjs?v=pass-course-1';
 
 const embedded = ['study', 'editor'].includes(new URLSearchParams(window.location.search).get('embed')) && window.parent !== window;
 
@@ -18,10 +17,10 @@ if (!embedded) {
   const configs = Object.entries(editorCourses);
   async function loadBank([course, config]) {
     try {
-      const workspace = await loadEditorDirectoryBank(course, config.file);
       const url = new URL(`../academy/${config.file}`, import.meta.url);
       if (config.version) url.searchParams.set('v', config.version);
-      const bank = workspace || await loadStoredLibertiesBank((await import(url.href)).default, url, config.validate);
+      url.searchParams.set('read', String(Date.now()));
+      const bank = await loadStoredLibertiesBank((await import(url.href)).default, url, config.validate);
       return [course, bank];
     } catch (error) {
       return [course, error];

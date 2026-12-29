@@ -60,12 +60,12 @@
             <ol class="move-list" id="moveList" aria-label="落子记录"><li class="move-empty">棋局开始后，落子记录会显示在这里。</li></ol>
           </section>
           <p class="editor-note" id="recordStatus" role="status"></p>
-          <button type="button" id="saveRecord">保存棋谱</button>
+          <button type="button" id="saveRecord" hidden>保存棋谱</button>
           <section class="editor-explanation" aria-label="棋局整体解说">
             <label for="explanation">解说
               <textarea id="explanation" maxlength="20000" rows="5" placeholder="输入当前棋局的整体解说"></textarea>
             </label>
-            <button type="button" id="saveExplanation">保存解说</button>
+            <button type="button" id="saveExplanation" hidden>保存解说</button>
             <p class="editor-note" id="explanationStatus" role="status"></p>
           </section>
         </section>
@@ -81,14 +81,14 @@
   </main>
   <dialog id="helpDialog" class="editor-help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">保存与使用</h2>
-    <p>修改在点击对应保存按钮前只保留在本页。“保存到题库”保存棋局和题目设置；棋谱与解说分别使用各自的保存按钮。</p>
-    <p>打开编辑器后可直接在空棋盘摆子或对弈。保存时选择课程、内容类型和分类；先保存起始棋局，再保存棋谱或解说。</p>
-    <p>编辑题库与已发布课程分开保存。编辑后可保存更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号，确认后直接保存；数子课程的人工手动数子操作练习直接使用原棋局的九路局面，并重新计算答案，其他课程解说和判题不会自动修改。</p>
-    <p>删除棋局会立即从编辑器和对弈题库移除该棋局及其棋谱、解说，已发布课程不受影响。</p>
+    <p>修改在点击“保存到题库”前只保留在本页。该按钮一次保存起始棋局、当前对弈棋谱、解说和题目设置。</p>
+    <p>打开编辑器后可直接在棋盘摆子或对弈。保存时选择课程、内容类型和分类；完成后直接点击“保存到题库”。</p>
+    <p>编辑后可直接更新原棋局，也可点击“另存为新棋局”并输入同分类下未使用的序号。保存立即更新系统题库和教学页面；数子课程的人工手动数子操作练习直接使用该局面的九路数据，并重新计算答案，其他课程判题仍以课程设置为准。</p>
+    <p>删除棋局会立即从系统题库移除该棋局及其棋谱和解说。</p>
     <p>多步演示只提供起始局面，不单列变化局面。可在棋谱下方编辑当前棋局的整体解说；教学步骤和逐手解说不在此处编辑。</p>
-    <p>新建棋局或修改起始局面后，请先保存棋局，再保存该局面的棋谱或解说。“保存棋谱”直接保存当前对弈，并可覆盖已有棋谱。更改起始局面会删除不再匹配的已保存棋谱。</p>
-    <p>从对弈切换到编辑摆子会暂时保留当前局面和对局记录；保存棋谱保留对局过程，另存新棋局保存起始摆子。摆子模式下也可直接选择对弈模式。</p>
-    <p>9、13、19 路局面分别编辑。课程解说及判题须另行同步。</p>
+    <p>新建棋局、修改起始局面或完成对弈后，点击“保存到题库”一次保存全部内容。新对弈会覆盖当前尺寸的棋谱；更改起始局面会删除不再匹配的旧棋谱。</p>
+    <p>从对弈切换到编辑摆子会保留当前局面和对局记录；点击“保存到题库”会直接保存完整内容，另存新棋局只复制起始摆子。摆子模式下也可直接选择对弈模式。</p>
+    <p>9、13、19 路局面分别编辑和直接保存。</p>
     <p>“清除棋盘”清空当前尺寸的摆子，不删除棋局；如有记录的棋谱，确认后会同时删除该尺寸的棋谱。</p>
     <p>局面和已记录着法写入 SGF 文件。载入棋局后可使用棋盘控制栏播放已保存的棋谱；暂不支持外部 SGF 导入。</p>
     <p>保存需要运行本地服务（端口 8787）；不同编辑窗口同时修改时，后保存者需先保留未保存的修改，再刷新网页。</p>
@@ -109,6 +109,6 @@
       <p id="copyError" role="alert"></p>
     </form>
   </dialog>
-  <script type="module" src="./editor.mjs?v=liberties-connection-1"></script>
+  <script type="module" src="./editor.mjs?v=restore-record-1"></script>
 </body>
 </html>

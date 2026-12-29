@@ -172,7 +172,7 @@ help('hint');
 assert.match(spoken.at(-1).text, /立即回提/);
 
 ids.koQuizzes.children[0].click();
-assert.match(spoken.at(-1).text, /白方能立即在圈出的点回提吗.*B8.*选项1：不能.*选项2：可以/);
+assert.match(spoken.at(-1).text, /白方能立即在圈出的点回提吗.*B8.*选项一，不能.*选项二，可以/);
 assert.equal(board.highlights.intersections.has('1,1'), true);
 ids.koQuestion.children[2].click();
 assert.equal(feedback.state, 'error');

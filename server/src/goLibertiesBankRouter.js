@@ -3,13 +3,12 @@ const { createService } = require("./goLibertiesBankService");
 
 function createGoLibertiesBankRouter(file, type) {
   const router = express.Router();
-  const bankTypes = ["liberties", "board", "capture", "suicide", "ko", "life", "score"];
+  const bankTypes = ["liberties", "board", "capture", "suicide", "ko", "life", "score", "pass"];
   const configuredTypes = type ? [type] : file ? ["liberties"] : bankTypes;
   const services = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType)]));
-  const workspaces = new Map(configuredTypes.map(bankType => [bankType, createService(file, bankType, true)]));
-  const getService = (req, res, workspace) => {
+  const getService = (req, res) => {
     const bankType = typeof req.query.course === "string" ? req.query.course : type || "liberties";
-    const service = (workspace ? workspaces : services).get(bankType);
+    const service = services.get(bankType);
     if (!service) {
       res.status(400).json({ ok: false, error: "不支持的围棋题库类型。" });
       return null;
@@ -35,21 +34,21 @@ function createGoLibertiesBankRouter(file, type) {
     }
     return next();
   });
-  for (const [route, workspace] of [["/", false], ["/workspace", true]]) {
+  for (const route of ["/"]) {
     router.get(route, async (req, res) => {
-      const service = getService(req, res, workspace);
+      const service = getService(req, res);
       if (!service) return;
       try {
-        return res.json({ ok: true, workspace, capabilities: { deletedGames: true }, bank: await service.load() });
+        return res.json({ ok: true, workspace: false, capabilities: { deletedGames: true }, bank: await service.load() });
       } catch (error) {
         return res.status(500).json({ ok: false, error: error.message });
       }
     });
     router.put(route, async (req, res) => {
-      const service = getService(req, res, workspace);
+      const service = getService(req, res);
       if (!service) return;
       try {
-        return res.json({ ok: true, workspace, capabilities: { deletedGames: true }, bank: await service.save(req.body) });
+        return res.json({ ok: true, workspace: false, capabilities: { deletedGames: true }, bank: await service.save(req.body) });
       } catch (error) {
         return res.status(error.status || 500).json({ ok: false, error: error.message });
       }

@@ -68,7 +68,7 @@ export default {
         },
         {
           "highlight": true,
-          "text": "另一颗黑棋和它上下左右紧挨着，连在一起的棋也叫棋串。它们共同拥有六口气。",
+          "text": "另一颗黑棋和它紧挨着，连在一起的棋也叫棋串。它们共同拥有六口气。",
           "positionRef": "p-188b82d4-7c2f-44e8-8e9b-f73331a1fe66",
           "sgfFiles": {
             "9": "go-position-eaf8976801903f2a752f50269a5cacd5d9917c2e6210e6b8a691f1a05c816ced.sgf",
@@ -78,6 +78,7 @@ export default {
         },
         {
           "highlight": true,
+          "emphasizeSharedLiberties": true,
           "text": "再连上一颗黑棋。一个空点即使挨着两颗棋子，也只算一口气。",
           "positionRef": "p-f907215e-8276-41b0-9dac-30621e926195",
           "sgfFiles": {

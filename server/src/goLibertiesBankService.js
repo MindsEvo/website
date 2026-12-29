@@ -13,6 +13,7 @@ const suicideFile = path.resolve(__dirname, "../../go/academy/suicide-bank.mjs")
 const koFile = path.resolve(__dirname, "../../go/academy/ko-bank.mjs");
 const lifeFile = path.resolve(__dirname, "../../go/academy/life-bank.mjs");
 const scoreFile = path.resolve(__dirname, "../../go/academy/score-bank.mjs");
+const passFile = path.resolve(__dirname, "../../go/academy/pass-bank.mjs");
 const suicideSchemaFile = path.resolve(__dirname, "../../go/academy/suicide-schema.mjs");
 const koSchemaFile = path.resolve(__dirname, "../../go/academy/ko-schema.mjs");
 const storageFile = path.resolve(__dirname, "../../go/academy/liberties-storage.mjs");
@@ -20,16 +21,16 @@ const editorSchemaFile = path.resolve(__dirname, "../../go/academy/editor-bank.m
 const prefix = "export default ";
 
 function createService(file, type = "liberties", working = false) {
-  if (!["liberties", "board", "capture", "suicide", "ko", "life", "score"].includes(type)) throw new Error("不支持的围棋题库。");
+  if (!["liberties", "board", "capture", "suicide", "ko", "life", "score", "pass"].includes(type)) throw new Error("不支持的围棋题库。");
   file = file || (type === "board" ? boardFile : type === "capture" ? captureFile
     : type === "suicide" ? suicideFile : type === "ko" ? koFile : type === "life" ? lifeFile
-    : type === "score" ? scoreFile : defaultFile);
+    : type === "score" ? scoreFile : type === "pass" ? passFile : defaultFile);
   const publishedFile = file;
   if (working) file = path.join(path.dirname(file), `editor-${path.basename(file)}`);
   let pending = Promise.resolve();
 
   async function validator() {
-    if (working || type === "score") {
+    if (working || type === "score" || type === "pass") {
       const { validateEditorBank } = await import(pathToFileURL(editorSchemaFile).href);
       return bank => validateEditorBank(bank, type);
     }

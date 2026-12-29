@@ -42,7 +42,7 @@ export function pendingDirectoryEntries(published, workspace, course, released =
       const position = positionFor(workspace, item);
       const displayLabel = workspace[type][item.entryIndex].label;
       if (original && samePosition(original.position, position)
-        && (course !== 'score' || sameRecords(original.position, position))
+        && (!['score', 'pass'].includes(course) || sameRecords(original.position, position, course === 'score'))
         && (course !== 'life' || (sameRecords(original.position, position, true)
           && JSON.stringify(original.position.explanations || {}) === JSON.stringify(position.explanations || {})))
         && (original.label === undefined || original.label === displayLabel)) return [];
@@ -170,7 +170,7 @@ export function createPendingPreview({ course, file, content, controls, containe
       }
       return;
     }
-    const record = course === 'score' ? item.position.records?.[size] : null;
+    const record = ['score', 'pass'].includes(course) ? item.position.records?.[size] : null;
     if (komiState) komiState.element.value = String(record?.komi ?? defaultKomi(size));
     if (record) {
       const game = createGame(size, { board: position.board, turn: record.turn });
@@ -181,7 +181,9 @@ export function createPendingPreview({ course, file, content, controls, containe
       }
       setBoard({ size, board: game.board, turn: game.turn });
       const ended = record.moves.length >= 2 && record.moves.slice(-2).every(move => move.pass);
-      setFeedback(`${item.displayLabel}：已保存棋谱的${ended ? '终局' : '最后局面'}预览；人工数子讲解待配置。`);
+      setFeedback(course === 'pass'
+        ? `${item.displayLabel}：已保存棋谱的${ended ? '终局' : '最后局面'}预览。`
+        : `${item.displayLabel}：已保存棋谱的${ended ? '终局' : '最后局面'}预览；人工数子讲解待配置。`);
       return;
     }
     setBoard({ size, board: position.board, turn: item.position.turn || 'B' });

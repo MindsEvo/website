@@ -1,16 +1,15 @@
 import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createStringsLesson } from './strings-lesson.mjs?v=topic-menus-5';
-import { createConnectionLesson } from './connection-lesson.mjs?v=topic-menus-5';
-import { createCutLesson } from './cut-lesson.mjs?v=topic-menus-5';
-import { createEyeLesson } from './eye-lesson.mjs?v=topic-menus-5';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=topic-menus-5';
-import { createKoLesson } from './ko-lesson.mjs?v=topic-menus-5';
-import { createPracticeLesson } from './practice-lesson.mjs?v=topic-menus-5';
+import { createStringsLesson } from './strings-lesson.mjs?v=speech-text-1';
+import { createConnectionLesson } from './connection-lesson.mjs?v=speech-text-1';
+import { createCutLesson } from './cut-lesson.mjs?v=speech-text-1';
+import { createEyeLesson } from './eye-lesson.mjs?v=speech-text-1';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=speech-text-1';
+import { createKoLesson } from './ko-lesson.mjs?v=speech-text-1';
+import { createPracticeLesson } from './practice-lesson.mjs?v=speech-text-1';
 import lifeMetadata from './life-bank.mjs?v=board-six-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { createPendingPreview } from './pending-directory.mjs?v=pending-cleanup-1';
 
 let lifeCornerPosition;
 let lifeCornerError = '';
@@ -134,30 +133,6 @@ const lifeLesson = createShapeStudyLesson({
 });
 const koLesson = createKoLesson({ setBoard: setInteractiveBoard, setFeedback: showFeedback });
 const koReviewLesson = createPracticeLesson({ course: 'ko', setBoard: setInteractiveBoard, setFeedback: showFeedback });
-const koPendingPreview = createPendingPreview({
-  course: 'ko', file: 'ko-bank.mjs', content: document.getElementById('koContent'),
-  controls: document.getElementById('koControls'),
-  containers: {
-    demos: document.getElementById('koDemos'),
-    practices: document.getElementById('koPractices'),
-    quizzes: document.getElementById('koQuizzes')
-  },
-  menuAdapter: koLesson.menuAdapter,
-  lesson: koLesson, setBoard: setInteractiveBoard, setFeedback: showFeedback,
-  released: koLesson.publishedPositions || []
-});
-const lifePendingPreview = createPendingPreview({
-  course: 'life', file: 'life-bank.mjs', content: document.getElementById('lifeContent'),
-  controls: document.getElementById('lifeControls'),
-  containers: {
-    demos: document.getElementById('lifeDemos'),
-    practices: document.getElementById('lifePractices'),
-    quizzes: document.getElementById('lifeQuizzes')
-  },
-  menuAdapter: lifeLesson.menuAdapter,
-  lesson: lifeLesson, recordContainer: document.getElementById('shapeSidebar'),
-  setBoard: setInteractiveBoard, setFeedback: showFeedback
-});
 const interactiveIds = ['strings', 'connect', 'cut', 'eye', 'life', 'ko'];
 let activeKoPart = 'lesson';
 function switchKoPart(next) {
@@ -166,7 +141,6 @@ function switchKoPart(next) {
   const previousControls = document.getElementById(next === 'review' ? 'koControls' : 'koReviewControls');
   const currentControls = document.getElementById(next === 'review' ? 'koReviewControls' : 'koControls');
   if (next === 'review') {
-    koPendingPreview.leave();
     koLesson.leave();
     document.querySelectorAll('#koContent [data-mode][aria-pressed="true"]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     document.getElementById('koPracticeNavigation').hidden = true;
@@ -179,7 +153,6 @@ function switchKoPart(next) {
     document.getElementById('koReviewQuestion').replaceChildren();
     document.getElementById('koReviewPrompt').textContent = '选择一道综合练习，按步骤操作。';
     koLesson.enter();
-    koPendingPreview.enter();
     document.querySelector(`#koControls [data-board-size="${size}"]`).click();
   }
   for (const setting of ['volume', 'speed']) {
@@ -234,8 +207,6 @@ document.getElementById('shapeResetButton').addEventListener('click', resetLesso
 function selectLesson(id) {
   const next = LESSONS.find(item => item.id === id);
   if (!next) return;
-  lifePendingPreview.leave();
-  koPendingPreview.leave();
   stringsLesson.leave();
   connectionLesson.leave();
   cutLesson.leave();
@@ -249,8 +220,6 @@ function selectLesson(id) {
 }
 
 function resetLesson() {
-  lifePendingPreview.leave();
-  koPendingPreview.leave();
   const isStrings = lesson.id === 'strings';
   const isConnect = lesson.id === 'connect';
   const isCut = lesson.id === 'cut';
@@ -285,8 +254,8 @@ function resetLesson() {
   else if (isConnect) connectionLesson.enter();
   else if (isCut) cutLesson.enter();
   else if (isEye) eyeLesson.enter();
-  else if (isLife) { lifeLesson.enter(); lifePendingPreview.enter(); }
-  else if (isKo) { koLesson.enter(); koPendingPreview.enter(); }
+  else if (isLife) lifeLesson.enter();
+  else if (isKo) koLesson.enter();
   else showFeedback(initialFeedback());
 }
 
@@ -331,8 +300,6 @@ function initialFeedback() {
 }
 
 function handlePoint(row, col) {
-  if (lesson.id === 'life' && lifePendingPreview.active) return;
-  if (lesson.id === 'ko' && koPendingPreview.active) return;
   if (game.finished) return;
 
   if (lesson.id === 'strings') {

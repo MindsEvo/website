@@ -57,6 +57,10 @@
 .pass-cue[hidden] { display: none; }
 .pass-cue::before { content: ""; width: 14px; height: 14px; flex: none; border: 1px solid #596662; border-radius: 50%; background: #1b2425; }
 .pass-cue[data-color="W"]::before { background: #fff; }
+.pass-actions-section { padding-top: 11px; border-top: 1px solid var(--line); }
+.pass-actions-section .pass-cue { margin-bottom: 9px; }
+.pass-actions-section .liberty-buttons button { color: #183f39; font-weight: 900; }
+.pass-actions-section .liberty-size-note { margin-top: 8px; display: block; }
 @keyframes pass-cue-appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .pass-cue { animation: none; } }
 .lesson-counter { padding: 4px 7px; border-radius: 3px; background: #eff5f3; color: #38796b; font-size: 10px; font-weight: 900; }
@@ -115,7 +119,8 @@
 .liberty-not-mark { position: absolute; z-index: 3; width: max(38%, 10px); aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #fff; border-radius: 50%; background: #c83d3d; color: #fff; font: 700 10px/1 Arial, sans-serif; pointer-events: none; }
 .liberty-arrow-layer { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; animation: liberty-arrow-blink .7s ease-in-out infinite alternate; }
 @keyframes liberty-arrow-blink { from { opacity: 1; } to { opacity: .15; } }
-@media (prefers-reduced-motion: reduce) { .liberty-arrow-layer { animation: none; } }
+.liberty-mark-emphasized { background: #e62929; box-shadow: 0 0 0 3px rgba(230, 41, 41, .3); animation: liberty-arrow-blink .7s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .liberty-arrow-layer, .liberty-mark-emphasized { animation: none; } }
 #lessonBoard .lesson-feature-point::after { position: absolute; z-index: 3; width: 68%; aspect-ratio: 1; border: 3px solid #e45745; border-radius: 50%; background: rgba(255,244,221,.35); content: ""; pointer-events: none; }
 #lessonBoard .lesson-feature-point.lesson-tiger-point::after { border-color: #087c62; background: rgba(222, 247, 232, .35); }
 #lessonBoard .lesson-feature-point.lesson-counted-point::after { border-color: #087c62; background: rgba(222, 247, 232, .35); }
@@ -131,7 +136,7 @@
 .score-area-neutral { width: 34%; background: #16866b; transform: rotate(45deg); }
 .lesson-board-controls[hidden], .liberty-controls[hidden] { display: none; }
 .liberty-controls { max-width: 620px; margin: 8px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.liberty-controls button, .liberty-buttons button, .liberty-question button { min-height: 32px; padding: 4px 9px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 12px; cursor: pointer; }
+.liberty-controls button, .liberty-buttons button, .liberty-question button { min-height: 32px; padding: 4px 9px; border: 1px solid #d5e1df; border-radius: 4px; background: #f5faf8; color: #285d56; font: inherit; font-size: 13px; cursor: pointer; }
 .liberty-controls button[aria-pressed="true"], .liberty-buttons button[aria-pressed="true"] { border-color: #187c77; background: #187c77; color: #fff; }
 .liberty-controls button:disabled, .liberty-buttons button:disabled, .liberty-question button:disabled { opacity: .5; cursor: default; }
 #passControls button.is-practice-prompt { border-color: #b45217; background: #fff1d2; color: #693300; box-shadow: 0 0 0 3px rgba(225, 121, 51, .45); animation: pass-practice-pulse 1.4s ease-in-out infinite alternate; }
@@ -237,9 +242,9 @@
 
 /* Keep lesson text readable without enlarging the page title. */
 .rules-heading p:last-child { font-size: 13px; }
-.lesson-nav-title { font-size: 12px; }
-.lesson-nav-item { font-size: 13px; }
-.lesson-nav-item span { font-size: 11px; }
+.lesson-nav-title { font-size: 13px; }
+.lesson-nav-item { font-size: 14px; }
+.lesson-nav-item span { font-size: 12px; }
 .lesson-board-head .turn-indicator strong { font-size: 14px; }
 .lesson-board-head .turn-indicator div span { font-size: 12px; }
 .lesson-counter { font-size: 12px; }
@@ -254,7 +259,7 @@
 .lesson-focus strong { font-size: 13px; }
 .task-section h3 { font-size: 13px; }
 .task-section p { font-size: 13px; }
-.lesson-options button { min-height: 31px; font-size: 11px; }
+.lesson-options button { min-height: 31px; font-size: 12px; }
 .rule-explanation { font-size: 12px; }
 .lesson-score-panel > p { font-size: 11px; }
 .lesson-score-row { font-size: 10px; }
@@ -264,8 +269,8 @@
 @media (max-width: 680px) {
   .rules-heading p:last-child { font-size: 12px; }
   .rules-heading .back-link { font-size: 11px; }
-  .lesson-nav-title { font-size: 12px; }
-  .lesson-nav-item { min-height: 35px; font-size: 12px; }
+  .lesson-nav-title { font-size: 13px; }
+  .lesson-nav-item { min-height: 35px; font-size: 13px; }
   .lesson-board-head .turn-indicator strong { font-size: 13px; }
   .lesson-board-head .turn-indicator div span { font-size: 11px; }
   .board-coordinate { font-size: 10px; }
@@ -274,7 +279,7 @@
   .lesson-content h2 { font-size: 21px; }
   .lesson-intro, .task-section p { font-size: 13px; }
   .lesson-focus strong { font-size: 12px; }
-  .lesson-options button { min-height: 33px; font-size: 12px; }
+  .lesson-options button { min-height: 33px; font-size: 13px; }
   .score-panel-heading { font-size: 12px; }
   .score-panel-heading span { font-size: 10px; }
   .lesson-score-panel > p { font-size: 11px; }
@@ -287,5 +292,5 @@
 }
 @media (max-width: 380px) {
   .rules-heading .back-link { font-size: 10px; }
-  .lesson-nav-item { font-size: 11px; }
+  .lesson-nav-item { font-size: 12px; }
 }

@@ -13,14 +13,13 @@ import {
   undoMove
 } from '../core.mjs';
 import { starLines } from '../board-grid.mjs';
-import { createBoardLesson } from './board-lesson.mjs?v=topic-menus-5';
-import { createLibertiesLesson } from './liberties-lesson.mjs?v=topic-menus-5';
-import { createCaptureLesson } from './capture-lesson.mjs?v=topic-menus-5';
-import { createSuicideLesson } from './suicide-lesson.mjs?v=topic-menus-5';
-import { createPendingPreview, loadEditorDirectoryBank } from './pending-directory.mjs?v=pending-cleanup-1';
-import { createPassLesson } from './pass-lesson.mjs?v=topic-menus-5';
-import { createScoreLesson, manualCountBoard } from './score-lesson.mjs?v=topic-menus-5';
-import { createPracticeLesson } from './practice-lesson.mjs?v=topic-menus-5';
+import { createBoardLesson } from './board-lesson.mjs?v=speech-text-1';
+import { createLibertiesLesson } from './liberties-lesson.mjs?v=speech-text-1';
+import { createCaptureLesson } from './capture-lesson.mjs?v=quiz-buttons-1';
+import { createSuicideLesson } from './suicide-lesson.mjs?v=speech-text-1';
+import { createPassLesson } from './pass-lesson.mjs?v=pass-layout-restored-1';
+import { createScoreLesson } from './score-lesson.mjs?v=speech-text-1';
+import { createPracticeLesson } from './practice-lesson.mjs?v=speech-text-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
 const boardElement = document.getElementById('lessonBoard');
@@ -121,6 +120,7 @@ window.addEventListener('go-get-lesson-position', event => {
 let variant = 'forbidden';
 let selectedGroup = new Set();
 let highlightedLiberties = new Set();
+let emphasizedLiberties = new Set();
 let excludedLiberties = new Set();
 let libertyArrows = null;
 let incorrectPoint = null;
@@ -128,6 +128,7 @@ let incorrectDescription = '选择错误';
 let highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
 let deadStones = new Set();
 let highlightedTerritory = new Map();
+let numberedMoves = new Map();
 let finalScore = null;
 let lessonKomi = defaultKomi(9);
 let practiceFreePlay = false;
@@ -137,6 +138,7 @@ const boardLesson = createBoardLesson({
     game = lessonGame || createGame(size, { board, turn });
     selectedGroup = selected || new Set();
     highlightedLiberties = liberties || new Set();
+    emphasizedLiberties = new Set();
     excludedLiberties = notLiberties || new Set();
     incorrectPoint = incorrect;
     highlightedBoardFeatures = highlights || { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
@@ -145,10 +147,11 @@ const boardLesson = createBoardLesson({
   setFeedback: showFeedback
 });
 const libertiesLesson = createLibertiesLesson({
-  setBoard({ size, board, turn = BLACK, selected, liberties, notLiberties, arrows, incorrect }) {
+  setBoard({ size, board, turn = BLACK, selected, liberties, emphasizedLiberties: emphasized, notLiberties, arrows, incorrect }) {
     game = createGame(size, { board, turn });
     selectedGroup = selected;
     highlightedLiberties = liberties;
+    emphasizedLiberties = emphasized || new Set();
     excludedLiberties = notLiberties || new Set();
     libertyArrows = arrows || null;
     incorrectPoint = incorrect;
@@ -162,6 +165,7 @@ const captureLesson = createCaptureLesson({
     game = lessonGame || createGame(size, { board, turn });
     selectedGroup = selected || new Set();
     highlightedLiberties = liberties || new Set();
+    emphasizedLiberties = new Set();
     excludedLiberties = new Set();
     incorrectPoint = incorrect;
     highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: focus || new Set(), coordinates: new Set() };
@@ -169,64 +173,32 @@ const captureLesson = createCaptureLesson({
   },
   setFeedback: showFeedback
 });
-function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect, highlights, markedDead, territory, incorrectDescription: description = '选择错误' }) {
+function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect, highlights, markedDead, territory, moveNumbers, incorrectDescription: description = '选择错误' }) {
   game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
+  emphasizedLiberties = new Set();
   excludedLiberties = new Set();
   libertyArrows = null;
   incorrectPoint = incorrect;
   incorrectDescription = description;
   deadStones = markedDead || new Set();
   highlightedTerritory = territory || new Map();
+  numberedMoves = moveNumbers || new Map();
   highlightedBoardFeatures = highlights || { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   render();
 }
 const suicideLesson = createSuicideLesson({ setBoard: setRuleLessonBoard, setFeedback: showFeedback });
-const pendingPreviews = Object.fromEntries([
-  ['board', 'board', boardLesson, 'boardLessonContent', 'boardLessonControls', 'board'],
-  ['liberties', 'liberties', libertiesLesson, 'libertyContent', 'libertyControls', 'liberty'],
-  ['capture', 'capture', captureLesson, 'captureContent', 'captureControls', 'capture'],
-  ['suicide', 'suicide', suicideLesson, 'suicideContent', 'suicideControls', 'suicide']
-].map(([id, course, lessonInstance, contentId, controlsId, prefix]) => {
-  return [id, createPendingPreview({
-    course, file: `${course}-bank.mjs`, content: document.getElementById(contentId),
-    controls: document.getElementById(controlsId),
-    containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
-      [type, document.getElementById(`${prefix}${type[0].toUpperCase()}${type.slice(1)}`)])),
-    menuAdapter: lessonInstance.menuAdapter,
-    lesson: lessonInstance, setBoard: setRuleLessonBoard, setFeedback: showFeedback,
-    released: lessonInstance.publishedPositions || []
-  })];
-}));
+const pendingPreviews = {};
 const passLesson = createPassLesson({
   setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 const scoreLesson = createScoreLesson({
-  async loadManualCountBoard() {
-    const workspace = await loadEditorDirectoryBank('score', 'score-bank.mjs');
-    return manualCountBoard(workspace);
-  },
   setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
 });
 window.addEventListener('focus', () => { void scoreLesson.refreshManualCount(); });
-if (typeof window.BroadcastChannel === 'function') {
-  const scoreBankChanges = new window.BroadcastChannel('go-editor-bank-changes');
-  scoreBankChanges.addEventListener('message', event => {
-    if (event.data?.course === 'score') void scoreLesson.refreshManualCount();
-  });
-}
-pendingPreviews.score = createPendingPreview({
-  course: 'score', file: 'score-bank.mjs', content: document.getElementById('scoreContent'),
-  controls: document.getElementById('scoreControls'),
-  containers: Object.fromEntries(['demos', 'practices', 'quizzes'].map(type =>
-    [type, document.getElementById(`score${type[0].toUpperCase()}${type.slice(1)}`)])),
-  lesson: scoreLesson, menuAdapter: scoreLesson.menuAdapter, released: scoreLesson.publishedPositions,
-  setBoard: setRuleLessonBoard,
-  setFeedback: showFeedback
-});
 const practiceLesson = createPracticeLesson({
   setBoard: setRuleLessonBoard,
   setFeedback: showFeedback
@@ -356,6 +328,7 @@ function resetLesson() {
   }
   selectedGroup = new Set();
   highlightedLiberties = new Set();
+  emphasizedLiberties = new Set();
   excludedLiberties = new Set();
   libertyArrows = null;
   incorrectPoint = null;
@@ -363,6 +336,7 @@ function resetLesson() {
   highlightedBoardFeatures = { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   deadStones = new Set();
   highlightedTerritory = new Map();
+  numberedMoves = new Map();
   finalScore = null;
   renderContent();
   render();
@@ -416,6 +390,7 @@ function handlePass() {
   if (game.finished || game.scoring || !passTurn(game)) return;
   selectedGroup.clear();
   highlightedLiberties.clear();
+  emphasizedLiberties.clear();
   render();
   showFeedback(game.scoring
     ? '双方连续停着，已进入终局数子。死棋确认后再计算胜负。'
@@ -500,6 +475,7 @@ function clearScoringMarks() {
   finalScore = null;
   selectedGroup.clear();
   highlightedLiberties.clear();
+  emphasizedLiberties.clear();
   incorrectPoint = null;
 }
 
@@ -600,7 +576,8 @@ function renderBoard() {
       const forbiddenPoint = highlightedBoardFeatures.forbiddenIntersections?.has(key);
       const owner = highlightedTerritory.get(key);
       const ownerLabel = owner === BLACK ? '黑方空点' : owner === WHITE ? '白方空点' : owner === 'neutral' ? '中立点' : '';
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，圈出的目标棋' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
+      const moveNumber = numberedMoves.get(key);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${moveNumber ? `，第 ${moveNumber} 手` : ''}${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，圈出的目标棋' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
       if (featurePoint) button.classList.add('lesson-feature-point');
       if (tigerPoint) button.classList.add('lesson-tiger-point');
       if (countedPoint) button.classList.add('lesson-counted-point');
@@ -614,6 +591,14 @@ function renderBoard() {
         const stoneElement = document.createElement('span');
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
+      }
+      if (stone && moveNumber) {
+        button.classList.add('has-move-number');
+        const numberElement = document.createElement('span');
+        numberElement.className = `stone-move-number ${stone === BLACK ? 'on-black' : 'on-white'}`;
+        numberElement.textContent = String(moveNumber);
+        numberElement.setAttribute('aria-hidden', 'true');
+        button.append(numberElement);
       }
       if (owner && !stone) {
         const areaMark = document.createElement('span');
@@ -629,6 +614,7 @@ function renderBoard() {
       if (liberties.has(key) && !stone) {
         const liberty = document.createElement('span');
         liberty.className = 'liberty-mark';
+        if (emphasizedLiberties.has(key)) liberty.classList.add('liberty-mark-emphasized');
         liberty.textContent = liberties.get(key);
         liberty.setAttribute('aria-hidden', 'true');
         button.append(liberty);

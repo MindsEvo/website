@@ -129,7 +129,7 @@ globalThis.fetch = async (url, options = {}) => {
   if (String(url).endsWith('/academy/shape-basics.html')) return { ok: true, text: async () => 'shape' };
   const endpoint = new URL(String(url));
   if (/\/academy\/editor-.*-bank\.mjs$/.test(endpoint.pathname)) return { status: 404, ok: false };
-  assert.equal(endpoint.pathname, '/api/v1/go/bank/workspace');
+  assert.equal(endpoint.pathname, '/api/v1/go/bank');
   const bankType = endpoint.searchParams.get('course');
   if (options.method === 'PUT') putCount += 1;
   if (failLoad) return { ok: false, status: 500, json: async () => ({ ok: false, error: '读取失败' }) };
@@ -138,7 +138,7 @@ globalThis.fetch = async (url, options = {}) => {
       if (options.method === 'PUT' && failSave) throw Object.assign(new Error('题库版本冲突'), { status: 409 });
       const currentService = bankType === 'score' ? scoreService : suicideService;
       const bank = options.method === 'PUT' ? await currentService.save(JSON.parse(options.body)) : await currentService.load();
-      return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank }) };
+      return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank }) };
     } catch (error) {
       return { ok: false, status: error.status || 500, json: async () => ({ ok: false, error: error.message }) };
     }
@@ -152,9 +152,9 @@ globalThis.fetch = async (url, options = {}) => {
         ...savedCapture.practices.flatMap(entry => entry.examples || [entry]),
         ...(savedCapture.quizzes || []).flatMap(entry => entry.steps || [entry])];
       for (const part of parts) if (!part.positionRef) part.positionRef = `p-${randomUUID()}`;
-      return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: savedCapture }) };
+      return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: savedCapture }) };
     }
-    return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: structuredClone(captureBank) }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: structuredClone(captureBank) }) };
   }
   if (bankType === 'board' && online) {
     if (options.method === 'PUT') {
@@ -164,9 +164,9 @@ globalThis.fetch = async (url, options = {}) => {
         ...savedBoard.practices.flatMap(entry => entry.steps || entry.examples || [entry]),
         ...(savedBoard.quizzes || []).flatMap(entry => entry.steps || [entry])];
       for (const part of parts) if (!part.positionRef) part.positionRef = `p-${randomUUID()}`;
-      return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: savedBoard }) };
+      return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: savedBoard }) };
     }
-    return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: structuredClone(savedBoard || boardBank) }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: structuredClone(savedBoard || boardBank) }) };
   }
   if (bankType !== 'liberties' || !online) throw new TypeError('service unavailable');
   if (options.method === 'PUT') {
@@ -176,9 +176,9 @@ globalThis.fetch = async (url, options = {}) => {
     } catch (error) {
       return { ok: false, status: error.status || 500, json: async () => ({ ok: false, error: error.message }) };
     }
-    return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: saved }) };
+    return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: saved }) };
   }
-  return { ok: true, json: async () => ({ ok: true, workspace: true, capabilities: { deletedGames: deletionSupported }, bank: await service.load() }) };
+  return { ok: true, json: async () => ({ ok: true, workspace: false, capabilities: { deletedGames: deletionSupported }, bank: await service.load() }) };
 };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
@@ -334,72 +334,32 @@ element('explanation').value = '这是九路棋局的整体解说。';
 element('explanation').dispatch('input');
 assert.equal(element('saveExplanation').disabled, false);
 await element('save').dispatch('click');
+for (let i = 0; i < 100 && element('status').textContent.startsWith('正在'); i += 1) {
+  await new Promise(resolve => setTimeout(resolve, 10));
+}
 assert.equal(saved.demos[0].label, '尚未保存的题目名称');
-assert.equal(saved.demos[0].steps[0].records?.[9], undefined);
-assert.equal(saved.demos[0].steps[0].explanations?.[9], undefined);
-assert.equal(element('saveRecord').disabled, false);
-assert.equal(element('saveExplanation').disabled, false);
+assert.equal(saved.demos[0].steps[0].records?.[9].moves.length, 2);
+assert.equal(saved.demos[0].steps[0].explanations?.[9], '这是九路棋局的整体解说。');
+assert.equal(element('saveExplanation').disabled, true);
 element('editMode').dispatch('click');
 element('label').value = '另一处未保存的题目名称';
 element('label').dispatch('input');
-startManualPlay();
-holdRecordReply = true;
-const realSetTimeout = window.setTimeout;
-let recordTimeout;
-window.setTimeout = (callback, delay) => {
-  if (delay === 5000) { recordTimeout = callback; return 0; }
-  return realSetTimeout(callback, delay);
-};
-element('saveRecord').dispatch('click');
-const pendingRequest = frameMessages.at(-1);
-assert.equal(pendingRequest.type, 'go-editor-request-record');
-listeners.message({ origin: window.location.origin, source: frameWindow,
-  data: { type: 'go-editor-record', requestId: pendingRequest.requestId + 1 } });
-assert.match(element('recordStatus').textContent, /正在读取/);
-recordTimeout();
-assert.match(element('recordStatus').textContent, /无法读取当前对弈/);
-listeners.message({ origin: window.location.origin, source: frameWindow,
-  data: { type: 'go-editor-record', requestId: pendingRequest.requestId } });
-assert.match(element('recordStatus').textContent, /无法读取当前对弈/);
-element('saveRecord').dispatch('click');
-const invalidRequest = frameMessages.at(-1);
-listeners.message({ origin: window.location.origin, source: frameWindow,
-  data: { type: 'go-editor-record', requestId: invalidRequest.requestId, initial: createGame(9),
-    moves: structuredClone(frameGame.moves), komi: frameKomi, recordSize: 9 } });
-assert.match(element('recordStatus').textContent, /起始局面与题目不一致/);
-assert.equal(saved.demos[0].steps[0].records?.[9], undefined);
-window.setTimeout = realSetTimeout;
-holdRecordReply = false;
 failSave = true;
-await saveCurrentRecord();
-assert.match(element('recordStatus').textContent, /版本冲突/);
-assert.match(element('recordStatus').textContent, /保留未保存的修改.*刷新网页/);
-assert.equal(saved.demos[0].steps[0].records?.[9], undefined);
+await element('save').dispatch('click');
+assert.match(element('status').textContent, /版本冲突/);
+assert.match(element('status').textContent, /保留未保存的修改.*刷新网页/);
+assert.equal(saved.demos[0].label, '尚未保存的题目名称');
 assert.equal(element('explanation').value, '这是九路棋局的整体解说。');
-assert.equal(element('saveRecord').disabled, false);
 failSave = false;
-await saveCurrentRecord();
-assert.match(element('recordStatus').textContent, /棋谱已保存/);
-assert.equal(saved.demos[0].label, '尚未保存的题目名称');
-assert.equal(saved.demos[0].steps[0].records[9].explanation, '');
-assert.equal(saved.demos[0].steps[0].explanations?.[9], undefined);
-assert.equal(saved.demos[0].steps[0].records[9].moves.length, 2);
-assert.equal(element('saveExplanation').disabled, false);
-assert.equal(element('save').disabled, false);
-await element('saveExplanation').dispatch('click');
-assert.equal(saved.demos[0].label, '尚未保存的题目名称');
-assert.equal(saved.demos[0].steps[0].explanations[9], '这是九路棋局的整体解说。');
 await element('save').dispatch('click');
 assert.equal(saved.demos[0].label, '另一处未保存的题目名称');
 assert.deepEqual(await service.load(), saved);
 assert.equal(element('save').disabled, true);
-assert.equal(element('saveRecord').disabled, false);
 assert.equal(element('saveExplanation').disabled, true);
 let prevented = false;
 listeners.beforeunload({ preventDefault() { prevented = true; }, returnValue: undefined });
-assert.equal(prevented, true);
-assert.equal(element('editMode').attributes['aria-pressed'], 'false');
-element('editMode').dispatch('click');
+assert.equal(prevented, false);
+assert.equal(element('editMode').attributes['aria-pressed'], 'true');
 assert.equal(element('clearBoard').disabled, false);
 listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-size', size: 13 } });
 assert.equal(element('explanation').value, '');
@@ -413,12 +373,9 @@ listeners.message({ origin: window.location.origin, source: frameWindow, data: {
 assert.equal(element('explanation').value, '这是九路棋局的整体解说。');
 assert.equal(element('saveExplanation').disabled, true);
 await reopenCourse('liberties');
-assert.deepEqual(frameMessages.at(-1).record, saved.demos[0].steps[0].records[9]);
-listeners.message({ origin: window.location.origin, source: frameWindow, data: {
-  type: 'go-editor-moves', size: 9, showMoveNumbers: false, moves: [], recordMoves: saved.demos[0].steps[0].records[9].moves
-} });
+assert.equal(frameMessages.at(-1).type, 'go-play-position');
+assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
 assert.equal(element('moveCount').textContent, '2 手（棋谱）');
-assert.equal(element('saveRecord').disabled, true);
 element('editMode').dispatch('click');
 confirmResult = false;
 listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 1, col: 1 } });
@@ -430,17 +387,14 @@ assert.equal(frameMessages.at(-1).game.board.flat().some(Boolean), false);
 assert.match(element('recordStatus').textContent, /尚无棋谱/);
 element('explanation').value = '修改局面后的解说。';
 element('explanation').dispatch('input');
-await element('saveExplanation').dispatch('click');
-assert.match(element('explanationStatus').textContent, /请先点击“保存到题库”/);
 black.dispatch('click');
 listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 4, col: 4 } });
 await element('save').dispatch('click');
 assert.match(element('status').textContent, /棋局已保存/);
 assert.deepEqual(saved.demos[0].steps[0].positions[9], [[0, 0, 'B']]);
 assert.equal(saved.demos[0].steps[0].records, undefined);
-assert.equal(saved.demos[0].steps[0].explanations[9], '这是九路棋局的整体解说。');
+assert.equal(saved.demos[0].steps[0].explanations[9], '修改局面后的解说。');
 assert.equal(element('explanation').value, '修改局面后的解说。');
-await element('saveExplanation').dispatch('click');
 assert.equal((await service.load()).demos[0].steps[0].explanations[9], '修改局面后的解说。');
 assert.deepEqual(saved.demos[0].steps[0].positions[13], originalBank.demos[0].steps[0].positions[13]);
 element('label').value = '未保存的标题';
@@ -473,12 +427,11 @@ element('clearBoard').dispatch('click');
 listeners.message({ origin: window.location.origin, source: frameWindow, data: { type: 'go-editor-point', row: 8, col: 0 } });
 await element('save').dispatch('click');
 assert.equal(saved.practices[2].examples.at(-1).anchor, 'top');
-assert.deepEqual(saved.practices[2].examples.at(-1).positions[9], [[8, -4, 'B']]);
+assert.equal(libertyPosition(saved.practices[2].examples.at(-1), 9).board[8][0], 'B');
 assert.equal(saved.practices[2].examples.at(-1).pendingTargets, undefined);
 assert.match(element('status').textContent, /棋局已保存/);
 assert.equal(saved.practices[2].examples.at(-1).number, 6);
-assert.equal(saved.practices[2].examples.at(-1).explanations, undefined);
-await element('saveExplanation').dispatch('click');
+assert.equal(saved.practices[2].examples.at(-1).explanations[9], '新棋局解说。');
 assert.equal((await service.load()).practices[2].examples.at(-1).explanations[9], '新棋局解说。');
 element('part').value = '0';
 element('part').dispatch('change');
@@ -544,7 +497,7 @@ assert.match(element('entry').options[9].textContent, /板六：边与角/);
 assert.match(element('status').textContent, /从网页载入双眼与经典眼形题库/);
 assert.equal(frameMessages.at(-1).game.board[0][1], 'B');
 element('editMode').dispatch('click');
-assert.match(element('boardStatus').textContent, /教学内容需另行同步/);
+assert.match(element('boardStatus').textContent, /正式题库棋局.*直接更新系统内容/);
 element('courseGroup').value = 'basic-rules.html';
 await element('courseGroup').dispatch('change');
 assert.equal(element('courseLesson').value, 'liberties');
@@ -661,10 +614,9 @@ element('editMode').dispatch('click');
 assert.equal(frameMessages.at(-1).type, 'go-editor-position');
 assert.equal(frameMessages.at(-1).game.board[0][0], 'B');
 assert.equal(frameMessages.at(-1).game.board[0][1], 'W');
-assert.match(element('boardStatus').textContent, /暂时保留/);
-assert.equal(element('saveRecord').disabled, false);
-await saveCurrentRecord();
-assert.match(element('recordStatus').textContent, /棋谱已保存/);
+assert.match(element('boardStatus').textContent, /点击“保存到题库”.*同时保存/);
+await element('save').dispatch('click');
+assert.match(element('status').textContent, /棋局已保存/);
 let savedOriginal = (await service.load()).demos[0].steps[0];
 assert.deepEqual(savedOriginal.records[9].moves, [
   { color: 'B', row: 0, col: 0, pass: false }, { color: 'W', row: 0, col: 1, pass: false }

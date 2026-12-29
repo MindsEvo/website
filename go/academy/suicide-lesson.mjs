@@ -1,4 +1,4 @@
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './suicide-bank.mjs?v=tiger-04-1';
@@ -334,7 +334,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   }
 
   function speak(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();
@@ -550,7 +550,7 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
     prompt.textContent = example.tiger ? example.moves?.length > 1
       ? `请找出黑棋围出的全部 ${example.moves.length} 个虎口空点。` : '请找出黑棋围出的虎口空点。' : example.legal
       ? index === 3 ? '轮到黑方，请找出可以提子的落点。'
-        : `轮到${example.turn === WHITE ? '白' : '黑'}方，请找出连入己方棋串后仍有气的落点。`
+        : `轮到${example.turn === WHITE ? '白' : '黑'}方，请找到把四个互不相连的白棋连在一起的落点。`
       : '轮到黑方，请找出黑棋不能落子的空交叉点。';
     publish(example);
     say(prompt.textContent);

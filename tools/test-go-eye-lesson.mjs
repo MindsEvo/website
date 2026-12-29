@@ -122,8 +122,8 @@ lesson.leave();
 assert.equal(timers.size, 0);
 quiz(0);
 assert.ok(spoken.at(-1).text.startsWith(ids.eyeQuestion.children[0].textContent));
-assert.ok(spoken.at(-1).text.includes(`选项1：${ids.eyeQuestion.children[1].textContent}`));
-assert.ok(spoken.at(-1).text.includes(`选项2：${ids.eyeQuestion.children[2].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项一，${ids.eyeQuestion.children[1].textContent}`));
+assert.ok(spoken.at(-1).text.includes(`选项二，${ids.eyeQuestion.children[2].textContent}`));
 control('voice');
 
 demo(0);

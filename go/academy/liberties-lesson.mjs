@@ -1,9 +1,9 @@
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
-import metadata from './liberties-bank.mjs?v=liberties-connection-1';
+import metadata from './liberties-bank.mjs?v=shared-liberty-1';
 import { libertyPosition, libertyTarget } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 
 let bankError = '';
@@ -154,7 +154,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   }
 
   function speakText(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = speedRate();
@@ -267,6 +267,13 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
         }))
       : new Set();
     const origins = new Map();
+    const emphasizedLiberties = item.emphasizeSharedLiberties
+      ? new Set(group.liberties
+        .filter(point => group.stones.filter(stone =>
+          Math.abs(stone.row - point.row) + Math.abs(stone.col - point.col) === 1
+        ).length > 1)
+        .map(point => key(point.row, point.col)))
+      : new Set();
     if (showArrows) {
       for (const point of liberties) {
         const [targetRow, targetCol] = point.split(',').map(Number);
@@ -281,6 +288,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
       board,
       selected: new Set(group.stones.map(point => key(point.row, point.col))),
       liberties,
+      emphasizedLiberties,
       notLiberties: diagonals,
       arrows: showArrows ? { liberties, diagonals, origins } : null,
       incorrect

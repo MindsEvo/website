@@ -7,9 +7,11 @@ import lifeMetadata from '../go/academy/life-bank.mjs';
 import boardMetadata from '../go/academy/board-bank.mjs';
 import captureMetadata from '../go/academy/capture-bank.mjs';
 import suicideMetadata from '../go/academy/suicide-bank.mjs';
+import passMetadata from '../go/academy/pass-bank.mjs';
 import { loadStoredLibertiesBank } from '../go/academy/liberties-storage.mjs';
 import { createPendingPreview, loadEditorDirectoryBank, pendingDirectoryEntries } from '../go/academy/pending-directory.mjs';
 import { editorCourseGroup, editorCourses } from '../go/academy/editor-courses.mjs';
+import { editorDirectoryEntries, validateEditorBank } from '../go/academy/editor-bank.mjs';
 import { courses } from '../go/play/bank-directory.mjs';
 
 const academy = await readFile(new URL('../go/academy/index.html', import.meta.url), 'utf8');
@@ -25,6 +27,18 @@ const shapePage = await readFile(new URL('../go/academy/shape-basics.html', impo
 const tesujiPage = await readFile(new URL('../go/academy/tesuji.html', import.meta.url), 'utf8');
 assert.match(basicPage, /data-lesson="capture"><span>03<\/span>打吃与提子/);
 assert.equal(editorCourses.capture.title, '打吃与提子');
+assert.equal(editorCourseGroup('pass'), 'basic-rules.html');
+assert.equal(editorCourses.pass.title, '停着与终局');
+assert.equal(editorDirectoryEntries(validateEditorBank(passMetadata, 'pass'), 'demos', 'pass').length, 1);
+assert.equal(editorDirectoryEntries(passMetadata, 'practices', 'pass').length, 4);
+assert.equal(editorDirectoryEntries(passMetadata, 'quizzes', 'pass').length, 4);
+const passWorkspace = structuredClone(passMetadata);
+passWorkspace.demos[0].steps[0].records = { 9: {
+  turn: 'B', komi: 0, explanation: 'AI 对弈示例',
+  moves: [{ color: 'B', pass: true }, { color: 'W', pass: true }]
+} };
+assert.equal(pendingDirectoryEntries(passMetadata, passWorkspace, 'pass').demos.length, 1);
+assert.equal(pendingDirectoryEntries(passMetadata, passWorkspace, 'pass').demos[0].changed, true);
 assert.doesNotMatch(tesujiPage, /data-tesuji-lesson="atari"|id="atari(?:Content|Controls)"/);
 assert.match(tesujiPage, /data-tesuji-lesson="cut"><span>01<\/span>断/);
 assert.doesNotMatch(basicPage, /data-lesson="ko"|id="ko(?:Content|Controls)"/);

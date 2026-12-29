@@ -76,7 +76,7 @@ export function validatePosition(item, label, practice = false, requireTarget = 
       }
     }
   }
-  for (const field of ['corner', 'edge', 'highlight', 'diagonals']) {
+  for (const field of ['corner', 'edge', 'highlight', 'diagonals', 'emphasizeSharedLiberties']) {
     if (item[field] !== undefined && typeof item[field] !== 'boolean') throw new Error(`${label}的 ${field} 无效。`);
   }
   validateStones(item.stones, label, 81);
@@ -143,7 +143,7 @@ export function validateLibertiesBank(bank) {
     if (!Array.isArray(demo.steps) || !demo.steps.length || demo.steps.length > 50) throw new Error(`${label}的步骤数量无效。`);
     demo.steps.forEach((step, stepIndex) => {
       const stepLabel = `${label}步骤 ${stepIndex + 1}`;
-      keys(step, ['label', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets', 'turn'], stepLabel);
+      keys(step, ['label', 'stones', 'positions', 'positionRef', 'records', 'explanations', 'text', 'highlight', 'diagonals', 'edge', 'corner', 'anchor', 'pendingTargets', 'targets', 'turn', 'emphasizeSharedLiberties'], stepLabel);
       text(step.text, `${stepLabel}解说`);
       if (step.label !== undefined) text(step.label, `${stepLabel}名称`, 120);
       validatePosition(step, stepLabel, false, false);

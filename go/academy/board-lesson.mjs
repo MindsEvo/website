@@ -4,7 +4,7 @@ import metadata from './board-bank.mjs?v=free-placement-1';
 import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } from './board-schema.mjs?v=free-placement-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { quizNarration } from './quiz-narration.mjs';
+import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
 import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
 
 let bankError = '';
@@ -229,7 +229,7 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   function speech(text, kind, token, onEnd, onError) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(String(text).replace(/^\s*\d+\s*\/\s*\d+\s*[:：]\s*/, ''));
     utterance.lang = 'zh-CN';
     utterance.volume = Number(volume.value) / 100;
     utterance.rate = rate();
