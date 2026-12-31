@@ -1,12 +1,12 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createDirectTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import {
   BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame,
   finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone
 } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
-import { createKoStartingGame } from './ko-lesson.mjs';
-import { createScoreExampleBoard } from './score-lesson.mjs';
+import { createKoStartingGame } from './ko-lesson.mjs?v=menu-standard-1';
+import { createScoreExampleBoard } from './score-lesson.mjs?v=menu-standard-1';
 
 const allScenarios = [
   { id: 'capture', label: '观察气、提子与轮流', exercise: '提子后轮流落子', actions: ['capture', 'reply'] },

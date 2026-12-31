@@ -1,5 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './ko-bank.mjs';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
@@ -543,9 +543,9 @@ export function createKoLesson({ setBoard, setFeedback, lessonBank = bank }) {
       if (itemMode === 'demo') return [{ label: (bank?.demos || demos)[itemIndex].label, value: itemIndex }];
       const groups = itemMode === 'practice' ? practiceGroups : quizGroups;
       return groups[itemIndex].map((entry, choice) => ({
-        label: `${String(choice + 1).padStart(2, '0')}. ${itemMode === 'practice'
+        label: itemMode === 'practice'
           ? entry === 4 ? `${threatPractice.label}（仅 9 路）` : (bank?.practices || practices)[entry].label
-          : (bank?.quizzes || quizzes)[entry].label}`,
+          : (bank?.quizzes || quizzes)[entry].label,
         value: choice
       }));
     },

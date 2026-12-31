@@ -1,5 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone } from '../core.mjs';
 import metadata from './suicide-bank.mjs?v=tiger-04-1';
 import { libertyPosition, validatePosition } from './liberties-schema.mjs';
@@ -710,22 +710,22 @@ export function createSuicideLesson({ setBoard, setFeedback }) {
   const topicMenus = createPendingTopicMenus({
     prefix: 'suicide',
     topics: (bank?.demos || demos).map((item, index) => ({
-      label: `${String(index + 1).padStart(2, '0')}. ${index === 2 ? '可吃即可落' : item.label}`
+      label: index === 2 ? '可吃即可落' : item.label
     })),
     publishedChoices(itemMode, itemIndex) {
       if (itemMode === 'demo') {
-        const labels = itemIndex === 1 ? ['01. 禁入点-01（原有讲解）', '02. 禁入点-02（仅 9 路）']
-          : itemIndex === 2 ? ['01. 可吃即可落（新棋局，仅 9 路）', '02. 可吃即可落（原有讲解）']
+        const labels = itemIndex === 1 ? ['禁入点-01（原有讲解）', '禁入点-02（仅 9 路）']
+          : itemIndex === 2 ? ['可吃即可落（新棋局，仅 9 路）', '可吃即可落（原有讲解）']
           : [(bank?.demos || demos)[itemIndex].label];
         return labels.map((label, value) => ({ label, value }));
       }
       if (itemMode === 'quiz') return quizGroups[itemIndex].map((entry, value) => ({
-        label: `${String(value + 1).padStart(2, '0')}. ${entry < 0 ? tigerQuiz.label : (bank?.quizzes || quizzes)[entry].label}`, value
+        label: entry < 0 ? tigerQuiz.label : (bank?.quizzes || quizzes)[entry].label, value
       }));
       return practiceGroups[itemIndex].examples.map((entry, value) => {
         const label = practiceExamples[entry].quizPractice !== undefined || entry >= compositeIndex
           ? practiceExamples[entry].label : (bank?.practices || practiceExamples)[entry].label;
-        return { label: `${String(value + 1).padStart(2, '0')}. ${label === '提子后可以落' ? '可吃即可落' : label}`, value };
+        return { label: label === '提子后可以落' ? '可吃即可落' : label, value };
       });
     },
     pendingGroups(itemMode, itemIndex) {

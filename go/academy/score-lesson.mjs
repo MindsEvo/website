@@ -1,5 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs';
-import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import scoreBank from './score-bank.mjs?v=score-quiz-map-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=deleted-entries-1';
@@ -119,8 +119,8 @@ const scoreQuizzes = [
 const scorePracticeGroups = [[0], [1]];
 const scoreQuizGroups = [[4], [0, 1], [2], [3], [5, 6]];
 const scoreTopics = [
-  { label: '01 胜负示例' },
-  { label: '02 人工手动数子' }
+  { label: '胜负示例' },
+  { label: '人工手动数子' }
 ];
 
 const neutralDemos = [
@@ -233,14 +233,14 @@ const closingPractices = [
 ];
 
 const closingQuizzes = [
-  { label: '01 一次停着', stage: 'closingBlackPass', question: '本系统黑方停着一次后，是否已经进入数子确认？', answers: ['没有，还要看白方是否连续停着', '是，一次停着立即结束对局'], correct: 0, explanation: '本系统双方连续停着后才进入数子确认；白方也可以继续落子。' },
-  { label: '02 两次停着', stage: 'closingBothPass', question: '双方连续停着后，接下来要做什么？', answers: ['先确认死活和空区，再核对数子', '立刻把所有白棋移除'], correct: 0, explanation: '进入数子后要先确认死棋和地盘；不能随意移除棋子。' },
-  { label: '03 死棋争议', stage: 'closingBothPass', question: '双方对一块棋是否为死棋有争议时，应该怎么办？', answers: ['随意标记死棋', '协商或恢复对弈，继续处理'], correct: 1, explanation: '死活有争议时不能单方面当作已经确认；可以协商或继续对弈。' },
-  { label: '04 死棋标记', stage: 'closingDead', question: '本例标记双方确认的死棋后，计算面积时如何处理它？', answers: ['按移除后重新判断空区', '仍把它当作活白棋计入'], correct: 0, explanation: '标记表示双方已确认，计算时按移除处理；标记本身不是一次实际提子。' },
-  { label: '05 双方面积', stage: 'closingBlackArea', question: '本系统中国面积数子中，黑方面积包括什么？', answers: ['黑棋和黑方单独包围的空点', '只算黑方提掉的白棋'], correct: 0, explanation: '棋子和单方围住的空点一起数，已提棋子不另外加分。' },
-  { label: '06 中立空点', stage: 'closingNeutral', question: '本例棋墙之间的中立空点，数给谁？', answers: ['双方都不计入', '黑白双方各数一次'], correct: 0, explanation: '中立空点暂不属于任何一方，不计入黑白面积。' },
-  { label: '07 贴目', stage: 'closingScore', question: '本系统计算结果时，贴目怎样处理？', answers: ['加到白方面积后再比较', '加到双方各一次'], correct: 0, explanation: '这里按当前设置给白方加贴目，再比较黑白得分。' },
-  { label: '08 提子', stage: 'closingScore', question: '本系统面积数子时，已经提掉的棋子需要再额外加分吗？', answers: ['需要，再加一次', '不用，已反映在棋盘和空区中'], correct: 1, explanation: '提子改变棋盘和空区，不在面积数子结果上另外加提子数。' }
+  { label: '一次停着', stage: 'closingBlackPass', question: '本系统黑方停着一次后，是否已经进入数子确认？', answers: ['没有，还要看白方是否连续停着', '是，一次停着立即结束对局'], correct: 0, explanation: '本系统双方连续停着后才进入数子确认；白方也可以继续落子。' },
+  { label: '两次停着', stage: 'closingBothPass', question: '双方连续停着后，接下来要做什么？', answers: ['先确认死活和空区，再核对数子', '立刻把所有白棋移除'], correct: 0, explanation: '进入数子后要先确认死棋和地盘；不能随意移除棋子。' },
+  { label: '死棋争议', stage: 'closingBothPass', question: '双方对一块棋是否为死棋有争议时，应该怎么办？', answers: ['随意标记死棋', '协商或恢复对弈，继续处理'], correct: 1, explanation: '死活有争议时不能单方面当作已经确认；可以协商或继续对弈。' },
+  { label: '死棋标记', stage: 'closingDead', question: '本例标记双方确认的死棋后，计算面积时如何处理它？', answers: ['按移除后重新判断空区', '仍把它当作活白棋计入'], correct: 0, explanation: '标记表示双方已确认，计算时按移除处理；标记本身不是一次实际提子。' },
+  { label: '双方面积', stage: 'closingBlackArea', question: '本系统中国面积数子中，黑方面积包括什么？', answers: ['黑棋和黑方单独包围的空点', '只算黑方提掉的白棋'], correct: 0, explanation: '棋子和单方围住的空点一起数，已提棋子不另外加分。' },
+  { label: '中立空点', stage: 'closingNeutral', question: '本例棋墙之间的中立空点，数给谁？', answers: ['双方都不计入', '黑白双方各数一次'], correct: 0, explanation: '中立空点暂不属于任何一方，不计入黑白面积。' },
+  { label: '贴目', stage: 'closingScore', question: '本系统计算结果时，贴目怎样处理？', answers: ['加到白方面积后再比较', '加到双方各一次'], correct: 0, explanation: '这里按当前设置给白方加贴目，再比较黑白得分。' },
+  { label: '提子', stage: 'closingScore', question: '本系统面积数子时，已经提掉的棋子需要再额外加分吗？', answers: ['需要，再加一次', '不用，已反映在棋盘和空区中'], correct: 1, explanation: '提子改变棋盘和空区，不在面积数子结果上另外加提子数。' }
 ];
 
 const key = (row, col) => `${row},${col}`;
@@ -1258,29 +1258,26 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   if (profile === 'score') {
     topicMenus = createPendingTopicMenus({
       prefix: profile, topics: scoreTopics,
-      modeTopics: { demo: [
-        { label: '01 胜负示例' },
-        { label: '02 人工手动数子' }
-      ], practice: scoreTopics, quiz: [
-        { label: '01 如何数子' },
-        { label: '02 棋子与围空' },
-        { label: '03 贴目与胜负' },
-        { label: '04 确认死棋后数子' },
-        { label: '05 人工手动数子' }
+      modeTopics: { quiz: [
+        { label: '如何数子' },
+        { label: '棋子与围空' },
+        { label: '贴目与胜负' },
+        { label: '确认死棋后数子' },
+        { label: '人工手动数子' }
       ] },
       publishedChoices(itemMode, itemIndex) {
         if (itemMode === 'demo') {
           if (itemIndex === 0) return [
-            { label: '01. 9 路', value: 0 },
-            { label: '02. 13 路', value: 1 },
-            { label: '03. 19 路', value: 2 }
+            { label: '9 路', value: 0 },
+            { label: '13 路', value: 1 },
+            { label: '19 路', value: 2 }
           ];
-          return [{ label: `01. ${courseDemos[itemIndex].label}`, value: itemIndex }];
+          return [{ label: courseDemos[itemIndex].label, value: itemIndex }];
         }
         const groups = itemMode === 'practice' ? scorePracticeGroups : scoreQuizGroups;
         const items = itemMode === 'practice' ? coursePractices : courseQuizzes;
         return groups[itemIndex].map((entry, value) => ({
-          label: `${String(value + 1).padStart(2, '0')}. ${items[entry].label}`, value
+          label: items[entry].label, value
         }));
       },
       pendingGroups: (itemMode, itemIndex) => [

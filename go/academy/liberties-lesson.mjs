@@ -2,9 +2,9 @@ import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, pla
 import metadata from './liberties-bank.mjs?v=shared-liberty-1';
 import { libertyPosition, libertyTarget } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
+import { libertyExplanation } from './liberties-directory.mjs';
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 
 let bankError = '';
 let bank;
@@ -35,11 +35,11 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     return (practice.examples || [practice]).map((item, exampleIndex) => ({
       item, hint: practice.hint, bankIndex: practiceIndex,
       number: item.number ?? exampleIndex + 1,
-      label: libertyExerciseName(practice.label === '棋串找气' ? '相连棋子找气' : practice.label, exampleIndex, 'L2', item.number)
+      label: practice.label === '棋串找气' ? '相连棋子找气' : practice.label
     }));
   };
   const demoExamples = (demoIndex, labels, hint) => (demos[demoIndex]?.steps || []).map((item, stepIndex) => ({
-    item, hint, label: `${String(stepIndex + 1).padStart(2, '0')} ${labels[stepIndex] || `演示局面 ${stepIndex + 1}`}`
+    item, hint, label: labels[stepIndex] || `演示局面 ${stepIndex + 1}`
   }));
   const practiceGroups = [
     demoExamples(4, ['白棋占气前', '白棋占气后'], '只找黑棋上下左右相邻的空点，白棋占住的点不算气。'),
@@ -83,64 +83,6 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   let recordStep = 0;
   let recordTimer = null;
   let recordPlaying = false;
-  let pendingEntries = { demos: [], practices: [], quizzes: [] };
-  let pendingPreview = null;
-  let selectedChoice = null;
-  const topicMenus = createTopicMenus({ choicesFor, choose, onRender: updatePracticeNavigation });
-
-  function choicesFor(itemMode, itemIndex) {
-    const type = { demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode];
-    let choices;
-    let groups;
-    if (itemMode === 'demo') {
-      choices = [{ label: demos[itemIndex].label, exampleIndex: 0 }];
-      groups = [itemIndex];
-    } else if (itemMode === 'practice') {
-      choices = practiceGroups[itemIndex].map((example, exampleIndex) => ({
-        label: example.label, exampleIndex
-      }));
-      groups = [...new Set(practiceGroups[itemIndex].map(example => example.bankIndex).filter(value => value !== undefined))];
-    } else {
-      choices = quizGroups[itemIndex].map((quizIndex, exampleIndex) => ({
-        label: `${String(exampleIndex + 1).padStart(2, '0')} ${quizzes[quizIndex].label}`, exampleIndex
-      }));
-      groups = [itemIndex];
-    }
-    for (const item of pendingEntries[type]) {
-      if (groups.some(group => item.group === `${type}:${group}`)) {
-        choices.push({ label: `${String(item.number).padStart(2, '0')} ${item.displayLabel}${item.changed ? '（修改待配置）' : '（待配置）'}`, item });
-      }
-    }
-    return choices;
-  }
-
-  function practiceChoiceIndex(choices) {
-    return choices.findIndex(choice => selectedChoice?.item
-      ? choice.item?.group === selectedChoice.item.group && choice.item?.number === selectedChoice.item.number
-      : !choice.item && choice.exampleIndex === exampleIndex);
-  }
-
-  function updatePracticeNavigation() {
-    const choices = mode === 'practice' ? choicesFor(mode, index) : [];
-    const choiceIndex = practiceChoiceIndex(choices);
-    practiceNavigation.hidden = choices.length < 2;
-    previousExercise.disabled = choiceIndex <= 0;
-    nextExercise.disabled = choiceIndex < 0 || choiceIndex >= choices.length - 1;
-  }
-
-  function choose(itemMode, itemIndex, choice) {
-    topicMenus.close();
-    topicMenus.focus(itemMode, itemIndex);
-    pendingPreview?.restore();
-    select(itemMode, itemIndex, choice.exampleIndex ?? 0, Boolean(choice.item));
-    selectedChoice = choice;
-    if (choice.item && !pendingPreview?.show({ demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode], choice.item)) {
-      selectedChoice = null;
-      select(itemMode, itemIndex);
-      setFeedback('待配置棋局已变化，请重新选择。', 'error');
-    }
-    updatePracticeNavigation();
-  }
 
   function speedRate() {
     const value = Math.min(10, Math.max(1, Number(speed.value) || 5));
@@ -437,7 +379,7 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     updateButtons();
   }
 
-  function select(nextMode, nextIndex, nextExampleIndex = 0, isPreview = false) {
+  function select(nextMode, nextIndex, nextExampleIndex = 0) {
     stop();
     closeRecord();
     mode = nextMode;
@@ -449,11 +391,6 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     incorrect = null;
     showMaterials.hidden = mode !== 'demo';
     questionElement.replaceChildren();
-    updatePracticeNavigation();
-    if (isPreview) {
-      updateButtons();
-      return;
-    }
     if (mode === 'none') {
       setBoard({ size, board: createEmptyBoard(size), selected: new Set(), liberties: new Set(), notLiberties: new Set(), incorrect: null });
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
@@ -467,20 +404,25 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     }
   }
 
-  for (const [containerId, itemMode] of [
-    ['libertyDemos', 'demo'], ['libertyPractices', 'practice'], ['libertyQuizzes', 'quiz']
-  ]) {
-    const container = document.getElementById(containerId);
-    demos.forEach((item, itemIndex) => {
-      topicMenus.append(container, {
-        id: `${containerId}Menu${itemIndex}`,
-        label: `${String(itemIndex + 1).padStart(2, '0')} ${item.label}`,
-        mode: itemMode,
-        index: itemIndex
-      });
-    });
-  }
-  topicMenus.render();
+  const topicMenus = createPendingTopicMenus({
+    prefix: 'liberty', topics: demos,
+    publishedChoices(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [{ label: demos[itemIndex].label, value: 0 }];
+      if (itemMode === 'practice') return practiceGroups[itemIndex].map(({ label }, value) => ({ label, value }));
+      return quizGroups[itemIndex].map((quizIndex, value) => ({ label: quizzes[quizIndex].label, value }));
+    },
+    pendingGroups(itemMode, itemIndex) {
+      if (itemMode === 'demo') return [`demos:${itemIndex}`];
+      if (itemMode === 'quiz') return [`quizzes:${itemIndex}`];
+      return [...new Set(practiceGroups[itemIndex].map(example => example.bankIndex))]
+        .filter(value => value !== undefined).map(value => `practices:${value}`);
+    },
+    select,
+    getSize: () => size,
+    setSize: value => { size = value; },
+    navigation: { container: practiceNavigation, previous: previousExercise, next: nextExercise },
+    onUnavailable: () => setFeedback('待配置棋局已变化，请重新选择。', 'error')
+  });
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -514,18 +456,6 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
     }
   });
 
-  previousExercise.addEventListener('click', () => {
-    if (mode !== 'practice') return;
-    const choices = choicesFor(mode, index);
-    const current = practiceChoiceIndex(choices);
-    if (current > 0) choose(mode, index, choices[current - 1]);
-  });
-  nextExercise.addEventListener('click', () => {
-    if (mode !== 'practice') return;
-    const choices = choicesFor(mode, index);
-    const current = practiceChoiceIndex(choices);
-    if (current >= 0 && current < choices.length - 1) choose(mode, index, choices[current + 1]);
-  });
   showMaterials.addEventListener('click', showRecord);
   recordPrevious.addEventListener('click', () => {
     stopRecord();
@@ -587,20 +517,10 @@ export function createLibertiesLesson({ setBoard, setFeedback, lessonBank = bank
   updateSpeedValue();
 
   return {
-    menuAdapter: {
-      setPreview(preview) { pendingPreview = preview; },
-      setEntries(entries) { pendingEntries = entries; topicMenus.render(); },
-      setSize(value) { size = value; },
-      restoreSelection() {
-        selectedChoice = null;
-        select(mode, index, exampleIndex);
-        updatePracticeNavigation();
-      }
-    },
+    menuAdapter: topicMenus.menuAdapter,
     enter() {
       size = 9;
-      selectedChoice = null;
-      topicMenus.close();
+      topicMenus.reset();
       select('none', 0);
       if (bankError) setFeedback(bankError, 'error');
     },

@@ -1,12 +1,12 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import metadata from './capture-bank.mjs';
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
-import { libertyExerciseName, libertyExplanation } from './liberties-directory.mjs';
+import { libertyExplanation } from './liberties-directory.mjs';
 import { validateCaptureBank } from './capture-schema.mjs';
-import { atariCourse, absoluteShapePoint, makeShapeGame, shapeTacticalCandidates } from './shape-study-lesson.mjs?v=speech-text-1';
+import { atariCourse, absoluteShapePoint, makeShapeGame, shapeTacticalCandidates } from './shape-study-lesson.mjs?v=menu-standard-1';
 
 let bank;
 let bankError = '';
@@ -80,10 +80,10 @@ const key = (row, col) => `${row},${col}`;
 export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }) {
   const { demos = [], practices = [] } = lessonBank || {};
   const groups = demos.length ? [...demos.map((demo, captureIndex) => ({
-    label: `${String(captureIndex + 1).padStart(2, '0')} ${demo.label}`, captureIndex
+    label: demo.label, captureIndex
   })),
   {
-    label: `${String(demos.length + 1).padStart(2, '0')} ${atariCourse.demos[4].label}`,
+    label: atariCourse.demos[4].label,
     atariIndex: 4
   }] : [];
   const content = document.getElementById('captureContent');
@@ -222,7 +222,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
       if (!practice) return [];
       return (practice.examples || [practice]).map((item, choiceIndex) => ({
         item, hint: practice.hint, bankIndex, number: item.number ?? choiceIndex + 1,
-        label: libertyExerciseName(practice.label, choiceIndex, 'L2', item.number)
+        label: practice.label
       }));
     });
     for (const entry of atariPractices[group] || []) {
@@ -488,9 +488,7 @@ export function createCaptureLesson({ setBoard, setFeedback, lessonBank = bank }
     publishedChoices(itemMode, itemIndex) {
       if (itemMode === 'demo') return [{ label: groups[itemIndex].label, value: 0 }];
       if (itemMode === 'practice') return practiceChoices(itemIndex).map((item, value) => ({ label: item.label, value }));
-      return quizChoices(itemIndex).map(({ quiz }, value) => ({
-        label: `${String(value + 1).padStart(2, '0')} ${quiz.label}`, value
-      }));
+      return quizChoices(itemIndex).map(({ quiz }, value) => ({ label: quiz.label, value }));
     },
     pendingGroups(itemMode, itemIndex) {
       if (itemIndex >= demos.length) return [];

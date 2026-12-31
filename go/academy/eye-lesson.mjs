@@ -1,5 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createGroupedTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createGroupedTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 

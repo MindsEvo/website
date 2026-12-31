@@ -120,7 +120,7 @@ control(actions.next);
 assert.match(feedback.text, /盘中/);
 
 assert.deepEqual(ids.suicideDemos.children.map(button => button.textContent), [
-  '01. 虎口', '02. 禁入点', '03. 可吃即可落', '04. 连成棋串与行棋方'
+  '01 虎口', '02 禁入点', '03 可吃即可落', '04 连成棋串与行棋方'
 ]);
 for (const sizeButton of sizeButtons) {
   control(sizeButton);
@@ -271,7 +271,7 @@ assert.equal(ids.suicideDemos.children[0].children[1].children.length, 1);
 control(sizeButtons[0]);
 
 assert.deepEqual(ids.suicidePractices.children.map(button => button.textContent), [
-  '01. 虎口', '02. 禁入点', '03. 可吃即可落', '04. 连成棋串与行棋方'
+  '01 虎口', '02 禁入点', '03 可吃即可落', '04 连成棋串与行棋方'
 ]);
 assert.deepEqual(ids.suicideQuizzes.children.map(button => button.textContent),
   ids.suicideDemos.children.map(button => button.textContent));

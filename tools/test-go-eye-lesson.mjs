@@ -105,7 +105,7 @@ lesson.enter();
 assert.equal(board.size, 9);
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.deepEqual(ids.eyeDemos.children.map(button => button.textContent),
-  ['认识眼点', '边和角的眼', '两只独立的眼', '角上的两眼', '两块棋各有一眼', '认识假眼']);
+  ['01 认识眼点', '02 边和角的眼', '03 两只独立的眼', '04 角上的两眼', '05 两块棋各有一眼', '06 认识假眼']);
 assert.deepEqual(ids.eyePractices.children.map(button => button.textContent), ids.eyeDemos.children.map(button => button.textContent));
 assert.deepEqual(ids.eyeQuizzes.children.map(button => button.textContent), ids.eyeDemos.children.map(button => button.textContent));
 demo(0);

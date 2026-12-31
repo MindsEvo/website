@@ -1,5 +1,5 @@
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, BOARD_SIZES, createEmptyBoard, createGame, getGroupInfo, getPositionKey, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, loadGoSettings, saveGoSettings } from '../settings.mjs';
 
@@ -2221,8 +2221,8 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       publishedChoices(itemMode, itemIndex) {
         if (itemMode === 'demo') return [{ label: course.demos[itemIndex].label, value: itemIndex }];
         const key = itemMode === 'practice' ? 'practices' : 'quizzes';
-        return lifeExerciseGroups[itemIndex][key].map((value, choice) => ({
-          label: `${String(choice + 1).padStart(2, '0')}. ${course[key][value].label}`, value
+        return lifeExerciseGroups[itemIndex][key].map(value => ({
+          label: course[key][value].label, value
         }));
       },
       pendingGroups(itemMode, itemIndex) {
@@ -2233,7 +2233,7 @@ export function createShapeStudyLesson({ kind, fixedSize = null, cornerPosition,
       },
       pendingLabel(itemMode, item) {
         if (itemMode === 'demo' && Object.keys(item.position.records || {}).length) {
-          return `${String(item.number).padStart(2, '0')}. ${item.displayLabel}（已保存棋谱）`;
+          return `${item.displayLabel}（已保存棋谱）`;
         }
       },
       select: (itemMode, _itemIndex, value) => select(itemMode, value),

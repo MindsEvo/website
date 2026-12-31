@@ -1,4 +1,7 @@
-export function createTopicMenus({ choicesFor, choose, onRender }) {
+// 序号只在这里按位置生成；课程只提供纯标题，不得自行拼接序号。
+const ordinal = index => String(index + 1).padStart(2, '0');
+
+function createTopicMenus({ choicesFor, choose, onRender }) {
   const topics = [];
 
   function close() {
@@ -14,7 +17,7 @@ export function createTopicMenus({ choicesFor, choose, onRender }) {
     wrapper.className = 'liberty-topic-menu';
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label;
+    button.textContent = `${ordinal(index)} ${label}`;
     button.dataset.mode = mode;
     button.dataset.index = index;
     button.setAttribute('aria-expanded', 'false');
@@ -38,14 +41,14 @@ export function createTopicMenus({ choicesFor, choose, onRender }) {
   function render() {
     for (const { button, menu, mode, index } of topics) {
       menu.replaceChildren();
-      for (const choice of choicesFor(mode, index)) {
+      choicesFor(mode, index).forEach((choice, position) => {
         const option = document.createElement('button');
         option.type = 'button';
-        option.textContent = choice.label;
+        option.textContent = `${ordinal(position)}. ${choice.label}`;
         if (choice.index !== undefined) option.dataset.topicChoice = String(choice.index);
         option.addEventListener('click', () => choose(mode, index, choice));
         menu.append(option);
-      }
+      });
       button.disabled = !menu.children.length;
     }
     onRender?.();
@@ -70,7 +73,7 @@ export function createTopicMenus({ choicesFor, choose, onRender }) {
   return { append, close, focus, render };
 }
 
-export function createLessonTopicMenus({ prefix, sections, choicesFor, select }) {
+function createLessonTopicMenus({ prefix, sections, choicesFor, select }) {
   const menus = createTopicMenus({
     choicesFor,
     choose(mode, index, choice) {
@@ -102,10 +105,7 @@ export function createGroupedTopicMenus({ prefix, demos, practices, quizzes, gro
       if (mode === 'demo') return [{ label: demos[index].label, index }];
       const key = mode === 'practice' ? 'practices' : 'quizzes';
       const items = mode === 'practice' ? practices : quizzes;
-      return groups[index][key].map((itemIndex, choiceIndex) => ({
-        label: `${String(choiceIndex + 1).padStart(2, '0')}. ${items[itemIndex].label}`,
-        index: itemIndex
-      }));
+      return groups[index][key].map(itemIndex => ({ label: items[itemIndex].label, index: itemIndex }));
     },
     select
   });
@@ -140,7 +140,7 @@ export function createPendingTopicMenus({ prefix, topics, modeTopics, publishedC
       if (groups.includes(item.group)) {
         choices.push({
           label: pendingLabel?.(mode, item)
-            ?? `${String(item.number).padStart(2, '0')}. ${item.displayLabel}${item.changed ? '（修改待配置）' : '（待配置）'}`,
+            ?? `${item.displayLabel}${item.changed ? `（原第 ${item.number} 局，修改待配置）` : '（待配置）'}`,
           item
         });
       }

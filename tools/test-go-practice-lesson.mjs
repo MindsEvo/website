@@ -117,8 +117,8 @@ const demo = index => ids.practiceDemos.children[index].click();
 const reviewControl = action => reviewControls.listeners.click({ target: { closest: () => reviewActions[action] } });
 const reviewHelp = action => ids.koReviewContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 
-assert.deepEqual(ids.practiceDemos.children.map(button => button.textContent), ['观察气、提子与轮流', '禁入点与合法落子', '停着、数子与胜负']);
-assert.equal(ids.koReviewDemos.children[0].textContent, '提劫与隔手回提');
+assert.deepEqual(ids.practiceDemos.children.map(button => button.textContent), ['01 观察气、提子与轮流', '02 禁入点与合法落子', '03 停着、数子与胜负']);
+assert.equal(ids.koReviewDemos.children[0].textContent, '01 提劫与隔手回提');
 assert.equal(ids.koReviewExercises.children.length, 1);
 assert.equal(ids.koReviewQuizzes.children.length, 1);
 

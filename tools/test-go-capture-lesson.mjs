@@ -275,7 +275,7 @@ lessonBank.practices[0].examples.push({
 });
 ids.capturePractices.children[0].click();
 assert.deepEqual(ids.capturePractices.children[0].children[1].children.map(option => option.textContent),
-  ['中央提一子-01-L2', '中央提一子-02-L2', '中央提一子-03-L2', '中央提一子-04-L2', '盘中打吃', '白棋向外长']);
+  ['01. 中央提一子', '02. 中央提一子', '03. 中央提一子', '04. 中央提一子', '05. 盘中打吃', '06. 白棋向外长']);
 help('answer');
 assert.equal(ids.captureExplanation.textContent, '提子例题解说。');
 assert.equal(ids.captureMaterials.hidden, false);

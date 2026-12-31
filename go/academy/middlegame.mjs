@@ -1,6 +1,6 @@
-import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createDirectTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import { BLACK, WHITE, createEmptyBoard, createGame, getGroupInfo, playStone, undoMove } from '../core.mjs';
-import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=speech-text-1';
+import { createShapeStudyLesson } from './shape-study-lesson.mjs?v=menu-standard-1';
 
 const BOARD_SIZE = 19;
 const COLUMNS = 'ABCDEFGHJKLMNOPQRST';

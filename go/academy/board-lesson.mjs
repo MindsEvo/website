@@ -5,7 +5,7 @@ import { boardPoint, boardRegionLabels, boardRegionSlots, validateBoardBank } fr
 import { libertyPosition } from './liberties-schema.mjs';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs';
 import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
-import { createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createPendingTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 
 let bankError = '';
 let bank;
@@ -88,7 +88,6 @@ const quizGroups = [[0], [4, 5], [3], [1, 2]];
 const boardSizes = [9, 13, 19];
 
 const key = (row, col) => `${row},${col}`;
-const numberedLabel = (index, label) => `${String(index + 1).padStart(2, '0')} ${label}`;
 
 export function createBoardLesson({ setBoard, setFeedback }) {
   const content = document.getElementById('boardLessonContent');
@@ -526,12 +525,12 @@ export function createBoardLesson({ setBoard, setFeedback }) {
   }
 
   const topicMenus = createPendingTopicMenus({
-    prefix: 'board', topics: demos.map((item, itemIndex) => ({ label: numberedLabel(itemIndex, item.label) })),
+    prefix: 'board', topics: demos,
     publishedChoices(itemMode, itemIndex) {
       if (itemMode === 'demo') return [{ label: demos[itemIndex].label, value: itemIndex }];
       const groups = itemMode === 'practice' ? practiceGroups : quizGroups;
       const items = itemMode === 'practice' ? exercisePractices : quizzes;
-      return groups[itemIndex].map((value, choice) => ({ label: numberedLabel(choice, resolveText(items[value].label)), value }));
+      return groups[itemIndex].map(value => ({ label: resolveText(items[value].label), value }));
     },
     pendingGroups(itemMode, itemIndex) {
       if (itemMode === 'demo') return [`demos:${itemIndex}`];

@@ -1,4 +1,4 @@
-import { createDirectTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
+import { createDirectTopicMenus } from './topic-menus.mjs?v=menu-standard-1';
 import {
   BLACK,
   WHITE,
@@ -12,7 +12,7 @@ import {
   undoMove
 } from '../core.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
-import { createScoreLesson } from './score-lesson.mjs?v=score-direct-positions-1';
+import { createScoreLesson } from './score-lesson.mjs?v=menu-standard-1';
 
 const BOARD_SIZE = 9;
 const settings = loadGoSettings();
