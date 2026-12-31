@@ -128,6 +128,9 @@ lesson.enter();
 assert.equal(board.board.flat().filter(Boolean).length, 0);
 assert.equal(spoken.length, 0);
 assert.equal(ids.passDemos.children.length, 1);
+assert.deepEqual(ids.passQuizzes.children.map(button => button.textContent), [
+  '01 一次停着', '02 落子后计数', '03 连续停着', '04 死活有争议'
+]);
 ids.passDemos.children[0].click();
 assert.equal(board.turn, 'B');
 assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);

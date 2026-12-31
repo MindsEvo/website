@@ -348,9 +348,9 @@ zeroKomiExample.children[0].click();
 zeroKomiExample.children[1].children[0].click();
 assert.match(feedback.text, /正式贴目是 0 目/);
 ids.scoreQuizzes.children[2].click();
-ids.scoreQuestion.children[3].click();
+ids.scoreQuestion.children[1].click();
 assert.equal(feedback.state, 'success');
-assert.match(feedback.text, /和棋/);
+assert.match(feedback.text, /天元多一颗黑子.*黑方胜 1 目/);
 changeKomi(5.5);
 zeroKomiExample.children[0].click();
 zeroKomiExample.children[1].children[0].click();
@@ -863,6 +863,10 @@ const closingLesson = createScoreLesson({
   setBoard: state => { board = state; },
   setFeedback: (text, state) => { feedback = { text, state }; }
 });
+assert.deepEqual(ids.closingStudyQuizzes.children.map(button => button.textContent), [
+  '01 一次停着', '02 两次停着', '03 死棋争议', '04 死棋标记',
+  '05 双方面积', '06 中立空点', '07 贴目', '08 提子'
+]);
 const closingControl = action => closingControls.listeners.click({ target: { closest: () => closingActions[action] } });
 const closingHelp = action => ids.closingStudyContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
 const closingChangeSize = size => { closingSize.value = String(size); closingSize.listeners.change(); };

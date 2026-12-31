@@ -35,5 +35,9 @@ assert.deepEqual(practices.map(item => [item.group, item.groupLabel]), [
   ['practices:1', '人工手动数子']
 ]);
 assert.deepEqual(editorDirectoryEntries(bank, 'demos', 'score').map(item => item.group), ['demos:1']);
+assert.deepEqual(editorDirectoryEntries(bank, 'quizzes', 'score').map(item => [item.group, item.number]), [
+  ['quizzes:1', 1], ['quizzes:1', 2], ['quizzes:2', 1], ['quizzes:3', 1],
+  ['quizzes:0', 1], ['quizzes:4', 1], ['quizzes:4', 2]
+]);
 
 console.log('Go editor direct mapping passed: current-board save, directory update, add, copy and delete paths.');

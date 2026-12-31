@@ -17,8 +17,8 @@ import { createBoardLesson } from './board-lesson.mjs?v=speech-text-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=speech-text-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=quiz-buttons-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=speech-text-1';
-import { createPassLesson } from './pass-lesson.mjs?v=pass-status-top-1';
-import { createScoreLesson } from './score-lesson.mjs?v=score-quiz-loaded-board-8';
+import { createPassLesson } from './pass-lesson.mjs?v=pass-topic-numbering-2';
+import { createScoreLesson } from './score-lesson.mjs?v=closing-quiz-numbering-11';
 import { createPracticeLesson } from './practice-lesson.mjs?v=speech-text-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 

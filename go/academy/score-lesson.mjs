@@ -1,6 +1,6 @@
 import { quizNarration } from './quiz-narration.mjs';
 import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
-import scoreBank from './score-bank.mjs?v=score-02-map-1';
+import scoreBank from './score-bank.mjs?v=score-quiz-map-1';
 import { libertyPosition } from './liberties-schema.mjs';
 import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=deleted-entries-1';
 import { loadStoredLibertiesBank } from './liberties-storage.mjs?v=deleted-entries-1';
@@ -96,7 +96,7 @@ const quizzes = [
     stage: 'result', explanation: '提子会改变棋盘上的棋子和空点，但提子数不再另外加分。'
   },
   {
-    label: '贴目与胜负', question: '在这张黑白面积相同的示意图里，按当前贴目结果如何？',
+    label: '贴目与胜负', question: '本题黑方在天元多一颗黑子，白方再加上当前贴目后，结果如何？',
     answers: ['黑方胜', '白方胜', '和棋'],
     stage: 'result'
   },
@@ -233,14 +233,14 @@ const closingPractices = [
 ];
 
 const closingQuizzes = [
-  { label: '一次停着', stage: 'closingBlackPass', question: '本系统黑方停着一次后，是否已经进入数子确认？', answers: ['没有，还要看白方是否连续停着', '是，一次停着立即结束对局'], correct: 0, explanation: '本系统双方连续停着后才进入数子确认；白方也可以继续落子。' },
-  { label: '两次停着', stage: 'closingBothPass', question: '双方连续停着后，接下来要做什么？', answers: ['先确认死活和空区，再核对数子', '立刻把所有白棋移除'], correct: 0, explanation: '进入数子后要先确认死棋和地盘；不能随意移除棋子。' },
-  { label: '死棋争议', stage: 'closingBothPass', question: '双方对一块棋是否为死棋有争议时，应该怎么办？', answers: ['随意标记死棋', '协商或恢复对弈，继续处理'], correct: 1, explanation: '死活有争议时不能单方面当作已经确认；可以协商或继续对弈。' },
-  { label: '死棋标记', stage: 'closingDead', question: '本例标记双方确认的死棋后，计算面积时如何处理它？', answers: ['按移除后重新判断空区', '仍把它当作活白棋计入'], correct: 0, explanation: '标记表示双方已确认，计算时按移除处理；标记本身不是一次实际提子。' },
-  { label: '双方面积', stage: 'closingBlackArea', question: '本系统中国面积数子中，黑方面积包括什么？', answers: ['黑棋和黑方单独包围的空点', '只算黑方提掉的白棋'], correct: 0, explanation: '棋子和单方围住的空点一起数，已提棋子不另外加分。' },
-  { label: '中立空点', stage: 'closingNeutral', question: '本例棋墙之间的中立空点，数给谁？', answers: ['双方都不计入', '黑白双方各数一次'], correct: 0, explanation: '中立空点暂不属于任何一方，不计入黑白面积。' },
-  { label: '贴目', stage: 'closingScore', question: '本系统计算结果时，贴目怎样处理？', answers: ['加到白方面积后再比较', '加到双方各一次'], correct: 0, explanation: '这里按当前设置给白方加贴目，再比较黑白得分。' },
-  { label: '提子', stage: 'closingScore', question: '本系统面积数子时，已经提掉的棋子需要再额外加分吗？', answers: ['需要，再加一次', '不用，已反映在棋盘和空区中'], correct: 1, explanation: '提子改变棋盘和空区，不在面积数子结果上另外加提子数。' }
+  { label: '01 一次停着', stage: 'closingBlackPass', question: '本系统黑方停着一次后，是否已经进入数子确认？', answers: ['没有，还要看白方是否连续停着', '是，一次停着立即结束对局'], correct: 0, explanation: '本系统双方连续停着后才进入数子确认；白方也可以继续落子。' },
+  { label: '02 两次停着', stage: 'closingBothPass', question: '双方连续停着后，接下来要做什么？', answers: ['先确认死活和空区，再核对数子', '立刻把所有白棋移除'], correct: 0, explanation: '进入数子后要先确认死棋和地盘；不能随意移除棋子。' },
+  { label: '03 死棋争议', stage: 'closingBothPass', question: '双方对一块棋是否为死棋有争议时，应该怎么办？', answers: ['随意标记死棋', '协商或恢复对弈，继续处理'], correct: 1, explanation: '死活有争议时不能单方面当作已经确认；可以协商或继续对弈。' },
+  { label: '04 死棋标记', stage: 'closingDead', question: '本例标记双方确认的死棋后，计算面积时如何处理它？', answers: ['按移除后重新判断空区', '仍把它当作活白棋计入'], correct: 0, explanation: '标记表示双方已确认，计算时按移除处理；标记本身不是一次实际提子。' },
+  { label: '05 双方面积', stage: 'closingBlackArea', question: '本系统中国面积数子中，黑方面积包括什么？', answers: ['黑棋和黑方单独包围的空点', '只算黑方提掉的白棋'], correct: 0, explanation: '棋子和单方围住的空点一起数，已提棋子不另外加分。' },
+  { label: '06 中立空点', stage: 'closingNeutral', question: '本例棋墙之间的中立空点，数给谁？', answers: ['双方都不计入', '黑白双方各数一次'], correct: 0, explanation: '中立空点暂不属于任何一方，不计入黑白面积。' },
+  { label: '07 贴目', stage: 'closingScore', question: '本系统计算结果时，贴目怎样处理？', answers: ['加到白方面积后再比较', '加到双方各一次'], correct: 0, explanation: '这里按当前设置给白方加贴目，再比较黑白得分。' },
+  { label: '08 提子', stage: 'closingScore', question: '本系统面积数子时，已经提掉的棋子需要再额外加分吗？', answers: ['需要，再加一次', '不用，已反映在棋盘和空区中'], correct: 1, explanation: '提子改变棋盘和空区，不在面积数子结果上另外加提子数。' }
 ];
 
 const key = (row, col) => `${row},${col}`;
@@ -1119,7 +1119,12 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   function showQuiz() {
     const quiz = courseQuizzes[index];
     if (isInitiative || isComparison || isClosing) showStage(quiz.stage);
-    else publish(position(quiz.stage));
+    else if (profile === 'score') {
+      const item = loadedScoreBank.quizzes[index];
+      if (!item?.steps?.[0]) throw new Error('问答练习缺少题库棋局。');
+      const board = libertyPosition(item.steps[0], size).board;
+      publish({ board, markedDead: new Set(), game: null });
+    } else publish(position(quiz.stage));
     questionElement.replaceChildren();
     const question = document.createElement('p');
     question.textContent = quiz.question;
@@ -1129,12 +1134,17 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       button.type = 'button';
       button.textContent = answer;
       button.addEventListener('click', () => {
-        const correct = answerIndex === (quiz.label === '贴目与胜负' ? komi === 0 ? 2 : 1 : quiz.correct);
+        const correct = answerIndex === (quiz.label === '贴目与胜负'
+          ? komi < 1 ? 0 : komi === 1 ? 2 : 1
+          : quiz.correct);
         for (const option of questionElement.querySelectorAll('button')) option.classList.remove('answer-correct', 'answer-incorrect');
         button.classList.add(correct ? 'answer-correct' : 'answer-incorrect');
-        showStage(quiz.stage);
         const explanation = quiz.label === '贴目与胜负'
-          ? komi === 0 ? '当前贴目为零，双方面积相同，所以和棋。' : `当前白方加 ${komi} 目贴目，因此面积相同时白方胜。`
+          ? komi < 1
+            ? `黑方在天元多一颗黑子，因此黑方先领先 1 点。白方只加 ${komi} 目贴目，仍少 ${1 - komi} 目，所以黑方胜 ${1 - komi} 目。`
+            : komi === 1
+              ? '黑方在天元多一颗黑子，原本领先 1 点；白方加上 1 目贴目后，双方相同，所以是和棋。'
+              : `黑方在天元多一颗黑子，原本领先 1 点。白方加上 ${komi} 目贴目，抵消黑方多出的 1 点后还多 ${komi - 1} 目，所以白方胜 ${komi - 1} 目。`
           : quiz.explanation;
         say(`${correct ? '答对了！' : '再想一想。'}${explanation}`, correct ? 'success' : 'error');
         if (correct) for (const option of questionElement.querySelectorAll('button')) option.disabled = true;

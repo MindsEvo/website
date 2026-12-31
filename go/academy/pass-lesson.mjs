@@ -19,29 +19,29 @@ const lessonBank = await loadStoredLibertiesBank(currentMetadata, bankUrl,
   bank => validateEditorBank(bank, 'pass'));
 
 const demos = [
-  { label: '停着与终局', stages: [0, 1, 2, 3, 4, 4, 4] }
+  { label: '01 停着与终局', stages: [0, 1, 2, 3, 4, 4, 4] }
 ];
 
 const practices = [];
 
 const quizzes = [
   {
-    label: '一次停着', stage: 0, result: 1,
+    label: '01 一次停着', stage: 0, result: 1,
     question: '黑方停着一次后，棋局立即结束吗？',
     answers: ['没有结束，轮到白方', '立即结束，直接宣布胜负'], correct: 0
   },
   {
-    label: '落子后计数', stage: 1, result: 2,
+    label: '02 落子后计数', stage: 1, result: 2,
     question: '黑方停着后，白方选择落子，连续停着次数怎样变化？',
     answers: ['清零，棋局继续', '仍然算一次，下一次停着就结束'], correct: 0
   },
   {
-    label: '连续停着', stage: 3, result: 4,
+    label: '03 连续停着', stage: 3, result: 4,
     question: '黑白双方连续停着后，本系统进入什么阶段？',
     answers: ['立即自动宣布胜负', '进入数子，先确认死活和结果'], correct: 1
   },
   {
-    label: '死活有争议', stage: 4, result: 6,
+    label: '04 死活有争议', stage: 4, result: 6,
     question: '进入数子后，双方对死活有争议，可以怎么办？',
     answers: ['恢复对弈，继续处理', '必须立即确认结果'], correct: 0
   }
