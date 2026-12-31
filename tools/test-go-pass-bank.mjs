@@ -16,7 +16,7 @@ const express = createRequire(new URL('../server/package.json', import.meta.url)
 const bank = await loadStoredLibertiesBank(passBank, new URL('../go/academy/pass-bank.mjs', import.meta.url),
   value => validateEditorBank(value, 'pass'));
 assert.equal(editorDirectoryEntries(bank, 'demos', 'pass').length, 1);
-assert.equal(editorDirectoryEntries(bank, 'practices', 'pass').length, 4);
+assert.equal(editorDirectoryEntries(bank, 'practices', 'pass').length, 0);
 assert.equal(editorDirectoryEntries(bank, 'quizzes', 'pass').length, 4);
 assert.deepEqual((await createService(null, 'pass').load()).demos, bank.demos);
 const savedPass = bank.demos[0].steps[0].records?.[9];

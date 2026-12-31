@@ -12,7 +12,7 @@ import {
   undoMove
 } from '../core.mjs';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
-import { createScoreLesson } from './score-lesson.mjs?v=speech-text-1';
+import { createScoreLesson } from './score-lesson.mjs?v=score-direct-positions-1';
 
 const BOARD_SIZE = 9;
 const settings = loadGoSettings();

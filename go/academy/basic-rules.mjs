@@ -17,8 +17,8 @@ import { createBoardLesson } from './board-lesson.mjs?v=speech-text-1';
 import { createLibertiesLesson } from './liberties-lesson.mjs?v=speech-text-1';
 import { createCaptureLesson } from './capture-lesson.mjs?v=quiz-buttons-1';
 import { createSuicideLesson } from './suicide-lesson.mjs?v=speech-text-1';
-import { createPassLesson } from './pass-lesson.mjs?v=pass-layout-restored-1';
-import { createScoreLesson } from './score-lesson.mjs?v=speech-text-1';
+import { createPassLesson } from './pass-lesson.mjs?v=pass-status-top-1';
+import { createScoreLesson } from './score-lesson.mjs?v=score-quiz-loaded-board-8';
 import { createPracticeLesson } from './practice-lesson.mjs?v=speech-text-1';
 import { defaultKomi, loadGoSettings } from '../settings.mjs';
 
@@ -129,6 +129,7 @@ let highlightedBoardFeatures = { horizontal: null, vertical: null, border: false
 let deadStones = new Set();
 let highlightedTerritory = new Map();
 let numberedMoves = new Map();
+let numberedCounts = new Map();
 let finalScore = null;
 let lessonKomi = defaultKomi(9);
 let practiceFreePlay = false;
@@ -173,7 +174,7 @@ const captureLesson = createCaptureLesson({
   },
   setFeedback: showFeedback
 });
-function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect, highlights, markedDead, territory, moveNumbers, incorrectDescription: description = '选择错误' }) {
+function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selected, liberties, incorrect, highlights, markedDead, territory, moveNumbers, countNumbers, incorrectDescription: description = '选择错误' }) {
   game = lessonGame || createGame(size, { board, turn });
   selectedGroup = selected || new Set();
   highlightedLiberties = liberties || new Set();
@@ -185,6 +186,7 @@ function setRuleLessonBoard({ size, board, turn = BLACK, game: lessonGame, selec
   deadStones = markedDead || new Set();
   highlightedTerritory = territory || new Map();
   numberedMoves = moveNumbers || new Map();
+  numberedCounts = countNumbers || new Map();
   highlightedBoardFeatures = highlights || { horizontal: null, vertical: null, border: false, intersections: new Set(), coordinates: new Set() };
   render();
 }
@@ -337,6 +339,7 @@ function resetLesson() {
   deadStones = new Set();
   highlightedTerritory = new Map();
   numberedMoves = new Map();
+  numberedCounts = new Map();
   finalScore = null;
   renderContent();
   render();
@@ -577,10 +580,12 @@ function renderBoard() {
       const owner = highlightedTerritory.get(key);
       const ownerLabel = owner === BLACK ? '黑方空点' : owner === WHITE ? '白方空点' : owner === 'neutral' ? '中立点' : '';
       const moveNumber = numberedMoves.get(key);
-      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${moveNumber ? `，第 ${moveNumber} 手` : ''}${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，圈出的目标棋' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
+      const countNumber = numberedCounts.get(key);
+      button.setAttribute('aria-label', `${coordinateName(col)} ${game.size - row}${stone ? `，${colorName(stone)}棋${moveNumber ? `，第 ${moveNumber} 手` : countNumber ? `，补子计数第 ${countNumber}` : ''}${deadStones.has(key) ? '，标记死棋' : ''}` : ', 空位'}${ownerLabel ? `，${ownerLabel}` : ''}${selectedGroup.has(key) ? '，圈出的目标棋' : ''}${liberties.has(key) ? `，第 ${liberties.get(key)} 口气` : ''}${featurePoint ? `，${countedPoint ? '已计数' : tigerPoint ? '虎口' : forbiddenPoint ? '白方禁入点' : '重点交叉点'}` : ''}${key === incorrectPoint ? `，${incorrectDescription}` : ''}`);
       if (featurePoint) button.classList.add('lesson-feature-point');
       if (tigerPoint) button.classList.add('lesson-tiger-point');
       if (countedPoint) button.classList.add('lesson-counted-point');
+      if (highlightedBoardFeatures.sekiIntersections?.has(key)) button.classList.add('lesson-seki-point');
       if (excludedLiberties.has(key)) button.setAttribute('aria-description', '斜向相邻，不算气');
       if (selectedGroup.has(key)) button.classList.add('group-selected');
       if (deadStones.has(key)) button.classList.add('dead-selected');
@@ -592,11 +597,11 @@ function renderBoard() {
         stoneElement.className = `stone ${stone === BLACK ? 'black-stone' : 'white-stone'}`;
         button.append(stoneElement);
       }
-      if (stone && moveNumber) {
+      if (stone && (moveNumber || countNumber)) {
         button.classList.add('has-move-number');
         const numberElement = document.createElement('span');
         numberElement.className = `stone-move-number ${stone === BLACK ? 'on-black' : 'on-white'}`;
-        numberElement.textContent = String(moveNumber);
+        numberElement.textContent = String(moveNumber || countNumber);
         numberElement.setAttribute('aria-hidden', 'true');
         button.append(numberElement);
       }

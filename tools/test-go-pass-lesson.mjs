@@ -9,6 +9,14 @@ class Element {
     this.listeners = {};
     this.value = '';
     this.textContent = '';
+    Object.defineProperty(this, 'innerHTML', {
+      get: () => this.textContent,
+      set: value => {
+        this.textContent = value.replace(/<[^>]+>/g, '');
+        const count = value.match(/<b class="pass-count">(\d+)<\/b>/)?.[1];
+        this.children = count === undefined ? [] : [{ className: 'pass-count', textContent: count }];
+      }
+    });
     const classes = new Set();
     this.classList = {
       add: (...names) => names.forEach(name => classes.add(name)),
@@ -40,7 +48,7 @@ class Element {
 
 const ids = Object.fromEntries([
   'passContent', 'passControls', 'passQuestion', 'passPracticePrompt', 'passPhase', 'passCue',
-  'passDemos', 'passPractices', 'passQuizzes', 'passActions'
+  'passDemos', 'passPractices', 'passQuizzes', 'passAiExperience', 'passAiPrompt', 'passStatus'
 ].map(id => [id, new Element()]));
 const controls = ids.passControls;
 const actions = Object.fromEntries(['play', 'voice', 'previous', 'next', 'reset', 'pass', 'resume', 'confirm']
@@ -62,7 +70,6 @@ const sizeButtons = [9, 13, 19].map(size => {
   return button;
 });
 controls.querySelectorAll = () => sizeButtons;
-ids.passActions.querySelector = selector => actions[selector.match(/data-action="([^"]+)"/)?.[1]];
 ids.passContent.querySelectorAll = () => [...ids.passDemos.children, ...ids.passPractices.children, ...ids.passQuizzes.children];
 globalThis.document = { getElementById: id => ids[id], createElement: () => new Element(), addEventListener() {} };
 const spoken = [];
@@ -83,8 +90,7 @@ const lesson = createPassLesson({
   bank: { demos: [], practices: [], quizzes: [] }
 });
 const control = button => {
-  const listener = ['pass', 'resume', 'confirm'].includes(button.dataset.action)
-    ? ids.passActions.listeners.click : controls.listeners.click;
+  const listener = controls.listeners.click;
   listener({ target: { closest: () => button } });
 };
 const help = action => ids.passContent.listeners.click({ target: { closest: () => ({ dataset: { action } }) } });
@@ -125,7 +131,7 @@ assert.equal(ids.passDemos.children.length, 1);
 ids.passDemos.children[0].click();
 assert.equal(board.turn, 'B');
 assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-assert.equal(ids.passCue.hidden, true);
+assert.equal(ids.passStatus.hidden, true);
 speed.value = '10';
 speed.listeners.input();
 assert.equal(spoken.at(-1).rate, 1.6);
@@ -136,9 +142,10 @@ timers.clear();
 next();
 assert.equal(board.turn, 'W');
 assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
+assert.equal(ids.passPhase.children[0].className, 'pass-count');
 assert.match(spoken.at(-1).text, /没有结束/);
-assert.equal(ids.passCue.dataset.color, 'B');
-assert.match(ids.passCue.textContent, /黑方停着（Pass）/);
+assert.equal(ids.passCue.children[0].dataset.color, 'B');
+assert.match(ids.passCue.children[0].textContent, /2\. 黑方停着（Pass）/);
 const advance = () => {
   spoken.at(-1).onend();
   assert.equal(timers.size, 1);
@@ -151,11 +158,11 @@ assert.equal(board.board[4][4], 'W');
 assert.equal(board.turn, 'B');
 assert.equal(board.highlights.intersections.has('4,4'), true);
 assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-assert.equal(ids.passCue.hidden, true);
+assert.equal(ids.passStatus.hidden, false);
 advance();
 assert.equal(board.turn, 'W');
 assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
-assert.equal(ids.passCue.dataset.color, 'B');
+assert.equal(ids.passCue.children[0].dataset.color, 'B');
 control(actions.play);
 assert.equal(actions.play.textContent, '▶ 播放');
 assert.equal(timers.size, 0);
@@ -164,12 +171,12 @@ advance();
 assert.equal(board.scoring, true);
 assert.equal(board.finished, false);
 assert.match(ids.passPhase.textContent, /2 次 · 数子阶段/);
-assert.equal(ids.passCue.dataset.color, 'W');
-assert.match(ids.passCue.textContent, /白方停着（Pass）/);
+assert.equal(ids.passCue.children[2].dataset.color, 'W');
+assert.match(ids.passCue.children[2].textContent, /5\. 白方停着（Pass）/);
 advance();
 assert.equal(board.scoring, true);
 assert.equal(board.finished, false);
-assert.equal(ids.passCue.hidden, true);
+assert.equal(ids.passStatus.hidden, false);
 assert.match(feedback.text, /有争议.*恢复对弈/);
 advance();
 assert.equal(board.scoring, true);
@@ -191,36 +198,11 @@ silentNext();
 assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
 control(actions.voice);
 
-ids.passPractices.children[0].click();
-assert.equal(ids.passCue.hidden, true);
-assert.deepEqual(highlighted(), ['pass']);
-const beforePass = board.board.map(row => [...row]);
-lesson.handlePoint(8, 8);
-assert.equal(board.incorrect, '8,8');
-assert.equal(feedback.state, 'error');
-control(actions.pass);
-assert.deepEqual(board.board, beforePass);
-assert.equal(board.turn, 'W');
-assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
-assert.equal(actions.pass.disabled, true);
-assert.deepEqual(highlighted(), []);
-lesson.handlePoint(4, 3);
-assert.equal(board.incorrect, '4,3');
-assert.equal(feedback.state, 'error');
-lesson.handlePoint(4, 4);
-assert.equal(board.board[4][4], 'W');
-assert.equal(board.turn, 'B');
-assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-assert.equal(feedback.state, 'success');
-assert.match(spoken.at(-1).text, /E5/);
-control(actions.reset);
-assert.deepEqual(highlighted(), ['pass']);
-control(actions.pass);
-help('answer');
-assert.equal(board.board[4][4], 'W');
-assert.match(feedback.text, /参考答案/);
-assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-assert.deepEqual(highlighted(), []);
+assert.equal(ids.passPractices.children.length, 0);
+ids.passAiExperience.click();
+assert.equal(ids.passAiPrompt.hidden, false);
+assert.match(ids.passAiPrompt.textContent, /九路棋盘.*AI 自动对弈/);
+assert.match(spoken.at(-1).text, /九路棋盘.*AI 自动对弈/);
 
 ids.passQuizzes.children[1].click();
 assert.match(spoken.at(-1).text, /连续停着次数怎样变化.*E5.*选项一，清零.*选项二，仍然算一次/);
@@ -247,50 +229,8 @@ for (const sizeButton of sizeButtons) {
   assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
   control(actions.previous);
   assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
-  assert.equal(ids.passCue.dataset.color, 'B');
+  assert.equal(ids.passCue.children[0].dataset.color, 'B');
 
-  ids.passPractices.children[0].click();
-  control(actions.pass);
-  lesson.handlePoint(middle, middle);
-  assert.equal(board.board[middle][middle], 'W');
-  assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-
-  ids.passPractices.children[1].click();
-  assert.deepEqual(highlighted(), ['pass']);
-  control(actions.pass);
-  assert.deepEqual(highlighted(), ['pass']);
-  assert.equal(board.turn, 'W');
-  assert.equal(board.scoring, false);
-  assert.match(ids.passPhase.textContent, /1 次 · 对弈中/);
-  control(actions.pass);
-  assert.deepEqual(highlighted(), []);
-  assert.equal(board.scoring, true);
-  assert.equal(board.finished, false);
-  assert.match(ids.passPhase.textContent, /2 次 · 数子阶段/);
-  assert.match(feedback.text, /还没有宣布胜负/);
-
-  ids.passPractices.children[2].click();
-  assert.deepEqual(highlighted(), ['resume']);
-  assert.equal(board.scoring, true);
-  control(actions.resume);
-  assert.deepEqual(highlighted(), []);
-  assert.equal(board.scoring, false);
-  assert.equal(board.finished, false);
-  assert.match(ids.passPhase.textContent, /0 次 · 对弈中/);
-
-  ids.passPractices.children[3].click();
-  assert.deepEqual(highlighted(), ['confirm']);
-  assert.equal(board.scoring, true);
-  control(actions.confirm);
-  assert.deepEqual(highlighted(), []);
-  assert.equal(board.scoring, false);
-  assert.equal(board.finished, true);
-  assert.match(ids.passPhase.textContent, /已确认结束（示意）/);
-  assert.match(feedback.text, /不计算胜负/);
-  control(actions.reset);
-  assert.deepEqual(highlighted(), ['confirm']);
-  assert.equal(board.scoring, true);
-  assert.equal(board.finished, false);
 }
 lesson.leave();
 assert.deepEqual(highlighted(), []);
@@ -299,5 +239,5 @@ spoken.at(-1).onend();
 assert.equal(timers.size, 1);
 lesson.leave();
 assert.equal(timers.size, 0);
-assert.equal(ids.passCue.hidden, true);
+assert.equal(ids.passStatus.hidden, true);
 console.log('Go pass lesson passed: demonstrations, pass counting, scoring, resume, quizzes and board sizes.');

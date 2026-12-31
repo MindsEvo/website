@@ -37,7 +37,6 @@ export function pendingDirectoryEntries(published, workspace, course, released =
       originals.set(key(item), { position: item.position, label: item.label });
     }
     pending[type] = editorDirectoryEntries(workspace, type, course).flatMap(item => {
-      if (course === 'score' && type === 'practices' && item.group === 'practices:4' && item.number === 1) return [];
       const original = originals.get(key(item));
       const position = positionFor(workspace, item);
       const displayLabel = workspace[type][item.entryIndex].label;

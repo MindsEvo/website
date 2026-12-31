@@ -23,72 +23,7 @@ export default {
       ]
     }
   ],
-  "practices": [
-    {
-      "label": "停着后继续落子",
-      "editorLessonIndex": 0,
-      "steps": [
-        {
-          "label": "停着后继续落子",
-          "turn": "B",
-          "sgfFiles": {
-            "9": "go-position-46dacc5e440ee854fad347c3df5b28cd01716cd0577ede6f2e5fbe1c298e778a.sgf",
-            "13": "go-position-303d059212f367664356ea3d1952cefaa08c83d7917c78f0bc0ceee2cf620667.sgf",
-            "19": "go-position-3a5b02dd3fd5795230130502eda9894aa94a5b83a4aee350478bd91ff76885d2.sgf"
-          },
-          "positionRef": "p-c1990a24-44ac-4497-8360-605cf921cc96"
-        }
-      ]
-    },
-    {
-      "label": "双方连续停着",
-      "editorLessonIndex": 1,
-      "steps": [
-        {
-          "label": "双方连续停着",
-          "turn": "B",
-          "sgfFiles": {
-            "9": "go-position-2600bc10b9658d36e3a6d57a63997c3c56c8431722850b5a20039ced595e3c29.sgf",
-            "13": "go-position-2c6f1164ed8e69d32a7d79cca4c4767be08a1ab2868495d878cb0a5e7a5c9d6f.sgf",
-            "19": "go-position-fcc91a88ec4cb9b6d4a9ad2e7aecc4020d0d3ad7bf5b2d1232b8af6bd2dd294d.sgf"
-          },
-          "positionRef": "p-aacefdbf-8de2-49a6-b140-81b7038a97b9"
-        }
-      ]
-    },
-    {
-      "label": "恢复对弈",
-      "editorLessonIndex": 2,
-      "steps": [
-        {
-          "label": "恢复对弈",
-          "turn": "B",
-          "sgfFiles": {
-            "9": "go-position-f3ba80e6fef53077cc84c1b665268fbb516c63f2b3744968020e743c50f836be.sgf",
-            "13": "go-position-d9274a40a7d5092abd31ef4ab032c41cc88f33574462a45e3cff860e86d35f57.sgf",
-            "19": "go-position-bf8de8c1c2ce1d7cd9cc456a7c6b6edb619e25e33d02513a33b5e570666b120b.sgf"
-          },
-          "positionRef": "p-cf19b846-fb6b-4d41-a137-c9c1659a3d07"
-        }
-      ]
-    },
-    {
-      "label": "确认结果",
-      "editorLessonIndex": 3,
-      "steps": [
-        {
-          "label": "确认结果",
-          "turn": "B",
-          "sgfFiles": {
-            "9": "go-position-033b0f7298e52e702faebf9eecc6ed95e6b7091b75379766010520a9bee79cab.sgf",
-            "13": "go-position-89ab6120209fb21bb736f3485622ef6aff9928b0cee50ec05ccc76df4cb2a65e.sgf",
-            "19": "go-position-cf446dbbbba8fa9ee795a378c0988826cec1a5c341b36ee47393ac03a5d0f3cb.sgf"
-          },
-          "positionRef": "p-e31e6840-99fa-4cd2-b799-77dc7e01e30f"
-        }
-      ]
-    }
-  ],
+  "practices": [],
   "quizzes": [
     {
       "label": "一次停着",

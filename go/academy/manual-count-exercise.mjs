@@ -1,13 +1,30 @@
 import { BLACK, WHITE, calculateAreaScore } from '../core.mjs';
 
 const rows = [
-  'BWW......', 'BBWWW.W..', '.BBW.WBW.', 'B.BWWBBW.', '.BWWBBWW.',
-  '.BWB.BBBW', '..BBB.BWW', '.....BBW.', '....BWWW.'
+  'BWW......', 'BBWWW.WBW', '.BBW.WBW.', 'B.BWWBBW.', '.BWWBBWW.',
+  '.BWB.BBBW', '.WBBB.BWW', '.WB..BBWB', '.B..BWWW.'
 ];
 const point = (row, col) => `${row},${col}`;
-const swapPoints = [[5, 7], [4, 6]];
-const columnRemove = Array.from({ length: 9 }, (_, row) => [[row, 7], [row, 8]]).flat().concat([[8, 5], [8, 6]]);
-const rowRemove = [0, 1].flatMap(row => [2, 3, 4, 5, 6].map(col => [row, col]));
+const deadStones = [[6, 1], [7, 1], [7, 8], [1, 7]];
+const swapPoints = [[8, 5], [5, 7]];
+const fillPoint = [5, 4];
+const leftRemoval = [[1, 0], [1, 1], [2, 1], [3, 0], [4, 1], [5, 1], [8, 1]];
+const bottomRemoval = [[6, 2], [6, 3], [6, 4], [7, 2], [7, 5], [8, 4], [8, 5]];
+const pairRemoval = [[6, 6], [7, 6]];
+
+const leftTen = [
+  ...leftRemoval.filter(([row, col]) => !(row === 8 && col === 1)),
+  [0, 0],
+  [2, 0],
+  [4, 0],
+  [5, 0],
+  [7, 0]
+];
+const bottomTwenty = [
+  ...Array.from({ length: 3 }, (_, offset) => offset + 6)
+    .flatMap(row => Array.from({ length: 6 }, (_, col) => [row, col])),
+  ...pairRemoval
+];
 
 export function isManualCountExerciseBoard(board) {
   return Array.isArray(board) && board.length === 9 && board.every((row, index) =>
@@ -16,133 +33,166 @@ export function isManualCountExerciseBoard(board) {
 
 export function createManualCountExercise(initialBoard, komi) {
   if (!isManualCountExerciseBoard(initialBoard)) throw new Error('人工数子练习棋局不匹配。');
-  const score = calculateAreaScore(initialBoard, 9, new Set(), komi);
-  if (score.blackArea !== 42 || score.whiteArea !== 39 || score.neutralPoints !== 0) {
-    throw new Error('人工数子练习棋局的面积不符合预期。');
-  }
   const board = initialBoard.map(row => [...row]);
-  const steps = [
-    { kind: 'swap', points: swapPoints, prompt: '点击黑 H4 和白 G5，交换这两颗棋子。',
-      hint: '先点击其中一颗，再点击另一颗；再次点击可取消选择。', done: '两颗棋子已交换，双方棋子数量不变。' },
-    { kind: 'fill', points: [[2, 4]], prompt: '在 E7 的白空填入一颗白子。',
-      hint: '找到 E 列和第 7 行的交叉点。', done: 'E7 的白空已填好。' },
-    { kind: 'remove', points: columnRemove, prompt: '拿掉 H、J 两列及 F1、G1 的白子，空点也一起计数。',
-      hint: '依次点击两列和 F1、G1 的白棋；两列的白空不用填子。', done: 'H、J 两列各 9 点，加 F1、G1 的 2 点，共 20 点。' },
-    { kind: 'remove', points: rowRemove, prompt: '拿掉第 8、9 行 C 到 G 的白子，空点也一起计数。',
-      hint: '逐颗拿掉两行 C 到 G 的白棋；每行的棋子和白空共 5 点。', done: '第 8、9 行各 5 点，共 10 点。' },
-    { kind: 'number', prompt: '数一数，现在棋盘上还剩多少颗白子？', hint: '只数棋盘上剩下的白棋，每颗数一次。', value: 9,
-      done: '盘上剩 9 颗白子。' },
-    { kind: 'number', prompt: '白方面积一共有多少点？', hint: '把已经数过的 20、10 和剩余白子相加。', value: score.whiteArea,
-      done: '白方面积是 20＋10＋9＝39 点。' },
-    { kind: 'number', prompt: '没有中立点，黑方面积是多少点？', hint: '用九路棋盘总点数 81 减去白方未贴目的面积。', value: score.blackArea,
-      done: '黑方面积是 81－39＝42 点。' },
-    { kind: 'number', prompt: `白方面积 39 点，加 ${komi} 目贴目后是多少？`,
-      hint: '在白方的 39 点上加当前贴目。', value: score.whiteScore,
-      done: `白方加贴目后是 ${score.whiteScore} 点；黑方是 42 点。` },
-    { kind: 'winner', prompt: '比较双方得分，谁获胜？', hint: '比较黑方 42 点与白方贴目后的得分。',
-      value: score.winner || 'draw',
-      done: score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目。` : '双方和棋。' },
-    { kind: 'done', prompt: '数子完成。点击重置可以再练习一次。' }
-  ];
-  let index = 0;
-  let removalTotal = 0;
-  const selected = new Set();
-  const completed = new Set();
+  const originalScore = calculateAreaScore(board, 9, new Set(deadStones.map(([row, col]) => point(row, col))), komi);
+  const selectedDead = new Set();
+  const selectedSwap = new Set();
+  const counted = new Set();
+  let stage = 0;
+  let remainingBlack = 0;
 
-  function advance() {
-    const message = steps[index].done;
-    index += 1;
-    selected.clear();
-    completed.clear();
-    if (steps[index].kind === 'remove') {
-      if (steps[index].points.some(([row, col]) => board[row][col] !== null && board[row][col] !== WHITE)) {
-        throw new Error('人工数子区域包含非白方棋子。');
-      }
-      removalTotal = steps[index].points.filter(([row, col]) => board[row][col] === WHITE).length;
-      if (!removalTotal) throw new Error('人工数子区域没有可拿掉的白棋。');
-    }
-    return { correct: true, advanced: true, message };
+  function mark(points) {
+    for (const [row, col] of points) counted.add(point(row, col));
+  }
+
+  function remove(points) {
+    for (const [row, col] of points) board[row][col] = null;
+  }
+
+  function targets() {
+    if (stage === 0) return deadStones;
+    if (stage === 1) return swapPoints;
+    if (stage === 2) return [fillPoint];
+    if (stage === 3) return leftRemoval.filter(([row, col]) => board[row][col] === BLACK);
+    if (stage === 4) return bottomRemoval.filter(([row, col]) => board[row][col] === BLACK);
+    if (stage === 5) return pairRemoval.filter(([row, col]) => board[row][col] === BLACK);
+    return [];
+  }
+
+  function finishDead() {
+    remove(deadStones);
+    stage = 1;
+    return { correct: true, advanced: true,
+      message: 'B2、B3 两颗白子与 J2、H8 两颗黑子已提掉。下一步交换 F1 的白子和 H4 的黑子。' };
+  }
+
+  function finishSwap() {
+    board[8][5] = BLACK;
+    board[5][7] = WHITE;
+    stage = 2;
+    return { correct: true, advanced: true,
+      message: 'F1 的白子和 H4 的黑子已经交换。接着在 E4 补入一颗黑子。' };
+  }
+
+  function finishFill() {
+    board[5][4] = BLACK;
+    stage = 3;
+    return { correct: true, advanced: true,
+      message: 'E4 已补入黑子。现在拿掉 A、B 两列的黑子，但保留 A9，整理出左边 10 点。' };
+  }
+
+  function finishLeft() {
+    remove(leftRemoval);
+    mark(leftTen);
+    stage = 4;
+    return { correct: true, advanced: true,
+      message: 'A、B 两列指定黑子已经拿掉，并保留 A9。左边整理出 10 点，接着拿掉 A 到 F、1 到 3 区域里的黑子。' };
+  }
+
+  function finishBottom() {
+    remove(bottomRemoval);
+    stage = 5;
+    return { correct: true, advanced: true,
+      message: 'A 到 F、1 到 3 区域里的黑子已拿掉。最后再拿掉 G2、G3 两颗黑子。' };
+  }
+
+  function finishPair() {
+    remove(pairRemoval);
+    mark(bottomTwenty);
+    stage = 6;
+    remainingBlack = board.flat().filter(stone => stone === BLACK).length;
+    return { correct: true, advanced: true,
+      message: `G2、G3 已拿掉。右下整理出 20 点，与左边 10 点合计 30 点。盘面还剩 ${remainingBlack} 颗黑子，请加上 30 点填写黑方总数。` };
   }
 
   function handlePoint(row, col) {
-    const step = steps[index];
-    if (!step.points) return { correct: false, message: '请先完成当前的回答。' };
     const id = point(row, col);
-    if (!step.points.some(([r, c]) => r === row && c === col)) {
-      return { correct: false, message: '这个位置不是当前步骤要操作的点，请再试一次。' };
-    }
-    if (step.kind === 'swap') {
-      if (selected.has(id)) {
-        selected.delete(id);
-        return { correct: true, message: '已取消选择，可以重新选择。' };
+    if (stage === 0) {
+      if (!deadStones.some(([r, c]) => r === row && c === col)) {
+        return { correct: false, message: '这不是确认死子。请点击 B2、B3 白子和 J2、H8 黑子。' };
       }
-      selected.add(id);
-      if (selected.size === 2) {
-        [board[5][7], board[4][6]] = [board[4][6], board[5][7]];
-        return advance();
+      selectedDead.add(id);
+      if (selectedDead.size === deadStones.length) return finishDead();
+      return { correct: true, message: `已标记 ${selectedDead.size} 颗死子，还剩 ${deadStones.length - selectedDead.size} 颗。` };
+    }
+    if (stage === 1) {
+      if (!swapPoints.some(([r, c]) => r === row && c === col)) {
+        return { correct: false, message: '请先点击 F1 白子和 H4 黑子进行交换。' };
       }
-      return { correct: true, message: '已选中一颗棋子，请选择另一颗。' };
+      selectedSwap.add(id);
+      if (selectedSwap.size === swapPoints.length) return finishSwap();
+      return { correct: true, message: '已选中一颗交换棋子，请点击另外一颗。' };
     }
-    if (step.kind === 'remove' && board[row][col] === null) {
-      return { correct: true, message: '这个空点已计入整块；请继续拿掉白棋。' };
+    if (stage === 2) {
+      if (row !== fillPoint[0] || col !== fillPoint[1] || board[row][col]) {
+        return { correct: false, message: '请点击空点 E4，补入一颗黑子。' };
+      }
+      return finishFill();
     }
-    if (completed.has(id)) return { correct: false, message: '这个点已经处理过，请选择其他点。' };
-    if ((step.kind === 'fill' && board[row][col] !== null)
-      || (step.kind === 'remove' && board[row][col] !== WHITE)) {
-      throw new Error('人工数子步骤与棋盘不一致。');
+    if (stage === 3 || stage === 4 || stage === 5) {
+      const valid = targets().some(([r, c]) => r === row && c === col);
+      if (!valid) return { correct: false, message: '请点击当前绿色圆圈标出的黑子。' };
+      board[row][col] = null;
+      if (stage === 3 && targets().length === 0) return finishLeft();
+      if (stage === 4 && targets().length === 0) return finishBottom();
+      if (stage === 5 && targets().length === 0) return finishPair();
+      return { correct: true, message: `已拿掉一颗黑子，还剩 ${targets().length} 颗。` };
     }
-    board[row][col] = step.kind === 'fill' ? WHITE : null;
-    completed.add(id);
-    const total = step.kind === 'remove' ? removalTotal : step.points.length;
-    if (completed.size === total) return advance();
-    return { correct: true, message: `已${step.kind === 'fill' ? '填入' : '拿掉'} ${completed.size} / ${total} 颗${step.kind === 'remove' ? '白棋，空点一同计数' : ''}。` };
+    return { correct: false, message: '本题棋盘操作已经完成，请填写黑方总点数。' };
   }
 
   function submit(value) {
-    const step = steps[index];
-    if (!['number', 'winner'].includes(step.kind)) return { correct: false, message: '请先完成棋盘上的操作。' };
-    const text = String(value).trim();
-    if (!text) return { correct: false, message: '请先选择或输入答案。' };
-    const actual = step.kind === 'number' ? Number(text) : text;
-    if (actual !== step.value || (step.kind === 'number' && !Number.isFinite(actual))) {
-      return { correct: false, message: '答案还不对，请再想一想。' };
-    }
-    return advance();
+    if (stage !== 6) return { correct: false, message: '请先完成棋盘上的操作。' };
+    const answer = Number(String(value).trim());
+    const total = 30 + remainingBlack;
+    if (answer !== total) return { correct: false, message: '黑方总数不对，请用 30 点加上盘面剩余黑子。' };
+    stage = 7;
+    const white = 81 - total;
+    const whiteScore = white + komi;
+    const winner = total === whiteScore ? null : total > whiteScore ? BLACK : WHITE;
+    const difference = Math.abs(total - whiteScore);
+    return { correct: true, advanced: true,
+      message: `黑方为 10＋20＋${remainingBlack}＝${total} 点；白方为 81－${total}＝${white} 点；白方加贴目 ${komi} 目后为 ${whiteScore} 点。${winner ? `${winner === BLACK ? '黑' : '白'}方胜 ${difference} 目` : '双方和棋'}。` };
   }
 
   return {
     get board() { return board.map(row => [...row]); },
-    get stage() { return { kind: steps[index].kind, prompt: steps[index].prompt }; },
-    get selected() { return new Set(selected); },
-    get counted() {
-      const step = steps[index];
-      return new Set(step.kind === 'remove'
-        ? step.points.filter(([row, col]) => board[row][col] === null).map(([row, col]) => point(row, col)) : []);
+    get stage() {
+      if (stage === 0) return { kind: 'dead', prompt: '请点击已确认死子：B2、B3 白子和 J2、H8 黑子。' };
+      if (stage === 1) return { kind: 'swap', prompt: '请交换 F1 的白子和 H4 的黑子。' };
+      if (stage === 2) return { kind: 'fill', prompt: '请在 E4 补入一颗黑子。' };
+      if (stage === 3) return { kind: 'left', prompt: '拿掉 A、B 两列的黑子，保留 A9，整理左边 10 点。' };
+      if (stage === 4) return { kind: 'bottom', prompt: '拿掉 A 到 F、1 到 3 区域里的黑子。' };
+      if (stage === 5) return { kind: 'pair', prompt: '再拿掉 G2、G3 两颗黑子，右下整理成 20 点。' };
+      if (stage === 6) return { kind: 'number', prompt: '左边 10 点加右下 20 点，请再加上盘面剩余黑子，填写黑方总数。' };
+      return { kind: 'done', prompt: '数子完成。' };
     },
-    get score() { return score; },
+    get selected() {
+      return new Set(stage === 0 ? selectedDead : stage === 1 ? selectedSwap : []);
+    },
+    get targets() { return targets(); },
+    get counted() { return new Set(counted); },
+    get score() { return originalScore; },
     handlePoint,
     submit,
     hint() {
-      const step = steps[index];
-      const next = step.points?.find(([row, col]) => !completed.has(point(row, col)) && !selected.has(point(row, col))
-        && (step.kind !== 'remove' || board[row][col] === WHITE));
-      return { message: step.hint || step.prompt, point: next || null };
+      const target = targets().find(([row, col]) => {
+        const id = point(row, col);
+        if (stage === 0) return !selectedDead.has(id);
+        if (stage === 1) return !selectedSwap.has(id);
+        return true;
+      }) || null;
+      return { message: this.stage.prompt, point: target };
     },
     answer() {
-      const step = steps[index];
-      if (step.points) {
-        const remaining = step.points.filter(([row, col]) => !completed.has(point(row, col)) && !selected.has(point(row, col))
-          && (step.kind !== 'remove' || board[row][col] === WHITE));
-        let result;
-        for (const [row, col] of remaining) result = handlePoint(row, col);
-        return result;
-      }
-      if (['number', 'winner'].includes(step.kind)) {
-        const result = submit(step.value);
-        return { ...result, message: `答案是${step.kind === 'winner'
-          ? step.value === 'draw' ? '和棋' : step.value === BLACK ? '黑方胜' : '白方胜' : step.value}。${result.message}` };
-      }
-      return { correct: true, message: step.prompt };
+      if (stage === 0) return finishDead();
+      if (stage === 1) return finishSwap();
+      if (stage === 2) return finishFill();
+      if (stage === 3) return finishLeft();
+      if (stage === 4) return finishBottom();
+      if (stage === 5) return finishPair();
+      if (stage === 6) return submit(30 + remainingBlack);
+      return { correct: true, message: this.stage.prompt };
     }
   };
 }

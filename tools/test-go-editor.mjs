@@ -6,15 +6,18 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import metadata from '../go/academy/liberties-bank.mjs';
-import scoreBank from '../go/academy/score-bank.mjs';
+import scoreMetadata from '../go/academy/score-bank.mjs';
 import { libertyPosition, validateLibertiesBank } from '../go/academy/liberties-schema.mjs';
 import { loadStoredLibertiesBank, unpackLibertiesBank } from '../go/academy/liberties-storage.mjs';
+import { validateEditorBank } from '../go/academy/editor-bank.mjs';
 
 const require = createRequire(import.meta.url);
 const { createService } = require('../server/src/goLibertiesBankService.js');
 const { createGoLibertiesBankRouter } = require('../server/src/goLibertiesBankRouter.js');
 const express = createRequire(new URL('../server/package.json', import.meta.url))('express');
 const bank = await loadStoredLibertiesBank(metadata, new URL('../go/academy/liberties-bank.mjs', import.meta.url));
+const scoreBank = await loadStoredLibertiesBank(scoreMetadata, new URL('../go/academy/score-bank.mjs', import.meta.url),
+  value => validateEditorBank(value, 'score'));
 const directory = await mkdtemp(path.join(tmpdir(), 'mindsevo-go-editor-'));
 const file = path.join(directory, 'bank.mjs');
 const scoreFile = path.join(directory, 'score-bank.mjs');
@@ -207,7 +210,7 @@ try {
     assert.equal(response.status, 200);
     const reloaded = (await (await fetch(url)).json()).bank;
     assert.deepEqual(reloaded.demos[0].steps[0].records[9], loaded.bank.demos[0].steps[0].records[9]);
-    assert.equal(libertyPosition(reloaded.demos[0].steps[0], 9).board.flat().filter(Boolean).length, 0);
+    assert.equal(libertyPosition(reloaded.demos[0].steps[0], 9).board.flat().filter(Boolean).length, 54);
     reloaded.demos[0].steps[0].records[9].moves[0].row = 9;
     const invalid = await fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' },
       body: JSON.stringify(reloaded) });

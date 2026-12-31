@@ -1033,7 +1033,7 @@ function stopRecordPlayback() {
 }
 
 function updateAutoplayButton() {
-  aiRunButton.hidden = embedded && !editorEmbedded && mode !== 'ai-ai';
+  aiRunButton.hidden = editorEmbedded ? mode !== 'ai-ai' : embedded && mode !== 'ai-ai';
   if (mode === 'ai-ai') {
     aiRunButton.disabled = game.finished || game.scoring;
     aiRunButton.title = aiAutoplay ? '暂停 AI 对弈' : '开始或继续 AI 对弈';

@@ -22,12 +22,7 @@ const demos = [
   { label: '停着与终局', stages: [0, 1, 2, 3, 4, 4, 4] }
 ];
 
-const practices = [
-  { label: '停着后继续落子', stage: 0, actions: ['pass', 'point'] },
-  { label: '双方连续停着', stage: 2, actions: ['pass', 'pass'] },
-  { label: '恢复对弈', stage: 4, actions: ['resume'] },
-  { label: '确认结果', stage: 4, actions: ['confirm'] }
-];
+const practices = [];
 
 const quizzes = [
   {
@@ -97,11 +92,12 @@ export function passMoveNumbers(record, state, step = record.moves.length - 1) {
 export function createPassLesson({ setBoard, setFeedback, bank: configuredBank = lessonBank }) {
   const content = document.getElementById('passContent');
   const controls = document.getElementById('passControls');
-  const prompt = document.getElementById('passPracticePrompt');
+  const aiButton = document.getElementById('passAiExperience');
+  const aiPrompt = document.getElementById('passAiPrompt');
   const questionElement = document.getElementById('passQuestion');
   const phaseElement = document.getElementById('passPhase');
   const passCue = document.getElementById('passCue');
-  const actionBar = document.getElementById('passActions');
+  const passStatus = document.getElementById('passStatus');
   const playButton = controls.querySelector('[data-action="play"]');
   controls.addEventListener('go-pause-lesson', stop);
   const voiceButton = controls.querySelector('[data-action="voice"]');
@@ -112,9 +108,6 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
   let mode = 'none';
   let index = 0;
   let step = 0;
-  let practiceStep = 0;
-  let complete = false;
-  let game;
   let playing = false;
   let voice = true;
   let sequence = 0;
@@ -194,7 +187,7 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
         intersections: markPoint ? new Set([key(...point())]) : new Set(), coordinates: new Set() }
     });
     const phase = gameState.finished ? '已确认结束（示意）' : gameState.scoring ? '数子阶段' : '对弈中';
-    phaseElement.textContent = `连续停着：${gameState.consecutivePasses} 次 · ${phase}`;
+    phaseElement.innerHTML = `连续停着：<b class="pass-count">${gameState.consecutivePasses}</b> 次 · ${phase}`;
   }
 
   function description(stage) {
@@ -261,12 +254,6 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     controls.querySelector('[data-action="previous"]').disabled = mode !== 'demo' || step === 0;
     controls.querySelector('[data-action="next"]').disabled = mode !== 'demo' || step === demoLength() - 1;
     playButton.disabled = mode !== 'demo';
-    const expected = mode === 'practice' && !complete ? practices[index].actions[practiceStep] : null;
-    for (const action of ['pass', 'resume', 'confirm']) {
-    const button = actionBar.querySelector(`[data-action="${action}"]`);
-      button.disabled = expected !== action;
-      button.classList.toggle('is-practice-prompt', expected === action);
-    }
   }
 
   function showDemo() {
@@ -276,11 +263,7 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
       const { move, state, text } = frame;
       const moveNumbers = passMoveNumbers(savedDemoRecord(), state, step);
       publish(state, null, false, moveNumbers);
-      passCue.hidden = !move.pass;
-      if (move.pass) {
-        passCue.dataset.color = move.color;
-        passCue.textContent = `✋ ${move.color === BLACK ? '黑方' : '白方'}停着（Pass）`;
-      }
+      renderPassHistory(step);
       const explanation = `${step === 0 ? '这是一个 AI 对弈的次序和结局。' : ''}${text}`;
       setFeedback(`${step + 1} / ${demoLength()}：${explanation}`);
       updateButtons();
@@ -289,11 +272,7 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     const stage = demos[index].stages[step];
     publish(makeGame(stage), null, stage === 2);
     const passColor = step === 1 || step === 3 ? BLACK : step === 4 ? WHITE : null;
-    passCue.hidden = !passColor;
-    if (passColor) {
-      passCue.dataset.color = passColor;
-      passCue.textContent = `✋ ${passColor === BLACK ? '黑方' : '白方'}停着（Pass）`;
-    }
+    renderPassHistory(step);
     const text = step === 5
       ? '进入数子后，如果双方对死活有争议，可以恢复对弈，继续处理棋局。'
       : step === 6
@@ -302,6 +281,24 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     setFeedback(`${step + 1} / ${demos[index].stages.length}：${text}`);
     updateButtons();
     return text;
+  }
+
+  function renderPassHistory(active) {
+    const record = savedDemoRecord();
+    const entries = record
+      ? recordFrames().slice(0, active + 1).filter(frame => frame.move.pass)
+      : demos[index].stages.slice(0, active + 1).flatMap((_, position) => {
+        const color = position === 1 || position === 3 ? BLACK : position === 4 ? WHITE : null;
+        return color ? [{ moveNumber: position + 1, move: { color, pass: true } }] : [];
+      });
+    passCue.replaceChildren(...entries.map(frame => {
+      const line = document.createElement('span');
+      line.className = 'pass-cue-line';
+      line.dataset.color = frame.move.color;
+      line.textContent = `${frame.moveNumber}. ${frame.move.color === BLACK ? '黑方' : '白方'}停着（Pass）`;
+      return line;
+    }));
+    passStatus.hidden = entries.length === 0;
   }
 
   function scheduleNext(token, readingText = '') {
@@ -344,25 +341,6 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     narrate(showDemo());
   }
 
-  function practiceText() {
-    if (index === 0) return practiceStep === 0
-      ? '轮到黑方，请点击“停着”。'
-      : `轮到白方，请在 ${coordinate(point())} 落子，看看连续停着次数怎样变化。`;
-    if (index === 1) return '假设双方认为不必再落子，请让黑白双方连续停着。';
-    if (index === 2) return '双方对死活有争议，请选择“恢复对弈”。';
-    return '假设双方已确认死活和数子结果，请选择“确认结束”（本题只模拟流程）。';
-  }
-
-  function showPractice() {
-    game = makeGame(practices[index].stage);
-    practiceStep = 0;
-    complete = false;
-    prompt.textContent = practiceText();
-    publish(game);
-    updateButtons();
-    say(prompt.textContent);
-  }
-
   function showQuiz() {
     const quiz = quizzes[index];
     publish(makeGame(quiz.stage), null, index === 1);
@@ -390,41 +368,21 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
 
   function select(nextMode, nextIndex = 0) {
     stop();
-    passCue.hidden = true;
+    passStatus.hidden = true;
+    passCue.replaceChildren();
     mode = nextMode;
     index = nextIndex;
     step = 0;
-    complete = false;
     questionElement.replaceChildren();
     if (mode === 'demo') start();
-    else if (mode === 'practice') showPractice();
     else if (mode === 'quiz') showQuiz();
     else {
       setBoard({ size, board: createEmptyBoard(size), turn: BLACK, selected: new Set(), liberties: new Set(), incorrect: null });
       phaseElement.textContent = '请选择学习内容';
-      prompt.textContent = '选择一道练习，体验停着和终局流程。';
       setFeedback('请选择一个动态观察主题，或选择一道练习题。');
       updateButtons();
     }
 
-  }
-
-  function completeAction(action) {
-    if (mode !== 'practice' || complete || practices[index].actions[practiceStep] !== action) return;
-    apply(game, action);
-    practiceStep += 1;
-    complete = practiceStep === practices[index].actions.length;
-    publish(game);
-    updateButtons();
-    if (complete) {
-      const resultStages = [2, 4, 6, 5];
-      prompt.textContent = '练习完成。点击重置可以再试一次。';
-      say(`答对了！${description(resultStages[index])}`, 'success');
-    } else {
-      prompt.textContent = practiceText();
-      const text = action === 'pass' && index === 0 ? `${description(1)}${prompt.textContent}` : `${description(3)}${prompt.textContent}`;
-      say(text);
-    }
   }
 
   const topicMenus = createDirectTopicMenus({ prefix: 'pass', demos, practices, quizzes, select });
@@ -461,9 +419,11 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
       }
     }
   });
-  actionBar.addEventListener('click', event => {
-    const action = event.target.closest('[data-action]')?.dataset.action;
-    if (['pass', 'resume', 'confirm'].includes(action)) completeAction(action);
+  aiButton.addEventListener('click', () => {
+    const message = '请前往围棋对弈练习页面，选择九路棋盘，启动 AI 自动对弈，完整体验一局对弈直到双方停着并进入数子。';
+    aiPrompt.textContent = message;
+    aiPrompt.hidden = false;
+    say(message);
   });
 
   speed.addEventListener('input', () => {
@@ -480,28 +440,6 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     });
   });
 
-  content.addEventListener('click', event => {
-    const action = event.target.closest('[data-action]')?.dataset.action;
-    if (!action) return;
-    if (mode !== 'practice') {
-      say('请先选择一道操作练习。');
-      return;
-    }
-    if (action === 'hint') {
-      say(practiceText());
-    } else if (action === 'answer') {
-      while (practiceStep < practices[index].actions.length) {
-        apply(game, practices[index].actions[practiceStep]);
-        practiceStep += 1;
-      }
-      complete = true;
-      publish(game);
-      const resultStages = [2, 4, 6, 5];
-      say(`参考答案：${description(resultStages[index])}点击重置可以再试一次。`);
-      updateButtons();
-    }
-  });
-
   speedValue.textContent = `${rate().toFixed(2)}x`;
   return {
     enter() {
@@ -510,20 +448,9 @@ export function createPassLesson({ setBoard, setFeedback, bank: configuredBank =
     },
     leave() {
       stop();
-      passCue.hidden = true;
-      for (const action of ['pass', 'resume', 'confirm']) {
-        actionBar.querySelector(`[data-action="${action}"]`).classList.remove('is-practice-prompt');
-      }
+      passStatus.hidden = true;
+      passCue.replaceChildren();
     },
-    handlePoint(row, col) {
-      if (mode !== 'practice' || complete) return;
-      const expected = practices[index].actions[practiceStep];
-      if (expected !== 'point' || row !== point()[0] || col !== point()[1]) {
-        publish(game, key(row, col));
-        say(expected === 'point' ? `请在 ${coordinate(point())} 落子，再观察停着次数。` : `请先按提示操作。${practiceText()}`, 'error');
-        return;
-      }
-      completeAction('point');
-    }
+    handlePoint() {}
   };
 }

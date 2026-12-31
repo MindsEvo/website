@@ -1,29 +1,32 @@
-import { quizNarration } from './quiz-narration.mjs?v=quiz-speech-1';
+import { quizNarration } from './quiz-narration.mjs';
 import { createDirectTopicMenus, createPendingTopicMenus } from './topic-menus.mjs?v=topic-menus-5';
-import scoreBank from './score-bank.mjs?v=score-manual-practice-1';
+import scoreBank from './score-bank.mjs?v=score-02-map-1';
 import { libertyPosition } from './liberties-schema.mjs';
-import { editorDirectoryEntries } from './editor-bank.mjs?v=deleted-entries-1';
-import { createManualCountExercise, isManualCountExerciseBoard } from './manual-count-exercise.mjs?v=manual-count-empty-points-1';
+import { editorDirectoryEntries, validateEditorBank } from './editor-bank.mjs?v=deleted-entries-1';
+import { loadStoredLibertiesBank } from './liberties-storage.mjs?v=deleted-entries-1';
+import { createManualCountExercise, isManualCountExerciseBoard } from './manual-count-exercise.mjs?v=manual-count-stages-8';
+import { createScoreResultExercise } from './score-result-exercise.mjs?v=score-result-flow-1';
 import { BOARD_SIZES, BLACK, WHITE, calculateAreaScore, createEmptyBoard, createGame, finishScoring, getAreaOwnership, getGroupInfo, passTurn, playStone } from '../core.mjs';
 import { defaultKomi, KOMI_OPTIONS, loadGoSettings, populateKomiOptions, saveGoSettings } from '../settings.mjs';
 
+const scoreBankUrl = new URL('./score-bank.mjs', import.meta.url);
+const loadedScoreBank = await loadStoredLibertiesBank(scoreBank, scoreBankUrl,
+  bank => validateEditorBank(bank, 'score'));
+
 export function manualCountBoard(workspace) {
   const find = bank => editorDirectoryEntries(bank, 'practices', 'score')
-    .find(entry => entry.group === 'practices:4' && entry.number === 1);
-  let item = find(workspace || scoreBank);
+    .find(entry => entry.group === 'practices:1' && entry.number === 1);
+  let item = find(workspace || loadedScoreBank);
   if (!item && workspace && editorDirectoryEntries(workspace, 'practices', 'score', { includeDeleted: true })
-    .some(entry => entry.group === 'practices:4' && entry.number === 1 && entry.position.editorDeleted)) {
-    item = find(scoreBank);
+    .some(entry => entry.group === 'practices:1' && entry.number === 1 && entry.position.editorDeleted)) {
+    item = find(loadedScoreBank);
   }
   if (!item) throw new Error('题库中缺少人工手动数子练习棋局。');
   return libertyPosition(item.position, 9).board;
 }
 
 const demos = [
-  { label: '9、13、19路比较', stages: ['size9', 'size13', 'size19'] },
-  { label: '棋子、围空与中立点', stages: ['overview', 'black', 'white', 'neutral', 'result'] },
-  { label: '贴目与胜负', stages: ['result', 'blackWins'] },
-  { label: '确认死棋后数子', stages: ['deadStart', 'deadMarked', 'deadRemoved'] },
+  { label: '胜负示例', stages: ['size9', 'size13', 'size19'] },
   { label: '人工手动数子', stages: [
     'manualStart', 'manualFillRight', 'manualSwapRight', 'manualFillTop', 'manualSwapTop',
     'manualFillRemainder', 'manualRectangle',
@@ -32,15 +35,9 @@ const demos = [
   ] }
 ];
 
-const manualRows = [
-  '.BWWW.W..', '.BBW.W.W.', 'B.BW.WW..', 'BBWWWWWW.', '..BWWBBWW',
-  'BBBWB.BBW', 'B..BB.BWW', '.B.B..BWB', '..B..BBBB'
-];
-const manualStones = manualRows.flatMap((line, row) => [...line].flatMap((color, col) =>
-  color === '.' ? [] : [[row, col, color]]));
-const manualPosition = { anchor: 'top-left', turn: BLACK, stones: manualStones,
-  positions: { 9: manualStones, 13: [], 19: [] } };
-const manualStages = demos[4].stages;
+const manualPosition = loadedScoreBank.demos[0].steps[0];
+const manualRows = libertyPosition(manualPosition, 9).board.map(row => row.map(value => value || '.').join(''));
+const manualStages = demos[1].stages;
 const manualRectangle = Array.from({ length: 4 }, (_, row) =>
   Array.from({ length: 5 }, (_, col) => [row + 5, col + 4])).flat();
 const manualColumns = Array.from({ length: 9 }, (_, row) => [[row, 0], [row, 1]]).flat();
@@ -87,23 +84,11 @@ function manualBoard(stage) {
   return board;
 }
 
-const practices = [
-  { label: '找黑方空点', owner: BLACK, prompt: '点击一个由黑棋单独包围的空交叉点。', hint: '看看左侧黑棋墙围住的空点，不要点击棋子。' },
-  { label: '找白方空点', owner: WHITE, prompt: '点击一个由白棋单独包围的空交叉点。', hint: '看看右侧白棋墙围住的空点，不要点击棋子。' },
-  { label: '找中立点', owner: 'neutral', prompt: '点击一个同时接触黑白双方的中立空点。', hint: '两道棋墙之间的空点同时接触黑棋和白棋。' },
-  { label: '标记已确认的死棋', owner: 'dead', prompt: '假设双方已确认左侧这颗白棋为死棋，请点击它作标记。', hint: '找到左侧黑棋包围中只剩一口气的白棋，点击白棋。' }
-];
-
 const quizzes = [
   {
     label: '数哪些点', question: '本系统的中国数子法，黑方要数哪些点？',
     answers: ['黑棋和黑方单独包围的空点', '只数黑棋提掉的白棋'], correct: 0,
     stage: 'black', explanation: '黑方棋子和黑方单独包围的空点都计入黑方面积。'
-  },
-  {
-    label: '中立点', question: '同时接触黑白双方的中立空点算给谁？',
-    answers: ['黑白各算一次', '双方都不算'], correct: 1,
-    stage: 'neutral', explanation: '中立点不计入黑方或白方的面积。'
   },
   {
     label: '提子数', question: '本系统按面积数子时，已经提掉的棋子还要另外加分吗？',
@@ -122,19 +107,21 @@ const quizzes = [
   }
 ];
 const scorePractices = [
-  ...practices,
-  { label: '数一行交叉点', action: 'count-row', prompt: '请逐个点击最上面一行的交叉点，数一数一共有多少点。', hint: '沿最上面一行从左到右逐点点击；再想一想棋盘有多少行。' },
-  { label: '比较贴目后的胜负', action: 'winner', hint: '先给白方面积加上贴目，再比较双方得分；点击获胜方的棋子。' },
-  { label: '逐点手动数子（仅 9 路）', action: 'manual-count', prompt: '假设棋子均存活。请逐个点击黑棋和黑方空点作标记，再自己数白方和中立点。', hint: '逐个标记黑棋和只由黑方围住的空点；再次点击可取消标记。' }
+  { label: '胜负示例', action: 'winner', hint: '先提掉两颗确认的黑方死子，再补双活公共点；其余空点由系统自动填写。' },
+  { label: '人工手动数子', action: 'manual-count', prompt: '按提示交换棋子、补黑子并整理成 10 点和 20 点，再数剩余黑子。', hint: '先交换 F1 和 H4，在 E4 补黑子，再按 10 点、20 点分区拿子并加上剩余黑子。' }
 ];
 const scoreQuizzes = [
   ...quizzes,
-  { label: '九路交叉点', stage: 'overview', question: '九路棋盘一共有多少个交叉点？', answers: ['81 个', '36 个', '169 个'], correct: 0, explanation: '九路棋盘有九行九列，共 9 × 9 = 81 个交叉点。' },
-  { label: '数子时整理棋子', stage: 'overview', question: '手动数子时，拿开已经数过的棋子表示什么？', answers: ['只是为了记数，不是对局提子', '这些棋子在对局中被提掉了'], correct: 0, explanation: '整理、交换或拿开棋子只是数子方法，不改变原对局的提子结果。' },
-  { label: '中立点与总数', stage: 'overview', question: '九路棋盘有中立空点时，能直接用 81 减黑方面积作为白方面积吗？', answers: ['不能，还要扣除中立空点', '可以，中立空点都算白方'], correct: 0, explanation: '中立空点不属于双方；从总点数减去黑方面积后，还要扣除中立点才是白方面积。' }
+  { label: '如何数子', stage: 'overview', question: '数子时，应该先数哪一方？', answers: ['黑方、白方都可以，数出一方后再用 81 减去它得到另一方', '必须先数黑方，不能先数白方'], correct: 0, explanation: '先数黑方或白方都可以。九路棋盘共有 81 个点，数出一方后，用 81 减去这一方的点数即可得到另一方；贴目在最后比较胜负时处理。' },
+  { label: '整理为 10 和 20', stage: 'overview', question: '本题把棋盘整理成左边 10 点、右下 20 点，一共记住多少点？', answers: ['30 点', '20 点'], correct: 0, explanation: '10 点与 20 点两块相加，共先整理出 30 点。' },
+  { label: '加上剩余黑子', stage: 'overview', question: '本题整理出 30 点，盘面还剩 12 颗黑子，黑方总共多少点？', answers: ['42 点', '32 点', '39 点'], correct: 0, explanation: '黑方总数为 30＋12＝42 点；不能遗漏尚未纳入分组的黑子。' }
 ];
-const scorePracticeGroups = [[4], [0, 1, 2], [5], [3], [6]];
-const scoreQuizGroups = [[5], [0, 1, 2], [3], [4], [6, 7]];
+const scorePracticeGroups = [[0], [1]];
+const scoreQuizGroups = [[4], [0, 1], [2], [3], [5, 6]];
+const scoreTopics = [
+  { label: '01 胜负示例' },
+  { label: '02 人工手动数子' }
+];
 
 const neutralDemos = [
   { label: '认识边界和中立点', stages: ['overview', 'black', 'white', 'neutral'] },
@@ -268,6 +255,29 @@ export function createScoreExampleBoard(size, shift = 0) {
   return board;
 }
 
+export function minimumWinningBlackCount(size, komi) {
+  return Math.floor((size * size + komi) / 2) + 1;
+}
+
+export function halfKomiLabel(komi) {
+  const quarters = komi * 2;
+  const whole = Math.floor(quarters / 4);
+  const remainder = quarters % 4;
+  const fraction = remainder === 0 ? '' : remainder === 2 ? '½' : remainder === 1 ? '¼' : '¾';
+  return `${whole ? whole : fraction ? '' : '0'}${fraction}`;
+}
+
+export function filledCountModelBoard(size) {
+  const board = createEmptyBoard(size);
+  const middle = Math.floor(size / 2);
+  for (let col = 0; col < size; col += 1) {
+    board[middle - 1][col] = BLACK;
+    board[middle][col] = BLACK;
+    board[middle + 1][col] = WHITE;
+  }
+  return board;
+}
+
 export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profile = 'score', loadManualCountBoard = null }) {
   if (!['score', 'neutralStudy', 'valueStudy', 'initiativeStudy', 'comparisonStudy', 'closingStudy'].includes(profile)) throw new Error('未知的数子课程。');
   const isNeutral = profile === 'neutralStudy';
@@ -308,10 +318,11 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   let quizGroup = 0;
   let quizChoice = 0;
   const countMarks = new Set();
-  let manualCountBoard = libertyPosition(scoreBank.practices[0].steps[0], 9).board;
+  let manualCountBoard = libertyPosition(loadedScoreBank.practices[1].steps[0], 9).board;
   let manualCountStatus = 'ready';
   let manualCountRequest = 0;
   let manualExercise = null;
+  let resultExercise = null;
   let step = 0;
   let complete = false;
   let playing = false;
@@ -323,6 +334,14 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   let closingGame = null;
   let closingDead = new Set();
   if (komiSelect) populateKomiOptions(komiSelect);
+
+  function savedPracticeState(index) {
+    const group = scorePracticeGroups[index];
+    if (!group) return null;
+    const entryIndex = group[0];
+    const part = loadedScoreBank.practices[entryIndex]?.steps?.[0];
+    return part ? { board: libertyPosition(part, 9).board, markedDead: new Set(), game: null } : null;
+  }
 
   function setFeedback(text, state = '') {
     reportFeedback(`${text}${storageWarning ? '（设置未能保存到其他页面。）' : ''}`, state);
@@ -385,6 +404,9 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
 
   function position(stage) {
     if (stage.startsWith('manual')) return { board: manualBoard(stage), markedDead: new Set(), game: null };
+    if (stage.startsWith('size')) {
+      return { board: filledCountModelBoard(size), markedDead: new Set(), game: null };
+    }
     const isDead = stage.startsWith('dead') || stage.startsWith('closing');
     let board = makeBoard(stage.startsWith('compare') ? 'comparison' : stage.startsWith('initiativeQuiet') ? 'balanced' : stage.startsWith('initiative') ? 'initiative' : stage.startsWith('value') ? 'value' : isDead ? 'dead' : stage === 'blackWins' ? 'strongBlack' : stage.startsWith('wide') ? 'wide' : 'balanced');
     let positionGame = null;
@@ -490,7 +512,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     return { board, markedDead, game: positionGame };
   }
 
-  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, focus = null, focuses = [], blackEmpty = [], marks = null, highlightPoints = [] } = {}) {
+  function publish(state, { owners = [], selectedColors = [], wrong = null, showScore = false, scoreText = null, focus = null, focuses = [], blackEmpty = [], marks = null, highlightPoints = [], targetPoints = [], sekiPoints = [], moveNumbers = new Map(), countNumbers = new Map() } = {}) {
     const ownership = getAreaOwnership(state.board, size, state.markedDead);
     const territory = new Map();
     const selected = new Set();
@@ -506,13 +528,18 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     for (const [row, col] of blackEmpty) {
       if (!state.board[row][col]) territory.set(key(row, col), BLACK);
     }
-    setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong,
-      ...(marks || highlightPoints.length ? { highlights: { horizontal: null, vertical: null, border: false,
-        intersections: new Set([...(marks || []), ...highlightPoints.map(value => key(...value))]),
-        countedIntersections: new Set(marks || []), coordinates: new Set() } } : {}) });
+    setBoard({ size, board: state.board, game: state.game, turn: state.game?.turn, markedDead: state.markedDead, selected, territory, incorrect: wrong, moveNumbers, countNumbers,
+      highlights: { horizontal: null, vertical: null, border: false,
+        intersections: new Set([...(marks || []), ...highlightPoints.map(value => key(...value)), ...targetPoints.map(value => key(...value)), ...sekiPoints.map(value => key(...value))]),
+        countedIntersections: new Set(marks || []), sekiIntersections: new Set(sekiPoints.map(value => key(...value))),
+        coordinates: new Set() } });
     summary.hidden = !showScore;
     if (showScore) {
       const score = calculateAreaScore(state.board, size, state.markedDead, komi);
+      if (scoreText) {
+        summary.textContent = scoreText;
+        return;
+      }
       let blackStones = 0;
       let whiteStones = 0;
       for (let row = 0; row < size; row += 1) {
@@ -537,20 +564,20 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       const initial = manualBoard('manualStart');
       const score = calculateAreaScore(initial, 9, new Set(), komi);
       switch (stage) {
-        case 'manualStart': return '这是九路对局的终局。假设双方已确认死活，没有需要移除的死棋；本例也没有中立空点。下面用数子时的整理方式来数黑方。';
-        case 'manualFillRight': return '先在交界处 F4 的黑空摆一颗黑子，方便整理右下角。不需要填满黑空；这里摆子只是数子，不是对弈落子。';
+        case 'manualStart': return '这是九路对局的终局。双方已确认死活，没有需要移除的死棋；本例演示的是日常用棋盘对弈时，通常的数子方法。';
+        case 'manualFillRight': return '先在交界处 F4 的黑空摆一颗黑子，方便整理右下角。不需要填满黑空；这里摆子只是为了数子，不是对弈落子。';
         case 'manualSwapRight': return '把 F5、G5 的两颗黑子与 H2、H3 的两颗白子交换。黑白棋子各拿出两颗再放回两颗，双方总数不变。';
         case 'manualFillTop': return '再在交界处 B7 的黑空摆一颗黑子，便于整理左边两列。';
-        case 'manualSwapTop': return '再把 C7、C8 的两颗黑子与 J3、J4 的两颗白子交换，双方棋子数仍然不变。整理棋子不是实际行棋。';
+        case 'manualSwapTop': return '再把 C7、C8 的两颗黑子与 J3、J4 的两颗白子交换，双方棋子数仍然不变。';
         case 'manualFillRemainder': return '在两块整区之外，把 C2、C3 和 D1 这三个黑空摆上黑子，方便最后数零散的点。其他黑空不必填。';
         case 'manualRectangle': return '现在右下角从 E1 到 J4，五列四行，都是黑棋或黑空。空点不必填子，也一起算；五乘四是二十。';
-        case 'manualRemoveRectangle': return '拿开这块区域里现有的黑子，记住整块棋子和黑空共二十点。拿开只是为了计数，不是提子。';
+        case 'manualRemoveRectangle': return '拿开这块区域里现有的黑子，记住整块棋子和黑空共二十点。';
         case 'manualColumns': return '再看 A、B 两列，棋子和黑空一起算，每列九点，共十八点。';
         case 'manualRemoveColumns': return '拿开 A、B 两列里现有的黑子，记住这两列一共十八点。';
         case 'manualPair': return '再从盘上拿 C5、C4 两颗黑子，与刚才的十八颗合成第二组二十。';
         case 'manualRemovePair': return '这两颗也拿开，第二组二十数好了。';
         case 'manualRemainder': return '盘上还剩六颗黑子。因此黑方是二十加二十再加六，共四十六点。';
-        case 'manualResult': return `九路棋盘共八十一点。本例没有中立点，所以白方是八十一减四十六，等于三十五点；白方加贴目 ${score.komi} 目，得到 ${score.whiteScore} 点。黑方 ${score.blackScore} 点，${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。`;
+        case 'manualResult': return `九路棋盘共八十一点。所以白方是八十一减四十六，等于三十五点；白方加贴目 ${score.komi} 目，得到 ${score.whiteScore} 点。黑方 ${score.blackScore} 点，${score.winner ? `${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目` : '双方和棋'}。`;
         default: throw new Error('未知的人工数子步骤。');
       }
     }
@@ -651,8 +678,12 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       case 'deadRemoved': return '数子时移除已确认的死棋。这里原来的白棋位置变成黑方包围的空点，再计算棋子和空点。';
       case 'size9':
       case 'size13':
-      case 'size19':
-        return `${size} 路棋盘有 ${size} 乘 ${size}，共 ${size * size} 个交叉点。黑方 ${score.blackArea} 点，白方 ${score.whiteArea} 点，中立 ${score.neutralPoints} 点；白方加 ${score.komi} 目贴目。`;
+      case 'size19': {
+        const half = size * size / 2;
+        const komiHalf = score.komi / 2;
+        const threshold = minimumWinningBlackCount(size, score.komi);
+        return `${size} 路棋盘共 ${size * size} 个交叉点。这是一个展示胜负的简单示例，只数黑方。正式贴目是 ${score.komi} 目；可以只数黑方，贴目除以二为 ${halfKomiLabel(score.komi)}（${komiHalf}），半盘 ${half} 加 ${halfKomiLabel(score.komi)} 的胜棋线是 ${half + komiHalf}，所以黑方至少要 ${threshold} 子才赢；${threshold - 1} 子不赢。`;
+      }
       default: throw new Error('未知的数子课程步骤。');
     }
   }
@@ -735,9 +766,10 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       options.owners = [BLACK, WHITE, 'neutral'];
       options.focus = [Math.floor(size / 2), Math.floor(size / 2)];
     }
-    else if (stage === 'result' || stage === 'blackWins' || stage.startsWith('size')) options.owners = [BLACK, WHITE, 'neutral'];
+    else if (stage === 'result' || stage === 'blackWins') options.owners = [BLACK, WHITE, 'neutral'];
+    else if (stage.startsWith('size')) options.owners = [BLACK, WHITE];
     if (stage === 'deadStart') options.focus = deadPoint();
-    options.showScore ||= ['result', 'blackWins', 'deadMarked', 'deadRemoved', 'neutralFilled'].includes(stage) || stage.startsWith('size');
+    options.showScore ||= ['result', 'blackWins', 'deadMarked', 'deadRemoved', 'neutralFilled'].includes(stage);
     publish(state, options);
   }
 
@@ -911,12 +943,10 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       return;
     }
     if (profile === 'score' && practice.action === 'winner') {
-      const state = position('blackWins');
-      const score = calculateAreaScore(state.board, size, state.markedDead, komi);
-      prompt.textContent = `假设棋子均存活。黑方面积 ${score.blackArea} 点，白方面积 ${score.whiteArea} 点，白方加贴目 ${komi} 目。请点击获胜方的一颗棋子。`;
-      publish(state);
-      say(prompt.textContent);
-      updateButtons();
+      const state = savedPracticeState(0);
+      if (!state) throw new Error('题库中缺少胜负示例棋局。');
+      resultExercise = createScoreResultExercise(state.board, komi);
+      showResultExercise();
       return;
     }
     if (isClosing && coursePractices[index].action === 'flow') {
@@ -948,15 +978,37 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       manualNumber.value = '';
       manualWinner.value = '';
     }
+
     const focuses = [...manualExercise.selected].map(value => value.split(',').map(Number));
+    const targets = manualExercise.targets.filter(([row, col]) => !manualExercise.selected.has(`${row},${col}`));
     const done = stage.kind === 'done';
-    publish({ board: done ? manualCountBoard : manualExercise.board, markedDead: new Set(), game: null },
+    publish({ board: manualExercise.board, markedDead: new Set(), game: null },
       { focuses, wrong, marks: manualExercise.counted, highlightPoints: hintPoint ? [hintPoint] : [],
-        ...(done ? { owners: [BLACK, WHITE, 'neutral'], showScore: true } : {}) });
+        ...(targets.length ? { targetPoints: targets } : {}),
+        ...(done ? { owners: [BLACK, WHITE, 'neutral'], showScore: true,
+          scoreText: `黑方：10＋20＋12＝${manualExercise.score.blackArea} 点；白方 81－42＝${manualExercise.score.whiteArea} 点；白方加贴目 ${komi} 目后为 ${manualExercise.score.whiteScore} 点；${manualExercise.score.winner === BLACK ? '黑' : '白'}方胜 ${manualExercise.score.difference} 目。` } : {}) });
     complete = done;
     if (result) say(`${result.message}${result.advanced ? ` ${stage.prompt}` : ''}`,
       result.correct ? result.advanced ? 'success' : '' : 'error');
     else say(stage.prompt);
+  }
+
+  function showResultExercise(result = null, wrong = null) {
+    const stage = resultExercise.stage;
+    prompt.textContent = stage.prompt;
+    manualAnswer.hidden = true;
+    const targetPoints = resultExercise.targets;
+    const state = { board: resultExercise.board, markedDead: new Set(), game: null };
+    publish(state, {
+      wrong, targetPoints: stage.kind === 'seki' ? [] : targetPoints,
+      sekiPoints: stage.kind === 'seki' ? targetPoints : [],
+      ...(stage.kind === 'done' ? { owners: [BLACK, WHITE], showScore: true } : {}),
+      ...(stage.kind === 'fill' || stage.kind === 'done' ? { countNumbers: resultExercise.numbered } : {})
+    });
+    complete = stage.kind === 'done';
+    if (result) say(result.message, result.correct ? result.advanced ? 'success' : '' : 'error');
+    else say(stage.prompt);
+    updateButtons();
   }
 
   function countingState(action) {
@@ -994,13 +1046,15 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   }
 
   function finishWinner(reference = false) {
-    const state = position('blackWins');
-    const score = calculateAreaScore(state.board, size, state.markedDead, komi);
-    publish(state, { owners: [BLACK, WHITE, 'neutral'], selectedColors: [score.winner], showScore: true });
-    complete = true;
-    prompt.textContent = '练习完成。点击重置可以再试一次。';
-    say(`${reference ? '参考答案：' : '答对了！'}黑方 ${score.blackScore} 点，白方加贴目后 ${score.whiteScore} 点，${score.winner === BLACK ? '黑' : '白'}方胜 ${score.difference} 目。`, reference ? '' : 'success');
-    updateButtons();
+    if (!resultExercise) return;
+    let finalResult = null;
+    while (!resultExercise.complete) {
+      const result = resultExercise.answer();
+      finalResult = result;
+      if (!result.advanced) break;
+    }
+    if (!finalResult && resultExercise.complete) finalResult = resultExercise.answer();
+    showResultExercise({ ...finalResult, message: `${reference ? '参考答案：' : '胜负示例完成。'}${finalResult?.message || ''}` });
   }
 
   function finishPractice(row, col, reference = false) {
@@ -1096,6 +1150,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     if (nextMode !== 'none') active = true;
     manualCountRequest += 1;
     manualExercise = null;
+    resultExercise = null;
     if (manualAnswer) {
       manualAnswer.hidden = true;
       manualNumber.value = '';
@@ -1106,7 +1161,7 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
     step = 0;
     complete = false;
     if (((mode === 'demo' && courseDemos[index].stages[0] === 'manualStart')
-      || (profile === 'score' && mode === 'practice' && coursePractices[index].action === 'manual-count')) && size !== 9) {
+      || (profile === 'score' && mode === 'practice' && ['manual-count', 'winner'].includes(coursePractices[index].action))) && size !== 9) {
       size = 9;
       komi = defaultKomi(size);
       saveSettings();
@@ -1192,20 +1247,51 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   let topicMenus;
   if (profile === 'score') {
     topicMenus = createPendingTopicMenus({
-      prefix: profile, topics: courseDemos,
+      prefix: profile, topics: scoreTopics,
+      modeTopics: { demo: [
+        { label: '01 胜负示例' },
+        { label: '02 人工手动数子' }
+      ], practice: scoreTopics, quiz: [
+        { label: '01 如何数子' },
+        { label: '02 棋子与围空' },
+        { label: '03 贴目与胜负' },
+        { label: '04 确认死棋后数子' },
+        { label: '05 人工手动数子' }
+      ] },
       publishedChoices(itemMode, itemIndex) {
-        if (itemMode === 'demo') return [{ label: courseDemos[itemIndex].label, value: itemIndex }];
+        if (itemMode === 'demo') {
+          if (itemIndex === 0) return [
+            { label: '01. 9 路', value: 0 },
+            { label: '02. 13 路', value: 1 },
+            { label: '03. 19 路', value: 2 }
+          ];
+          return [{ label: `01. ${courseDemos[itemIndex].label}`, value: itemIndex }];
+        }
         const groups = itemMode === 'practice' ? scorePracticeGroups : scoreQuizGroups;
         const items = itemMode === 'practice' ? coursePractices : courseQuizzes;
         return groups[itemIndex].map((entry, value) => ({
           label: `${String(value + 1).padStart(2, '0')}. ${items[entry].label}`, value
         }));
       },
-      pendingGroups: (itemMode, itemIndex) => [`${{ demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode]}:${itemIndex}`],
+      pendingGroups: (itemMode, itemIndex) => [
+        `${{ demo: 'demos', practice: 'practices', quiz: 'quizzes' }[itemMode]}:${itemMode === 'demo' && itemIndex === 1 ? 4 : itemIndex}`
+      ],
       select(itemMode, itemIndex, choice) {
         if (itemMode === 'practice') selectPractice(itemIndex, choice);
         else if (itemMode === 'quiz') selectQuiz(itemIndex, choice);
-        else select(itemMode, itemIndex);
+        else {
+          if (itemMode === 'demo' && itemIndex === 0) {
+            stop();
+            mode = itemMode;
+            index = itemIndex;
+            step = choice;
+            complete = false;
+            countMarks.clear();
+            questionElement.replaceChildren();
+            const text = showDemo();
+            narrate(text);
+          } else select(itemMode, itemIndex);
+        }
       },
       getSize: () => size,
       setSize: value => { size = value; },
@@ -1348,7 +1434,11 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
       return;
     }
     if (profile === 'score' && ['count-row', 'manual-count', 'winner'].includes(coursePractices[index].action)) {
-      if (action === 'hint') say(coursePractices[index].hint);
+      if (action === 'hint' && coursePractices[index].action === 'winner' && resultExercise) {
+        const hint = resultExercise.hint();
+        showResultExercise({ correct: true, message: `提示：${hint.message}` });
+      }
+      else if (action === 'hint') say(coursePractices[index].hint);
       else if (action === 'answer') {
         if (coursePractices[index].action === 'winner') finishWinner(true);
         else finishCount(true);
@@ -1388,7 +1478,8 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
   return {
     menuAdapter: topicMenus?.menuAdapter,
     publishedPositions: profile === 'score' ? [{
-      type: 'demos', group: 'demos:4', number: 1, label: '人工手动数子', position: manualPosition
+      type: 'demos', group: 'demos:1', number: 1, label: '人工手动数子',
+      position: loadedScoreBank.demos[0].steps[0]
     }] : [],
     enter() {
       active = true;
@@ -1428,12 +1519,8 @@ export function createScoreLesson({ setBoard, setFeedback: reportFeedback, profi
         return;
       }
       if (profile === 'score' && practice.action === 'winner') {
-        const state = position('blackWins');
-        const score = calculateAreaScore(state.board, size, state.markedDead, komi);
-        if (state.board[row][col] !== score.winner) {
-          publish(state, { wrong: key(row, col) });
-          say(`再想一想。${practice.hint}`, 'error');
-        } else finishWinner();
+        const result = resultExercise.handlePoint(row, col);
+        showResultExercise(result, result.correct ? null : key(row, col));
         return;
       }
       if (isClosing && practice.action === 'flow') {

@@ -14,6 +14,8 @@ import { editorCourseGroup, editorCourses } from '../go/academy/editor-courses.m
 import { editorDirectoryEntries, validateEditorBank } from '../go/academy/editor-bank.mjs';
 import { courses } from '../go/play/bank-directory.mjs';
 
+const scoreBank = await loadStoredLibertiesBank(scoreMetadata, new URL('../go/academy/score-bank.mjs', import.meta.url),
+  value => validateEditorBank(value, 'score'));
 const academy = await readFile(new URL('../go/academy/index.html', import.meta.url), 'utf8');
 const cards = [...academy.matchAll(/href="\.\/([^"]+\.html)">\s*<div class="card-topline"><span class="card-number">(\d+)<\/span>[\s\S]*?<h2>([^<]+)<\/h2>/g)];
 assert.deepEqual(cards.map(([, file, , title]) => [title, file]), courses);
@@ -29,16 +31,18 @@ assert.match(basicPage, /data-lesson="capture"><span>03<\/span>打吃与提子/)
 assert.equal(editorCourses.capture.title, '打吃与提子');
 assert.equal(editorCourseGroup('pass'), 'basic-rules.html');
 assert.equal(editorCourses.pass.title, '停着与终局');
-assert.equal(editorDirectoryEntries(validateEditorBank(passMetadata, 'pass'), 'demos', 'pass').length, 1);
-assert.equal(editorDirectoryEntries(passMetadata, 'practices', 'pass').length, 4);
-assert.equal(editorDirectoryEntries(passMetadata, 'quizzes', 'pass').length, 4);
-const passWorkspace = structuredClone(passMetadata);
+const passBank = await loadStoredLibertiesBank(passMetadata, new URL('../go/academy/pass-bank.mjs', import.meta.url),
+  value => validateEditorBank(value, 'pass'));
+assert.equal(editorDirectoryEntries(passBank, 'demos', 'pass').length, 1);
+assert.equal(editorDirectoryEntries(passBank, 'practices', 'pass').length, 0);
+assert.equal(editorDirectoryEntries(passBank, 'quizzes', 'pass').length, 4);
+const passWorkspace = structuredClone(passBank);
 passWorkspace.demos[0].steps[0].records = { 9: {
   turn: 'B', komi: 0, explanation: 'AI 对弈示例',
   moves: [{ color: 'B', pass: true }, { color: 'W', pass: true }]
 } };
-assert.equal(pendingDirectoryEntries(passMetadata, passWorkspace, 'pass').demos.length, 1);
-assert.equal(pendingDirectoryEntries(passMetadata, passWorkspace, 'pass').demos[0].changed, true);
+assert.equal(pendingDirectoryEntries(passBank, passWorkspace, 'pass').demos.length, 1);
+assert.equal(pendingDirectoryEntries(passBank, passWorkspace, 'pass').demos[0].changed, true);
 assert.doesNotMatch(tesujiPage, /data-tesuji-lesson="atari"|id="atari(?:Content|Controls)"/);
 assert.match(tesujiPage, /data-tesuji-lesson="cut"><span>01<\/span>断/);
 assert.doesNotMatch(basicPage, /data-lesson="ko"|id="ko(?:Content|Controls)"/);
@@ -110,15 +114,15 @@ captureWorkspace.practices[2].examples[0].turn = 'W';
 const suicideWorkspace = structuredClone(suicideMetadata);
 suicideWorkspace.quizzes[0].steps[0].turn = 'W';
 suicideWorkspace.quizzes[2].steps[0].turn = 'W';
-const scoreWorkspace = structuredClone(scoreMetadata);
-scoreWorkspace.practices[0].steps[0].positions[9].push([0, 0, 'B']);
-assert.deepEqual(pendingDirectoryEntries(scoreMetadata, scoreWorkspace, 'score').practices, []);
+const scoreWorkspace = structuredClone(scoreBank);
+scoreWorkspace.practices[1].steps[0].positions[9].push([8, 8, 'B']);
+assert.equal(pendingDirectoryEntries(scoreBank, scoreWorkspace, 'score').practices.length, 1);
 const extraPractice = structuredClone(scoreWorkspace);
 extraPractice.practices.push({
-  label: '人工手动数子-02', editorGroup: 'practices:4', editorGroupLabel: '人工手动数子',
-  editorNumber: 2, steps: [structuredClone(extraPractice.practices[0].steps[0])]
+  label: '人工手动数子-02', editorGroup: 'practices:1', editorGroupLabel: '人工手动数子',
+  editorNumber: 2, steps: [structuredClone(extraPractice.practices[1].steps[0])]
 });
-assert.equal(pendingDirectoryEntries(scoreMetadata, extraPractice, 'score').practices[0].number, 2);
+assert.deepEqual(pendingDirectoryEntries(scoreBank, extraPractice, 'score').practices.map(item => item.number), [1, 2]);
 const lifeWorkspace = structuredClone(lifeBank);
 lifeWorkspace.demos[9].steps[0].records = { 9: { turn: 'B', komi: 3.5, explanation: '保存的讲解', moves: [
   { color: 'B', row: 0, col: 0, pass: false }, { color: 'W', pass: true }
@@ -239,26 +243,6 @@ for (const [course, type, group, number, expectedTurn] of [
   assert.equal(instance.board.turn, expectedTurn);
   instance.preview.leave();
 }
-
-const score = setup('score');
-await waitFor(() => score.entries);
-assert.equal(score.show('demos', 'demos:4'), true);
-assert.equal(score.board.board[0][0], null);
-assert.equal(score.board.board[0][1], 'B');
-assert.equal(score.board.board[1][0], 'B');
-assert.match(score.feedback, /终局预览.*讲解待配置/);
-assert.equal(score.size.value, '9');
-assert.equal(score.komi.value, '3.5');
-assert.equal(score.komi.disabled, true);
-score.preview.leave();
-assert.equal(score.komi.value, '4.5');
-assert.equal(score.komi.disabled, false);
-scoreWorkspace.demos[0].steps[0].records[9].moves.splice(3);
-const unfinishedScore = setup('score');
-await waitFor(() => unfinishedScore.entries);
-assert.equal(unfinishedScore.show('demos', 'demos:4'), true);
-assert.match(unfinishedScore.feedback, /最后局面预览/);
-unfinishedScore.preview.leave();
 
 const menuWindowListeners = {};
 globalThis.window = { addEventListener(type, handler) { menuWindowListeners[type] = handler; } };

@@ -125,7 +125,7 @@ export function createDirectTopicMenus({ prefix, demos, practices, quizzes, sele
   });
 }
 
-export function createPendingTopicMenus({ prefix, topics, publishedChoices, pendingGroups, pendingLabel, select, setSize, getSize, navigation, onUnavailable }) {
+export function createPendingTopicMenus({ prefix, topics, modeTopics, publishedChoices, pendingGroups, pendingLabel, select, setSize, getSize, navigation, onUnavailable }) {
   const types = { demo: 'demos', practice: 'practices', quiz: 'quizzes' };
   let entries = { demos: [], practices: [], quizzes: [] };
   let preview = null;
@@ -176,7 +176,9 @@ export function createPendingTopicMenus({ prefix, topics, publishedChoices, pend
   for (const [mode, suffix] of [['demo', 'Demos'], ['practice', 'Practices'], ['quiz', 'Quizzes']]) {
     const id = `${prefix}${suffix}`;
     const container = document.getElementById(id);
-    topics.forEach((topic, index) => menus.append(container, { id: `${id}Menu${index}`, label: topic.label, mode, index }));
+    (modeTopics?.[mode] || topics).forEach((topic, index) => menus.append(container, {
+      id: `${id}Menu${index}`, label: topic.label, mode, index
+    }));
   }
   if (navigation) {
     for (const [button, delta] of [[navigation.previous, -1], [navigation.next, 1]]) {
